@@ -1,0 +1,904 @@
+// 行为门禁 1.3.0：六项一级导航、去入口不回潮、craft 只读归档、洞察/漫步入口与空态。
+// 1.2.x 的 behave-1.2.1.cjs 断言的是四段旅程 IA，已随该 IA 退役；本脚本承担同等职责。
+// 用法：node scripts/behave-1.3.0.cjs
+const fs = require('fs')
+const os = require('os')
+const path = require('path')
+const vm = require('vm')
+
+const root = path.join(__dirname, '..')
+const code = fs.readFileSync(path.join(root, 'client.js'), 'utf8')
+const dataPath = process.env.WEREAD_DATA || path.join(os.homedir(), '.dsh', 'weread-gather', 'data.json')
+let dataset
+try {
+  dataset = JSON.parse(fs.readFileSync(dataPath, 'utf8'))
+} catch (issue) {
+  console.error(`[behave-1.3.0] 读不到数据集：${dataPath}（可用 WEREAD_DATA 指到夹具）`)
+  process.exit(1)
+}
+
+// --- 断言框架 ---------------------------------------------------------------
+let pass = 0
+let fail = 0
+const failures = []
+const groupStats = []
+let currentGroup = null
+
+function group(name) {
+  currentGroup = { name, pass: 0, fail: 0 }
+  groupStats.push(currentGroup)
+  console.log(`\n== ${name} ==`)
+}
+
+function check(label, ok, detail) {
+  if (ok === true) {
+    pass += 1
+    if (currentGroup) currentGroup.pass += 1
+    console.log(`  ✓ ${label}`)
+    return true
+  }
+  fail += 1
+  if (currentGroup) currentGroup.fail += 1
+  failures.push(`${currentGroup ? currentGroup.name : '?'} / ${label}${detail ? ` — ${detail}` : ''}`)
+  console.log(`  ✗ ${label}${detail ? ` — ${detail}` : ''}`)
+  return false
+}
+
+function eq(label, actual, expected) {
+  return check(label, Object.is(actual, expected), `actual=${JSON.stringify(actual)} expected=${JSON.stringify(expected)}`)
+}
+
+function has(label, haystack, needle) {
+  return check(label, String(haystack).includes(needle), `缺少 "${needle}"`)
+}
+
+function hasNot(label, haystack, needle) {
+  return check(label, !String(haystack).includes(needle), `不该出现 "${needle}"`)
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// --- 极简 hooks 运行时（带重渲染，组件按路径分作用域） --------------------
+const scopes = new Map()
+let currentScope = { values: [], deps: [], index: 0 }
+let dirty = false
+let pendingEffects = []
+
+function newScope() {
+  return { values: [], deps: [], index: 0 }
+}
+
+function beginScope(path) {
+  const prev = currentScope
+  let scope = scopes.get(path)
+  if (!scope) {
+    scope = newScope()
+    scopes.set(path, scope)
+  }
+  scope.index = 0
+  currentScope = scope
+  return prev
+}
+
+function endScope(prev) {
+  currentScope = prev
+}
+
+function sameDeps(left, right) {
+  if (!Array.isArray(left) || !Array.isArray(right)) return false
+  if (left.length !== right.length) return false
+  for (let i = 0; i < left.length; i += 1) if (!Object.is(left[i], right[i])) return false
+  return true
+}
+
+function makeH() {
+  return function h(type, props, ...children) {
+    const merged = Object.assign({}, props || {})
+    if (children.length === 1) merged.children = children[0]
+    else if (children.length > 1) merged.children = children
+    return { type, props: merged }
+  }
+}
+
+const ReactShim = {
+  Fragment: '__fragment__',
+  createElement: makeH(),
+  useState(initial) {
+    const scope = currentScope
+    const at = scope.index
+    scope.index += 1
+    if (!(at in scope.values)) scope.values[at] = initial
+    return [
+      scope.values[at],
+      (updater) => {
+        const next = typeof updater === 'function' ? updater(scope.values[at]) : updater
+        if (!Object.is(next, scope.values[at])) {
+          scope.values[at] = next
+          dirty = true
+        }
+      },
+    ]
+  },
+  useRef(initial) {
+    const scope = currentScope
+    const at = scope.index
+    scope.index += 1
+    if (!(at in scope.values)) scope.values[at] = { current: initial }
+    return scope.values[at]
+  },
+  useEffect(fn, deps) {
+    const scope = currentScope
+    const at = scope.index
+    scope.index += 1
+    if (!sameDeps(scope.deps[at], deps)) pendingEffects.push(fn)
+    scope.deps[at] = deps
+  },
+  useLayoutEffect(fn, deps) {
+    ReactShim.useEffect(fn, deps)
+  },
+  useMemo(fn, deps) {
+    const scope = currentScope
+    const at = scope.index
+    scope.index += 1
+    if (!sameDeps(scope.deps[at], deps)) scope.values[at] = fn()
+    scope.deps[at] = deps
+    return scope.values[at]
+  },
+  useCallback(fn, deps) {
+    const scope = currentScope
+    const at = scope.index
+    scope.index += 1
+    if (!sameDeps(scope.deps[at], deps)) scope.values[at] = fn
+    scope.deps[at] = deps
+    return scope.values[at]
+  },
+  useId() {
+    return 'id'
+  },
+  memo(fn) {
+    return fn
+  },
+  Children: {
+    toArray(value) {
+      if (value === undefined || value === null) return []
+      return Array.isArray(value) ? value : [value]
+    },
+    map: (value, fn) => ReactShim.Children.toArray(value).map(fn),
+    count: (value) => ReactShim.Children.toArray(value).length,
+    only: (value) => ReactShim.Children.toArray(value)[0],
+  },
+}
+
+function expand(node, path) {
+  if (node === null || node === undefined || node === true || node === false) return null
+  if (typeof node === 'string' || typeof node === 'number') return node
+  if (Array.isArray(node)) return node.map((child, index) => expand(child, path + ':' + index))
+  if (typeof node !== 'object') return null
+  const type = node.type
+  const props = node.props || {}
+  if (type === '__fragment__') return expand(props.children, path + ':f')
+  if (typeof type === 'function') {
+    const name = type.name || 'anonymous'
+    const childPath = path + '/' + name
+    const prev = beginScope(childPath)
+    let out
+    try {
+      out = type(props)
+    } finally {
+      endScope(prev)
+    }
+    return expand(out, childPath)
+  }
+  if (typeof type === 'string') {
+    return { type, props: Object.assign({}, props, { children: expand(props.children, path + ':c') }) }
+  }
+  return null
+}
+
+// --- DOM / 网络桩 -----------------------------------------------------------
+function stubElement() {
+  const node = {
+    style: { setProperty() {} },
+    dataset: {},
+    children: [],
+    textContent: '',
+    innerHTML: '',
+    href: '',
+    download: '',
+    setAttribute() {},
+    removeAttribute() {},
+    appendChild(child) {
+      node.children.push(child)
+      return child
+    },
+    removeChild() {},
+    addEventListener() {},
+    removeEventListener() {},
+    insertBefore(child) {
+      return child
+    },
+    click() {},
+    get firstChild() {
+      return node.children[0] || null
+    },
+  }
+  return node
+}
+
+const documentStub = {
+  head: stubElement(),
+  body: stubElement(),
+  createElement: () => stubElement(),
+  createTextNode: () => stubElement(),
+  querySelector: () => null,
+  getElementById: () => null,
+  addEventListener() {},
+  removeEventListener() {},
+  documentElement: stubElement(),
+}
+
+const URLShim = function URLShim(value) {
+  return new URL(value)
+}
+URLShim.createObjectURL = () => 'blob:behave-stub'
+URLShim.revokeObjectURL = () => {}
+
+const books = Array.isArray(dataset.books) ? dataset.books : []
+const notes = Array.isArray(dataset.notes) ? dataset.notes : []
+const thoughts = Array.isArray(dataset.thoughts) ? dataset.thoughts : []
+
+const counts = {
+  books: books.length,
+  notes: notes.length,
+  thoughts: thoughts.length,
+  booksWithNotes: books.filter((book) => (book.noteCount || 0) > 0).length,
+}
+
+const dataPayload = {
+  ok: true,
+  hasData: true,
+  updatedAt: dataset.updatedAt || 0,
+  books,
+  categories: dataset.categories || [],
+  archives: dataset.archives || [],
+  shelfTotal: dataset.shelfTotal || books.length,
+  notes,
+  thoughts,
+  dashboard: dataset.dashboard || {},
+  warnings: dataset.warnings || [],
+  counts,
+  years: dataset.years || [],
+}
+
+const statePayload = {
+  ok: true,
+  configured: true,
+  fromEnv: true,
+  maskedKey: 'wrk-…behave',
+  hasData: true,
+  updatedAt: dataset.updatedAt || 0,
+  counts,
+  maxBooks: 60,
+  notesPerBook: 200,
+  metaLimit: 400,
+  dir: 'D:/tmp',
+  palette: 'glacier',
+  shelfView: 'card',
+  sync: { running: false },
+  version: '1.3.0',
+}
+
+const exportPreview = {
+  ok: true,
+  markdown: '# 示例书\n\n> 原文\n',
+  filename: '示例书.md',
+  exportId: 'weread:book/1',
+  contentHash: 'sha256:0000',
+  excerpts: 1,
+  thoughts: 0,
+  books: 1,
+  bytes: 128,
+}
+
+function craftPayload() {
+  const now = Math.floor(Date.now() / 1000)
+  return {
+    ok: true,
+    hasCraft: true,
+    revision: 7,
+    updatedAt: now - 60,
+    counts: { responses: 2, materials: 1, topics: 1, works: 2 },
+    responses: [
+      { id: 'r1', scopeBookId: '', bookId: 'b1', content: '回复：先把这一章读慢一点。', createdAt: now - 300 },
+      { id: 'r2', scopeBookId: '', bookId: 'b2', content: '回复：这段和上一本对得上。', createdAt: now - 200 },
+    ],
+    materials: [{ id: 'm1', title: '素材：桥', text: '素材：桥', sourceId: 'note:c1', createdAt: now - 400 }],
+    topics: [{ id: 'p1', title: '主题：回家', text: '主题：回家', createdAt: now - 500 }],
+    works: [
+      { id: 'w1', title: '作品：一封未寄出的信', kind: 'review', createdAt: now - 100 },
+      { id: 'w2', title: '作品：两本书的回声', kind: 'review', createdAt: now - 50 },
+    ],
+    relations: [],
+    threads: [],
+    bookIndex: [],
+  }
+}
+
+const EMPTY_CRAFT_BODY = {
+  ok: true,
+  hasCraft: true,
+  revision: 8,
+  updatedAt: 0,
+  counts: { responses: 0, materials: 0, topics: 0, works: 0 },
+  responses: [],
+  materials: [],
+  topics: [],
+  works: [],
+  relations: [],
+  threads: [],
+  bookIndex: [],
+}
+
+let craftMode = 'ok' // ok | failed | empty
+
+const templatesPayload = {
+  ok: true,
+  categories: ['featured', 'review', 'decision', 'awareness', 'inspiration', 'mine'],
+  templates: new Array(16).fill(null).map((item, index) => ({ id: `tpl-${index}`, category: 'featured', title: `模板 ${index}` })),
+}
+const insightsPayload = { ok: true, revision: 0, insights: [] }
+const walkPayload = { ok: true, mode: 'local', seed: null, links: [], empty: true, degraded: false, degradedReason: '' }
+
+async function fetchStub(input, options) {
+  const url = String(input)
+  const opt = options || {}
+  let body = { ok: true }
+  if (url.includes('/insight/templates')) body = templatesPayload
+  else if (url.includes('/walk')) body = walkPayload
+  else if (url.includes('/insights')) body = insightsPayload
+  else if (url.includes('/craft')) body = craftMode === 'failed' ? null : craftMode === 'empty' ? EMPTY_CRAFT_BODY : craftPayload()
+  else if (url.includes('/config')) {
+    body = Object.assign({}, statePayload)
+    if (opt.body) {
+      try {
+        const parsed = JSON.parse(opt.body)
+        if (parsed && parsed.shelfView) body.shelfView = parsed.shelfView
+      } catch {
+        /* body 不是 JSON 就按默认回 */
+      }
+    }
+  } else if (url.includes('/state')) body = statePayload
+  else if (url.includes('/data')) body = dataPayload
+  else if (url.includes('/export/dir')) body = { ok: true, dir: 'D:/tmp/exports', exists: true }
+  else if (url.includes('/export')) body = exportPreview
+  const status = body === null ? 500 : 200
+  return {
+    ok: status === 200,
+    status,
+    json: async () => body || { ok: false, error: 'behave: /craft 故意失败' },
+    text: async () => JSON.stringify(body || { ok: false }),
+  }
+}
+
+let moduleFactory = null
+
+const sandbox = {
+  console,
+  setTimeout,
+  clearTimeout,
+  setInterval: () => 0,
+  clearInterval: () => {},
+  Blob,
+  URL: URLShim,
+  fetch: fetchStub,
+  location: { href: 'http://127.0.0.1:6622/', origin: 'http://127.0.0.1:6622' },
+  document: documentStub,
+  navigator: { language: 'zh-CN', userAgent: 'node' },
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  requestAnimationFrame: (fn) => setTimeout(fn, 0),
+  cancelAnimationFrame: () => {},
+  CustomEvent: class {},
+  window: {
+    __ModuleLoader__: {
+      load(entry) {
+        moduleFactory = entry.factory
+        return entry.factory(sandbox.require)
+      },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    location: { href: 'http://127.0.0.1:6622/' },
+  },
+}
+sandbox.require = (id) => {
+  if (id === 'react') return ReactShim
+  if (id === 'react-dom') return { createPortal: (node) => node }
+  throw new Error(`unexpected require(${id})`)
+}
+sandbox.globalThis = sandbox
+sandbox.self = sandbox
+
+vm.runInNewContext(code, sandbox, { filename: 'client.js' })
+
+// --- 注册 -------------------------------------------------------------------
+const registrations = []
+const dictionaries = {}
+const ctx = {
+  slots: {
+    inject(name, factory) {
+      return factory()
+    },
+    register(registration, component) {
+      registrations.push({ registration, component })
+      return () => {}
+    },
+  },
+  locale: {
+    register(namespace, dicts) {
+      if (dicts && typeof dicts === 'object') {
+        dictionaries.zh = dicts.zh || dictionaries.zh || {}
+        dictionaries.en = dicts.en || dictionaries.en || {}
+      }
+    },
+    bind() {
+      return (key, params) => (params ? `${key}(${Object.values(params).join(',')})` : key)
+    },
+    current: 'zh',
+  },
+  layout: { selectPanel() {}, openPanel() {} },
+  theme: { subscribe: () => () => {}, get: () => ({}) },
+  effect(fn) {
+    if (typeof fn === 'function') fn()
+    return () => {}
+  },
+  logger: console,
+  console: { info() {}, warn() {}, error() {} },
+}
+
+if (!moduleFactory) {
+  console.error('[behave-1.3.0] client.js 没有调用 window.__ModuleLoader__.load')
+  process.exit(1)
+}
+const moduleApi = moduleFactory(sandbox.require)
+moduleApi.apply(ctx)
+
+const panel = registrations.find((item) => item.registration.key === 'weread')
+if (!panel) {
+  console.error('[behave-1.3.0] 没有注册 weread 面板')
+  process.exit(1)
+}
+// --- 渲染与交互 --------------------------------------------------------------
+let tree = null
+
+function render(props) {
+  pendingEffects = []
+  dirty = false
+  return expand({ type: panel.component, props: props || {} }, 'root')
+}
+
+function eachNode(node, fn) {
+  if (node === null || node === undefined || node === true || node === false) return
+  if (typeof node === 'string' || typeof node === 'number') return
+  if (Array.isArray(node)) {
+    for (const child of node) eachNode(child, fn)
+    return
+  }
+  if (typeof node !== 'object') return
+  const type = node.type
+  if (type === '__fragment__') {
+    eachNode(node.props && node.props.children, fn)
+    return
+  }
+  if (typeof type === 'string') {
+    fn(node)
+    eachNode(node.props && node.props.children, fn)
+    return
+  }
+  eachNode(node.props && node.props.children, fn)
+}
+
+function collectText(node, out) {
+  if (node === null || node === undefined || node === true || node === false) return
+  if (typeof node === 'string' || typeof node === 'number') {
+    out.push(String(node))
+    return
+  }
+  if (Array.isArray(node)) {
+    for (const child of node) collectText(child, out)
+    return
+  }
+  if (typeof node === 'object' && node.props) collectText(node.props.children, out)
+}
+
+function textOf(node) {
+  const out = []
+  collectText(node, out)
+  return out.join(' ')
+}
+
+function findEls(predicate) {
+  const out = []
+  eachNode(tree, (node) => {
+    if (predicate(node)) out.push(node)
+  })
+  return out
+}
+
+function elsByClass(name) {
+  return findEls((node) => {
+    const cls = node.props && node.props.className
+    return typeof cls === 'string' && cls.split(/\s+/).includes(name)
+  })
+}
+
+function elsByText(text) {
+  return findEls((node) => {
+    const children = node.props && node.props.children
+    return typeof children === 'string' && children.includes(text)
+  })
+}
+
+async function flush() {
+  for (let i = 0; i < 80; i += 1) {
+    if (!dirty && pendingEffects.length === 0) break
+    if (dirty) tree = render({})
+    const effects = pendingEffects
+    pendingEffects = []
+    for (const fn of effects) {
+      try {
+        fn()
+      } catch (issue) {
+        console.log(`  ! effect 抛错：${issue && issue.message ? issue.message : issue}`)
+      }
+    }
+    await sleep(0)
+  }
+  return tree
+}
+
+async function mountPanel() {
+  scopes.clear()
+  tree = render({})
+  await flush()
+  return tree
+}
+
+async function click(node, label) {
+  if (!node) throw new Error(`找不到可点的元素：${label}`)
+  const handler = node.props && node.props.onClick
+  if (typeof handler !== 'function') throw new Error(`元素没有 onClick：${label}`)
+  handler({ preventDefault() {}, stopPropagation() {}, currentTarget: { dataset: {} } })
+  await flush()
+}
+
+async function clickById(id) {
+  const button = findEls((node) => node.props && node.props['data-view'] === id && node.props.role === 'tab')[0]
+  await click(button, `导航 ${id}`)
+}
+
+// --- 1. 源码审计：1.2.x 入口零残留 ------------------------------------------
+function countOf(haystack, needle) {
+  return haystack.split(needle).length - 1
+}
+
+function auditSource() {
+  group('源码审计：1.2.x 入口零残留')
+  const gone = [
+    'RelateBar',
+    'RelateCard',
+    'BookChain',
+    'BookThreads',
+    'STAGE_VIEWS',
+    'VIEW_STAGE',
+    'relateBridge',
+    'craftBridge',
+    'buildThreadsPack',
+    'threadEvidence',
+    'ThinkingBar',
+    'MaterialPicker',
+    'AskCard',
+    'AskAdopt',
+    'MaterialBoard',
+    'TopicBoard',
+    'wr-journey',
+    "stage === 'create'",
+    'nav.read',
+    'nav.relate',
+    'nav.timeline',
+    'nav.annual',
+    'journey.',
+    '我的阅读脉络',
+    '放回书里看',
+  ]
+  for (const token of gone) {
+    const hits = countOf(code, token)
+    check(`client.js 不含 ${token}`, hits === 0, `命中 ${hits} 次`)
+  }
+  const required = [
+    ['六项导航表 TOP_VIEWS', 'const TOP_VIEWS'],
+    ['顶部导航组件 TopNav', 'function TopNav'],
+    ['AI 洞察视图 InsightsView', 'function InsightsView'],
+    ['随机漫步视图 WalkView', 'function WalkView'],
+    ['craft 只读归档 CraftArchive', 'function CraftArchive'],
+    ['书架双视图 ShelfView', 'function ShelfView'],
+    ['书架视图持久化字段 shelfView', 'shelfView'],
+  ]
+  for (const [label, token] of required) has(label, code, token)
+}
+
+// --- 2. locale 成对 ----------------------------------------------------------
+const NAV_KEYS = ['nav.overview', 'nav.shelf', 'nav.notes', 'nav.thoughts', 'nav.insights', 'nav.walk']
+const OVERVIEW_KEYS = ['overview.goInsights', 'overview.goWalk']
+const INSIGHT_KEYS = ['insights.hint', 'insights.empty.title', 'insights.empty.next']
+const WALK_KEYS = ['walk.hint', 'walk.empty.title', 'walk.empty.next']
+const ARCHIVE_KEYS = [
+  'craftArchive.title',
+  'craftArchive.hint',
+  'craftArchive.settingsEntry',
+  'craftArchive.settingsHint',
+  'craftArchive.works',
+  'craftArchive.responses',
+  'craftArchive.materials',
+  'craftArchive.topics',
+  'craftArchive.untitled',
+  'craftArchive.emptyGroup',
+  'craftArchive.exportedAt',
+  'craftArchive.readonly',
+  'craftArchive.failed',
+  'craftArchive.exportMd',
+  'craftArchive.exportJson',
+  'craftArchive.close',
+]
+const SHELF_KEYS = [
+  'shelf.view.label',
+  'shelf.view.card',
+  'shelf.view.list',
+  'shelf.filter.notes',
+  'shelf.filter.thoughts',
+  'shelf.sort.thoughts',
+  'shelf.list.cover',
+  'shelf.list.title',
+  'shelf.list.author',
+  'shelf.list.category',
+  'shelf.list.notes',
+  'shelf.list.thoughts',
+  'shelf.list.recent',
+  'shelf.list.action',
+  'shelf.list.open',
+]
+
+function auditLocale() {
+  group('locale：1.3.0 键成对、1.2.x 键不回流')
+  const zh = dictionaries.zh || {}
+  const en = dictionaries.en || {}
+  const all = [].concat(NAV_KEYS, OVERVIEW_KEYS, INSIGHT_KEYS, WALK_KEYS, ARCHIVE_KEYS, SHELF_KEYS)
+  for (const key of all) {
+    const zhValue = zh[key]
+    const enValue = en[key]
+    check(`zh 有 ${key}`, typeof zhValue === 'string' && zhValue.trim() !== '', typeof zhValue === 'undefined' ? '缺失' : '空值')
+    check(`en 有 ${key}`, typeof enValue === 'string' && enValue.trim() !== '', typeof enValue === 'undefined' ? '缺失' : '空值')
+  }
+  for (const prefix of ['journey.', 'relate.', 'thread.']) {
+    const hit = Object.keys(zh).filter((key) => key.indexOf(prefix) === 0)
+    const hitEn = Object.keys(en).filter((key) => key.indexOf(prefix) === 0)
+    check(`zh 无 ${prefix}* 键`, hit.length === 0, hit.join(','))
+    check(`en 无 ${prefix}* 键`, hitEn.length === 0, hitEn.join(','))
+  }
+  for (const key of ['nav.read', 'nav.think', 'nav.create', 'nav.grow']) {
+    check(`locale 无 ${key}`, !zh[key] && !en[key])
+  }
+}
+
+// --- 3. 六项一级导航 --------------------------------------------------------
+async function auditNavigation() {
+  group('一级导航：六项、顺序、可达、内容非空')
+  await mountPanel()
+  const tabs = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'])
+  eq('导航按钮数量为 6', tabs.length, 6)
+  eq('导航顺序', tabs.map((node) => node.props['data-view']).join(','), 'overview,shelf,notes,thoughts,insights,walk')
+  eq('默认选中总览', tabs.filter((node) => node.props['data-active'] === 'true').map((node) => node.props['data-view']).join(','), 'overview')
+
+  const markers = {
+    overview: [{ text: 'overview.goInsights' }, { text: 'overview.goWalk' }],
+    shelf: [{ text: 'shelf.view.card' }, { text: 'shelf.view.list' }],
+    notes: [{ attr: 'placeholder', value: 'note.search' }],
+    thoughts: [{ attr: 'placeholder', value: 'thought.search' }],
+    insights: [{ text: 'insights.hint' }],
+    walk: [{ text: 'walk.hint' }],
+  }
+  for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+    await clickById(id)
+    const tabsNow = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'] && node.props['data-active'] === 'true')
+    eq(`点 ${id} 后高亮`, tabsNow.map((node) => node.props['data-view']).join(','), id)
+    const body = elsByClass('wr-body')[0] || tree
+    const text = textOf(body)
+    check(`${id} 内容非空`, text.trim().length > 40, `text length=${text.trim().length}`)
+    for (const marker of markers[id]) {
+      if (marker.attr) {
+        const hit = findEls((node) => node.props && node.props[marker.attr] === marker.value).length
+        check(`${id} 渲染 ${marker.value}`, hit > 0, `命中 ${hit}`)
+      } else {
+        has(`${id} 渲染 ${marker.text}`, text, marker.text)
+      }
+    }
+  }
+
+  const countsBadges = findEls((node) => node.props && node.props.className === 'wr-topnav-count')
+  check('书架/笔记/想法带计数徽标', countsBadges.length >= 3, `badges=${countsBadges.length}`)
+}
+
+// --- 4. 去入口不回潮 --------------------------------------------------------
+async function auditNoComeback() {
+  group('去入口不回潮：「放回书里看」「阅读脉络」不再出现')
+  await clickById('notes')
+  let text = textOf(elsByClass('wr-body')[0] || tree)
+  hasNot('笔记页无 nav.relate', text, 'nav.relate')
+  hasNot('笔记页无 relate.', text, 'relate.')
+  hasNot('笔记页无「放回书里看」', text, '放回书里看')
+  eq('笔记页无 wr-relate* 元素', elsByClass('wr-relate-bar').length + elsByClass('wr-relate-card').length, 0)
+
+  await clickById('thoughts')
+  text = textOf(elsByClass('wr-body')[0] || tree)
+  hasNot('想法页无 nav.relate', text, 'nav.relate')
+  hasNot('想法页无 thread.', text, 'thread.')
+  eq('想法页无 wr-relate* 元素', elsByClass('wr-relate-bar').length + elsByClass('wr-relate-card').length, 0)
+
+  await clickById('shelf')
+  const listSeg = findEls((node) => node.props && node.props['data-view'] === 'list' && node.props['aria-pressed'] !== undefined)[0]
+  if (listSeg) await click(listSeg, '书架切列表')
+  const links = findEls((node) => node.props && node.props.className === 'wr-link' && typeof node.props.onClick === 'function')
+  check('书架有可点的书名', links.length > 0, `links=${links.length}`)
+  if (links.length > 0) {
+    await click(links[0], '书名')
+    const bookText = textOf(elsByClass('wr-body')[0] || tree)
+    hasNot('书页无「我的阅读脉络」', bookText, '我的阅读脉络')
+    hasNot('书页无 thread.', bookText, 'thread.')
+    hasNot('书页无 BookChain 痕迹', bookText, 'chain')
+  }
+}
+
+// --- 5. craft 只读归档 ------------------------------------------------------
+async function openArchive() {
+  const settings = findEls((node) => node.props && node.props['aria-label'] === 'action.settings')[0]
+  await click(settings, '设置')
+  const entry = elsByText('craftArchive.settingsEntry')[0]
+  check('设置里有「历史创作数据（只读）」入口', Boolean(entry), '找不到入口按钮')
+  await click(entry, '历史创作数据入口')
+}
+
+async function auditArchive() {
+  group('craft 只读归档：四组计数、最近条目、导出、关闭')
+  craftMode = 'ok'
+  await mountPanel()
+  await openArchive()
+  let text = textOf(tree)
+  for (const key of ['craftArchive.title', 'craftArchive.hint', 'craftArchive.works', 'craftArchive.responses', 'craftArchive.materials', 'craftArchive.topics']) {
+    has(`归档渲染 ${key}`, text, key)
+  }
+  for (const label of ['作品：一封未寄出的信', '作品：两本书的回声', '回复：先把这一章读慢一点。', '素材：桥', '主题：回家']) {
+    has(`归档列出「${label}」`, text, label)
+  }
+  const countTexts = elsByClass('wr-archive-count').map((node) => String(node.props.children))
+  check('归档显示作品计数 2', countTexts.includes('2'), `counts=${JSON.stringify(countTexts)}`)
+  check('归档显示素材计数 1', countTexts.includes('1'), `counts=${JSON.stringify(countTexts)}`)
+  eq('归档分四组', elsByClass('wr-archive-group').length, 4)
+  const exportMd = elsByText('craftArchive.exportMd')[0]
+  const exportJson = elsByText('craftArchive.exportJson')[0]
+  check('有导出 Markdown 动作', Boolean(exportMd && typeof exportMd.props.onClick === 'function'))
+  check('有导出 JSON 动作', Boolean(exportJson && typeof exportJson.props.onClick === 'function'))
+  await click(exportMd, '导出 Markdown')
+  check('导出 Markdown 后归档仍在（无异常）', textOf(tree).includes('craftArchive.title'))
+  await click(exportJson, '导出 JSON')
+  check('导出 JSON 后归档仍在（无异常）', textOf(tree).includes('craftArchive.title'))
+  const close = findEls((node) => node.props && node.props['data-action'] === 'close')[0]
+  check('有闭合按钮', Boolean(close))
+  await click(close, '关闭归档')
+  hasNot('关闭后归档消失', textOf(tree), 'craftArchive.title')
+
+  craftMode = 'empty'
+  await mountPanel()
+  await openArchive()
+  text = textOf(tree)
+  const emptyHits = countOf(text, 'craftArchive.emptyGroup')
+  eq('空归档四组都显示空文案', emptyHits, 4)
+
+  craftMode = 'failed'
+  await mountPanel()
+  await openArchive()
+  text = textOf(tree)
+  has('归档失败态渲染 craftArchive.failed', text, 'craftArchive.failed')
+  has('失败态仍说明只读', text, 'craftArchive.readonly')
+  craftMode = 'ok'
+}
+
+// --- 6. 洞察/漫步入口与空态 --------------------------------------------------
+async function auditInsightWalk() {
+  group('总览 → 洞察/漫步：入口可跳、空态三键齐')
+  await mountPanel()
+  const goInsights = findEls((node) => node.props && node.props['data-go'] === 'insights')[0]
+  const goWalk = findEls((node) => node.props && node.props['data-go'] === 'walk')[0]
+  check('总览有 AI 洞察快捷入口', Boolean(goInsights))
+  check('总览有随机漫步快捷入口', Boolean(goWalk))
+  await click(goInsights, '总览 → AI 洞察')
+  let text = textOf(tree)
+  has('跳转到洞察视图', text, 'insights.hint')
+  has('洞察空态标题', text, 'insights.empty.title')
+  has('洞察空态下一步', text, 'insights.empty.next')
+  const activeInsights = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'] && node.props['data-active'] === 'true')
+  eq('洞察页高亮正确', activeInsights.map((node) => node.props['data-view']).join(','), 'insights')
+
+  await clickById('overview')
+  await click(findEls((node) => node.props && node.props['data-go'] === 'walk')[0], '总览 → 随机漫步')
+  text = textOf(tree)
+  has('跳转到漫步视图', text, 'walk.hint')
+  has('漫步空态标题', text, 'walk.empty.title')
+  has('漫步空态下一步', text, 'walk.empty.next')
+  const activeWalk = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'] && node.props['data-active'] === 'true')
+  eq('漫步页高亮正确', activeWalk.map((node) => node.props['data-view']).join(','), 'walk')
+}
+
+// --- 7. 书架双视图 ----------------------------------------------------------
+async function auditShelfViews() {
+  group('书架双视图：卡片/列表切换、七列、排序表头')
+  await clickById('shelf')
+  const seg = findEls((node) => node.props && (node.props['data-view'] === 'card' || node.props['data-view'] === 'list') && node.props['aria-pressed'] !== undefined)
+  eq('分段控件两个按钮', seg.length, 2)
+  eq('卡片态无表格', findEls((node) => node.type === 'table').length, 0)
+  await click(findEls((node) => node.props && node.props['data-view'] === 'list' && node.props['aria-pressed'] !== undefined)[0], '切到列表')
+  const table = findEls((node) => node.type === 'table')[0]
+  check('列表渲染表格', Boolean(table))
+  const rows = findEls((node) => node.type === 'tr' && node.props && node.props['data-book'])
+  eq('列表行数=全部书架', rows.length, books.length)
+  for (const cls of ['wr-col-cover', 'wr-col-title', 'wr-col-author', 'wr-col-category', 'wr-col-notes', 'wr-col-thoughts', 'wr-col-recent']) {
+    check(`列表列 ${cls}`, elsByClass(cls).length > 0)
+  }
+  const sorts = findEls((node) => node.type === 'th' && node.props && node.props['data-sort']).map((node) => node.props['data-sort'])
+  eq('排序表头四键', sorts.slice().sort().join(','), 'notes,recent,thoughts,title')
+  await click(findEls((node) => node.props && node.props['data-view'] === 'card' && node.props['aria-pressed'] !== undefined)[0], '切回卡片')
+  eq('卡片态无表格（切回后）', findEls((node) => node.type === 'table').length, 0)
+}
+
+// --- 8. 脚手架卫生 ----------------------------------------------------------
+function auditHygiene() {
+  group('脚手架：test:behave 与旧脚本退役说明')
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+  eq('package.json 有 test:behave', pkg.scripts && pkg.scripts['test:behave'], 'node scripts/behave-1.3.0.cjs')
+  const old = fs.readFileSync(path.join(__dirname, 'behave-1.2.1.cjs'), 'utf8')
+  has('旧脚本注明 1.2.x IA 专用', old.slice(0, 600), '1.2.x')
+  has('旧脚本注明由 1.3.0 脚本取代', old.slice(0, 600), 'behave-1.3.0.cjs')
+  check('本脚本存在且可被 node 加载', fs.existsSync(path.join(__dirname, 'behave-1.3.0.cjs')))
+}
+
+// --- main -------------------------------------------------------------------
+async function main() {
+  auditSource()
+  auditLocale()
+  await auditNavigation()
+  await auditNoComeback()
+  await auditArchive()
+  await auditInsightWalk()
+  await auditShelfViews()
+  auditHygiene()
+
+  console.log('\n--- 分组统计 ---')
+  for (const stat of groupStats) console.log(`  ${stat.name}: pass=${stat.pass} fail=${stat.fail}`)
+  if (failures.length > 0) {
+    console.log('\n失败项：')
+    for (const label of failures) console.log(`  - ${label}`)
+  }
+  console.log(`\n[behave-1.3.0] pass=${pass} fail=${fail}`)
+  if (fail > 0) {
+    process.exit(1)
+  }
+  if (pass < 200) {
+    console.error(`[behave-1.3.0] 断言条数 ${pass} < 200，门禁强度不足`)
+    process.exit(1)
+  }
+  process.exit(0)
+}
+
+main().catch((issue) => {
+  console.error('[behave-1.3.0] 崩溃：', issue && issue.stack ? issue.stack : issue)
+  process.exit(1)
+})

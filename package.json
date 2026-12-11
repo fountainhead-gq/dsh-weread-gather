@@ -56,6 +56,7 @@
   "scripts": {
     "check": "node scripts/check.cjs",
     "smoke": "node scripts/render-smoke.cjs",
+    "test:behave": "node scripts/behave-1.3.0.cjs",
     "test:export": "node scripts/export-selftest.cjs"
   },
   "publishConfig": {
