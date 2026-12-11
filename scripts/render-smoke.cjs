@@ -597,6 +597,8 @@ const seedBase = (view, extra) => seeds({ view, bookId: extra && extra.bookId, q
 
 renderPanel('overview', seedBase('overview'))
 renderPanel('shelf', seedBase('shelf'))
+// 1.3.0：书架双视图。列表态由宿主 config 里的 shelfView 决定，缺省/非法一律卡片。
+renderPanel('shelf-list', seeds({ view: 'shelf', state: Object.assign({}, statePayload, { shelfView: 'list' }) }))
 renderPanel('notes', seedBase('notes'))
 renderPanel('thoughts', seedBase('thoughts'))
 renderPanel('book', seedBase('book', { bookId: anyBook.bookId }))
@@ -1568,6 +1570,84 @@ const primaryCss = styleOf('wr-btn-primary')
 const titleCss = styleOf('wr-draft-title')
 if (primaryCss.indexOf('var(--dsw-alias-brand-primary)') < 0) versionGuards.push('CSS: 主按钮不是品牌色')
 if (titleCss.indexOf('color:var(--wr-ink)') < 0) versionGuards.push('CSS: 稿子标题没有用正文墨色')
+// 1.3.0：书架双视图。列表与卡片吃同一份 filtered：成员一致，只是呈现与排序不同。
+const shelfGuards = []
+const noteTotalOf = (book) => (book.noteCount || 0) + (book.reviewCount || 0)
+const thoughtTotalOf = (book) => book.thoughtCount || 0
+const recentOf = (book) => Number(book.readUpdateTime || book.lastNoteTime) || 0
+const shelfBooks = payload.books || []
+const rowsOf = (draw) => ((draw && draw.elements) || []).filter((el) => el.tag === 'tr' && el.props['data-book'])
+const segOf = (draw) =>
+  ((draw && draw.elements) || []).filter((el) => el.tag === 'button' && (el.props['data-view'] === 'card' || el.props['data-view'] === 'list'))
+const cardDraw = byLabel('shelf')
+if (!cardDraw) shelfGuards.push('shelf: 未渲染')
+else {
+  if ((cardDraw.elements || []).some((el) => el.tag === 'table')) shelfGuards.push('shelf: 默认应是卡片视图，却渲染了表格')
+  const seg = segOf(cardDraw)
+  if (seg.length !== 2) shelfGuards.push(`shelf: 视图切换有 ${seg.length} 个按钮（应为 2）`)
+  else if (seg[0].props['data-active'] !== true || seg[1].props['data-active'] !== false)
+    shelfGuards.push('shelf: 卡片态没把「卡片」标成选中')
+}
+const listDraw = byLabel('shelf-list')
+if (!listDraw) shelfGuards.push('shelf-list: 未渲染')
+else {
+  const table = (listDraw.elements || []).find((el) => el.tag === 'table' && String(el.props.className || '').includes('wr-shelf-table'))
+  if (!table) shelfGuards.push('shelf-list: 没有表格')
+  // 列表必须是「全部当前筛选结果」，不是分页或抽样。
+  const rows = rowsOf(listDraw)
+  if (rows.length !== shelfBooks.length) shelfGuards.push(`shelf-list: 只列出 ${rows.length}/${shelfBooks.length} 本`)
+  // 七列都在：小封面 / 书名 / 作者 / 分类 / 划线 / 想法 / 最近阅读（外加操作）。
+  const classNames = ((listDraw.elements || []).map((el) => String(el.props.className || '')).join(' '))
+  for (const col of ['wr-col-cover', 'wr-col-title', 'wr-col-author', 'wr-col-category', 'wr-col-notes', 'wr-col-thoughts', 'wr-col-recent'])
+    if (!classNames.includes(col)) shelfGuards.push(`shelf-list: 缺列 ${col}`)
+  // 表头排序：四个键都能点，默认按最近阅读降序。
+  const sortKeys = ((listDraw.elements || []).filter((el) => el.tag === 'th' && el.props['data-sort'])).map((el) => el.props['data-sort'])
+  if (sortKeys.sort().join(',') !== 'notes,recent,thoughts,title') shelfGuards.push(`shelf-list: 可排序表头是 ${sortKeys.join(',')}`)
+  const sortedBy = (listDraw.elements || []).filter((el) => el.tag === 'th' && el.props['aria-sort'] === 'descending').map((el) => el.props['data-sort'])
+  if (sortedBy.join(',') !== 'recent') shelfGuards.push(`shelf-list: 默认排序标在 ${sortedBy.join(',') || '无'}`)
+  const seg = segOf(listDraw)
+  if (seg.length !== 2 || seg[1].props['data-active'] !== true) shelfGuards.push('shelf-list: 「列表」没标成选中')
+  // 列表独有的两个快捷筛选。
+  const filterText = (listDraw.elements || []).map((el) => (el.tag === 'button' ? nodeText(el.props.children || '') : '')).join('|')
+  for (const key of ['shelf.filter.notes', 'shelf.filter.thoughts'])
+    if (!filterText.includes(key)) shelfGuards.push(`shelf-list: 缺快捷筛选 ${key}`)
+  if ((cardDraw && nodeText(cardDraw.elements || []).includes('shelf.filter.notes')) === true)
+    shelfGuards.push('shelf: 卡片态不该出现列表的快捷筛选')
+  // 列表行点得开：书名与「看笔记」都回到书页。
+  const firstRow = rows[0]
+  if (!firstRow) shelfGuards.push('shelf-list: 一行都没有')
+  else {
+    const openers = (listDraw.elements || []).filter((el) => el.tag === 'button' && typeof el.props.onClick === 'function' && String(el.props.className || '').includes('wr-link'))
+    if (openers.length !== rows.length) shelfGuards.push(`shelf-list: 书名可点 ${openers.length} 个（应为 ${rows.length}）`)
+    else openers[0].props.onClick()
+    const quiet = (listDraw.elements || []).filter((el) => el.tag === 'button' && String(el.props.className || '').includes('wr-btn-quiet'))
+    if (quiet.length !== rows.length) shelfGuards.push(`shelf-list: 「看笔记」按钮 ${quiet.length} 个（应为 ${rows.length}）`)
+  }
+}
+// 搜索框在书架页是「整页转到搜索结果」，所以筛选只测列表自带的两个快捷筛选。
+// 排序与筛选的组合：直接挂组件，用 hook 种子把 state 摆到目标值。
+const shelfMount = (label, seedList, extra) =>
+  renderStandalone(label, smoke.ShelfView, Object.assign({ data: payload, shelfView: 'list', onOpenBook() {} }, extra || {}), seedList)
+shelfMount('shelf-sort-notes', ['all', '', 'notes', 'all', 'list', false, false])
+const notesDrawn = rowsOf(byLabel('shelf-sort-notes')).map((el) => el.props['data-book'])
+const notesExpected = shelfBooks.slice().sort((a, b) => noteTotalOf(b) - noteTotalOf(a)).map((book) => book.bookId)
+if (notesDrawn.length === 0 || notesDrawn.join(',') !== notesExpected.join(','))
+  shelfGuards.push('shelf-sort-notes: 按划线数排序没排对')
+shelfMount('shelf-filter-notes', ['all', '', 'recent', 'all', 'list', true, false])
+const onlyNotesRows = rowsOf(byLabel('shelf-filter-notes'))
+const notesBooks = shelfBooks.filter((book) => noteTotalOf(book) > 0)
+if (onlyNotesRows.length !== notesBooks.length) shelfGuards.push(`shelf-filter-notes: ${onlyNotesRows.length} 行，有笔记的应为 ${notesBooks.length}`)
+if (!onlyNotesRows.every((el) => notesBooks.some((book) => book.bookId === el.props['data-book'])))
+  shelfGuards.push('shelf-filter-notes: 混进了没有笔记的书')
+shelfMount('shelf-filter-thoughts', ['all', '', 'recent', 'all', 'list', false, true])
+const thoughtRows = rowsOf(byLabel('shelf-filter-thoughts'))
+const thoughtBooks = shelfBooks.filter((book) => thoughtTotalOf(book) > 0)
+if (thoughtRows.length !== thoughtBooks.length) shelfGuards.push(`shelf-filter-thoughts: ${thoughtRows.length} 行，有想法的应为 ${thoughtBooks.length}`)
+// 非法配置回落卡片：客户端初始化与同步都只认 'list'，其余一律 card。
+shelfMount('shelf-mode-bogus', ['all', '', 'recent', 'all', 'list', false, false], { shelfView: 'bogus' })
+const normHits = (code.match(/props\.shelfView === 'list' \? 'list' : 'card'/g) || []).length
+if (normHits < 2) shelfGuards.push(`shelf: shelfView 归一化只剩 ${normHits} 处（初始 + 同步都要有）`)
+for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 

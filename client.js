@@ -285,6 +285,21 @@ window.__ModuleLoader__.load({
       'mat.delete': '删除',
       'mat.sure': '确认删除？',
       'mat.filterAll': '全部',
+      'shelf.view.label': '书架视图',
+      'shelf.view.card': '卡片',
+      'shelf.view.list': '列表',
+      'shelf.filter.notes': '仅看有笔记',
+      'shelf.filter.thoughts': '仅看有想法',
+      'shelf.sort.thoughts': '想法最多',
+      'shelf.list.cover': '封面',
+      'shelf.list.title': '书名',
+      'shelf.list.author': '作者',
+      'shelf.list.category': '分类',
+      'shelf.list.notes': '划线',
+      'shelf.list.thoughts': '想法',
+      'shelf.list.recent': '最近阅读',
+      'shelf.list.action': '操作',
+      'shelf.list.open': '看笔记',
       // 这四个键由 `src.${kind}` 模板拼接取用（kind 的取值来自 SOURCE_PREFIX），
       // 静态 grep 看不见，删任何一个都会让来源标签渲染成字面量。
       'src.note': '摘录',
@@ -293,6 +308,7 @@ window.__ModuleLoader__.load({
       'src.material': '我整理的素材',
       'src.materialRetired': '素材已下线，仅作来源标记',
       'topic.statement': '一句话选题',
+      'book.untitled': '无题',
       'work.empty.title': '还没有初稿',
       'work.empty.next': '新建一篇初稿，把你的想法写成自己的段落。',
       'work.empty.actionShelf': '去书架',
@@ -772,6 +788,21 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------- craft
     /** First element is the exact value the host stores; the second is the locale key. */
     const MATERIAL_TYPES = [
+      'shelf.view.label': 'Shelf view',
+      'shelf.view.card': 'Cards',
+      'shelf.view.list': 'List',
+      'shelf.filter.notes': 'With highlights',
+      'shelf.filter.thoughts': 'With thoughts',
+      'shelf.sort.thoughts': 'Most thoughts',
+      'shelf.list.cover': 'Cover',
+      'shelf.list.title': 'Title',
+      'shelf.list.author': 'Author',
+      'shelf.list.category': 'Category',
+      'shelf.list.notes': 'Highlights',
+      'shelf.list.thoughts': 'Thoughts',
+      'shelf.list.recent': 'Last read',
+      'shelf.list.action': 'Action',
+      'shelf.list.open': 'Read notes',
       ['金句', 'mat.type.quote'],
       ['观点', 'mat.type.idea'],
       ['案例', 'mat.type.case'],
@@ -780,6 +811,7 @@ window.__ModuleLoader__.load({
       ['灵感', 'mat.type.spark'],
     ]
     // ---------------------------------------------------------------- palette
+      'book.untitled': 'Untitled',
     /**
      * F-28: the five palettes the Appearance section offers. Glacier is the default, not a
      * separate "follow the host" mode: the panel has its own paper look, and following the host
@@ -1244,6 +1276,23 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-pickrow-main{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-pickrow-where{font-size:11px;line-height:1.4;color:var(--wr-ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-pickrow-text{font-size:12.5px;line-height:1.45;color:var(--wr-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-seg{display:inline-flex;align-items:stretch;border:1px solid var(--wr-card-line);border-radius:999px;overflow:hidden;background:var(--wr-surface)}
+.wr-seg button{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.wr-seg button:hover{color:var(--wr-ink)}
+.wr-seg button[data-active=true]{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent);font-weight:600}
+.wr-table-wrap{overflow-x:auto;border:1px solid var(--wr-card-line);border-radius:var(--wr-radius);background:var(--wr-surface)}
+.wr-table{width:100%;border-collapse:collapse;font-size:13px}
+.wr-table th{text-align:left;font-weight:600;font-size:12px;color:var(--wr-ink-mute);padding:9px 10px;border-bottom:1px solid var(--wr-divider);white-space:nowrap;background:var(--wr-paper-soft)}
+.wr-table td{padding:8px 10px;border-bottom:1px solid var(--wr-divider);color:var(--wr-ink);vertical-align:middle}
+.wr-table tbody tr:last-child td{border-bottom:0}
+.wr-table tbody tr:hover{background:var(--wr-wash)}
+.wr-col-cover{width:44px}
+.wr-cover-sm{width:34px;border-radius:4px;overflow:hidden}
+.wr-col-notes,.wr-col-thoughts,.wr-col-recent{width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr-sortable{cursor:pointer;user-select:none}
+.wr-sortable:hover{color:var(--wr-ink)}
+.wr-sortable[aria-sort=descending]{color:var(--wr-ink)}
+@media (max-width:720px){.wr-col-author,.wr-col-category,.wr-col-recent{display:none}}
 .wr-pickrow[data-on=true] .wr-pickrow-text{color:var(--wr-ink)}
 .wr-tl{display:flex;flex-direction:column;gap:22px}
 .wr-tl-month{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--wr-ink)}
@@ -1991,7 +2040,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       // Every book is filed under the year it was last read, so the shelf can be
       // browsed year by year. Books that were never opened have no year (0).
       const bookYear = (book) => {
-        const stamp = Number(book.readUpdateTime || book.lastNoteTime) || 0
+        const stamp = recentOf(book)
         return stamp > 0 ? new Date(stamp * 1000).getFullYear() : 0
       }
       const yearOptions = useMemo(() => {
@@ -2027,47 +2076,49 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         })
         const sorted = list.slice()
         if (sort === 'title') sorted.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'zh-Hans-CN'))
-        else if (sort === 'notes') sorted.sort((a, b) => (b.noteCount || 0) + (b.reviewCount || 0) - ((a.noteCount || 0) + (a.reviewCount || 0)))
-        else sorted.sort((a, b) => (b.readUpdateTime || b.lastNoteTime || 0) - (a.readUpdateTime || a.lastNoteTime || 0))
+        else if (sort === 'notes') sorted.sort((a, b) => notesOf(b) - notesOf(a))
+        else if (sort === 'thoughts') sorted.sort((a, b) => thoughtsOf(b) - thoughtsOf(a))
+        else sorted.sort((a, b) => recentOf(b) - recentOf(a))
         return sorted
-      }, [yearScope, category, query, sort, year])
+      }, [yearScope, category, query, onlyNotes, onlyThoughts, sort])
 
       return h(
         'div',
-        null,
+        { className: 'wr-toolbar' },
+        h('input', { className: 'wr-input', style: { width: '240px' }, placeholder: t('shelf.search'), value: query, onChange: (event) => setQuery(event.target.value) }),
+        h(
+          'select',
+          { className: 'wr-select', value: sort, onChange: (event) => setSort(event.target.value) },
+          h('option', { value: 'recent' }, t('shelf.sort.recent')),
+          h('option', { value: 'notes' }, t('shelf.sort.notes')),
+          h('option', { value: 'thoughts' }, t('shelf.sort.thoughts')),
+          h('option', { value: 'title' }, t('shelf.sort.title')),
+        ),
+        h(
+          'select',
+          { className: 'wr-select', style: { maxWidth: '150px' }, title: t('shelf.yearHint'), value: year, onChange: (event) => setYear(event.target.value) },
+          h('option', { value: 'all' }, t('shelf.yearAll')),
+          yearOptions.map((item) => h('option', { key: item.value, value: item.value }, (item.value === '0' ? t('shelf.yearNone') : item.value) + ' · ' + item.count)),
+        ),
+        h('div', { className: 'wr-toolbar-fill' }),
         h(
           'div',
-          { className: 'wr-toolbar' },
-          h('input', { className: 'wr-input', style: { width: '240px' }, placeholder: t('shelf.search'), value: query, onChange: (event) => setQuery(event.target.value) }),
-          h(
-            'select',
-            { className: 'wr-select', value: sort, onChange: (event) => setSort(event.target.value) },
-            h('option', { value: 'recent' }, t('shelf.sort.recent')),
-            h('option', { value: 'notes' }, t('shelf.sort.notes')),
-            h('option', { value: 'title' }, t('shelf.sort.title')),
-          ),
-          h(
-            'select',
-            { className: 'wr-select', style: { maxWidth: '150px' }, title: t('shelf.yearHint'), value: year, onChange: (event) => setYear(event.target.value) },
-            h('option', { value: 'all' }, t('shelf.yearAll')),
-            yearOptions.map((item) => h('option', { key: item.value, value: item.value }, `${item.value === '0' ? t('shelf.yearNone') : item.value} · ${item.count}`)),
-          ),
-          h('div', { className: 'wr-toolbar-fill' }),
-          h('span', { className: 'wr-muted' }, t('shelf.count', { count: filtered.length })),
+          { className: 'wr-seg', role: 'group', 'aria-label': t('shelf.view.label') },
+          h('button', { type: 'button', 'data-view': 'card', 'data-active': mode === 'card', 'aria-pressed': mode === 'card', onClick: () => pickMode('card') }, t('shelf.view.card')),
+          h('button', { type: 'button', 'data-view': 'list', 'data-active': mode === 'list', 'aria-pressed': mode === 'list', onClick: () => pickMode('list') }, t('shelf.view.list')),
         ),
         h(
           'div',
           { className: 'wr-chips', style: { marginBottom: '16px' } },
-          h('button', { className: 'wr-chip', type: 'button', 'data-active': category === 'all', onClick: () => setCategory('all') }, `${t('shelf.all')} ${yearScope.length}`),
+          h('button', { className: 'wr-chip', type: 'button', 'data-active': category === 'all', onClick: () => setCategory('all') }, t('shelf.all') + ' ' + yearScope.length),
           categories
             .filter((item) => (chipCounts.get(item.name) || 0) > 0)
             .map((item) =>
-              h('button', { key: item.name, className: 'wr-chip', type: 'button', 'data-active': category === item.name, onClick: () => setCategory(item.name) }, `${item.name} ${chipCounts.get(item.name) || 0}`),
+              h('button', { key: item.name, className: 'wr-chip', type: 'button', 'data-active': category === item.name, onClick: () => setCategory(item.name) }, item.name + ' ' + (chipCounts.get(item.name) || 0)),
             ),
         ),
-        filtered.length === 0
-          ? h('div', { className: 'wr-empty' }, h('strong', null, t('shelf.empty')))
-          : h('div', { className: 'wr-grid' }, filtered.map((book) => h(BookCard, { key: book.bookId, book, onOpen: props.onOpenBook }))),
+        quickFilters,
+        filtered.length === 0 ? h('div', { className: 'wr-empty' }, h('strong', null, t('shelf.empty'))) : list,
       )
     }
 
@@ -2386,6 +2437,26 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
     function NoteRow(props) {
       const note = props.note
+      // 视图模式存在 config.json 里：父级把 state.shelfView 传下来，切换时再写回宿主。
+      // 读不到、或值不认识，一律按卡片渲染 —— 旧配置不该把人关在空列表里。
+      const [mode, setMode] = useState(props.shelfView === 'list' ? 'list' : 'card')
+      // state lands after the first paint: when the stored mode arrives (or another
+      // window changes it) the toggle follows, so a refresh really does keep it.
+      useEffect(() => {
+        setMode(props.shelfView === 'list' ? 'list' : 'card')
+      }, [props.shelfView])
+      const [onlyNotes, setOnlyNotes] = useState(false)
+      const [onlyThoughts, setOnlyThoughts] = useState(false)
+
+      const pickMode = (next) => {
+        const name = next === 'list' ? 'list' : 'card'
+        setMode(name)
+        if (props.onShelfView) props.onShelfView(name)
+      }
+
+      const notesOf = (book) => (book.noteCount || 0) + (book.reviewCount || 0)
+      const thoughtsOf = (book) => book.thoughtCount || 0
+      const recentOf = (book) => Number(book.readUpdateTime || book.lastNoteTime) || 0
       const open = typeof props.onOpen === 'function' ? props.onOpen : null
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
       return h(
@@ -2416,16 +2487,34 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
     function ThoughtRow(props) {
       const thought = props.thought
+      // 卡片和列表共用这一份 filtered：筛选（分类/年份/搜索/快捷筛选）先算完，
+      // 排序只改顺序、不改成员，所以两种视图看到的是同一批书。
       const open = typeof props.onOpen === 'function' ? props.onOpen : null
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
       const content = String(thought.content || '')
       const clampable = Boolean(props.wall) && content.length > THOUGHT_CLAMP_CHARS
+          if (onlyNotes && notesOf(book) === 0) return false
+          if (onlyThoughts && thoughtsOf(book) === 0) return false
       const [expanded, setExpanded] = useState(false)
       const [threadOpen, setThreadOpen] = useState(false)
       const context = Array.isArray(props.context) ? props.context : []
       const slice = context.slice(0, 6)
       const showClamped = clampable && !expanded
-      return h(
+      const headCell = (key, labelKey, className) =>
+        h(
+          'th',
+          {
+            key,
+            className: className ? className + ' wr-sortable' : 'wr-sortable',
+            scope: 'col',
+            'data-sort': key,
+            'aria-sort': sort === key ? 'descending' : 'none',
+            onClick: () => setSort(key),
+          },
+          t(labelKey),
+        )
+
+      const toolbar = h(
         'div',
         { className: 'wr-thought', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
         pick,
@@ -2454,6 +2543,69 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             { className: 'wr-quote-tail' },
             thought.star >= 0 ? h('span', { className: 'wr-stars' }, '★'.repeat(Math.min(5, Math.max(0, thought.star)))) : null,
             h('span', null, fmtDate(thought.createTime)),
+        h('span', { className: 'wr-muted' }, t('shelf.count', { count: filtered.length })),
+      )
+
+      const quickFilters =
+        mode === 'list'
+          ? h(
+              'div',
+              { className: 'wr-chips', style: { marginBottom: '12px' } },
+              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyNotes, onClick: () => setOnlyNotes(!onlyNotes) }, t('shelf.filter.notes')),
+              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyThoughts, onClick: () => setOnlyThoughts(!onlyThoughts) }, t('shelf.filter.thoughts')),
+            )
+          : null
+
+      const list =
+        mode === 'list'
+          ? h(
+              'div',
+              { className: 'wr-table-wrap' },
+              h(
+                'table',
+                { className: 'wr-table wr-shelf-table' },
+                h(
+                  'thead',
+                  null,
+                  h(
+                    'tr',
+                    null,
+                    h('th', { className: 'wr-col-cover', scope: 'col', 'aria-label': t('shelf.list.cover') }),
+                    headCell('title', 'shelf.list.title', 'wr-col-title'),
+                    h('th', { className: 'wr-col-author', scope: 'col' }, t('shelf.list.author')),
+                    h('th', { className: 'wr-col-category', scope: 'col' }, t('shelf.list.category')),
+                    headCell('notes', 'shelf.list.notes', 'wr-col-notes'),
+                    headCell('thoughts', 'shelf.list.thoughts', 'wr-col-thoughts'),
+                    headCell('recent', 'shelf.list.recent', 'wr-col-recent'),
+                    h('th', { scope: 'col' }, t('shelf.list.action')),
+                  ),
+                ),
+                h(
+                  'tbody',
+                  null,
+                  filtered.map((book) =>
+                    h(
+                      'tr',
+                      { key: book.bookId, 'data-book': book.bookId },
+                      h('td', { className: 'wr-col-cover' }, h('div', { className: 'wr-cover-sm' }, h(Cover, { book }))),
+                      h('td', { className: 'wr-col-title' }, h('button', { className: 'wr-link', type: 'button', onClick: () => props.onOpenBook && props.onOpenBook(book) }, book.title || t('book.untitled'))),
+                      h('td', { className: 'wr-col-author' }, book.author || '—'),
+                      h('td', { className: 'wr-col-category' }, book.group || '其他'),
+                      h('td', { className: 'wr-col-notes' }, fmtCount(notesOf(book))),
+                      h('td', { className: 'wr-col-thoughts' }, fmtCount(thoughtsOf(book))),
+                      h('td', { className: 'wr-col-recent' }, recentOf(book) > 0 ? fmtDate(recentOf(book)) : '—'),
+                      h('td', null, h('button', { className: 'wr-btn wr-btn-quiet', type: 'button', onClick: () => props.onOpenBook && props.onOpenBook(book) }, t('shelf.list.open'))),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : h('div', { className: 'wr-grid' }, filtered.map((book) => h(BookCard, { key: book.bookId, book, onOpen: props.onOpenBook })))
+
+      return h(
+        'div',
+        null,
+        toolbar,
             h(CopyButton, { text: content }),
           ),
         ),
@@ -2509,7 +2661,6 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               ),
       )
     }
-
 
     // --------------------------------------------------------------- top nav
     // 1.3.0: six destinations, one row, no shell above them. The four journeys
@@ -5276,7 +5427,12 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           onBack: () => { setView('shelf'); setActiveBookId('') },
         })
       } else if (view === 'shelf') {
-        body = h(ShelfView, { data: data || {}, onOpenBook: openBook })
+        body = h(ShelfView, {
+          data: data || {},
+          shelfView: state && state.shelfView,
+          onShelfView: saveShelfView,
+          onOpenBook: openBook,
+        })
       } else if (view === 'notes') {
         body = h(StreamView, { data: data || {}, kind: 'note', onOpenBook: openBookById })
       } else if (view === 'thoughts') {
@@ -5486,4 +5642,17 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       },
     }
   },
-})
+})      // The shelf's card/list choice is a preference, not content: it is written to
+      // config.json and restored on the next open. A failed write leaves the toggle
+      // showing what the user just picked; the next launch simply falls back.
+      const saveShelfView = useCallback(async (next) => {
+        const mode = next === 'list' ? 'list' : 'card'
+        try {
+          const payload = await apiConfig({ shelfView: mode })
+          if (mounted.current && payload) setState(payload)
+        } catch (issue) {
+          /* keep the local toggle; the preference just did not persist */
+        }
+      }, [])
+
+        ShelfView,

@@ -38,6 +38,16 @@ function normalizePalette(value) {
   const name = typeof value === 'string' ? value.trim() : ''
   return PALETTES.indexOf(name) >= 0 ? name : 'glacier'
 }
+/**
+ * 1.3.0: the shelf can be browsed as cards or as a table. The choice is a display
+ * preference, so it lives in config.json beside the palette; an unknown value (or a
+ * config written by 1.2.x, which had no such field) falls back to the card grid.
+ */
+const SHELF_VIEWS = ['card', 'list']
+function normalizeShelfView(value) {
+  const name = typeof value === 'string' ? value.trim() : ''
+  return SHELF_VIEWS.indexOf(name) >= 0 ? name : 'card'
+}
 const DEFAULT_NOTES_PER_BOOK = 200
 const THOUGHT_PAGE_SIZE = 50
 const THOUGHT_MAX_PAGES = 6
@@ -1179,6 +1189,7 @@ function createHost(options) {
       metaLimit: clampInt(config.metaLimit, DEFAULT_META_LIMIT, 0, 2000),
       autoSync: config.autoSync === true,
       palette: normalizePalette(config.palette),
+      shelfView: normalizeShelfView(config.shelfView),
     }
   }
 
@@ -1199,6 +1210,9 @@ function createHost(options) {
     // `palette` is always stored as one of the five real names: there is no "follow DSH" state
     // any more, so an unknown/legacy value is written back as `glacier` rather than as junk.
     if ('palette' in patch) next.palette = normalizePalette(patch.palette)
+    // Same rule for the shelf layout: only `card`/`list` are ever persisted, so the
+    // file cannot accumulate typos that the client would then have to guess about.
+    if ('shelfView' in patch) next.shelfView = normalizeShelfView(patch.shelfView)
     config = next
     writeJsonFile(configPath, config)
   }
@@ -2433,6 +2447,7 @@ function createHost(options) {
       notesPerBook: current.notesPerBook,
       metaLimit: current.metaLimit,
       palette: current.palette,
+      shelfView: current.shelfView,
       dir,
       exportDir: exportDirPath(),
       craft: craftSummary(),
@@ -4346,6 +4361,7 @@ function makeRoutes(host, ctx) {
         // F-28: '' (or anything unknown) means "follow DSH" and is stored as the absence of the
         // field, so an untouched config keeps looking exactly like a 1.2.1 config.
         if (body.palette !== undefined) patch.palette = normalizePalette(body.palette)
+        if (body.shelfView !== undefined) patch.shelfView = normalizeShelfView(body.shelfView)
         host.saveConfig(patch)
         host.settings()
         sendJson(res, 200, host.status())
