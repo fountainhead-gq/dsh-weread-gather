@@ -1542,6 +1542,21 @@ if (topDraw) {
   if (jumps.length !== 2) versionGuards.push(`总览快捷入口有 ${jumps.length} 个（应为 2）`)
   if (!jumps.every((el) => typeof el.props.onClick === 'function')) versionGuards.push('总览快捷入口点不动')
 }
+// 设置里的只读归档入口：文案在、点得动，且不会顺带把写接口露出来。
+const settingsDraw = byLabel('settings-palette') || byLabel('settings-panel')
+if (!settingsDraw) versionGuards.push('settings: 未渲染')
+else {
+  const entry = (settingsDraw.elements || []).find((el) => String(el.props.className || '') === 'wr-btn' && el.props.onClick && String((el.props.children || '')).includes('craftArchive.settingsEntry'))
+  if (!entry) versionGuards.push('settings: 没有「历史创作数据（只读）」入口')
+}
+// 归档导出：两颗按钮都在且都能点（导出走 saveBlob，不需要写接口）。
+if (archiveDraw) {
+  const exports = (archiveDraw.elements || []).filter((el) => el.tag === 'button' && String(el.props.children || '').includes('craftArchive.export'))
+  if (exports.length !== 2) versionGuards.push(`archive: 导出按钮有 ${exports.length} 个（应为 2）`)
+  if (!exports.every((el) => typeof el.props.onClick === 'function')) versionGuards.push('archive: 导出按钮点不动')
+}
+// 旧内页的键还留着（GrowAnnual 仍用），但一级导航不该再露出它们。
+if (topNav.some((el) => ['responses', 'works', 'timeline', 'annual', 'relate'].includes(el.props['data-view']))) versionGuards.push('一级导航里还有旧内页')
 // 风格：主按钮走品牌色，稿子标题走正文墨色。
 const styleOf = (name) => {
   const at = code.indexOf(`.${name}{`)
