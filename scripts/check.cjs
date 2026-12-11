@@ -25,11 +25,15 @@ const missingZh = [...usedKeys].filter((k) => !zhKeys.has(k) && !k.startsWith('n
 const missingEn = [...zhKeys].filter((k) => !enKeys.has(k))
 console.log('[locale] zh=%d en=%d missingZh=%s missingEn=%s', zhKeys.size, enKeys.size, missingZh.join(',') || 'none', missingEn.join(',') || 'none')
 
-// 3) nav.* 模板键是否齐全（1.2.1 起：四段旅程 + 四个 READ 内页，旧键一个不删）
-const navKeys = ['read', 'think', 'create', 'grow', 'overview', 'shelf', 'notes', 'thoughts'].map((k) => `nav.${k}`)
-const missingNav = navKeys.filter((k) => !zhKeys.has(k))
-console.log('[nav] missing=%s', missingNav.join(',') || 'none')
-if (missingNav.length > 0) process.exitCode = 1
+// 3) nav.* 模板键是否齐全（1.3.0 起：一级导航就是这六个地方，四段旅程不再有键）
+const navKeys = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk'].map((k) => `nav.${k}`)
+const missingNav = navKeys.filter((k) => !zhKeys.has(k) || !enKeys.has(k))
+// nav.responses / nav.works 仍被只读的旧时间线组件引用来标注来源，所以留键不留入口。
+const retiredNav = ['read', 'think', 'create', 'grow', 'relate', 'timeline', 'annual']
+  .map((k) => `nav.${k}`)
+  .filter((k) => zhKeys.has(k) || enKeys.has(k))
+console.log('[nav] missing=%s retired=%s', missingNav.join(',') || 'none', retiredNav.join(',') || 'none')
+if (missingNav.length > 0 || retiredNav.length > 0) process.exitCode = 1
 
 // 4) 客户端读取的数据字段 vs 宿主写入的字段
 const hostFields = new Set([...host.matchAll(/^\s{2,}(\w+):/gm)].map((m) => m[1]))
@@ -110,23 +114,23 @@ console.log('[palette] client=%s host=%s aligned=%s tokenGaps=%s retired=%s',
   clientPalettes.join(',') || 'none', hostPalettes.join(',') || 'none', palettesAligned, tokenGaps.slice(0, 8).join(',') || 'none', retired.join(',') || 'none')
 if (!palettesAligned || tokenGaps.length > 0 || retired.length > 0) process.exitCode = 1
 
-// 9. 1.2.2 的界面退场：四胶囊与素材篮/选题板不许回来，CREATE 只留作品。
-// 这些名字的复活不是「多一个入口」，是把用户已经拍板要收掉的东西又摆回来。
+// 9. 界面退场名单：1.2.2 收掉了素材篮/选题板；1.3.0 又收掉了四段旅程壳
+//    与「放回书里看」。这些名字复活不是「多一个入口」，是把用户拍板要收掉的
+//    东西又摆回来 —— 组件、帮助函数、桥接对象都算。
+const GONE_NAMES = [
+  'AskCard', 'AskAdopt', 'MaterialPicker', 'ThinkingBar', 'MaterialBoard', 'TopicBoard',
+  'JourneyBar', 'SubNav', 'STAGES', 'STAGE_VIEWS', 'VIEW_STAGE',
+  'RelateBar', 'RelateCard', 'relateBridge', 'craftBridge', 'relateCandidates',
+  'BookThreads', 'BookChain', 'buildThreadsPack', 'threadEvidence',
+]
 const gone = []
-for (const name of ['AskCard', 'AskAdopt', 'MaterialPicker', 'ThinkingBar', 'MaterialBoard', 'TopicBoard']) {
+for (const name of GONE_NAMES) {
   if (new RegExp(`\\b${name}\\b`).test(client)) gone.push(`component:${name}`)
 }
-const createViews = (() => {
-  const at = client.indexOf('const STAGE_VIEWS = {')
-  if (at < 0) return null
-  const tail = client.slice(at)
-  const create = tail.indexOf('create: [')
-  if (create < 0) return null
-  const close = tail.indexOf(']', create)
-  return close < 0 ? null : tail.slice(create, close + 1)
-})()
-if (createViews === null) gone.push('stageViews:missing')
-else if (!/'works'/.test(createViews) || /'materials'/.test(createViews) || /'topics'/.test(createViews)) gone.push(`stageViews:${createViews.replace(/\s+/g, '')}`)
+// 「放回书里看」和四段旅程的文案键整体退役：键还在，就说明入口会被写回来。
+for (const prefix of ['relate', 'thread', 'journey']) {
+  if (new RegExp(`'${prefix}\\.[\\w.]+':`).test(client)) gone.push(`locale:${prefix}.*`)
+}
 if (client.indexOf("'nav.materials'") >= 0) gone.push('nav:materials')
 console.log('[retired] %s', gone.length === 0 ? 'none' : gone.join(','))
 if (gone.length > 0) process.exitCode = 1
@@ -150,15 +154,22 @@ const prefixBlock = (() => {
 const sourceKinds = prefixBlock === null ? [] : [...prefixBlock.matchAll(/(\w+):\s*'[^']*'/g)].map((m) => m[1])
 dynamicDomains.push({ name: 'sourceKind', values: sourceKinds, keyOf: (v) => `src.${v}` })
 
-// 10.2 STAGES 的 id → journey.<id>.hint
-const stageBlock = (() => {
-  const at = client.indexOf('const STAGES = [')
+// 10.2 TOP_VIEWS 的 id → nav.<id>：一级导航只有这六个地方，多一个少一个都在这里红。
+const TOP_ORDER = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']
+const topBlock = (() => {
+  const at = client.indexOf('const TOP_VIEWS = [')
   if (at < 0) return null
   const close = client.indexOf('\n    ]', at)
   return close < 0 ? null : client.slice(at, close)
 })()
-const stageIds = stageBlock === null ? [] : [...stageBlock.matchAll(/\['([a-z0-9]+)'/g)].map((m) => m[1])
-dynamicDomains.push({ name: 'stage', values: stageIds, keyOf: (v) => `journey.${v}.hint` })
+const topIds = topBlock === null ? [] : [...topBlock.matchAll(/\['([a-z0-9]+)'/g)].map((m) => m[1])
+dynamicDomains.push({ name: 'view', values: topIds, keyOf: (v) => `nav.${v}` })
+if (topIds.join(',') !== TOP_ORDER.join(',')) {
+  console.log('[topnav] order=%s expected=%s', topIds.join(',') || 'none', TOP_ORDER.join(','))
+  process.exitCode = 1
+} else {
+  console.log('[topnav] order=%s ok=true', topIds.join(','))
+}
 
 // 10.3 时间线实际构造的事件 kind → grow.event.<kind>
 // 只按 GrowTimeline 里真会 push 进去的 kind 算：事件没了，键也该跟着删。

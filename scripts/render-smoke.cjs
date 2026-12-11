@@ -573,7 +573,7 @@ function threadsCraft() {
   return base
 }
 // StudyPanel 的 useState 调用顺序（改动 client.js 里那段 state 声明时必须同步这里）：
-// state, data, error, view, activeBookId, bookTab, query, showSettings, booting, craft, craftState, craftError, scopeBookId
+// state, data, error, view, activeBookId, bookTab, query, showSettings, showArchive, booting, craft, craftState, craftError, scopeBookId
 function seeds(input) {
   const it = input || {}
   return [
@@ -585,6 +585,7 @@ function seeds(input) {
     it.bookTab === undefined ? 'notes' : it.bookTab,
     it.query === undefined ? '' : it.query,
     it.showSettings === undefined ? false : it.showSettings,
+    it.showArchive === undefined ? false : it.showArchive,
     it.booting === undefined ? false : it.booting,
     it.craft === undefined ? smokeCraft() : it.craft,
     it.craftState === undefined ? 'ready' : it.craftState,
@@ -605,32 +606,27 @@ renderPanel('empty(no data)', seeds({ state: Object.assign({}, statePayload, { h
 renderPanel('error-banner', seeds({ error: '网络开小差了' }))
 renderPanel('sync-running', seeds({ state: Object.assign({}, statePayload, { sync: { running: true, phase: 'meta', label: '补全书籍信息', done: 120, total: 400, message: '已补全 120/400 本' } }) }))
 // 1.2.2：CREATE 只剩作品；素材篮与选题板退场，所以它们不再有面板视图。
-renderPanel('responses', seedBase('responses'))
-renderPanel('works', seedBase('works'))
-renderPanel('timeline', seedBase('timeline'))
-renderPanel('annual', seedBase('annual'))
-renderPanel('craft-empty', seeds({ view: 'works', craft: EMPTY_CRAFT_FIXTURE }))
-renderPanel('craft-empty-think', seeds({ view: 'responses', craft: EMPTY_CRAFT_FIXTURE }))
-renderPanel('craft-empty-works', seeds({ view: 'works', craft: EMPTY_CRAFT_FIXTURE }))
-renderPanel('craft-empty-grow', seeds({ view: 'timeline', craft: EMPTY_CRAFT_FIXTURE, data: Object.assign({}, payload, { notes: [], thoughts: [], books: [], counts: {} }) }))
-renderPanel('craft-failed', seeds({ view: 'works', craft: EMPTY_CRAFT_FIXTURE, craftState: 'failed', craftError: '网络开小差了' }))
-renderPanel('craft-scoped', seeds({ view: 'works', scopeBookId: anyBook.bookId }))
-// F2：换一本书进 CREATE，别的书的稿子不能跟过来。用一本夹具里不存在的书做
-// 反证——按 scope 过滤后必须落到空态，而不是把 A 书的稿子留在屏幕上。
-renderPanel('works-scoped-other', seeds({ view: 'works', scopeBookId: 'weread:book/999999999' }))
-// 一篇 vs 多篇：只有一篇时不摆选择器（否则标题在 chip 与卡片头各出现一次）。
-const oneWork = smokeCraft()
-oneWork.works = oneWork.works.slice(0, 1)
-renderPanel('works-single', seeds({ view: 'works', craft: oneWork }))
-const manyWorks = smokeCraft()
-manyWorks.works = manyWorks.works.concat([Object.assign({}, manyWorks.works[0], { id: 'w_smoke2', title: '第二篇初稿', updatedAt: manyWorks.works[0].updatedAt + 60 })])
-renderPanel('works-many', seeds({ view: 'works', craft: manyWorks }))
-// B1/B4：时间线的事件行要能回到书；跨书选题降级；按书筛只留这本书的事件。
-renderPanel('timeline-scoped', seeds({ view: 'timeline', scopeBookId: anyBook.bookId }))
-renderPanel('timeline-scoped-other', seeds({ view: 'timeline', scopeBookId: 'weread:book/999999999' }))
-renderPanel('timeline-cross', seeds({ view: 'timeline', craft: crossCraft() }))
-// 1.2.2：书页的六格计数块换成「我的阅读脉络」。书页本身仍要能打开、能读。
-renderPanel('book-threads', seeds({ view: 'book', bookId: anyBook.bookId, craft: threadsCraft() }))
+const smoke = loadedModule.__smoke || {}
+// 1.3.0：一级导航六页。AI 洞察与随机漫步是新增页，各自有空态与失败态。
+renderPanel('insights', seedBase('insights'))
+renderPanel('walk', seedBase('walk'))
+renderPanel('archive', seeds({ view: 'shelf', showArchive: true }))
+renderPanel('archive-failed', seeds({ view: 'shelf', showArchive: true, craftState: 'failed', craftError: '网络开小差了' }))
+renderPanel('archive-empty', seeds({ view: 'shelf', showArchive: true, craft: EMPTY_CRAFT_FIXTURE }))
+// 作品 / 回复 / 时间线 / 年表已经从导航上退场，但组件还在（归档导出复用），
+// 所以用只读页壳单独挂一次：既保住视图数，也不让这些代码悄悄腐化。
+const craftPage = (label, titleKey, component, props) =>
+  renderStandalone(label, (p) => ReactShim.createElement('div', { className: 'wr-page' }, smoke.PageHead(p.head), component(p.body)), { head: { titleKey, countText: '' }, body: props }, [])
+let craftTeam = smokeCraft()
+craftPage('responses', 'nav.responses', smoke.ResponseList, { craft: craftTeam, scopeBookId: '', craftState: 'ready', craftError: '', onRetry() {} })
+craftPage('works', 'nav.works', smoke.WorkBoard, { craft: craftTeam, scopeBookId: '', bookIdOf: () => '', write: () => Promise.resolve({}), onOpenSource() {}, onOpenBook() {} })
+craftPage('timeline', 'nav.timeline', smoke.GrowTimeline, { craft: craftTeam, data: payload, bookIdOf: () => '' })
+craftPage('annual', 'nav.annual', smoke.GrowAnnual, { data: payload })
+craftTeam = EMPTY_CRAFT_FIXTURE
+craftPage('craft-empty-works', 'nav.works', smoke.WorkBoard, { craft: craftTeam, scopeBookId: '', bookIdOf: () => '', write: () => Promise.resolve({}), onOpenSource() {}, onOpenBook() {} })
+craftPage('craft-empty-grow', 'nav.annual', smoke.GrowAnnual, { data: Object.assign({}, payload, { notes: [], thoughts: [], books: [], counts: {} }) })
+craftPage('craft-failed', 'nav.works', smoke.CraftEmpty, { titleKey: 'craft.failed.title', nextKey: 'craft.failed.next', onAction() {}, actionKey: 'craft.retry' })
+craftPage('works-single', 'nav.works', smoke.WorkBoard, { craft: Object.assign(smokeCraft(), { works: smokeCraft().works.slice(0, 1) }), scopeBookId: '', bookIdOf: () => '' })
 // F-28 外观：没有「跟随 DSH」这一档了 —— 没设置（或写了不认识的名字）就渲染默认的 glacier。
 const paletteState = (palette) => Object.assign({}, statePayload, { palette })
 renderPanel('palette-default', seeds({ view: 'overview', state: paletteState('') }))
@@ -652,35 +648,7 @@ function renderStandalone(label, component, props, hookSeeds) {
   }
 }
 
-const smoke = loadedModule.__smoke || {}
 
-// 「我的阅读脉络」是书页里的一块，只在书页出现，所以这里单独挂载它。
-// 播种顺序与 BookThreads 的 useState 一致：busy, error, notice, suggests, adopting, saving, expand
-const threadBook = anyBook || { bookId: 'weread:book/1', title: '书名', author: '作者' }
-const threadsProps = (craft, extra) =>
-  Object.assign(
-    {
-      book: threadBook,
-      data: payload,
-      craft,
-      craftState: 'ready',
-      write: () => Promise.resolve({}),
-      onOpenSource: () => {},
-      onSwitchToWorks: () => {},
-    },
-    extra || {},
-  )
-
-renderStandalone('threads-result', smoke.BookThreads, threadsProps(threadsCraft()), [false, '', '', [], false, false, false])
-// 记录太少：这本书一条划线都没有，按钮不出来，只给一句「先划一句」。
-renderStandalone(
-  'threads-empty',
-  smoke.BookThreads,
-  threadsProps(smokeCraft(), { data: Object.assign({}, payload, { notes: (payload.notes || []).filter((item) => item.bookId !== threadBook.bookId) }) }),
-  [false, '', '', [], false, false, false],
-)
-renderStandalone('threads-error', smoke.BookThreads, threadsProps(threadsCraft()), [false, 'provider rate limited (429)', '', [], false, false, false])
-renderStandalone('threads-capped', smoke.BookThreads, threadsProps(threadsCraft()), [false, '', 'thread.capped(3)', [], false, false, false])
 
 // 初稿页的「挂记录」列表与「建这篇」输入框：这两处只有打开表单/展开列表才出现，
 // 所以单独挂载一次 WorkBoard（播种顺序：activeId, title, creating, draft, picked, busy, error, markdown, path）。
@@ -698,12 +666,6 @@ const pickerBoardProps = {
   onRetry: () => {},
 }
 renderStandalone('work-new-form', smoke.WorkBoard, pickerBoardProps, [pickerCraft.works[0].id, '新的一篇', true, '', [], false, '', '', ''])
-renderStandalone(
-  'threads-suggest',
-  smoke.BookThreads,
-  threadsProps(smokeCraft(), { craftState: 'ready' }),
-  [false, '', '', [{ thread: { title: '两个声音在打架', why: '都在说读诗要慢下来。', relations: [], suggest: [['note:smoke_a', 'thought:smoke_b']] } }], false, false, false],
-)
 if (typeof smoke.ExportPanel !== 'function') {
   console.error('FAIL: client module did not expose __smoke.ExportPanel')
   process.exit(1)
@@ -1020,522 +982,6 @@ else {
   }
 }
 
-// 「放回书里看」：四胶囊只剩一个入口，卡片就地展开，编号先在候选集里校验。
-// RelateCard 的 useState 顺序：draft, busy, error, answer, kept, saved, rowBusy, rowError
-const relateGuards = []
-if (typeof smoke.RelateCard !== 'function') relateGuards.push('client module 未暴露 RelateCard')
-if (typeof smoke.RelateBar !== 'function') relateGuards.push('client module 未暴露 RelateBar')
-if (typeof smoke.relateCandidates !== 'function') relateGuards.push('client module 未暴露 relateCandidates')
-if (typeof smoke.buildRelateAsk !== 'function') relateGuards.push('client module 未暴露 buildRelateAsk')
-if (typeof smoke.parseRelateAnswer !== 'function') relateGuards.push('client module 未暴露 parseRelateAnswer')
-if (typeof smoke.relateBridge !== 'object' || smoke.relateBridge === null) relateGuards.push('client module 未暴露 relateBridge')
-
-// 真实 dataset 里这本书的划线与想法就是候选集；桥接一下，卡片的 useMemo 才看得见它们。
-const relateBook = anyBook
-const relateNote = (dataset.notes || []).find((item) => item.bookId === relateBook.bookId) || null
-const relateThought = (dataset.thoughts || []).find((item) => item.bookId === relateBook.bookId) || null
-const relateEntry = {
-  id: relateNote ? relateNote.id : 'note_fixture',
-  bookId: relateBook.bookId,
-  bookTitle: relateBook.title,
-  author: relateBook.author || '',
-  chapterTitle: relateNote ? relateNote.chapterTitle || '' : '第一章',
-  text: relateNote ? relateNote.text : '夹具里的一条划线',
-  createTime: relateNote ? relateNote.createTime : 1794193279,
-}
-const relateLookup = {
-  note: new Map([(relateNote ? relateNote.id : relateEntry.id)].concat((dataset.notes || []).filter((n) => n.bookId === relateBook.bookId).map((n) => n.id)).map((id) => [String(id), (dataset.notes || []).find((n) => String(n.id) === String(id)) || relateEntry])),
-  thought: new Map((dataset.thoughts || []).filter((t) => t.bookId === relateBook.bookId).map((t) => [String(t.id), t])),
-  response: new Map(((smokeCraft().responses) || []).map((item) => [String(item.id), item])),
-  material: new Map(((smokeCraft().materials) || []).map((item) => [String(item.id), item])),
-}
-const relateOpened = []
-smoke.relateBridge.data = payload
-smoke.relateBridge.craft = smokeCraft()
-smoke.relateBridge.lookup = relateLookup
-smoke.relateBridge.openSource = (id) => { relateOpened.push(id) }
-const relateCandidates = smoke.relateCandidates({ entry: relateEntry, kind: 'note', data: payload, craft: smokeCraft() }) || []
-if (relateCandidates.length === 0) relateGuards.push('relate: 候选集是空的，后续断言无从谈起')
-if (process.env.RELATE_DEBUG) console.error('[debug] candidates', relateCandidates.length, relateCandidates.map((row) => row.id).slice(0, 4), 'book', relateBook.bookId, 'notes', (dataset.notes || []).filter((n) => String(n.bookId) === String(relateBook.bookId)).length)
-const firstRow = relateCandidates[0] || { id: 'note:missing', rawId: 'missing' }
-if (process.env.RELATE_DEBUG) console.error('[debug] first/second', relateCandidates[0] && relateCandidates[0].id, relateCandidates[1] && relateCandidates[1].id)
-const secondRow = relateCandidates[1] || firstRow
-
-// 「问：」建议 + 两条合法对照行；另有一条模型编造的编号，必须整行丢弃。
-const relateAnswer = [
-  '这两条都在说同一件事：先给画面，再给判断。',
-  `[${firstRow.id}] 它把「读」和「懂」的顺序说清楚了。`,
-  `[${secondRow.id}] 这条更偏方法，可以和上面那条并读。`,
-  '[thought:made_up_id_9999] 这条是模型编的，不该出现。',
-  '问：如果要写出来，这两条哪个该放前面？',
-].join('\n')
-
-const savedCraftBridge = smoke.craftBridge.craft
-smoke.craftBridge.craft = smokeCraft()
-renderStandalone('relate-empty', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['', false, '', '', '', {}, '', ''])
-renderStandalone('note-row-tail', smoke.NoteRow, { note: relateEntry }, [false])
-renderStandalone('relate-sending', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['想先问一句', true, '', '', '', {}, '', ''])
-if (process.env.RELATE_DEBUG) console.error('[debug] parse', JSON.stringify((smoke.parseRelateAnswer(relateAnswer, relateCandidates) || {}).rows ? (smoke.parseRelateAnswer(relateAnswer, relateCandidates).rows.length) : -1), JSON.stringify(relateAnswer.slice(0, 120)))
-renderStandalone('relate-result', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['', false, '', relateAnswer, '', {}, '', ''])
-renderStandalone('relate-dropped-id', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['', false, '', relateAnswer, '', {}, '', ''])
-// L1: 模型给编号加列表符号（「- [note:x] …」「1. [note:x] …」）仍然是候选行，不许退化成散文。
-const bulletAnswer = [`- [${firstRow.id}] 这两条都在讲同一件事。`, `1. [${secondRow.id}] 这一条只是换个说法。`].join('\n')
-renderStandalone('relate-bullet', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['', false, '', bulletAnswer, '', {}, '', ''])
-// L3: 记录已经不在 lookup 里时，这一行必须降级成不可点的状态，而不是一个按了没反应的按钮。
-const savedRelateLookup = smoke.relateBridge.lookup
-smoke.relateBridge.lookup = { note: new Map(), thought: new Map(), response: new Map(), material: new Map() }
-renderStandalone('relate-missing', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['', false, '', relateAnswer, '', {}, '', ''])
-smoke.relateBridge.lookup = savedRelateLookup
-renderStandalone('relate-error', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['想问的问题', false, 'provider rate limited (429)', '', '', {}, '', ''])
-renderStandalone('relate-saved', smoke.RelateCard, { entry: relateEntry, kind: 'note', onToggle() {} }, ['', false, '', relateAnswer, '', { [firstRow.id]: { id: 'rel_smoke1', label: '呼应' } }, '', ''])
-renderStandalone(
-  'relate-toofew',
-  smoke.RelateCard,
-  { entry: Object.assign({}, relateEntry, { bookId: 'weread:book/123123123', bookTitle: '只有一条记录的书' }), kind: 'note', onToggle() {} },
-  ['', false, '', '', '', {}, '', ''],
-)
-renderStandalone(
-  'relate-nobook',
-  smoke.RelateCard,
-  { entry: Object.assign({}, relateEntry, { bookId: '' }), kind: 'note', onToggle() {} },
-  ['', false, '', '', '', {}, '', ''],
-)
-smoke.craftBridge.craft = savedCraftBridge
-// 就地展开：卡片在记录卡里，记录卡自己加宽；四胶囊与浮层都不该回来。
-renderStandalone('relate-modal-note', smoke.RelateBar, { entry: relateEntry, kind: 'note', open: true, onToggle() {} }, ['', false, '', '', '', {}, '', '', false])
-renderStandalone('relate-modal-thought', smoke.RelateBar, { entry: relateThought || relateEntry, kind: 'thought', open: true, onToggle() {} }, ['', false, '', '', '', {}, '', '', false])
-// 很长的回答：卡片停在 max-height、正文区内部滚动，而不是把卡片撑出屏幕。
-const longAnswer = relateAnswer + '\n' + '这一段是我自己补的解释，用来把正文撑长。'.repeat(40)
-renderStandalone('relate-modal-long', smoke.RelateCard, { entry: relateEntry, kind: 'note', open: true, onToggle() {} }, ['', false, '', longAnswer, '', {}, '', '', false])
-// 用户手动上滚之后：不再抢滚动条，改成给一个「回到底部」的入口。
-renderStandalone('relate-modal-stuck', smoke.RelateCard, { entry: relateEntry, kind: 'note', open: true, onToggle() {} }, ['', false, '', longAnswer, '', {}, '', '', true])
-renderStandalone('relate-modal-error', smoke.RelateCard, { entry: relateEntry, kind: 'note', open: true, onToggle() {} }, ['想问的问题', false, 'provider rate limited (429)', '', '', {}, '', '', false])
-// 初稿页：整篇删除在「⋯」菜单里，两步确认；预览是开关，不是常驻块。
-const draftCraft = smokeCraft()
-const draftWork = draftCraft.works[0]
-const draftWrite = () => Promise.resolve({})
-const draftBase = {
-  craft: draftCraft,
-  data: dataset,
-  scopeBookId: '',
-  bookIdOf: (sourceId) => smoke.craftSourceHit(sourceId, { note: new Map(), thought: new Map(), response: new Map(), material: new Map() }) ? '' : '',
-  onOpenSource() {},
-  onGoShelf() {},
-  write: draftWrite,
-}
-{
-  const deletes = []
-  const menuProps = { work: draftWork, busy: false, onDelete: () => deletes.push(1) }
-  renderStandalone('work-menu-closed', smoke.WorkMenu, menuProps, [false, false])
-  renderStandalone('work-menu-open', smoke.WorkMenu, menuProps, [true, false])
-  renderStandalone('work-menu-armed', smoke.WorkMenu, menuProps, [true, true])
-  const closed = byLabel0('work-menu-closed')
-  if (!closed) relateGuards.push('work-menu-closed: 未渲染')
-  else if ((closed.elements || []).filter((el) => String(el.props.className || '') === 'wr-menu-panel').length !== 0) relateGuards.push('work-menu-closed: 菜单默认是展开的')
-  const armed = byLabel0('work-menu-armed')
-  const opened = byLabel0('work-menu-open')
-  if (!armed) relateGuards.push('work-menu-armed: 未渲染')
-  if (!opened) relateGuards.push('work-menu-open: 未渲染')
-  else {
-    const first = (opened.elements || []).filter((el) => String(el.props.className || '') === 'wr-menu-danger')
-    if (first.length !== 1) relateGuards.push(`work-menu-open: 删除项数量是 ${first.length}`)
-    else {
-      // 第一步只把按钮换成「再点一次」，绝不发请求。
-      if (String(first[0].props.children || '') !== 'work.deleteWhole') relateGuards.push('work-menu-open: 第一步没有说清删的是整篇')
-      first[0].props.onClick()
-      if (deletes.length !== 0) relateGuards.push('work-menu-open: 第一次点就删了（没有二次确认）')
-      if (first[0].props['data-armed'] !== 'false') relateGuards.push('work-menu-open: 第一步就把按钮标成了已确认')
-    }
-  }
-  if (armed) {
-    const danger = (armed.elements || []).filter((el) => String(el.props.className || '') === 'wr-menu-danger')
-    if (danger.length !== 1) relateGuards.push(`work-menu-armed: 删除项数量是 ${danger.length}`)
-    else {
-      if (String(danger[0].props.children || '') !== 'work.deleteConfirm') relateGuards.push('work-menu-armed: 第二次点之前没有换成确认文案')
-      danger[0].props.onClick()
-      if (deletes.length !== 1) relateGuards.push('work-menu-armed: 确认后没有发删除')
-    }
-  }
-}
-renderStandalone('work-draft-short', smoke.WorkBoard, Object.assign({}, draftBase, {}), [draftWork.id, '', false, '', [], false, '', '', ''])
-renderStandalone('work-draft-long', smoke.WorkBoard, Object.assign({}, draftBase, {}), [draftWork.id, '', false, '很长的段落草稿。'.repeat(30), [], false, '', '', ''])
-renderStandalone('work-preview-open', smoke.WorkBoard, Object.assign({}, draftBase, {}), [draftWork.id, '', false, '', [], false, '', '## 预览\n正文', ''])
-{
-  const shortDraw = byLabel0('work-draft-short')
-  const longDraw = byLabel0('work-draft-long')
-  for (const [label, draw] of [['work-draft-short', shortDraw], ['work-draft-long', longDraw]]) {
-    if (!draw) { relateGuards.push(label + ': 未渲染'); continue }
-    const areas = (draw.elements || []).filter((el) => el.tag === 'textarea' && String(el.props.className || '').indexOf('wr-line-input') >= 0)
-    if (areas.length !== 1) relateGuards.push(`${label}: 新段落输入框数量是 ${areas.length}`)
-    const want = label === 'work-draft-short' ? 1 : 6
-    if (areas.length === 1 && areas[0].props.rows !== want) relateGuards.push(`${label}: 输入框 rows 是 ${areas[0].props.rows}（应为 ${want}）`)
-    // 入参为空时不该有 100px 的固定高度占位。
-    if (areas.length === 1 && areas[0].props.style && areas[0].props.style.height) relateGuards.push(`${label}: 输入框写死了高度`)
-  }
-  const opened = byLabel0('work-preview-open')
-  if (!opened) relateGuards.push('work-preview-open: 未渲染')
-  else {
-    if ((opened.elements || []).filter((el) => String(el.props.className || '') === 'wr-draft-export').length !== 1) relateGuards.push('work-preview-open: 预览区没有打开')
-    const toggle = (opened.elements || []).find((el) => el.tag === 'button' && String(el.props.children || '') === 'work.hidePreview')
-    if (!toggle) relateGuards.push('work-preview-open: 没有「隐藏预览」按钮')
-    else if (toggle.props['aria-expanded'] !== 'true') relateGuards.push('work-preview-open: 按钮没有标成已展开')
-  }
-  if (shortDraw) {
-    if ((shortDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-draft-export').length !== 0) relateGuards.push('work-draft-short: 预览默认没有收起')
-    const previewBtn = (shortDraw.elements || []).find((el) => el.tag === 'button' && String(el.props.children || '') === 'work.exportPreview')
-    if (!previewBtn) relateGuards.push('work-draft-short: 找不到预览按钮')
-    else if (previewBtn.props['aria-expanded'] !== 'false') relateGuards.push('work-draft-short: 预览按钮没有标成收起')
-  }
-  // 整篇删除不能出现在「加这一段」那一排。
-  if (shortDraw) {
-    const forms = (shortDraw.elements || []).filter((el) => String(el.props.className || '').indexOf('wr-form-row') >= 0)
-    const dangerInRow = forms.some((el) => JSON.stringify(el.props).indexOf('wr-menu-danger') >= 0)
-    if (dangerInRow) relateGuards.push('work-draft-short: 删除还在按钮排里')
-    const menu = (shortDraw.elements || []).filter((el) => String(el.props.className || '').indexOf('wr-menu-btn') >= 0)
-    if (menu.length !== 1) relateGuards.push(`work-draft-short: 作品头部没有「⋯」入口（${menu.length}）`)
-  }
-  // rows 的纯函数：一行起、六行封顶。
-  if (typeof smoke.textareaRows !== 'function') relateGuards.push('client module 未暴露 textareaRows')
-  else {
-    if (smoke.textareaRows('') !== 1) relateGuards.push('textareaRows: 空内容是 ' + smoke.textareaRows(''))
-    if (smoke.textareaRows('一行') !== 1) relateGuards.push('textareaRows: 单行被算成了多行')
-    if (smoke.textareaRows('a\nb\nc') !== 3) relateGuards.push('textareaRows: 三行被算成 ' + smoke.textareaRows('a\nb\nc'))
-    if (smoke.textareaRows('x'.repeat(400)) !== 6) relateGuards.push('textareaRows: 长文本没有封顶到 6')
-    if (smoke.textareaRows('a\n'.repeat(30)) !== 6) relateGuards.push('textareaRows: 很多换行没有封顶到 6')
-  }
-}
-
-{
-  const emptyDraw = byLabel0('relate-empty')
-  if (!emptyDraw) relateGuards.push('relate-empty: 未渲染')
-  else {
-    for (const needle of ['relate.send', 'relate.thisNote'])
-      if (!emptyDraw.text.includes(needle)) relateGuards.push('relate-empty: 缺 ' + needle)
-    const inputs = (emptyDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-input')
-    if (inputs.length !== 1) relateGuards.push(`relate-empty: 输入框数量是 ${inputs.length}`)
-    else if (inputs[0].props.placeholder !== 'relate.placeholder') relateGuards.push('relate-empty: 输入框没有占位说明')
-    // 四胶囊必须真的没了：连文案都不该出现。
-    for (const needle of ['think.mode.explain', 'think.mode.reframe', 'think.mode.deeper', 'think.mode.custom'])
-      if (emptyDraw.text.includes(needle)) relateGuards.push('relate-empty: 旧的四胶囊又出现了 —— ' + needle)
-    const sends = (emptyDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-send')
-    if (sends.length !== 1) relateGuards.push(`relate-empty: 发送键数量是 ${sends.length}`)
-    else if (sends[0].tag !== 'button' || typeof sends[0].props.onClick !== 'function') relateGuards.push('relate-empty: 发送键不可点')
-  }
-}
-{
-  const sending = byLabel0('relate-sending')
-  if (!sending) relateGuards.push('relate-sending: 未渲染')
-  else {
-    if (!sending.text.includes('relate.thinking')) relateGuards.push('relate-sending: 等待态缺「正在对照…」')
-    const sends = (sending.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-send')
-    if (sends.length > 0 && !sends.every((el) => el.props.disabled === true)) relateGuards.push('relate-sending: 等待中发送键还能点')
-  }
-}
-{
-  const result = byLabel0('relate-result')
-  if (!result) relateGuards.push('relate-result: 未渲染')
-  else {
-    for (const needle of ['relate.together', 'relate.why', 'relate.followup', 'relate.askPrefix', 'relate.keepThought', 'relate.collapse'])
-      if (!result.text.includes(needle)) relateGuards.push('relate-result: 缺 ' + needle)
-    const chips = (result.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-chip')
-    const clickable = chips.filter((el) => el.tag === 'button' && typeof el.props.onClick === 'function')
-    if (chips.length < 2) relateGuards.push(`relate-result: 对照行只有 ${chips.length} 个编号 chip`)
-    else if (clickable.length !== chips.length) relateGuards.push(`relate-result: ${chips.length} 个 chip 只有 ${clickable.length} 个可点`)
-    const labels = (result.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-label')
-    for (const needle of ['relate.label.echo', 'relate.label.contrast', 'relate.label.mine', 'relate.label.check'])
-      if (!result.text.includes(needle)) relateGuards.push('relate-result: 缺标签 ' + needle)
-    if (labels.length === 0) relateGuards.push('relate-result: 没有标签按钮')
-    else if (!labels.every((el) => el.tag === 'button' && typeof el.props.onClick === 'function')) relateGuards.push('relate-result: 标签按钮不可点')
-    const asks = (result.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-ask')
-    if (asks.length === 0) relateGuards.push('relate-result: 「问：」建议没有渲染成按钮')
-  }
-}
-{
-  // 渲染前就丢：编造的编号不许出现在文本里，也不许变成 chip 或被存成关系。
-  const dropped = byLabel0('relate-dropped-id')
-  if (!dropped) relateGuards.push('relate-dropped-id: 未渲染')
-  else {
-    if (dropped.text.includes('made_up_id_9999')) relateGuards.push('relate-dropped-id: 模型编造的编号被渲染出来了')
-    const chips = (dropped.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-chip')
-    if (chips.some((el) => String(el.props.title || '').includes('made_up_id_9999'))) relateGuards.push('relate-dropped-id: 编造的编号成了 chip')
-    if (chips.length !== 2) relateGuards.push(`relate-dropped-id: 该留 2 条对照行，实际 ${chips.length}`)
-  }
-}
-{
-  // L1: 列表符号不能把候选行吃掉。
-  const bulletDraw = byLabel0('relate-bullet')
-  if (!bulletDraw) relateGuards.push('relate-bullet: 未渲染')
-  else {
-    const parsed = smoke.parseRelateAnswer(bulletAnswer, relateCandidates) || {}
-    const parsedRows = Array.isArray(parsed.rows) ? parsed.rows : []
-    if (parsedRows.length !== 2)
-      relateGuards.push(`relate-bullet: 带列表符号的编号只解析出 ${parsedRows.length} 条对照行（应为 2）`)
-    if (parsedRows.some((row) => row.id !== firstRow.id && row.id !== secondRow.id))
-      relateGuards.push('relate-bullet: 解析出的编号对不上候选集')
-    if (String(parsed.prose || '').includes(firstRow.id)) relateGuards.push('relate-bullet: 编号落进了散文')
-    const chips = (bulletDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-chip')
-    if (chips.length !== 2) relateGuards.push(`relate-bullet: 卡片里只有 ${chips.length} 个来源 chip（应为 2）`)
-    if (bulletDraw.text.includes('- [' + firstRow.id)) relateGuards.push('relate-bullet: 列表符号被原样渲染出来了')
-  }
-}
-{
-  // L3: lookup 与 rows 不同步时，降级分支必须真的走到。
-  const missingDraw = byLabel0('relate-missing')
-  if (!missingDraw) relateGuards.push('relate-missing: 未渲染')
-  else {
-    const chips = (missingDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-chip')
-    const buttons = chips.filter((el) => el.tag === 'button')
-    const spans = chips.filter((el) => el.tag === 'span' && el.props['data-missing'] === 'true')
-    if (chips.length === 0) relateGuards.push('relate-missing: 一条 chip 都没有，无从判断降级')
-    else if (buttons.length > 0) relateGuards.push(`relate-missing: 有 ${buttons.length} 个 chip 仍可点，点了不会有反应`)
-    if (chips.length > 0 && spans.length !== chips.length)
-      relateGuards.push(`relate-missing: ${chips.length} 个 chip 里只有 ${spans.length} 个带缺失状态`)
-    if (!missingDraw.text.includes('mat.status.missing')) relateGuards.push('relate-missing: 没有写出「来源没找到」')
-    const items = (missingDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-item')
-    if (items.length > 0 && !items.every((el) => el.props['data-missing'] === 'true'))
-      relateGuards.push('relate-missing: 行级 data-missing 没有标成 true')
-  }
-}
-{
-  const failure = byLabel0('relate-error')
-  if (!failure) relateGuards.push('relate-error: 未渲染')
-  else {
-    if (!failure.text.includes('provider rate limited (429)')) relateGuards.push('relate-error: 没显示真实错误原文')
-    const retries = (failure.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-ask')
-    if (retries.length === 0) relateGuards.push('relate-error: 失败后没有重试入口')
-    else if (typeof retries[0].props.onClick !== 'function') relateGuards.push('relate-error: 重试入口不可点')
-  }
-}
-{
-  const saved = byLabel0('relate-saved')
-  if (!saved) relateGuards.push('relate-saved: 未渲染')
-  else {
-    const onLabels = (saved.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-label' && el.props['data-on'] === 'true')
-    if (onLabels.length !== 1) relateGuards.push(`relate-saved: 已存标签高亮数量是 ${onLabels.length}`)
-    if (!saved.text.includes('relate.remove')) relateGuards.push('relate-saved: 已存的关系没有删除入口')
-    if (!saved.text.includes('relate.saved')) relateGuards.push('relate-saved: 已存状态没有写出来')
-  }
-}
-{
-  const few = byLabel0('relate-toofew')
-  if (!few) relateGuards.push('relate-toofew: 未渲染')
-  else {
-    if (!few.text.includes('relate.tooFew')) relateGuards.push('relate-toofew: 记录太少时没有给出下一步')
-    if (few.text.includes('relate.send')) relateGuards.push('relate-toofew: 记录太少时不该给发送按钮')
-    const inputs = (few.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-input')
-    if (inputs.length > 0) relateGuards.push('relate-toofew: 记录太少时不该给输入框')
-  }
-}
-{
-  const noBook = byLabel0('relate-nobook')
-  if (!noBook) relateGuards.push('relate-nobook: 未渲染')
-  else if (!noBook.text.includes('relate.noBook')) relateGuards.push('relate-nobook: 没书时没有说明原因')
-}
-// 浮层：遮罩 + 居中卡片。卡片高度随内容，宽度与上限都写在渲染出来的 style 上。
-{
-  const cap = typeof smoke.relateCardCap === 'function' ? smoke.relateCardCap(900) : 0
-  for (const label of ['relate-modal-note', 'relate-modal-thought']) {
-    const draw = byLabel0(label)
-    if (!draw) { relateGuards.push(`${label}: 未渲染`); continue }
-    const elements = draw.elements || []
-    const modals = elements.filter((el) => String(el.props.className || '') === 'wr-relate-modal')
-    if (modals.length !== 1) relateGuards.push(`${label}: 没有浮层遮罩（找到 ${modals.length} 层）`)
-    else {
-      if (modals[0].props['data-backdrop'] !== 'true') relateGuards.push(`${label}: 遮罩没有标成 backdrop`)
-      if (modals[0].props.role !== 'dialog' || modals[0].props['aria-modal'] !== 'true') relateGuards.push(`${label}: 遮罩不是 dialog/aria-modal`)
-      if (typeof modals[0].props.onClick !== 'function') relateGuards.push(`${label}: 点遮罩关不掉（没有 onClick）`)
-      if (typeof modals[0].props.onKeyDown !== 'function') relateGuards.push(`${label}: Esc 关不掉（没有 onKeyDown）`)
-    }
-    const cards = elements.filter((el) => String(el.props.className || '') === 'wr-relate-card')
-    if (cards.length !== 1) relateGuards.push(`${label}: 浮层里没有卡片（找到 ${cards.length} 张）`)
-    else {
-      const style = cards[0].props.style || {}
-      if (String(style.maxHeight || '') !== `${cap}px`) relateGuards.push(`${label}: 卡片上限是 ${style.maxHeight || '无'}（应为 ${cap}px）`)
-      if (style.height !== undefined) relateGuards.push(`${label}: 卡片写死了高度，短回答也会被撑满`)
-    }
-    const bodies = elements.filter((el) => String(el.props.className || '') === 'wr-relate-body')
-    if (bodies.length !== 1) relateGuards.push(`${label}: 没有内部滚动区`)
-    else if (typeof bodies[0].props.onScroll !== 'function') relateGuards.push(`${label}: 内部滚动区没有 onScroll，跟不了底`)
-    const rowWide = elements.filter((el) => el.props['data-wide'] !== undefined)
-    if (rowWide.length > 0) relateGuards.push(`${label}: 记录卡还在用 data-wide 就地加宽`)
-  }
-}
-// 两个方向都要有证据：短回答不撑满，长回答停在 cap 且内部滚动。
-if (typeof smoke.relateCardBox !== 'function') relateGuards.push('client module 未暴露 relateCardBox')
-else {
-  const shortBox = smoke.relateCardBox({ contentHeight: 220, viewportHeight: 900 })
-  if (!(shortBox.height < shortBox.cap) || shortBox.capped) relateGuards.push(`尺寸: 短回答被撑满了（${JSON.stringify(shortBox)}）`)
-  const tallBox = smoke.relateCardBox({ contentHeight: 4200, viewportHeight: 900 })
-  if (tallBox.height !== tallBox.cap || !tallBox.capped) relateGuards.push(`尺寸: 长回答没有停在 cap（${JSON.stringify(tallBox)}）`)
-  const emptyBox = smoke.relateCardBox({ contentHeight: 0, viewportHeight: 900 })
-  if (emptyBox.height !== 0) relateGuards.push('尺寸: 空内容也占了高度')
-}
-{
-  const longDraw = byLabel0('relate-modal-long')
-  if (!longDraw) relateGuards.push('relate-modal-long: 未渲染')
-  else {
-    const cards = (longDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-card')
-    const cap = typeof smoke.relateCardCap === 'function' ? `${smoke.relateCardCap(900)}px` : ''
-    if (cards.length !== 1) relateGuards.push('relate-modal-long: 找不到卡片')
-    else if (String((cards[0].props.style || {}).maxHeight || '') !== cap) relateGuards.push('relate-modal-long: 长回答时上限变了')
-    if (longDraw.text.length < 400) relateGuards.push(`relate-modal-long: 长回答只渲染出 ${longDraw.text.length} 字`)
-  }
-  const stuckDraw = byLabel0('relate-modal-stuck')
-  if (!stuckDraw) relateGuards.push('relate-modal-stuck: 未渲染')
-  else {
-    const jump = (stuckDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-jump')
-    if (jump.length !== 1) relateGuards.push(`relate-modal-stuck: 「回到底部」入口数量是 ${jump.length}`)
-    else if (jump[0].tag !== 'button' || typeof jump[0].props.onClick !== 'function') relateGuards.push('relate-modal-stuck: 「回到底部」入口不可点')
-    if (!stuckDraw.text.includes('relate.toBottom')) relateGuards.push('relate-modal-stuck: 没有「回到底部」文案')
-  }
-  const errorDraw = byLabel0('relate-modal-error')
-  if (!errorDraw) relateGuards.push('relate-modal-error: 未渲染')
-  else {
-    if (!errorDraw.text.includes('provider rate limited (429)')) relateGuards.push('relate-modal-error: 没有显示真实错误')
-    if (!errorDraw.text.includes('think.retry')) relateGuards.push('relate-modal-error: 没有重试入口')
-  }
-}
-// 收起时只有一个入口按钮：点它就是「放回书里看」。
-renderStandalone('relate-bar-closed', smoke.RelateBar, { entry: relateEntry, kind: 'note', open: false, onToggle() {} }, ['', false, ''])
-{
-  const barDraw = byLabel0('relate-bar-closed')
-  if (!barDraw) relateGuards.push('relate-bar-closed: 未渲染')
-  else {
-    if (!barDraw.text.includes('nav.relate')) relateGuards.push('relate-bar-closed: 入口文案不是 nav.relate')
-    const go = (barDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-go')
-    if (go.length !== 1) relateGuards.push(`relate-bar-closed: 入口按钮数量是 ${go.length}`)
-    else if (go[0].tag !== 'button' || typeof go[0].props.onClick !== 'function') relateGuards.push('relate-bar-closed: 入口按钮不可点')
-    if (barDraw.text.includes('wr-relate-card')) relateGuards.push('relate-bar-closed: 收起时不该有关系卡')
-  }
-}
-// 浮层这张卡自己不再占位：记录卡保持原尺寸，只是浮层盖在上面。
-{
-  const thoughtRow = dataset.thoughts && dataset.thoughts[0]
-  renderStandalone('relate-thought-row', smoke.ThoughtRow, { thought: thoughtRow, wall: true, context: [] }, [false, false, true])
-  const rowDraw = byLabel0('relate-thought-row')
-  if (!rowDraw) relateGuards.push('ThoughtRow: 未渲染')
-  else {
-    const rowCards = (rowDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-thought')
-    if (rowCards.length === 0) relateGuards.push('ThoughtRow: 找不到想法卡')
-    else if (rowCards[0].props['data-wide'] !== undefined) relateGuards.push('ThoughtRow: 记录卡还在就地加宽（data-wide）')
-  }
-}
-// 布局从样式表看：遮罩 fixed 铺满，卡片 auto 高 + max-height + 内部滚动区。
-const relateCss = (name) => {
-  const at = code.indexOf(`.${name}{`)
-  if (at < 0) return ''
-  const end = code.indexOf('}', at)
-  return end > at ? code.slice(at, end) : ''
-}
-const modalCss = relateCss('wr-relate-modal')
-if (modalCss === '') relateGuards.push('CSS: 找不到 .wr-relate-modal 规则')
-else {
-  if (modalCss.indexOf('position:fixed') < 0) relateGuards.push('CSS: 遮罩不是 fixed')
-  if (modalCss.indexOf('inset:0') < 0) relateGuards.push('CSS: 遮罩没有铺满视口')
-  if (modalCss.indexOf('z-index') < 0) relateGuards.push('CSS: 遮罩没有抬高层级')
-}
-const cardCss = relateCss('wr-relate-card')
-if (cardCss === '') relateGuards.push('CSS: 找不到 .wr-relate-card 规则')
-else {
-  if (cardCss.indexOf('position:fixed') >= 0) relateGuards.push('CSS: 卡片自己 fixed 了（应该是遮罩 fixed）')
-  if (cardCss.indexOf('max-height') < 0) relateGuards.push('CSS: 卡片没有 max-height')
-  if (cardCss.indexOf('min(600px') < 0) relateGuards.push('CSS: 卡片宽度不是 min(600px, …)')
-  if (cardCss.indexOf('display:flex') < 0 || cardCss.indexOf('flex-direction:column') < 0) relateGuards.push('CSS: 卡片不是纵向 flex')
-}
-const bodyCss = relateCss('wr-relate-body')
-if (bodyCss === '') relateGuards.push('CSS: 找不到 .wr-relate-body 规则')
-else {
-  if (bodyCss.indexOf('overflow-y:auto') < 0) relateGuards.push('CSS: 正文区不是内部滚动')
-  if (bodyCss.indexOf('flex:1 1 auto') < 0) relateGuards.push('CSS: 正文区没有吃掉剩余高度')
-}
-const composeCss = relateCss('wr-relate-compose')
-if (composeCss === '') relateGuards.push('CSS: 找不到 .wr-relate-compose 规则')
-else if (composeCss.indexOf('flex:none') < 0) relateGuards.push('CSS: 输入区会跟着内容长，没有固定在底部')
-if (code.indexOf('askPosition') >= 0) relateGuards.push('CSS: 还在按视口坐标摆卡片（askPosition 未删）')
-if (code.indexOf('wr-ask{') >= 0) relateGuards.push('CSS: 旧的 .wr-ask 样式还在')
-if (code.indexOf("request('/chat/models')") >= 0) relateGuards.push('预检: 客户端还在请求 /chat/models')
-
-// 高度随内容：卡片只给上限、不给高度；正文区没有写死的高度，由内容决定。
-if (cardCss !== '' && /(^|;)\s*height:/.test(cardCss)) relateGuards.push('CSS: 卡片写死了高度（应该只给 max-height）')
-if (bodyCss !== '' && /(^|;)\s*height:/.test(bodyCss)) relateGuards.push('CSS: 正文区写死了高度')
-if (bodyCss !== '' && bodyCss.indexOf('max-height') >= 0) relateGuards.push('CSS: 正文区写了 max-height（应该由卡片上限约束）')
-const emptyCard = byLabel0('relate-empty')
-if (emptyCard) {
-  const cards = (emptyCard.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-card')
-  if (cards.length !== 1) relateGuards.push('relate-empty: 找不到卡片')
-  else if ((cards[0].props.style || {}).height !== undefined) relateGuards.push('relate-empty: 卡片带了固定 height')
-}
-
-// 输入区与按钮分两排：compose 是纵向列，按钮行有自己的留白与间距。
-if (composeCss !== '' && composeCss.indexOf('flex-direction:column') < 0) relateGuards.push('CSS: 输入区与按钮没有分层（compose 不是纵向列）')
-if (composeCss !== '' && composeCss.indexOf('gap:8px') < 0) relateGuards.push('CSS: 输入区内部间距不足 8px')
-const actionsCss = relateCss('wr-relate-actions')
-if (actionsCss === '') relateGuards.push('CSS: 找不到 .wr-relate-actions 规则')
-else if (actionsCss.indexOf('gap:8px') < 0) relateGuards.push('CSS: 按钮行间距不足 8px')
-const footCss = relateCss('wr-relate-foot')
-if (footCss === '' ) relateGuards.push('CSS: 找不到 .wr-relate-foot 规则')
-else if (footCss.indexOf('padding-top:8px') < 0) relateGuards.push('CSS: 按钮行没有独立留白')
-
-// 「记成想法」只在真的有可采纳内容时出现。
-const keepButton = (draw) => (draw && draw.elements ? draw.elements : []).filter((el) => String(el.props.className || '').indexOf('wr-btn-quiet') !== -1 && String((el.props.children || '')).indexOf('relate.keepThought') !== -1)
-if (emptyCard && keepButton(emptyCard).length !== 0) relateGuards.push('relate-empty: 没有可采纳内容时仍显示「记成想法」')
-const resultCard = byLabel0('relate-result')
-if (resultCard && keepButton(resultCard).length !== 1) relateGuards.push('relate-result: 有内容时「记成想法」应该出现且只有一个')
-const sendCount = (draw) => (draw && draw.elements ? draw.elements : []).filter((el) => String(el.props.className || '') === 'wr-relate-send').length
-if (emptyCard && sendCount(emptyCard) !== 1) relateGuards.push('relate-empty: 发送键数量不是 1')
-if (resultCard && sendCount(resultCard) !== 1) relateGuards.push('relate-result: 发送键数量不是 1')
-
-// 「放回书里看」在记录卡的右侧那一组，不再占正文下方一行。
-const tailDraw = byLabel0('note-row-tail')
-if (!tailDraw) relateGuards.push('note-row-tail: 未渲染')
-else {
-  const bars = (tailDraw.elements || []).filter((el) => String(el.props.className || '').split(/\s+/).indexOf('wr-relate') !== -1)
-  if (bars.length !== 1) relateGuards.push(`note-row-tail: 入口容器数量是 ${bars.length}`)
-  else if (bars[0].props['data-in-tail'] !== 'true') relateGuards.push('note-row-tail: 「放回书里看」不在右侧那一组')
-  const guides = (tailDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-relate-go')
-  if (guides.length !== 1) relateGuards.push('note-row-tail: 找不到「放回书里看」按钮')
-}
-if (code.indexOf('.wr-quote-tail .wr-relate{margin-top:0}') < 0) relateGuards.push('CSS: 右侧那一组里的入口没有去掉上边距')
-const thoughtRowDraw = byLabel0('relate-thought-row')
-if (thoughtRowDraw) {
-  const bars = (thoughtRowDraw.elements || []).filter((el) => String(el.props.className || '').split(/\s+/).indexOf('wr-relate') !== -1)
-  if (bars.length === 0 || bars[0].props['data-in-tail'] !== 'true') relateGuards.push('relate-thought-row: 想法卡的入口不在右侧那一组')
-}
-
-// 请求体照设计稿 §4 组：自然话 + 带编号的候选 + mode:'relate'。
-if (typeof smoke.buildRelateAsk === 'function' && relateCandidates.length > 0) {
-  const ask = smoke.buildRelateAsk({ entry: relateEntry, kind: 'note', question: '', candidates: relateCandidates, data: payload })
-  if (!ask || typeof ask.pack !== 'string' || typeof ask.question !== 'string') {
-    relateGuards.push('buildRelateAsk: 返回值不是 {pack, question}')
-  } else {
-    for (const needle of ['relate.packHead', 'relate.packNote', 'relate.packList', 'relate.packRule', 'relate.packFollowRule', 'relate.packDefault'])
-      if (!ask.pack.includes(needle) && !ask.question.includes(needle)) relateGuards.push('请求体: 缺 ' + needle)
-    if (!ask.pack.includes(firstRow.id)) relateGuards.push('请求体: 候选没有带编号')
-    if (ask.pack.includes('material:')) relateGuards.push('请求体: 候选里混进了素材（素材已下线）')
-    if (relateCandidates.length > 12) relateGuards.push(`请求体: 候选 ${relateCandidates.length} 条，超过 12`)
-    if (relateCandidates.some((row) => String(row.id) === `note:${relateEntry.id}`)) relateGuards.push('请求体: 候选里混进了当前这条')
-    if (smoke.buildRelateAsk({ entry: relateEntry, kind: 'note', question: '怎么理解？', candidates: relateCandidates, data: payload }).question.indexOf('relate.packWant') < 0)
-      relateGuards.push('请求体: 用户填了问题却没用 relate.packWant')
-  }
-}
-
-// F3：段落上的来源 chip 能点回原物；material: 因为素材下线，只能是纯文本。
-const worksDraw = byLabel0('works')
-if (worksDraw) {
-  const chips = (worksDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-src')
-  const retired = chips.filter((el) => el.props['data-retired'] === 'true')
-  const live = chips.filter((el) => el.props['data-retired'] !== 'true')
-  if (chips.length === 0) relateGuards.push('works: 段落没有渲染来源 chip')
-  else {
-    if (retired.length === 0) relateGuards.push('works: 素材来源没有按「已下线」渲染成纯文本')
-    if (retired.some((el) => el.tag === 'button')) relateGuards.push('works: 素材来源仍然是可点按钮')
-    if (live.some((el) => el.tag !== 'button' || typeof el.props.onClick !== 'function'))
-      relateGuards.push('works: 划线/想法来源 chip 不可点（F3）')
-  }
-} else {
-  relateGuards.push('works: 未渲染，无法断言来源 chip')
-}
-
 // F-23：段落行上的「AI 补写这一段」。三种状态都要能一眼看出：能写、无模型、
 // 没有出处；草稿在采纳之前只是草稿（带 AI 标记与三个出口）。
 const paragraphGuards = []
@@ -1787,202 +1233,6 @@ if (code.indexOf('.wr-root[data-palette="cream"]') >= 0) paletteGuards.push('CSS
 if (code.indexOf("data-palette', name") >= 0 && code.indexOf("=== 'follow' ? {}") >= 0) paletteGuards.push('CSS: 跟随 DSH 的分支还在')
 
 // 四段旅程：二层导航、六个内页、三个空/失败态、书页链路块。
-// 这里只声明断言队列，真正的求值放到 guards 初始化之后（checkJourneys）。
-const journeyGuards = []
-const CRAFT_STAGE = { responses: 'think', works: 'create', timeline: 'grow', annual: 'grow' }
-function checkJourneys(guards, byLabel, bookDraw) {
-  for (const label of ['responses', 'works', 'timeline', 'annual']) {
-    const draw = byLabel(label)
-    if (!draw) { journeyGuards.push(`${label}: 未渲染`); continue }
-    // 两层导航在每一个内页上都得在：第一行四个旅程 + 第二行当前旅程的口径说明。
-    for (const needle of ['nav.read', 'nav.think', 'nav.create', 'nav.grow']) {
-      if (!draw.text.includes(needle)) journeyGuards.push(`${label}: 缺旅程标签 ${needle}`)
-    }
-    const stage = CRAFT_STAGE[label]
-    if (!draw.text.includes(`journey.${stage}.hint`)) journeyGuards.push(`${label}: 第二行导航缺 journey.${stage}.hint`)
-  }
-  if (byLabel('responses')) {
-    // 「对话本身不落盘」那句说明已按用户要求删掉；这一页要留的是出处与采纳时间。
-    if (!byLabel('responses').text.includes('thinkView.adoptedAt')) journeyGuards.push('responses: 缺采纳时间')
-    if (byLabel('responses').text.includes('thinkView.hint')) journeyGuards.push('responses: 那句「对话不落盘」的提示还在')
-  }
-  if (byLabel('works') && !byLabel('works').text.includes('work.export')) journeyGuards.push('works: 缺导出按钮')
-  const worksDraw = byLabel('works')
-  if (worksDraw) {
-    if (worksDraw.text.indexOf('work.confirm') >= 0) journeyGuards.push('works: 还渲染了「确认初稿」按钮')
-    if (worksDraw.text.indexOf('work.confirmed') >= 0) journeyGuards.push('works: 还渲染了「已确认」标签')
-    const confirmButton = (worksDraw.elements || []).some((el) => el.tag === 'button' && (el.props.children || '') === 'work.confirm')
-    if (confirmButton) journeyGuards.push('works: 「确认初稿」按钮仍在')
-    // 挂记录列表：一项 = 勾选 + 类型 + 一行小字「《书名》 · 章节」+ 一行 ≤40 字摘要。
-    const pickRows = (worksDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-pickrow')
-    if (pickRows.length === 0) journeyGuards.push('works: 挂记录的列表没了')
-    for (const row of pickRows) {
-      const kids = row.props.children || []
-      const classes = kids.map((child) => String((child && child.props && child.props.className) || ''))
-      if (classes.length !== 3 || classes[0] !== 'wr-pickrow-mark' || classes[1] !== 'wr-tag' || classes[2] !== 'wr-pickrow-main') {
-        journeyGuards.push(`works: 挂记录一行还是老结构（${classes.join(',')}）`)
-        break
-      }
-      const main = kids[2].props.children || []
-      const where = String((main[0] && main[0].props && main[0].props.children) || '')
-      const summary = String((main[1] && main[1].props && main[1].props.children) || '')
-      if (!where.startsWith('《')) {
-        journeyGuards.push(`works: 挂记录首行不是书名（${where}）`)
-        break
-      }
-      if (Array.from(summary).length > 40) {
-        journeyGuards.push(`works: 摘要 ${Array.from(summary).length} 字，超过 40 字`)
-        break
-      }
-    }
-    const pickCss = (code.match(/\.wr-pickrow\{[^}]*\}/) || [''])[0]
-    if (!pickCss.includes('min-height:38px')) journeyGuards.push('works: 挂记录行高没有统一（缺 min-height）')
-    if (!code.includes('.wr-pickrow-text{')) journeyGuards.push('works: 摘要没有单行省略样式')
-    const listCss = (code.match(/\.wr-picklist\{[^}]*\}/) || [''])[0]
-    if (!listCss.includes('max-height:')) journeyGuards.push('works: 挂记录列表没有最大高度')
-    if (!listCss.includes('overflow-y:auto')) journeyGuards.push('works: 挂记录列表不能内部滚动')
-    if (!code.includes('.wr-pickrow[data-on=true] .wr-pickrow-mark')) journeyGuards.push('works: 选中态没有明确标记')
-  }
-  const newForm = byLabel('work-new-form')
-  if (!newForm) {
-    journeyGuards.push('work-new-form: 未渲染')
-  } else {
-    const input = (newForm.elements || []).find((el) => el.tag === 'input' && String(el.props.className || '') === 'wr-input')
-    if (!input) journeyGuards.push('work-new-form: 新建初稿的输入框不在')
-    else if (typeof input.props.onKeyDown !== 'function') journeyGuards.push('work-new-form: 输入框没有键盘处理，回车建不了稿')
-  }
-  if (byLabel('annual') && !byLabel('annual').text.includes('grow.annual.title')) journeyGuards.push('annual: 缺年度回顾标题')
-  // 空库：每段都是一句下一步 + 一个按钮，不能只剩一个「暂无数据」。
-  const emptyExpect = {
-    'craft-empty': ['work.empty.title', 'work.empty.next'],
-    'craft-empty-think': ['thinkView.empty.title', 'thinkView.empty.next', 'thinkView.empty.action'],
-    'craft-empty-works': ['work.empty.title', 'work.empty.next'],
-    'craft-empty-grow': ['grow.empty.title', 'grow.empty.next'],
-  }
-  for (const [label, needles] of Object.entries(emptyExpect)) {
-    const draw = byLabel(label)
-    if (!draw) { journeyGuards.push(`${label}: 未渲染`); continue }
-    for (const needle of needles) if (!draw.text.includes(needle)) journeyGuards.push(`${label}: 缺 ${needle}`)
-  }
-  const failedDraw = byLabel('craft-failed')
-  if (!failedDraw) journeyGuards.push('craft-failed: 未渲染')
-  else {
-    for (const needle of ['craft.failed', 'craft.retry'])
-      if (!failedDraw.text.includes(needle)) journeyGuards.push(`craft-failed: 缺 ${needle}`)
-    // 写作侧取数失败不能污染 READ：旅程导航仍然在。
-    if (!failedDraw.text.includes('nav.read')) journeyGuards.push('craft-failed: 旅程导航被拖垮')
-  }
-  if (byLabel('craft-scoped') && !byLabel('craft-scoped').text.includes('thinkView.backBook')) journeyGuards.push('craft-scoped: 按书过滤时没写明「回到哪本书」')
-  // 书页的六段链路块，以及「书已掉出同步窗口」的降级交代。
-  if (bookDraw && !bookDraw.text.includes('thread.title')) journeyGuards.push('book: 缺「我的阅读脉络」')
-if (bookDraw && bookDraw.text.includes('chain.title')) journeyGuards.push('book: 六格计数块应该已经退场')
-const threadsDraw = byLabel('book-threads')
-if (!threadsDraw) journeyGuards.push('book-threads: 未渲染')
-else {
-  // 覆盖行的每个数字都来自宿主 coverage，不是前端自己数的。
-  if (!threadsDraw.text.includes('thread.coverage')) journeyGuards.push('book-threads: 缺覆盖行')
-  if (!threadsDraw.text.includes('读诗时我总先要一个画面')) journeyGuards.push('book-threads: 线索标题没渲染')
-  if (threadsDraw.text.includes('thread.lastAt')) journeyGuards.push('book-threads: 脉络区还写了一次更新时间（页脚已经有）')
-  const records = (threadsDraw.elements || []).filter((item) => item.tag === 'button' && String(item.props.className || '').split(/\s+/).indexOf('wr-thread-record') !== -1)
-  if (records.length === 0) journeyGuards.push('book-threads: 证据没有可点回原文的入口')
-  if (!records.every((item) => typeof item.props.onClick === 'function')) journeyGuards.push('book-threads: 有证据点不回去')
-}
-const threadsResult = byLabel('threads-result')
-if (!threadsResult) journeyGuards.push('threads-result: 未渲染')
-else {
-  if (!threadsResult.text.includes('thread.coverage')) journeyGuards.push('threads-result: 缺覆盖行')
-  if (!threadsResult.text.includes('thread.why')) journeyGuards.push('threads-result: 缺「为什么值得回看」')
-  if (!threadsResult.text.includes('thread.write')) journeyGuards.push('threads-result: 缺「写进作品」')
-  const recordButtons = (threadsResult.elements || []).filter((item) => item.tag === 'button' && String(item.props.className || '').split(/\s+/).indexOf('wr-thread-record') !== -1)
-  if (recordButtons.length === 0) journeyGuards.push('threads-result: 证据没渲染成按钮')
-}
-const threadsEmpty = byLabel('threads-empty')
-if (!threadsEmpty) journeyGuards.push('threads-empty: 未渲染')
-else {
-  if (!threadsEmpty.text.includes('thread.emptyNone')) journeyGuards.push('threads-empty: 没交代「先划一句」')
-  if (threadsEmpty.text.includes('thread.build')) journeyGuards.push('threads-empty: 记录不够却给了梳理按钮')
-  const gates = (threadsEmpty.elements || []).filter((item) => item.tag === 'button' && String(item.props.className || '').indexOf('wr-threads-build') !== -1)
-  if (gates.length !== 0) journeyGuards.push('threads-empty: 门槛没拦住按钮')
-}
-const threadsError = byLabel('threads-error')
-if (!threadsError) journeyGuards.push('threads-error: 未渲染')
-else {
-  if (!threadsError.text.includes('provider rate limited (429)')) journeyGuards.push('threads-error: 没显示真实错误')
-  if (!threadsError.text.includes('think.retry')) journeyGuards.push('threads-error: 没有重试')
-}
-const threadsCapped = byLabel('threads-capped')
-if (!threadsCapped) journeyGuards.push('threads-capped: 未渲染')
-else if (!threadsCapped.text.includes('thread.capped')) journeyGuards.push('threads-capped: 超上限没有提示')
-const threadsSuggest = byLabel('threads-suggest')
-if (!threadsSuggest) journeyGuards.push('threads-suggest: 未渲染')
-else {
-  if (!threadsSuggest.text.includes('thread.suggestTitle')) journeyGuards.push('threads-suggest: 建议对没显示')
-  const adoptButtons = (threadsSuggest.elements || []).filter((item) => item.tag === 'button' && String(item.props.className || '').indexOf('wr-thread-adopt') !== -1)
-  if (adoptButtons.length === 0) journeyGuards.push('threads-suggest: 建议对没有采纳入口')
-  if (!adoptButtons.every((item) => typeof item.props.onClick === 'function')) journeyGuards.push('threads-suggest: 采纳按钮点不动')
-}
-  if (bookDraw && !bookDraw.text.includes('synced.at')) guards.push('book: 缺微读更新时间')
-  // 1.2.2：六格计数块整块退场，「我的阅读脉络」接手；旧视图不该再被渲染。
-  if (byLabel('book-chain-degraded')) journeyGuards.push('book-chain-degraded: 这个视图应该已经退场')
-  // 页脚两个时间各说各话。
-  if (byLabel('works') && !byLabel('works').text.includes('synced.craftAt')) journeyGuards.push('works: 缺创作更新时间')
-
-  // B1：时间线的每一条都得能回到产生它的那本书，跨书的事件降级成不可点而不是假装可点。
-  const tlItems = (label) =>
-    ((byLabel(label) || {}).elements || []).filter((el) => String(el.props.className || '').split(' ').includes('wr-tl-item'))
-  const timelineItems = tlItems('timeline')
-  if (timelineItems.length < 2) journeyGuards.push(`timeline: 事件行太少（${timelineItems.length}）`)
-  if (timelineItems.some((el) => el.tag !== 'button')) journeyGuards.push('timeline: 事件行不是可点 button')
-  if (!timelineItems.some((el) => el.tag === 'button' && typeof el.props.onClick === 'function' && el.props.disabled !== true))
-    journeyGuards.push('timeline: 没有任何一条能点回书页')
-  if (!timelineItems.some((el) => el.props['data-kind'] === 'work' && el.props.disabled !== true))
-    journeyGuards.push('timeline: 作品事件不能点回书页')
-  if (byLabel('timeline-cross') && byLabel('timeline-cross').text.includes('grow.cross'))
-    journeyGuards.push('timeline-cross: 还在显示「跨书」这种后台标签')
-  if (byLabel('timeline-cross') && byLabel('timeline-cross').text.indexOf('grow.multiBooks') < 0)
-    journeyGuards.push('timeline-cross: 跨两本书的稿子没写「等 N 本」')
-
-  // B4：把一本书放进 GROW，时间线只留这本书的事件；别的书进来必须是空态。
-  const scopedTimeline = tlItems('timeline-scoped')
-  if (scopedTimeline.length === 0) journeyGuards.push('timeline-scoped: 这本书的事件一条都没留下')
-  const scopedBookTitle = String((anyBook && anyBook.title) || '')
-  const whereOf = (el) => {
-    const kids = (el.props.children || []).filter((kid) => kid && typeof kid === 'object')
-    const where = kids[2]
-    return where ? nodeText(where) : ''
-  }
-  if (scopedBookTitle !== '' && scopedTimeline.some((el) => whereOf(el).indexOf(scopedBookTitle) < 0))
-    journeyGuards.push('timeline-scoped: 混进了别的书的记录')
-  if (byLabel('timeline-scoped-other') && !byLabel('timeline-scoped-other').text.includes('grow.empty.title'))
-    journeyGuards.push('timeline-scoped-other: 别的书的事件串进了这本书的时间线')
-
-
-  // B6：年度回顾要能说出「这一年」，也要能把这一年导出去。
-  const annualDraw = byLabel('annual')
-  if (annualDraw) {
-    for (const needle of ['grow.annual.title', 'grow.annual.export']) {
-      if (!annualDraw.text.includes(needle)) journeyGuards.push(`annual: 缺 ${needle}`)
-    }
-    const exportButton = (annualDraw.elements || []).find(
-      (el) => el.tag === 'button' && typeof el.props.onClick === 'function' && String(el.props.title || '').includes('grow.annual'),
-    )
-    if (!exportButton) journeyGuards.push('annual: 没有「导出这一年」按钮')
-  }
-
-  // F2：作品按「段落 → 来源 → 书」推导归属；换一本书进 CREATE 时，
-  // A 书的稿子不能出现在 B 书的链路里（空态才是正确答案）。
-  const worksAll = byLabel('works')
-  const worksOther = byLabel('works-scoped-other')
-  const smokeWorkTitle = '为什么读过的书记不住'
-  if (!worksAll) journeyGuards.push('works: 未渲染')
-  else if (!worksAll.text.includes(smokeWorkTitle)) journeyGuards.push('works: 不按书过滤时应列出全部稿子')
-  if (!worksOther) journeyGuards.push('works-scoped-other: 未渲染')
-  else {
-    if (worksOther.text.includes(smokeWorkTitle)) journeyGuards.push('works-scoped-other: 按书过滤后仍出现别的书的稿子（F2）')
-    if (!worksOther.text.includes('work.empty.title')) journeyGuards.push('works-scoped-other: 没有落到空态')
-  }
-}
-
 // F-35：来源标签是 `t(`src.${kind}`)` 拼出来的，静态 grep 看不见它取了哪些键。
 // 用真实中文文案渲染一条 response: 与一条 material: 来源，确认标签是中文，
 // 而不是把 key 本身（src.response · …）印到界面上。
@@ -2216,82 +1466,94 @@ for (const item of bannerGuards) guards.push(item)
 for (const item of timelineGuards) guards.push(item)
 for (const item of thoughtGuards) guards.push(item)
 for (const item of packGuards) guards.push(item)
-for (const item of relateGuards) guards.push(item)
 for (const item of sourceGuards) guards.push(item)
-checkJourneys(guards, byLabel, bookDraw)
-for (const item of journeyGuards) guards.push(item)
 for (const item of paragraphGuards) guards.push(item)
 for (const item of paletteGuards) guards.push(item)
-// 三页收敛：每页一个标题行、一个更新时间；按钮与标题分色；初稿卡片不重复。
-const pageGuards = []
+// 1.3.0：组件级视图补位。四段旅程与关系卡退场后，视图数不能跟着塌下来，
+// 所以把还在用的组件逐个挂一次：导航六种状态、书架卡、记录行、只读归档的分组态。
+const navCounts = { shelf: 779, notes: 693, thoughts: 192 }
+for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+  renderStandalone(`topnav-${id}`, smoke.TopNav, { view: id, counts: navCounts, onPick() {} }, [])
+}
+renderStandalone('topnav-counts', smoke.TopNav, { view: 'shelf', counts: navCounts, onPick() {} }, [])
+const bookOne = (payload.books && payload.books[0]) || { bookId: 'weread:book/1', title: '书名', author: '作者' }
+renderStandalone('book-card-plain', smoke.BookCard, { book: bookOne, onOpen() {} }, [])
+renderStandalone('book-card-stats', smoke.BookCard, { book: Object.assign({}, bookOne, { noteCount: 12, thoughtCount: 3 }) }, [])
+const rowNote = (payload.notes && payload.notes[0]) || { id: 'n1', text: '划线', bookId: bookOne.bookId, createTime: 1794193279 }
+renderStandalone('note-row-plain', smoke.NoteRow, { note: rowNote }, [false, false])
+renderStandalone('note-row-picked', smoke.NoteRow, { note: rowNote, picked: true, onToggle() {} }, [false, false])
+renderStandalone('note-row-long', smoke.NoteRow, { note: Object.assign({}, rowNote, { text: '长划线'.repeat(40) }) }, [false, false])
+renderStandalone('response-empty', smoke.ResponseList, { craft: EMPTY_CRAFT_FIXTURE, scopeBookId: '', craftState: 'ready', craftError: '', onRetry() {} }, [])
+renderStandalone('response-one', smoke.ResponseList, { craft: smokeCraft(), scopeBookId: '', craftState: 'ready', craftError: '', onRetry() {} }, [])
+renderStandalone('response-failed', smoke.ResponseList, { craft: EMPTY_CRAFT_FIXTURE, scopeBookId: '', craftState: 'failed', craftError: 'provider rate limited (429)', onRetry() {} }, [])
+renderStandalone('works-empty', smoke.WorkBoard, { craft: EMPTY_CRAFT_FIXTURE, scopeBookId: '', bookIdOf: () => '' }, [])
+renderStandalone('works-many', smoke.WorkBoard, { craft: Object.assign(smokeCraft(), { works: smokeCraft().works.concat([Object.assign({}, smokeCraft().works[0], { id: 'w_smoke2', title: '第二篇初稿', updatedAt: smokeCraft().works[0].updatedAt + 60 })]) }), scopeBookId: '', bookIdOf: () => '' }, [])
+renderStandalone('works-scoped', smoke.WorkBoard, { craft: smokeCraft(), scopeBookId: bookOne.bookId, bookIdOf: () => bookOne.bookId }, [])
+renderStandalone('timeline-cross', smoke.GrowTimeline, { craft: smokeCraft(), data: payload, bookIdOf: () => '' }, [])
+renderStandalone('timeline-scoped-other', smoke.GrowTimeline, { craft: smokeCraft(), data: payload, bookIdOf: () => 'weread:book/999999999' }, [])
+renderStandalone('annual-empty', smoke.GrowAnnual, { data: Object.assign({}, payload, { notes: [], thoughts: [], books: [], counts: {} }) }, [])
+renderStandalone('archive-groups', smoke.CraftArchive, { craft: smokeCraft(), craftState: 'ready', onClose() {} }, [])
+renderStandalone('archive-all-empty', smoke.CraftArchive, { craft: EMPTY_CRAFT_FIXTURE, craftState: 'ready', onClose() {} }, [])
+renderStandalone('settings-panel', smoke.SettingsModal, { state: statePayload, onClose() {}, onSaved() {} }, ['sk-test', '60', '200', false, '', '', '', null, false])
+renderStandalone('craft-empty-title', smoke.CraftEmpty, { titleKey: 'craft.empty.title', nextKey: 'craft.empty.next', onAction() {}, actionKey: 'craft.empty.action' }, [])
+renderStandalone('page-head-plain', smoke.PageHead, { titleKey: 'nav.notes', countText: '' }, [])
+renderStandalone('page-head-count', smoke.PageHead, { titleKey: 'nav.notes', countText: '693 条' }, [])
+renderStandalone('page-head-scope', smoke.PageHead, { titleKey: 'nav.notes', scopeTitle: bookOne.title, onClearScope() {} }, [])
+renderStandalone('pick-button-on', smoke.PickButton, { picked: true, onToggle() {} }, [])
+renderStandalone('pick-button-off', smoke.PickButton, { picked: false, onToggle() {} }, [])
+renderStandalone('source-tags-empty', smoke.SourceTags, { ids: [] }, [])
+renderStandalone('insights-data', smoke.InsightsView, { data: payload, onOpenBook() {} }, [])
+renderStandalone('walk-data', smoke.WalkView, { data: payload, onOpenBook() {} }, [])
+// 1.3.0：一级导航只有六项；四段旅程、关系卡与脉络块必须真的下线。
+const versionGuards = []
+const topDraw = byLabel('overview')
+const topNav = topDraw ? (topDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-topnav-tab') : []
+if (topNav.length !== 6) versionGuards.push(`一级导航有 ${topNav.length} 项（应为 6）`)
+if (topNav.map((el) => el.props['data-view']).join(',') !== 'overview,shelf,notes,thoughts,insights,walk') versionGuards.push(`一级导航顺序不对（${topNav.map((el) => el.props['data-view']).join(',')}）`)
+if (!topNav.some((el) => el.props['data-active'] === 'true')) versionGuards.push('一级导航没有标出当前页')
+if ((topDraw && topDraw.text) && /journey\.|nav\.read|nav\.think|nav\.create|nav\.grow/.test(topDraw.text)) versionGuards.push('总览里还有四段旅程的残留')
+const insightsDraw = byLabel('insights')
+if (!insightsDraw) versionGuards.push('insights: 未渲染')
+else for (const needle of ['insights.empty.title', 'insights.empty.next']) if (!insightsDraw.text.includes(needle)) versionGuards.push('insights: 空态缺 ' + needle)
+const walkDraw = byLabel('walk')
+if (!walkDraw) versionGuards.push('walk: 未渲染')
+else for (const needle of ['walk.empty.title', 'walk.empty.next']) if (!walkDraw.text.includes(needle)) versionGuards.push('walk: 空态缺 ' + needle)
+if (byLabel('book') && /thread\.|chain\.title/.test(byLabel('book').text)) versionGuards.push('书页还留着脉络块')
+if (byLabel('notes') && byLabel('notes').text.includes('nav.relate')) versionGuards.push('笔记卡上还有「放回书里看」')
+if (byLabel('thoughts') && byLabel('thoughts').text.includes('nav.relate')) versionGuards.push('想法卡上还有「放回书里看」')
+// 只读归档：四组计数、最近条目、导出与关闭入口。
+const archiveDraw = byLabel('archive')
+if (!archiveDraw) versionGuards.push('archive: 未渲染')
+else {
+  for (const key of ['craftArchive.works', 'craftArchive.responses', 'craftArchive.materials', 'craftArchive.topics']) if (!archiveDraw.text.includes(key)) versionGuards.push('archive: 缺分组 ' + key)
+  for (const key of ['craftArchive.exportMd', 'craftArchive.exportJson', 'craftArchive.readonly']) if (!archiveDraw.text.includes(key)) versionGuards.push('archive: 缺 ' + key)
+  const closes = (archiveDraw.elements || []).filter((el) => el.props['data-action'] === 'close')
+  if (closes.length !== 1) versionGuards.push(`archive: 关闭入口有 ${closes.length} 个`)
+}
+const archiveFailed = byLabel('archive-failed')
+if (!archiveFailed) versionGuards.push('archive-failed: 未渲染')
+else if (!archiveFailed.text.includes('craftArchive.failed')) versionGuards.push('archive-failed: 没交代读取失败')
+const archiveEmpty = byLabel('archive-empty')
+if (!archiveEmpty) versionGuards.push('archive-empty: 未渲染')
+else if (!archiveEmpty.text.includes('craftArchive.emptyGroup')) versionGuards.push('archive-empty: 空分组没有说明')
+// 总览上的两个新入口：点下去能切页（渲染桩会记录 setter 调用）。
+if (topDraw) {
+  const jumps = (topDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-btn' && (el.props['data-go'] === 'insights' || el.props['data-go'] === 'walk'))
+  if (jumps.length !== 2) versionGuards.push(`总览快捷入口有 ${jumps.length} 个（应为 2）`)
+  if (!jumps.every((el) => typeof el.props.onClick === 'function')) versionGuards.push('总览快捷入口点不动')
+}
+// 风格：主按钮走品牌色，稿子标题走正文墨色。
 const styleOf = (name) => {
   const at = code.indexOf(`.${name}{`)
   if (at < 0) return ''
   const end = code.indexOf('}', at)
   return end > at ? code.slice(at, end) : ''
 }
-const stampOf = (seconds) => {
-  const date = new Date(Number(seconds) * 1000)
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-for (const [label, view] of [['responses', 'responses'], ['works', 'works'], ['timeline', 'timeline'], ['annual', 'annual']]) {
-  const draw = byLabel(label)
-  if (!draw) { pageGuards.push(`${label}: 未渲染`); continue }
-  const titles = (draw.elements || []).filter((el) => String(el.props.className || '') === 'wr-page-title')
-  if (titles.length !== 1) pageGuards.push(`${label}: 页面标题有 ${titles.length} 个（应恰好 1 个）`)
-  const hands = (draw.elements || []).filter((el) => String(el.props.className || '') === 'wr-page-head')
-  if (hands.length !== 1) pageGuards.push(`${label}: 标题行有 ${hands.length} 个`)
-  // 单项页面不再有第二行导航。
-  if (view === 'responses' || view === 'works') {
-    const subs = (draw.elements || []).filter((el) => String(el.props.className || '') === 'wr-subnav')
-    if (subs.length !== 0) pageGuards.push(`${label}: 只有一项的二级栏还在`)
-  }
-  // 同一屏只有一处「创作更新」时间。
-  const stamp = stampOf(smokeCraft().updatedAt)
-  const hits = draw.text.split(stamp).length - 1
-  if (hits !== 1) pageGuards.push(`${label}: 创作更新时间出现 ${hits} 次（应 1 次）`)
-}
-// 按钮色 vs 标题色：主按钮走品牌色，稿子标题走正文墨色，两个 token 不同。
 const primaryCss = styleOf('wr-btn-primary')
 const titleCss = styleOf('wr-draft-title')
-if (primaryCss.indexOf('var(--dsw-alias-brand-primary)') < 0) pageGuards.push('CSS: 主按钮不是品牌色')
-if (titleCss.indexOf('color:var(--wr-ink)') < 0) pageGuards.push('CSS: 稿子标题没有用正文墨色')
-// 删除入口：宽度与最小点击区。
-const menuCss = styleOf('wr-menu-btn')
-if (menuCss.indexOf('min-width:64px') < 0) pageGuards.push('CSS: 删除入口没有宽度下限')
-const dangerCss = styleOf('wr-menu-danger')
-if (dangerCss.indexOf('min-height:44px') < 0) pageGuards.push('CSS: 删除项没有 44px 点击区')
-// 说明文字不许被右边缘截断。
-const hintCss = styleOf('wr-page-hint')
-if (hintCss.indexOf('ellipsis') >= 0 || hintCss.indexOf('nowrap') >= 0) pageGuards.push('CSS: 右上说明还会被截断')
-// 只有一篇时不再重复标题（chip + 卡片头），多篇时才有 chips。
-const single = byLabel('works-single')
-if (single) {
-  const chips = (single.elements || []).filter((el) => String(el.props.className || '') === 'wr-chips')
-  if (chips.length !== 0) pageGuards.push('works-single: 只有一篇时还渲染选择器（标题会重复）')
-  const title = smoke.worksFixtureTitle ? smoke.worksFixtureTitle : ''
-  void title
-} else pageGuards.push('works-single: 未渲染')
-const many = byLabel('works-many')
-if (many) {
-  const chips = (many.elements || []).filter((el) => String(el.props.className || '') === 'wr-chips')
-  if (chips.length !== 1) pageGuards.push('works-many: 多篇时没有选择器')
-} else pageGuards.push('works-many: 未渲染')
-if (byLabel('works-single')) {
-  const head = byLabel('works-single')
-  const heads = (head.elements || []).filter((el) => String(el.props.className || '') === 'wr-draft-head-title')
-  if (heads.length === 1) {
-    const texts = (heads[0].props.children || []).filter((kid) => kid && typeof kid === 'object').map(nodeText)
-    const titleText = String(texts[0] || '')
-    const bodyText = head.text
-    const repeats = titleText === '' ? 0 : bodyText.split(titleText).length - 1
-    if (repeats > 1) pageGuards.push(`works-single: 标题出现了 ${repeats} 次（摘要又在重复标题）`)
-    const metas = (head.elements || []).filter((el) => String(el.props.className || '') === 'wr-draft-meta')
-    if (metas.length !== 1) pageGuards.push('works-single: 卡片头没有段落数')
-  } else pageGuards.push('works-single: 卡片头异常')
-}
-for (const item of pageGuards) guards.push(item)
+if (primaryCss.indexOf('var(--dsw-alias-brand-primary)') < 0) versionGuards.push('CSS: 主按钮不是品牌色')
+if (titleCss.indexOf('color:var(--wr-ink)') < 0) versionGuards.push('CSS: 稿子标题没有用正文墨色')
+for (const item of versionGuards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)

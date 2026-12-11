@@ -30,6 +30,32 @@ window.__ModuleLoader__.load({
       'nav.shelf': '书架',
       'nav.notes': '笔记',
       'nav.thoughts': '想法',
+      'nav.insights': 'AI 洞察',
+      'nav.walk': '随机漫步',
+      'overview.goInsights': '✨ AI 洞察',
+      'overview.goWalk': '🧭 随机漫步',
+      'insights.hint': '从你的划线与想法里，找出反复出现的几件事。',
+      'insights.empty.title': '这里还没有洞察',
+      'insights.empty.next': '读得越多，能对照的地方越多。先去划几句、写一点想法，再回来看。',
+      'walk.hint': '从一本书走到另一本，看看它们在哪里接上。',
+      'walk.empty.title': '这里还没有可以漫步的路',
+      'walk.empty.next': '等你有几本书的划线之后，这里会把它们连成一张可以走的图。',
+      'craftArchive.title': '历史创作数据',
+      'craftArchive.hint': '1.2 及更早版本的 craft.json，只读保留，不再出现在主界面。',
+      'craftArchive.settingsEntry': '历史创作数据（只读）',
+      'craftArchive.settingsHint': '查看此前保存的回应、素材与初稿，可导出为 Markdown 或 JSON。',
+      'craftArchive.works': '初稿',
+      'craftArchive.responses': '回应',
+      'craftArchive.materials': '素材',
+      'craftArchive.topics': '主题',
+      'craftArchive.untitled': '（无标题）',
+      'craftArchive.emptyGroup': '这一组是空的。',
+      'craftArchive.exportedAt': '导出时间：',
+      'craftArchive.readonly': '这里只能查看与导出，不能新建或修改。',
+      'craftArchive.failed': '这次没读到 craft.json，稍后再打开试试。',
+      'craftArchive.exportMd': '导出 Markdown',
+      'craftArchive.exportJson': '导出 JSON',
+      'craftArchive.close': '关闭',
       'action.sync': '同步微读',
       'action.syncing': '同步中',
       'action.settings': '设置',
@@ -244,18 +270,8 @@ window.__ModuleLoader__.load({
       'think.packFoot': '—— 以上来自「数字书房」。标「书里的原文」的是书里的句子，其余三类（我的想法 / 我采纳的 AI 回应 / 我整理的素材）是我这一侧的记录，引用时请分清归属。素材里带「AI」字样的，是我采纳过 AI 回应之后整理出来的，不是我亲手写的。',
       'think.retry': '再试一次',
       'think.failed': '没能打开对话，来源包也没复制成功',
-      'nav.read': '阅读',
-      'nav.think': '思考',
-      'nav.create': '创作',
-      'nav.grow': '积累',
       'nav.responses': '回应',
       'nav.works': '初稿',
-      'nav.timeline': '时间线',
-      'nav.annual': '年度回顾',
-      'journey.read.hint': '摘录与想法，按书看',
-      'journey.think.hint': '把读到的东西问明白',
-      'journey.create.hint': '把读到的写成自己的段落',
-      'journey.grow.hint': '走过的路，与这一年',
       'craft.failed': '创作数据没读出来：{error}',
       'craft.retry': '重试',
       'craft.offline': '创作数据暂时读不到；阅读、书架、笔记、想法都不受影响。',
@@ -276,42 +292,6 @@ window.__ModuleLoader__.load({
       'src.response': '我采纳的 AI 回应',
       'src.material': '我整理的素材',
       'src.materialRetired': '素材已下线，仅作来源标记',
-      'nav.relate': '放回书里看',
-      'relate.placeholder': '想问什么可以写，不写也行',
-      'relate.send': '发送',
-      'relate.thinking': '正在对照…',
-      'relate.together': '一起看',
-      'relate.why': '为什么值得对照：',
-      'relate.followup': '可以接着问',
-      'relate.askPrefix': '问：',
-      'relate.none': '在你现在的记录里，我没找到有依据的关联。',
-      'relate.noneHint': '如果在《{chapter}》里再划一句，或把这一段后面的两段补进来，我就能把它们放在一起看。',
-      'relate.noneNoChapter': '如果再划一句、或写一句想法，我就能把它们放在一起看。',
-      'relate.keepThought': '记成想法',
-      'relate.collapse': '收起',
-      'relate.toBottom': '回到底部',
-      'relate.tooFew': '这本书你现在只有这一条记录。再划一句、或写一句想法，我再帮你对照。',
-      'relate.noBook': '这条记录没有关联的书，暂时没法把别的记录放回来看。',
-      'relate.thisNote': '这条划线',
-      'relate.thisThought': '这条想法',
-      'relate.packHead': '我在微信读书里读{title}（{author}），只导入了划线和想法，没有全文。',
-      'relate.packNote': '这条是我 {date} 在《{chapter}》章的划线：',
-      'relate.packThought': '这条是我 {date} 在《{chapter}》章写的想法：',
-      'relate.packList': '同一本书里我还有这些记录（括号里是编号）：',
-      'relate.packLine': '- ({id}) {date}《{chapter}》：{text}',
-      'relate.packRule': '值得对照的挑一到三条，每条用 [编号] 开头，一句话说清它和这条划线怎么接上；一条都没有就直接说没有，并告诉我补哪条划线或哪段上下文最有用。',
-      'relate.packFollowRule': '最后如果有值得追问的方向，用「问：」开头列一到两条。',
-      'relate.packWant': '我想问：{question}',
-      'relate.packDefault': '我想知道：{this}，在我自己的记录里能和什么放在一起看？',
-      'relate.dropped': '这条记录已经找不到了',
-      'relate.kept': '已记成想法',
-      'relate.saved': '已存下这条关系',
-      'relate.saveFailed': '没存上：{error}',
-      'relate.remove': '删除关系',
-      'relate.label.echo': '呼应',
-      'relate.label.contrast': '对照',
-      'relate.label.mine': '个人回应',
-      'relate.label.check': '待核实',
       'topic.statement': '一句话选题',
       'work.empty.title': '还没有初稿',
       'work.empty.next': '新建一篇初稿，把你的想法写成自己的段落。',
@@ -361,51 +341,6 @@ window.__ModuleLoader__.load({
       'work.aiNeedSource': '这一段还没有出处，先挂一条来源',
       'work.aiNoSource': '这一段挂着的出处都找不到了，先补出处再试',
       'work.aiFailed': '没写出来：{error}',
-      'thread.title': '我的阅读脉络',
-      'thread.coverage': '本书导入：{chapters} 章 · 划线 {notes} 条 · 想法 {thoughts} 条 · {fullText}',
-      'thread.onlyHighlights': '仅摘录，无全文',
-      'thread.hasFullText': '有全文',
-      'thread.build': '梳理这本书',
-      'thread.rebuild': '重新梳理',
-      'thread.building': '正在读你的记录…',
-      'thread.slow': '记录多的时候会慢一点',
-      'thread.more': '还有 {count} 条',
-      'thread.less': '收起',
-      'thread.why': '为什么值得回看',
-      'thread.link': '联系',
-      'thread.write': '写进作品',
-      'thread.source': '回到原文',
-      'thread.empty': '这本书还没有可以串起来的记录。',
-      'thread.emptyNeed': '要形成脉络，至少需要 2 条划线，或者 1 条划线 + 1 条想法。',
-      'thread.emptyNone': '你还没有导入这本书的划线。先去读几页，划一句回来。',
-      'thread.capped': '这次线索多，先看 5 条（还有 {count} 条没放进来）。',
-      'thread.none': '这次没找到能串起来的线索。可以再划几句，或者补一条想法。',
-      'thread.failed': '这次没梳理成（{error}）',
-      'thread.badJson': '回答不是完整的 JSON',
-      'thread.stale': '这本书又有 {count} 条新记录，可以重新梳理。',
-      'thread.gapNoThought': '{chapters} 章有划线但没有想法：{names}',
-      'thread.gapNoChapter': '{count} 条划线没有章节名',
-      'thread.scanned': '这次扫了（按当前数据）：{chapters}',
-      'thread.noChapter': '无章节',
-      'thread.noEvidence': '这条线索的对照关系已经被删掉了，重新梳理一次即可。',
-      'thread.needRelation': '还没有确认过的对照关系。可以点「梳理这本书」，它会先提出几条建议；也可以先去某条记录上用「放回书里看」接一对。',
-      'thread.suggestTitle': '建议放一起看',
-      'thread.suggest': '把 {a} 和 {b} 放一起看',
-      'thread.adopt': '采纳',
-      'thread.adopting': '正在存…',
-      'thread.adopted': '已存下这条对照，可以重新梳理了。',
-      'thread.suggestDropped': '这条建议没存下来，刷新后再试。',
-      'thread.suggestReason': '整理阅读脉络时提出的一对记录',
-      'thread.packHead': '这是我在微信读书里读《{title}》（{author}）留下的全部记录：{chapters} 章、{notes} 条划线、{thoughts} 条想法、{responses} 条我采纳过的回应。只有摘录，没有全文。',
-      'thread.packNotes': '划线：',
-      'thread.packThoughts': '想法：',
-      'thread.packResponses': '我采纳过的回应：',
-      'thread.packRelations': '我已经确认过的对照关系（括号里是关系编号）：',
-      'thread.packCut': '（还有 {count} 条没放进来）',
-      'thread.packRule': '请从这些记录里找出 3 到 5 条线索，说明我当时其实在反复追问同一件事。每条都要有：标题（一句具体的问题或观察，不要「关于 X 的思考」这种写法）、为什么值得回看（一句话）、对照关系的编号（只写上面出现过的 rel_ 编号）、联系（这两三句具体怎么接上的，一两句话，不要评价我这个人）。',
-      'thread.packSuggest': '如果发现两条记录明显该放一起看、但还没有对照关系，可以另外提出：suggest 里放一到三对，两端都只写上面出现过的编号。',
-      'thread.packSuggestOnly': '现在还没有任何已确认的对照关系，所以线索只能靠你提出建议对：suggest 里放一到三对，两端都只写上面出现过的编号。',
-      'thread.packJson': '只返回 JSON，不要别的文字：{"threads":[{"title":"…","why":"…","relations":["rel_xxx"],"suggest":[["note:1","thought:2"]]}]}',
       'thinkView.empty.title': '这里还空着',
       'thinkView.empty.next': '在阅读里对一条划线或想法点「追问」，把想留的那一句存下来。',
       'thinkView.empty.action': '去书架',
@@ -447,6 +382,32 @@ window.__ModuleLoader__.load({
       'nav.shelf': 'Shelf',
       'nav.notes': 'Notes',
       'nav.thoughts': 'Thoughts',
+      'nav.insights': 'AI insights',
+      'nav.walk': 'Random walk',
+      'overview.goInsights': '✨ AI insights',
+      'overview.goWalk': '🧭 Random walk',
+      'insights.hint': 'What keeps coming back, found in your own highlights and thoughts.',
+      'insights.empty.title': 'No insights yet',
+      'insights.empty.next': 'The more you read, the more there is to compare. Highlight a few lines, write a thought, then come back.',
+      'walk.hint': 'Walk from one book to another and see where they meet.',
+      'walk.empty.title': 'No path to walk yet',
+      'walk.empty.next': 'Once a few books have highlights, this space will connect them into a map you can walk.',
+      'craftArchive.title': 'Earlier creative work',
+      'craftArchive.hint': 'craft.json from 1.2 and earlier, kept read-only — it is no longer part of the interface.',
+      'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
+      'craftArchive.settingsHint': 'See the replies, materials and drafts saved before 1.3, and export them as Markdown or JSON.',
+      'craftArchive.works': 'Drafts',
+      'craftArchive.responses': 'Replies',
+      'craftArchive.materials': 'Materials',
+      'craftArchive.topics': 'Topics',
+      'craftArchive.untitled': '(untitled)',
+      'craftArchive.emptyGroup': 'Nothing in this group.',
+      'craftArchive.exportedAt': 'Exported:',
+      'craftArchive.readonly': 'Read and export only — nothing can be created or edited here.',
+      'craftArchive.failed': 'craft.json could not be read this time; open it again later.',
+      'craftArchive.exportMd': 'Export Markdown',
+      'craftArchive.exportJson': 'Export JSON',
+      'craftArchive.close': 'Close',
       'action.sync': 'Sync WeRead',
       'action.syncing': 'Syncing',
       'action.settings': 'Settings',
@@ -659,18 +620,8 @@ window.__ModuleLoader__.load({
       'think.packFoot': '— From Digital Study. What is marked as the book\'s words comes from the book; the other three kinds (my own thought / an AI reply I kept / a source I filed) are my own record — keep the ownership straight when you quote. A source marked with "AI" is one I filed after keeping an AI reply: not written by me.',
       'think.retry': 'Try again',
       'think.failed': 'Could not open a conversation, and copying failed',
-      'nav.read': 'Read',
-      'nav.think': 'Think',
-      'nav.create': 'Create',
-      'nav.grow': 'Grow',
       'nav.responses': 'Answers',
       'nav.works': 'Drafts',
-      'nav.timeline': 'Timeline',
-      'nav.annual': 'Yearly review',
-      'journey.read.hint': 'Highlights and thoughts, book by book',
-      'journey.think.hint': 'Ask until it is clear',
-      'journey.create.hint': 'Turn what you read into paragraphs of your own',
-      'journey.grow.hint': 'The path walked, and the year',
       'craft.failed': 'Could not load your writing: {error}',
       'craft.retry': 'Retry',
       'craft.offline': 'Writing data is unavailable right now; reading, shelf, notes and thoughts are unaffected.',
@@ -689,42 +640,6 @@ window.__ModuleLoader__.load({
       'src.response': 'An AI reply I kept',
       'src.material': 'A source I filed',
       'src.materialRetired': 'Sources retired; kept as a citation only',
-      'nav.relate': 'Put it back in the book',
-      'relate.placeholder': 'Ask anything, or leave it empty',
-      'relate.send': 'Send',
-      'relate.thinking': 'Looking across your notes…',
-      'relate.together': 'Read together',
-      'relate.why': 'Why it belongs together: ',
-      'relate.followup': 'You could ask',
-      'relate.askPrefix': 'Ask: ',
-      'relate.none': 'I found no grounded connection in your notes.',
-      'relate.noneHint': 'Highlight one more line in {chapter}, or add the next two paragraphs, and I can read them together.',
-      'relate.noneNoChapter': 'Highlight one more line, or write one more thought, and I can read them together.',
-      'relate.keepThought': 'Keep as my thought',
-      'relate.collapse': 'Collapse',
-      'relate.toBottom': 'Back to bottom',
-      'relate.tooFew': 'Only one record so far. Add a highlight or a thought, then I can read them together.',
-      'relate.noBook': 'This record has no book attached, so there is nothing to put it back beside.',
-      'relate.thisNote': 'This highlight',
-      'relate.thisThought': 'This thought',
-      'relate.packHead': 'I read {title} ({author}) in WeRead. Only my highlights and thoughts were imported — no full text.',
-      'relate.packNote': 'This is a highlight I made on {date}, in the chapter «{chapter}»:',
-      'relate.packThought': 'This is a thought I wrote on {date}, in the chapter «{chapter}»:',
-      'relate.packList': 'In the same book I also have these records (the id is in brackets):',
-      'relate.packLine': '- ({id}) {date} «{chapter}»: {text}',
-      'relate.packRule': 'Pick one to three worth contrasting. Start each line with [id] and say in one sentence how it connects to this highlight. If none does, say so plainly and tell me which highlight or passage would help most.',
-      'relate.packFollowRule': 'If there is a direction worth asking about, list one or two at the end, each starting with "问：".',
-      'relate.packWant': 'What I want to ask: {question}',
-      'relate.packDefault': 'What I want to know: {this} — what in my own records could be read alongside it?',
-      'relate.dropped': 'that record can no longer be found',
-      'relate.kept': 'Kept as a thought',
-      'relate.saved': 'Relation saved',
-      'relate.saveFailed': 'Not saved: {error}',
-      'relate.remove': 'Delete relation',
-      'relate.label.echo': 'Echo',
-      'relate.label.contrast': 'Contrast',
-      'relate.label.mine': 'Personal reply',
-      'relate.label.check': 'To verify',
       'topic.statement': 'One-sentence topic',
       'work.empty.title': 'No draft yet',
       'work.empty.next': 'Start a draft and write your thoughts as paragraphs.',
@@ -774,51 +689,6 @@ window.__ModuleLoader__.load({
       'work.aiNeedSource': 'This paragraph has no source yet — attach a source first',
       'work.aiNoSource': 'None of this paragraph’s sources can be found any more — restore them first',
       'work.aiFailed': 'Not written: {error}',
-      'thread.title': 'My reading threads',
-      'thread.coverage': 'Imported: {chapters} chapters · {notes} highlights · {thoughts} thoughts · {fullText}',
-      'thread.onlyHighlights': 'highlights only, no full text',
-      'thread.hasFullText': 'full text',
-      'thread.build': 'Read this book together',
-      'thread.rebuild': 'Read it again',
-      'thread.building': 'Reading your records…',
-      'thread.slow': 'Slower when there are many records',
-      'thread.more': '{count} more',
-      'thread.less': 'Collapse',
-      'thread.why': 'Why it is worth going back',
-      'thread.link': 'How they connect',
-      'thread.write': 'Write into a draft',
-      'thread.source': 'Back to the text',
-      'thread.empty': 'Nothing in this book can be threaded together yet.',
-      'thread.emptyNeed': 'A thread needs at least 2 highlights, or 1 highlight + 1 thought.',
-      'thread.emptyNone': 'You have not imported any highlight of this book yet. Read a few pages and highlight a line.',
-      'thread.capped': 'This run found more than five; five are here ({count} left out).',
-      'thread.none': 'No thread came out of this run. Highlight a few more lines, or add one thought.',
-      'thread.failed': 'Could not read it this time ({error})',
-      'thread.badJson': 'the answer was not complete JSON',
-      'thread.stale': '{count} new records in this book — you can read it again.',
-      'thread.gapNoThought': '{chapters} chapters have highlights but no thoughts: {names}',
-      'thread.gapNoChapter': '{count} highlights have no chapter name',
-      'thread.scanned': 'Scanned (live data): {chapters}',
-      'thread.noChapter': 'no chapter',
-      'thread.noEvidence': 'The pairs behind this thread were deleted; read the book again.',
-      'thread.needRelation': 'No confirmed pairs yet. Run “Read this book together” and it will propose a few, or open a record and use “Put it back in the book” first.',
-      'thread.suggestTitle': 'Suggested pairs',
-      'thread.suggest': 'Put {a} and {b} together',
-      'thread.adopt': 'Keep it',
-      'thread.adopting': 'Saving…',
-      'thread.adopted': 'Saved that pair — you can read the book again now.',
-      'thread.suggestDropped': 'That pair was not saved; refresh and try again.',
-      'thread.suggestReason': 'A pair proposed while reading the threads',
-      'thread.packHead': 'These are all the records I kept while reading 《{title}》 ({author}): {chapters} chapters, {notes} highlights, {thoughts} thoughts, {responses} replies I kept. Highlights only, no full text.',
-      'thread.packNotes': 'Highlights:',
-      'thread.packThoughts': 'Thoughts:',
-      'thread.packResponses': 'Replies I kept:',
-      'thread.packRelations': 'Pairs I have already confirmed (the id in brackets is the relation id):',
-      'thread.packCut': '({count} more left out)',
-      'thread.packRule': 'Find 3 to 5 threads in these records that show what I kept circling around. Each thread needs: a title (one concrete question or observation, not “thoughts on X”); why it is worth going back to (one sentence); the relation ids (only the rel_ ids that appear above); how they connect (one or two sentences about what actually links them, do not judge me as a person).',
-      'thread.packSuggest': 'If two records clearly belong together but have no relation yet, propose them separately: one to three pairs in suggest, both ends using only ids that appear above.',
-      'thread.packSuggestOnly': 'There are no confirmed pairs yet, so the threads can only come from pairs you propose: one to three pairs in suggest, both ends using only ids that appear above.',
-      'thread.packJson': 'Return JSON only, nothing else: {"threads":[{"title":"…","why":"…","relations":["rel_xxx"],"suggest":[["note:1","thought:2"]]}]}',
       'thinkView.empty.title': 'Nothing kept yet',
       'thinkView.empty.next': 'In READ, ask about a highlight or thought and keep the line worth keeping.',
       'thinkView.empty.action': 'Go to the shelf',
@@ -1302,19 +1172,33 @@ window.__ModuleLoader__.load({
 .wr-body::-webkit-scrollbar-track{background:transparent}
 .wr-heat-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .wr-setup{background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:18px;padding:26px 28px;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 4%, transparent)}
-.wr-journey{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--wr-wash);border:1px solid var(--wr-line);flex-wrap:nowrap;flex:none}
-.wr-journey-tab{appearance:none;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
-.wr-journey-tab:hover{color:var(--wr-ink);background:var(--wr-paper-soft)}
-.wr-journey-tab[data-active=true],.wr-journey-tab[data-active=true]:hover{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent)}
-.wr-journey-count{font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.72;background:color-mix(in srgb, var(--wr-ink) 8%, transparent);border-radius:999px;padding:1px 5px}
-.wr-journey-tab[data-active=true] .wr-journey-count{background:color-mix(in srgb, var(--wr-on-accent) 24%, transparent);opacity:.92}
+.wr-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb, var(--wr-ink) 30%, transparent)}
+.wr-overlay-card{position:relative;display:flex;flex-direction:column;width:min(660px,calc(100vw - 32px));max-height:min(720px,84vh);background:var(--wr-paper);border:1px solid var(--wr-line);border-radius:16px;box-shadow:0 18px 48px color-mix(in srgb, var(--wr-ink) 18%, transparent);overflow:hidden}
+.wr-overlay-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 16px 10px;border-bottom:1px solid var(--wr-line)}
+.wr-overlay-head strong{font-size:13.5px;color:var(--wr-ink)}
+.wr-overlay-head .wr-page-hint{flex:1 1 200px;text-align:left}
+.wr-overlay-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px}
+.wr-overlay-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px 14px;border-top:1px solid var(--wr-line)}
+.wr-archive-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.wr-archive-group{border:1px solid var(--wr-line);border-radius:12px;padding:10px 12px;background:var(--wr-wash);min-width:0}
+.wr-archive-count{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--wr-ink)}
+.wr-archive-label{font-size:11px;color:var(--wr-ink-soft);margin-bottom:6px}
+.wr-archive-list{margin:0;padding:0 0 0 14px;font-size:11.5px;line-height:1.6;color:var(--wr-ink-soft)}
+.wr-archive-item,.wr-archive-list li{overflow-wrap:anywhere}
+.wr-archive-empty{margin:0;font-size:11px;color:var(--wr-ink-mute)}
+.wr-topnav{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--wr-wash);border:1px solid var(--wr-line);flex-wrap:nowrap;flex:none}
+.wr-topnav-tab{appearance:none;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
+.wr-topnav-tab:hover{color:var(--wr-ink);background:var(--wr-paper-soft)}
+.wr-topnav-tab[data-active=true],.wr-topnav-tab[data-active=true]:hover{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent)}
+.wr-topnav-count{font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.72;background:color-mix(in srgb, var(--wr-ink) 8%, transparent);border-radius:999px;padding:1px 5px}
+.wr-topnav-tab[data-active=true] .wr-topnav-count{background:color-mix(in srgb, var(--wr-on-accent) 24%, transparent);opacity:.92}
 .wr-subnav{flex:none;display:flex;align-items:center;gap:12px;padding:9px 26px;border-bottom:1px solid var(--wr-line);background:color-mix(in srgb, var(--wr-paper) 72%, transparent);flex-wrap:wrap}
 .wr-subnav-hint{font-size:11.5px;color:var(--wr-ink-mute);margin-left:auto;letter-spacing:.02em}
 .wr-page-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 16px;min-width:0}
 .wr-page-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.01em;color:var(--wr-ink)}
 .wr-page-hint{flex:1 1 240px;min-width:0;font-size:12px;line-height:1.65;color:var(--wr-ink-mute);text-align:right;white-space:normal;overflow-wrap:anywhere}
 .wr-page-count{flex:none;font-size:11.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
-@media (max-width:640px){.wr-journey-tab{padding:6px 9px;font-size:12px}.wr-journey-count{display:none}.wr-subnav{padding:8px 16px}}
+@media (max-width:640px){.wr-topnav-tab{padding:6px 9px;font-size:12px}.wr-topnav-count{display:none}}
 .wr-chain{margin-top:18px;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:16px;padding:14px 16px}
 .wr-chain-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:10px}
 .wr-chain-head strong{font-size:13px}
@@ -1992,10 +1876,20 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               : h(Heatmap, { year: activeYear, days: days || {} }),
       )
 
+      // Two doors out of the overview: the reader's own numbers are the floor,
+      // the thinking they lead to is where the page is going.
+      const shortcutRow = h(
+        'div',
+        { className: 'wr-flex wr-section', style: { marginTop: '0' } },
+        h('button', { className: 'wr-btn', type: 'button', 'data-go': 'insights', onClick: () => props.onGoInsights && props.onGoInsights() }, t('overview.goInsights')),
+        h('button', { className: 'wr-btn', type: 'button', 'data-go': 'walk', onClick: () => props.onGoWalk && props.onGoWalk() }, t('overview.goWalk')),
+      )
+
       return h(
         'div',
         null,
         yearCard,
+        shortcutRow,
         heatCard,
         Number(stats.totalReadTime) > 0
           ? null
@@ -2489,966 +2383,11 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       }
     }
 
-    /* The writing side belongs to the study, but a record card needs exactly three
-       things from it: somewhere to write, the craft snapshot, and a way back to what
-       a source id names. A tiny bridge keeps RelateCard free of props it never uses. */
-    const craftBridge = { write: null, craft: null }
-
-// ---------------------------------------------------------------- relate
-    // 「放回书里看」is one entry, one card, and one rule that cannot move: the model
-    // may only name records we actually sent it. A made-up id is dropped before it
-    // is rendered, because a chip that leads nowhere is worse than no chip.
-
-    const RELATE_LIMIT = 12
-    const RELATE_SAME_CHAPTER = 6
-    const RELATION_LABELS = [
-      ['呼应', 'relate.label.echo'],
-      ['对照', 'relate.label.contrast'],
-      ['个人回应', 'relate.label.mine'],
-      ['待核实', 'relate.label.check'],
-    ]
-    /** One line = one candidate; anything else is prose the model wrote around it. */
-    const RELATE_LINE = /^\[((?:note|thought|response):[^\]]+)\]\s*(.+)$/
-    const RELATE_ASK = /^问[:：]\s*(.+)$/
-    const RELATE_NONE = /(没找到|没有找到|未找到|没有可靠的关联|没有依据)/
-    /** A bullet is decoration, not content: 「- [note:x] …」 still names a candidate. */
-    const RELATE_BULLET = /^(?:[-*+•]|\d+[.)、])\s+/
-    // The reply card floats over the panel: 600px wide, at most 84% of the viewport
-    // or 760px, whichever is smaller. Height is never fixed — a short answer keeps
-    // the card short, and a long one stops at the cap and scrolls inside.
-    const RELATE_CARD_MAX = 760
-    const RELATE_CARD_VH = 0.84
-    const RELATE_CARD_MIN_WIDTH = 32
-
-    const relateViewportHeight = () => {
-      const view = typeof window !== 'undefined' ? window : null
-      const height = view && Number(view.innerHeight) > 0 ? Number(view.innerHeight) : 0
-      return height > 0 ? height : 900
-    }
-
-    /** The tallest the card may get on this viewport (px). */
-    const relateCardCap = (viewportHeight) => {
-      const height = Number(viewportHeight) > 0 ? Number(viewportHeight) : relateViewportHeight()
-      return Math.min(Math.round(height * RELATE_CARD_VH), RELATE_CARD_MAX)
-    }
-
-    /**
-     * How tall the card actually is, given its content: never taller than the cap,
-     * never taller than the content itself (so a short answer does not leave a
-     * half-empty sheet), and 0 when there is nothing to show.
-     */
-    const relateCardBox = (options) => {
-      const input = options || {}
-      const cap = relateCardCap(input.viewportHeight)
-      const content = Number(input.contentHeight) > 0 ? Number(input.contentHeight) : 0
-      const height = Math.min(content, cap)
-      return { cap, height, capped: content > cap }
-    }
-
-    /** Sticky-to-bottom check: within 8px of the end still counts as 「at bottom」. */
-    const relateAtBottom = (box) => {
-      if (!box) return true
-      const scrollHeight = Number(box.scrollHeight) || 0
-      const scrollTop = Number(box.scrollTop) || 0
-      const clientHeight = Number(box.clientHeight) || 0
-      if (scrollHeight <= clientHeight) return true
-      return scrollHeight - scrollTop - clientHeight <= 8
-    }
-
-    // Textareas that grow with what is typed. `field-sizing: content` is not in
-    // every browser this panel runs in, so the row count is computed here and
-    // handed to the textarea as `rows`; CSS caps the height at the same number.
-    const TEXTAREA_MAX_ROWS = 6
-    const TEXTAREA_CHARS_PER_ROW = 46
-
-    /** How many visual rows a draft needs (explicit breaks + soft wraps). */
-    const textareaRowsOf = (text) => {
-      const value = String(text === undefined || text === null ? '' : text)
-      if (value === '') return 1
-      return value.split('\n').reduce((total, line) => {
-        if (line === '') return total + 1
-        return total + Math.max(1, Math.ceil(line.length / TEXTAREA_CHARS_PER_ROW))
-      }, 0)
-    }
-
-    /** The `rows` attribute: one row to start, never more than six. */
-    const textareaRows = (text) => Math.min(TEXTAREA_MAX_ROWS, Math.max(1, textareaRowsOf(text)))
-
-    // The relate sheet's input is a one-liner that grows a little, not a box:
-    // it starts at one row and stops at four, so the sheet stays compact.
-    const RELATE_INPUT_MAX_ROWS = 4
-
-    /** The relate input's `rows`: 1..4 depending on what is typed. */
-    const relateInputRows = (text) => Math.min(RELATE_INPUT_MAX_ROWS, textareaRows(text))
-
-    /** How many records the 「挂来源」picker offers at most. */
-    const PICKER_LIMIT = 40
-
-    /**
-     * Is there a live text selection? On a touch screen a long press selects a
-     * word before the click lands, and opening the editor would wipe that
-     * selection — so the editor only opens when nothing is selected.
-     */
-    const hasTextSelection = () => {
-      try {
-        const selection = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
-        return Boolean(selection && String(selection.toString() || '') !== '')
-      } catch (error) {
-        return false
-      }
-    }
-
-    /** Caret offset under a click, so the editor opens where the reader pointed. */
-    const caretOffsetFromPoint = (element, point) => {
-      if (!element) return 0
-      const text = String(element.textContent || '')
-      const x = point && typeof point.x === 'number' ? point.x : 0
-      const y = point && typeof point.y === 'number' ? point.y : 0
-      if (x === 0 && y === 0) return text.length
-      try {
-        const doc = element.ownerDocument || (typeof document !== 'undefined' ? document : null)
-        if (!doc) return text.length
-        let node = null
-        let offset = 0
-        if (typeof doc.caretRangeFromPoint === 'function') {
-          const range = doc.caretRangeFromPoint(x, y)
-          if (range) {
-            node = range.startContainer
-            offset = range.startOffset
-          }
-        } else if (typeof doc.caretPositionFromPoint === 'function') {
-          const position = doc.caretPositionFromPoint(x, y)
-          if (position) {
-            node = position.offsetNode
-            offset = position.offset
-          }
-        }
-        if (!node || !element.contains(node)) return text.length
-        const prefix = doc.createRange()
-        prefix.selectNodeContents(element)
-        prefix.setEnd(node, offset)
-        return String(prefix.toString() || '').length
-      } catch (error) {
-        return text.length
-      }
-    }
-
-    /**
-     * The records a paragraph may cite: this book's highlights, thoughts and
-     * the replies the reader kept. Materials used to feed this list, but that
-     * shelf is gone — so the list is built from what the reader actually has.
-     * With no book in scope every book is fair game, newest first.
-     */
-    function sourcePoolOf(data, craft, bookId) {
-      const wanted = String(bookId || '')
-      const source = data || {}
-      const rows = []
-      const titles = new Map()
-      const books = Array.isArray(source.books) ? source.books : []
-      for (const book of books) titles.set(String(book.bookId || ''), String(book.title || ''))
-      const push = (kind, item, chapter, text, at, book) => {
-        if (!item || item.id === undefined || item.id === null) return
-        if (wanted !== '' && String(book || '') !== wanted) return
-        // The picker shows which record this is, not the record: a summary short
-        // enough to read at a glance, and the book it came from on the line above.
-        const body = clip(String(text || '').replace(/\s+/g, ' ').trim(), 40)
-        if (body === '') return
-        rows.push({
-          sourceId: `${kind}:${String(item.id)}`,
-          kind,
-          chapter: String(chapter || ''),
-          text: body,
-          bookTitle: String((item && item.bookTitle) || titles.get(String(book || '')) || ''),
-          at: Number(at) || 0,
-        })
-      }
-      const notes = Array.isArray(source.notes) ? source.notes : []
-      notes.forEach((note) => push('note', note, note.chapterTitle, note.text, note.createTime, note.bookId))
-      const thoughts = Array.isArray(source.thoughts) ? source.thoughts : []
-      thoughts.forEach((thought) => push('thought', thought, thought.chapterName, thought.content, thought.createTime, thought.bookId))
-      const kept = craft && Array.isArray(craft.responses) ? craft.responses : []
-      kept.forEach((response) => push('response', response, '', response.text, response.adoptedAt || response.createdAt, response.bookId))
-      return rows.sort((left, right) => right.at - left.at).slice(0, PICKER_LIMIT)
-    }
-
-    /** 「《书名》 · 章节」: the line that says which record a picker row is. */
-    function pickWhereOf(row) {
-      const item = row || {}
-      const title = String(item.bookTitle || '') === '' ? t('grow.noBook') : `《${String(item.bookTitle)}》`
-      const chapter = String(item.chapter || '')
-      return chapter === '' ? title : `${title} · ${chapter}`
-    }
-
-    /** What the record cards need from the study (book list, craft snapshot, jumps). */
-    const relateBridge = { data: {}, craft: null, lookup: null, openSource: null }
-
-    /** One record's id, as a string, even when the source omitted it. */
-    function relateIdOf(entry) {
-      const value = entry && entry.id !== undefined && entry.id !== null ? entry.id : ''
-      return String(value)
-    }
-
-    function relationLabelKey(label) {
-      const hit = RELATION_LABELS.find((item) => item[0] === label)
-      return hit ? hit[1] : ''
-    }
-
-    /** Unknown labels are read back as 「对照」: the store stays authoritative on write. */
-    function normalizeRelationLabel(label) {
-      const name = String(label || '')
-      return relationLabelKey(name) === '' ? '对照' : name
-    }
-
-    function relateChapterOf(entry, kind) {
-      return String((kind === 'note' ? entry.chapterTitle : entry.chapterName) || '')
-    }
-
-    /**
-     * The only records the model is allowed to name: same book, not the one you are
-     * standing on, same chapter first, then the newest up to twelve. The ids in this
-     * list are the whole validation set — nothing outside it may reach the screen.
-     */
-    function relateCandidates(input) {
-      const entry = (input && input.entry) || {}
-      const kind = input && input.kind === 'thought' ? 'thought' : 'note'
-      const data = (input && input.data) || {}
-      const craft = (input && input.craft) || {}
-      const bookId = String(entry.bookId || '')
-      if (bookId === '') return []
-      const own = `${kind}:${relateIdOf(entry)}`
-      const chapter = relateChapterOf(entry, kind)
-      const rows = []
-      const add = (row) => {
-        if (row.id === own || row.text === '') return
-        rows.push(row)
-      }
-      for (const note of data.notes || []) {
-        if (String(note.bookId || '') !== bookId) continue
-        add({
-          id: `note:${String(note.id)}`,
-          kind: 'note',
-          rawId: String(note.id),
-          text: String(note.text || ''),
-          chapter: String(note.chapterTitle || ''),
-          time: Number(note.createTime) || 0,
-        })
-      }
-      for (const thought of data.thoughts || []) {
-        if (String(thought.bookId || '') !== bookId) continue
-        add({
-          id: `thought:${String(thought.id)}`,
-          kind: 'thought',
-          rawId: String(thought.id),
-          text: String(thought.content || ''),
-          chapter: String(thought.chapterName || ''),
-          time: Number(thought.createTime) || 0,
-        })
-      }
-      for (const item of craft.responses || []) {
-        if (String(item.bookId || '') !== bookId) continue
-        add({
-          id: `response:${String(item.id)}`,
-          kind: 'response',
-          rawId: String(item.id),
-          text: String(item.text || ''),
-          chapter: '',
-          time: Number(item.adoptedAt || item.createdAt) || 0,
-        })
-      }
-      const newest = (left, right) => right.time - left.time
-      const same = chapter === '' ? [] : rows.filter((row) => row.chapter !== '' && row.chapter === chapter).sort(newest).slice(0, RELATE_SAME_CHAPTER)
-      const taken = new Set(same.map((row) => row.id))
-      const rest = rows.filter((row) => !taken.has(row.id)).sort(newest)
-      return same.concat(rest).slice(0, RELATE_LIMIT)
-    }
-
-    /**
-     * §4.2 in one place: a paragraph the reader could have typed, the numbered
-     * candidates, and the one line that is actually the question. The narrative goes
-     * in `pack`, the question in `question`, so the host prompt stays a normal turn.
-     */
-    function buildRelateAsk(input) {
-      const entry = (input && input.entry) || {}
-      const kind = input && input.kind === 'thought' ? 'thought' : 'note'
-      const candidates = Array.isArray(input && input.candidates) ? input.candidates : []
-      const data = (input && input.data) || {}
-      const asked = String((input && input.question) || '').trim()
-      const bookId = String(entry.bookId || '')
-      const book = (data.books || []).find((item) => String(item.bookId) === bookId) || null
-      const title = String(entry.bookTitle || (book && book.title) || '').trim()
-      const author = String(entry.author || (book && book.author) || '').trim()
-      const chapter = relateChapterOf(entry, kind)
-      const when = fmtDate(entry.createTime)
-      const body = String((kind === 'thought' ? entry.content : entry.text) || '').trim()
-      const lines = [
-        t('relate.packHead', {
-          title: title === '' ? t('think.packUnknown') : `《${title}》`,
-          author: author === '' ? '—' : author,
-        }),
-      ]
-      lines.push(
-        t(kind === 'thought' ? 'relate.packThought' : 'relate.packNote', {
-          date: when,
-          chapter: chapter === '' ? '—' : chapter,
-        }),
-      )
-      lines.push(kind === 'note' ? `> ${clip(body, 600)}` : clip(body, 600))
-      if (candidates.length > 0) {
-        lines.push('')
-        lines.push(t('relate.packList'))
-        for (const row of candidates) {
-          lines.push(
-            t('relate.packLine', {
-              id: row.id,
-              date: fmtDate(row.time),
-              chapter: row.chapter === '' ? '—' : row.chapter,
-              text: clip(row.text, 120),
-            }),
-          )
-        }
-      }
-      lines.push('')
-      lines.push(t('relate.packRule'))
-      lines.push(t('relate.packFollowRule'))
-      return {
-        pack: lines.join('\n'),
-        question: asked === ''
-          ? t('relate.packDefault', { this: t(kind === 'thought' ? 'relate.thisThought' : 'relate.thisNote') })
-          : t('relate.packWant', { question: asked }),
-      }
-    }
-
-    /**
-     * Parsing is where the guarantee lives: a `[id]` line whose id is not in the set
-     * we sent is dropped here, so it can neither be rendered nor be saved as a
-     * relation. Everything shown around a row (chapter, date, text) comes from the
-     * local candidate, never from what the model said about it.
-     */
-    function parseRelateAnswer(text, candidates) {
-      const table = new Map((Array.isArray(candidates) ? candidates : []).map((row) => [row.id, row]))
-      const rows = []
-      const asks = []
-      const prose = []
-      let saidNone = false
-      for (const raw of String(text || '').split(/\r?\n/)) {
-        const trimmed = String(raw || '').trim()
-        if (trimmed === '') continue
-        // L1: models like to number their picks (「- [note:x] …」 / 「1. [note:x] …」).
-        // Drop that marker first, or the whole line falls through to prose and the
-        // candidate looks like it was never found.
-        const line = trimmed.replace(RELATE_BULLET, '')
-        if (line === '') continue
-        const ask = line.match(RELATE_ASK)
-        if (ask) {
-          asks.push(String(ask[1]).trim())
-          continue
-        }
-        const hit = line.match(RELATE_LINE)
-        if (hit) {
-          const id = String(hit[1]).trim()
-          if (!table.has(id)) continue
-          if (rows.some((row) => row.id === id)) continue
-          rows.push({ id, why: clip(String(hit[2]).trim(), 60), candidate: table.get(id) })
-          continue
-        }
-        if (RELATE_NONE.test(line)) saidNone = true
-        prose.push(line)
-      }
-      return {
-        rows,
-        asks: asks.slice(0, 2),
-        prose: prose.join('\n').trim(),
-        none: rows.length === 0 && (saidNone || String(text || '').trim() !== ''),
-      }
-    }
-
-    /** The relation already stored for one end of this record, if any. */
-    function storedRelation(relations, ownId, sourceId) {
-      const ends = (rel) => [rel.from, rel.to].map((item) => (item ? `${item.kind}:${item.id}` : ''))
-      return (
-        (Array.isArray(relations) ? relations : []).find((rel) => {
-          const pair = ends(rel || {})
-          return pair.includes(ownId) && pair.includes(sourceId)
-        }) || null
-      )
-    }
-
-    function RelateCard(props) {
-      const entry = props.entry || {}
-      const kind = props.kind === 'thought' ? 'thought' : 'note'
-      const store = craftBridge.craft || EMPTY_CRAFT
-      const data = relateBridge.data || {}
-      const relations = Array.isArray(store.relations) ? store.relations : []
-      const ownId = `${kind}:${relateIdOf(entry)}`
-      const bookId = String(entry.bookId || '')
-      const book = String(entry.bookTitle || '') || bookTitleOf(bookId, data, store)
-      const chapter = relateChapterOf(entry, kind)
-      const [draft, setDraft] = useState('')
-      const [busy, setBusy] = useState(false)
-      const [error, setError] = useState('')
-      const [answer, setAnswer] = useState('')
-      const [kept, setKept] = useState('')
-      const [saved, setSaved] = useState({})
-      const [rowBusy, setRowBusy] = useState('')
-      const [rowError, setRowError] = useState('')
-      const [stuck, setStuck] = useState(false)
-      const abortRef = useRef(null)
-      const turnsRef = useRef([])
-      const lastQuestionRef = useRef('')
-      const bodyRef = useRef(null)
-      const inputRef = useRef(null)
-      // Closed it is mounted but renders nothing, so the kept answer, the rows and
-      // the saved labels survive a close/reopen instead of starting over.
-      const open = props.open === undefined ? true : Boolean(props.open)
-
-      const candidates = useMemo(
-        () => relateCandidates({ entry, kind, data, craft: store }),
-        [entry, kind, data, store],
-      )
-      const tooFew = candidates.length === 0
-      const noBook = bookId === ''
-      const parsed = parseRelateAnswer(answer, candidates)
-      // Only an answer with something in it can become a thought.
-      const canKeep = answer !== '' && (parsed.prose !== '' || parsed.rows.length > 0)
-
-      const stop = (event) => {
-        if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
-      }
-
-      const close = () => {
-        if (abortRef.current && typeof abortRef.current.abort === 'function') abortRef.current.abort()
-        if (typeof props.onToggle === 'function') props.onToggle(false)
-      }
-
-      // Leaving the card stops the request: an answer nobody sees must not keep
-      // running, and nothing is written when it stops.
-      useEffect(() => () => {
-        if (abortRef.current && typeof abortRef.current.abort === 'function') abortRef.current.abort()
-      }, [])
-
-      // Typing should work the moment the sheet opens, without a second click.
-      useEffect(() => {
-        const field = inputRef.current
-        if (!open || !field || typeof field.focus !== 'function') return
-        field.focus()
-      }, [open])
-
-      // Follow the stream while the reader is still at the bottom; once they scroll
-      // up we stop moving the viewport and offer 「回到底部」 instead.
-      useEffect(() => {
-        const box = bodyRef.current
-        if (!open || !box || stuck) return
-        if (typeof box.scrollHeight !== 'number') return
-        box.scrollTop = box.scrollHeight
-      }, [answer, busy, open, stuck])
-
-      const onBodyScroll = (event) => {
-        const box = event && event.target ? event.target : null
-        if (!box) return
-        setStuck(!relateAtBottom(box))
-      }
-
-      const jumpToBottom = () => {
-        const box = bodyRef.current
-        if (box && typeof box.scrollHeight === 'number') box.scrollTop = box.scrollHeight
-        setStuck(false)
-      }
-
-      const run = (raw) => {
-        const question = String(raw || '').trim()
-        if (busy || noBook || tooFew) return
-        const ask = buildRelateAsk({ entry, kind, question, candidates, data })
-        lastQuestionRef.current = question
-        setDraft(question)
-        setError('')
-        setKept('')
-        setBusy(true)
-        setAnswer('')
-        let text = ''
-        const controller = typeof AbortController === 'function' ? new AbortController() : null
-        abortRef.current = controller
-        streamChat(
-          { pack: ask.pack, question: ask.question, mode: 'relate', history: turnsRef.current.slice(-6) },
-          (event) => {
-            if (!event) return
-            if (event.type === 'text') {
-              text += event.text
-              setAnswer(text)
-              return
-            }
-            if (event.type === 'error') setError(event.error || t('think.failed'))
-          },
-          controller ? controller.signal : undefined,
-        )
-          .catch((thrown) => {
-            if (thrown && thrown.name === 'AbortError') return
-            setError(thrown instanceof Error ? thrown.message : String(thrown))
-          })
-          .finally(() => {
-            setBusy(false)
-            abortRef.current = null
-            if (text !== '') turnsRef.current = turnsRef.current.concat([{ question: ask.question, answer: text }]).slice(-6)
-          })
-      }
-
-      const rawIdOf = (sourceId) => {
-        const kindOf = sourceKind(sourceId)
-        return kindOf === '' ? '' : sourceRawId(sourceId)
-      }
-
-      const savedOf = (sourceId) => {
-        const local = saved[sourceId]
-        if (local) return local
-        const found = storedRelation(relations, ownId, sourceId)
-        return found ? { id: found.id, label: normalizeRelationLabel(found.label) } : null
-      }
-
-      const write = (op, payload) => {
-        const writeFn = craftBridge.write
-        if (typeof writeFn !== 'function') return Promise.reject(new Error(t('craft.offline')))
-        return writeFn(op, payload)
-      }
-
-      const saveRelation = (row, label) => {
-        const current = savedOf(row.id)
-        setRowBusy(row.id)
-        setRowError('')
-        const done = (result) => {
-          setRowBusy('')
-          if (result && result.dropped) {
-            setRowError(t('relate.saveFailed', { error: t('relate.dropped') }))
-            return
-          }
-          const created = result && result.created && result.created.relation ? result.created.relation : null
-          const id = created && created.id ? String(created.id) : current ? current.id : ''
-          if (id === '') {
-            setRowError(t('relate.saveFailed', { error: t('craft.failed') }))
-            return
-          }
-          setSaved((prev) => Object.assign({}, prev, { [row.id]: { id, label } }))
-        }
-        const fail = (thrown) => {
-          setRowBusy('')
-          setRowError(t('relate.saveFailed', { error: thrown && thrown.message ? thrown.message : String(thrown) }))
-        }
-        if (current) {
-          write('relation.update', { id: current.id, label }).then(done).catch(fail)
-          return
-        }
-        write('relation.add', {
-          from: { kind, id: relateIdOf(entry) },
-          to: { kind: row.candidate.kind, id: rawIdOf(row.candidate.id) },
-          label,
-          reason: row.why,
-          bookId: bookId === '' ? undefined : bookId,
-          origin: 'ai',
-        }).then(done).catch(fail)
-      }
-
-      const dropRelation = (row) => {
-        const current = savedOf(row.id)
-        if (!current) return
-        setRowBusy(row.id)
-        setRowError('')
-        write('relation.delete', { id: current.id })
-          .then(() => {
-            setRowBusy('')
-            setSaved((prev) => {
-              const next = Object.assign({}, prev)
-              delete next[row.id]
-              return next
-            })
-          })
-          .catch((thrown) => {
-            setRowBusy('')
-            setRowError(t('relate.saveFailed', { error: thrown && thrown.message ? thrown.message : String(thrown) }))
-          })
-      }
-
-      const keepThought = () => {
-        const text = parsed.prose !== '' ? parsed.prose : parsed.rows.map((row) => row.why).join('；')
-        if (text === '') return
-        setRowBusy('keep')
-        setRowError('')
-        write('response.add', {
-          text: clip(text, 600),
-          sourceIds: [ownId],
-          bookId: bookId === '' ? undefined : bookId,
-          containsAI: true,
-          origin: 'think',
-        })
-          .then(() => {
-            setRowBusy('')
-            setKept('thought')
-          })
-          .catch((thrown) => {
-            setRowBusy('')
-            setRowError(t('relate.saveFailed', { error: thrown && thrown.message ? thrown.message : String(thrown) }))
-          })
-      }
-
-      const jump = (sourceId) => {
-        const open = relateBridge.openSource
-        if (typeof open === 'function') open(sourceId)
-      }
-
-      const summary = [
-        t(kind === 'thought' ? 'relate.thisThought' : 'relate.thisNote'),
-        fmtDate(entry.createTime),
-        chapter === '' ? '' : `《${chapter}》`,
-      ].filter((item) => item !== '').join(' · ')
-
-      const rowsView = parsed.rows.map((row) => {
-        const current = savedOf(row.id)
-        const candidate = row.candidate || null
-        // L3: holding a candidate payload is not the same as the record still being
-        // here. Both ends have to resolve through lookup, or the chip becomes a
-        // button that does nothing when pressed — a missing record says so instead.
-        const known = candidate !== null && craftSourceHit(row.id, relateBridge.lookup || {}) !== null
-        const whenText = candidate === null
-          ? ''
-          : [fmtDate(candidate.time), candidate.chapter === '' ? '' : `《${candidate.chapter}》`].filter((item) => item !== '').join(' · ')
-        return h(
-          'div',
-          { className: 'wr-relate-item', key: row.id, 'data-missing': known ? 'false' : 'true' },
-          h(
-            'div',
-            { className: 'wr-relate-meta' },
-            known
-              ? h(
-                  'button',
-                  {
-                    className: 'wr-relate-chip',
-                    type: 'button',
-                    title: row.id,
-                    onClick: (event) => {
-                      stop(event)
-                      jump(row.id)
-                    },
-                  },
-                  row.id,
-                )
-              : h('span', { className: 'wr-relate-chip', 'data-missing': 'true', title: row.id }, `${row.id} · ${t('mat.status.missing')}`),
-            whenText === '' ? null : h('span', { className: 'wr-relate-when' }, whenText),
-          ),
-          h('p', { className: 'wr-relate-text' }, clip(candidate === null ? '' : candidate.text, 90)),
-          h('p', { className: 'wr-relate-why' }, `${t('relate.why')}${row.why}`),
-          h(
-            'div',
-            { className: 'wr-relate-labels' },
-            RELATION_LABELS.map(([label, key]) =>
-              h(
-                'button',
-                {
-                  className: 'wr-relate-label',
-                  key,
-                  type: 'button',
-                  'data-on': current && current.label === label ? 'true' : 'false',
-                  disabled: rowBusy !== '',
-                  onClick: (event) => {
-                    stop(event)
-                    saveRelation(row, label)
-                  },
-                },
-                t(key),
-              ),
-            ),
-            current
-              ? h(
-                  'button',
-                  {
-                    className: 'wr-relate-label',
-                    type: 'button',
-                    disabled: rowBusy !== '',
-                    onClick: (event) => {
-                      stop(event)
-                      dropRelation(row)
-                    },
-                  },
-                  t('relate.remove'),
-                )
-              : null,
-            current ? h('span', { className: 'wr-relate-saved' }, t('relate.saved')) : null,
-          ),
-        )
-      })
-
-      const resultView = answer === ''
-        ? null
-        : h(
-            'div',
-            { className: 'wr-relate-list' },
-            parsed.prose === '' ? null : h('p', { className: 'wr-relate-answer' }, parsed.prose),
-            parsed.rows.length === 0
-              ? h(
-                  'div',
-                  null,
-                  h('p', { className: 'wr-relate-answer' }, t('relate.none')),
-                  h(
-                    'p',
-                    { className: 'wr-relate-why' },
-                    chapter === '' ? t('relate.noneNoChapter') : t('relate.noneHint', { chapter }),
-                  ),
-                )
-              : h('div', { className: 'wr-relate-list' }, h('p', { className: 'wr-relate-title' }, t('relate.together')), rowsView),
-          )
-
-      const asksView = parsed.asks.length === 0 || busy
-        ? null
-        : h(
-            'div',
-            { className: 'wr-relate-asks' },
-            h('p', { className: 'wr-relate-title' }, t('relate.followup')),
-            parsed.asks.map((text, index) =>
-              h(
-                'button',
-                {
-                  className: 'wr-relate-ask',
-                  key: `${index}-${text}`,
-                  type: 'button',
-                  onClick: (event) => {
-                    stop(event)
-                    run(text)
-                  },
-                },
-                `${t('relate.askPrefix')}${text}`,
-              ),
-            ),
-          )
-
-if (!open) return null
-
-      const cap = relateCardCap(relateViewportHeight())
-
-      return h(
-        'div',
-        {
-          className: 'wr-relate-modal',
-          role: 'dialog',
-          'aria-modal': 'true',
-          'data-backdrop': 'true',
-          onClick: (event) => {
-            const target = event && event.target ? event.target : null
-            const current = event && event.currentTarget ? event.currentTarget : null
-            // Only the backdrop closes: a click that started inside the card must not.
-            if (target !== null && current !== null && target !== current) return
-            stop(event)
-            close()
-          },
-          onKeyDown: (event) => {
-            if (event && event.key === 'Escape') {
-              stop(event)
-              close()
-            }
-          },
-        },
-        h(
-          'div',
-          {
-            className: 'wr-relate-card',
-            'data-kind': kind,
-            style: { maxHeight: `${cap}px` },
-            onClick: stop,
-          },
-          h(
-            'div',
-            { className: 'wr-relate-head' },
-            h('span', { className: 'wr-relate-kind' }, t(kind === 'thought' ? 'src.thought' : 'src.note')),
-            h('strong', { className: 'wr-relate-book', title: book }, book === '' ? t('think.packUnknown') : `《${book}》`),
-            h(
-              'button',
-              {
-                className: 'wr-relate-close',
-                type: 'button',
-                'aria-label': t('action.dismiss'),
-                onClick: (event) => {
-                  stop(event)
-                  close()
-                },
-              },
-              '×',
-            ),
-          ),
-          // The scrolling part: it takes whatever height is left and never grows
-          // past the card, so a long answer stays inside the sheet.
-          h(
-            'div',
-            { className: 'wr-relate-body', ref: bodyRef, onScroll: onBodyScroll },
-            h('p', { className: 'wr-relate-summary' }, summary),
-            noBook ? h('p', { className: 'wr-relate-offline' }, t('relate.noBook')) : null,
-            tooFew && !noBook ? h('p', { className: 'wr-relate-offline' }, t('relate.tooFew')) : null,
-            busy && answer === '' ? h('p', { className: 'wr-relate-offline' }, t('relate.thinking')) : null,
-            resultView,
-            asksView,
-            error === ''
-              ? null
-              : h(
-                  'div',
-                  { className: 'wr-relate-error' },
-                  `${t('error.prefix')}${error}`,
-                  h(
-                    'button',
-                    {
-                      className: 'wr-relate-ask',
-                      type: 'button',
-                      disabled: busy,
-                      onClick: (event) => {
-                        stop(event)
-                        run(lastQuestionRef.current)
-                      },
-                    },
-                    t('think.retry'),
-                  ),
-                ),
-          ),
-          // One row for the input, one row for the actions: the send button leads
-          // that row and the follow-ups sit on the right, never on the textarea.
-          noBook || tooFew
-            ? null
-            : h(
-                'div',
-                { className: 'wr-relate-compose' },
-                stuck
-                  ? h(
-                      'button',
-                      {
-                        className: 'wr-relate-jump',
-                        type: 'button',
-                        onClick: (event) => {
-                          stop(event)
-                          jumpToBottom()
-                        },
-                      },
-                      t('relate.toBottom'),
-                    )
-                  : null,
-                h('textarea', {
-                  className: 'wr-relate-input',
-                  ref: inputRef,
-                  rows: relateInputRows(draft),
-                  value: draft,
-                  placeholder: t('relate.placeholder'),
-                  disabled: busy,
-                  onChange: (event) => setDraft(event ? String(event.target.value || '') : ''),
-                  onKeyDown: (event) => {
-                    if (!event || event.key !== 'Enter' || event.shiftKey) return
-                    stop(event)
-                    run(draft)
-                  },
-                }),
-              ),
-          h(
-            'div',
-            { className: 'wr-relate-foot' },
-            kept === ''
-              ? null
-              : h('span', { className: 'wr-relate-notice' }, `${t('relate.kept')} · ${t('nav.responses')}`),
-            rowError === '' ? null : h('span', { className: 'wr-relate-error' }, rowError),
-            h(
-              'div',
-              { className: 'wr-relate-actions' },
-              noBook || tooFew
-                ? null
-                : h(
-                    'button',
-                    {
-                      className: 'wr-relate-send',
-                      type: 'button',
-                      disabled: busy,
-                      onClick: (event) => {
-                        stop(event)
-                        run(draft)
-                      },
-                    },
-                    busy ? t('relate.thinking') : t('relate.send'),
-                  ),
-              h('span', { className: 'wr-relate-spacer' }),
-              // Nothing to keep means nothing to show: a dead grey button is noise.
-              canKeep
-                ? h(
-                    'button',
-                    {
-                      // Secondary weight on purpose: keeping a thought and closing
-                      // the card are follow-ups, not the send action.
-                      className: 'wr-btn wr-btn-ghost wr-btn-quiet',
-                      type: 'button',
-                      disabled: rowBusy !== '',
-                      onClick: (event) => {
-                        stop(event)
-                        keepThought()
-                      },
-                    },
-                    t('relate.keepThought'),
-                  )
-                : null,
-              h(
-                'button',
-                {
-                  className: 'wr-btn wr-btn-ghost wr-btn-quiet',
-                  type: 'button',
-                  onClick: (event) => {
-                    stop(event)
-                    close()
-                  },
-                },
-                t('relate.collapse'),
-              ),
-            ),
-          ),
-        ),
-      )
-    }
-
-    /** The one entry a record card shows: 「放回书里看」, and then the card in place. */
-    function RelateBar(props) {
-      const entry = props.entry || {}
-      const kind = props.kind === 'thought' ? 'thought' : 'note'
-      const open = Boolean(props.open)
-      const stop = (event) => {
-        if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
-      }
-      return h(
-        'div',
-        // data-in-tail: the entry is rendered inside the card's right-hand group
-        // (see the call sites), so tests can tell it apart from the old layout.
-        { className: 'wr-relate', 'data-open': open ? 'true' : 'false', 'data-in-tail': props.inTail ? 'true' : 'false' },
-        h(
-          'div',
-          { className: 'wr-relate-row' },
-          open
-            ? null
-            : h(
-                'button',
-                {
-                  className: 'wr-relate-go',
-                  type: 'button',
-                  onClick: (event) => {
-                    stop(event)
-                    if (typeof props.onToggle === 'function') props.onToggle(true)
-                  },
-                },
-                t('nav.relate'),
-              ),
-        ),
-        // Mounted from the first open on, hidden when closed: the kept answer and the
-        // saved labels must survive a close/reopen instead of starting over.
-        h(RelateCard, {
-          entry,
-          kind,
-          open,
-          onToggle: (next) => {
-            if (typeof props.onToggle === 'function') props.onToggle(next)
-          },
-        }),
-      )
-    }
 
     function NoteRow(props) {
       const note = props.note
       const open = typeof props.onOpen === 'function' ? props.onOpen : null
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
-      // The relate sheet is a layer of its own now, so the card keeps its size.
-      const [relate, setRelate] = useState(false)
       return h(
         'div',
         { className: 'wr-quote', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
@@ -3462,7 +2401,6 @@ if (!open) return null
           h(
             'div',
             { className: 'wr-quote-tail' },
-            h(RelateBar, { entry: note, kind: 'note', open: relate, onToggle: setRelate, inTail: true }),
             h('span', null, fmtDate(note.createTime)),
             h(CopyButton, { text: note.text }),
           ),
@@ -3484,7 +2422,6 @@ if (!open) return null
       const clampable = Boolean(props.wall) && content.length > THOUGHT_CLAMP_CHARS
       const [expanded, setExpanded] = useState(false)
       const [threadOpen, setThreadOpen] = useState(false)
-      const [relate, setRelate] = useState(false)
       const context = Array.isArray(props.context) ? props.context : []
       const slice = context.slice(0, 6)
       const showClamped = clampable && !expanded
@@ -3515,7 +2452,6 @@ if (!open) return null
           h(
             'div',
             { className: 'wr-quote-tail' },
-            h(RelateBar, { entry: thought, kind: 'thought', open: relate, onToggle: setRelate, inTail: true }),
             thought.star >= 0 ? h('span', { className: 'wr-stars' }, '★'.repeat(Math.min(5, Math.max(0, thought.star)))) : null,
             h('span', null, fmtDate(thought.createTime)),
             h(CopyButton, { text: content }),
@@ -3574,43 +2510,43 @@ if (!open) return null
       )
     }
 
-    // -------------------------------------------------------------- journeys
-    // Two rows: the four journeys are the top level, the views inside a journey
-    // sit directly under it, so READ keeps its four pages one click away and
-    // never hides them behind an abstract layer.
-    const VIEW_STAGE = {
-      overview: 'read',
-      shelf: 'read',
-      notes: 'read',
-      thoughts: 'read',
-      book: 'read',
-      responses: 'think',
-      works: 'create',
-      timeline: 'grow',
-      annual: 'grow',
-    }
-    const STAGES = [
-      ['read', 'nav.read', 'journey.read.hint'],
-      ['think', 'nav.think', 'journey.think.hint'],
-      ['create', 'nav.create', 'journey.create.hint'],
-      ['grow', 'nav.grow', 'journey.grow.hint'],
+
+    // --------------------------------------------------------------- top nav
+    // 1.3.0: six destinations, one row, no shell above them. The four journeys
+    // (READ / THINK / CREATE / GROW) are gone; what the reader does is a place,
+    // not a stage of a pipeline.
+    const TOP_VIEWS = [
+      ['overview', 'nav.overview'],
+      ['shelf', 'nav.shelf'],
+      ['notes', 'nav.notes'],
+      ['thoughts', 'nav.thoughts'],
+      ['insights', 'nav.insights'],
+      ['walk', 'nav.walk'],
     ]
-    const STAGE_VIEWS = {
-      read: [
-        ['overview', 'nav.overview'],
-        ['shelf', 'nav.shelf'],
-        ['notes', 'nav.notes'],
-        ['thoughts', 'nav.thoughts'],
-      ],
-      think: [['responses', 'nav.responses']],
-      // 1.2.2 §5.1: the material basket and the topic board left the interface. The
-      // data and the host routes stay (old works still cite materials), so nothing is
-      // lost — but CREATE now has exactly one page.
-      create: [['works', 'nav.works']],
-      grow: [
-        ['timeline', 'nav.timeline'],
-        ['annual', 'nav.annual'],
-      ],
+
+    function TopNav(props) {
+      const counts = props.counts || {}
+      return h(
+        'div',
+        { className: 'wr-topnav', role: 'tablist' },
+        TOP_VIEWS.map(([id, labelKey]) =>
+          h(
+            'button',
+            {
+              key: id,
+              className: 'wr-topnav-tab',
+              type: 'button',
+              role: 'tab',
+              'aria-selected': props.view === id ? 'true' : 'false',
+              'data-view': id,
+              'data-active': props.view === id ? 'true' : 'false',
+              onClick: () => props.onPick(id),
+            },
+            t(labelKey),
+            Number(counts[id]) > 0 ? h('span', { className: 'wr-topnav-count' }, String(counts[id])) : null,
+          ),
+        ),
+      )
     }
 
     function bookTitleOf(bookId, data, craft) {
@@ -3714,6 +2650,117 @@ if (!open) return null
     }
 
     /** Every empty screen says what to do next and offers the one button that does it. */
+    /** How many records the 「挂来源」picker offers at most. */
+    const PICKER_LIMIT = 40
+
+    const hasTextSelection = () => {
+      try {
+        const selection = typeof window !== 'undefined' && window.getSelection ? window.getSelection() : null
+        return Boolean(selection && String(selection.toString() || '') !== '')
+      } catch (error) {
+        return false
+      }
+    }
+
+    /** Caret offset under a click, so the editor opens where the reader pointed. */
+    const caretOffsetFromPoint = (element, point) => {
+      if (!element) return 0
+      const text = String(element.textContent || '')
+      const x = point && typeof point.x === 'number' ? point.x : 0
+      const y = point && typeof point.y === 'number' ? point.y : 0
+      if (x === 0 && y === 0) return text.length
+      try {
+        const doc = element.ownerDocument || (typeof document !== 'undefined' ? document : null)
+        if (!doc) return text.length
+        let node = null
+        let offset = 0
+        if (typeof doc.caretRangeFromPoint === 'function') {
+          const range = doc.caretRangeFromPoint(x, y)
+          if (range) {
+            node = range.startContainer
+            offset = range.startOffset
+          }
+        } else if (typeof doc.caretPositionFromPoint === 'function') {
+          const position = doc.caretPositionFromPoint(x, y)
+          if (position) {
+            node = position.offsetNode
+            offset = position.offset
+          }
+        }
+        if (!node || !element.contains(node)) return text.length
+        const prefix = doc.createRange()
+        prefix.selectNodeContents(element)
+        prefix.setEnd(node, offset)
+        return String(prefix.toString() || '').length
+      } catch (error) {
+        return text.length
+      }
+    }
+
+    /**
+     * The records a paragraph may cite: this book's highlights, thoughts and
+     * the replies the reader kept. Materials used to feed this list, but that
+     * shelf is gone — so the list is built from what the reader actually has.
+     * With no book in scope every book is fair game, newest first.
+     */
+    function sourcePoolOf(data, craft, bookId) {
+      const wanted = String(bookId || '')
+      const source = data || {}
+      const rows = []
+      const titles = new Map()
+      const books = Array.isArray(source.books) ? source.books : []
+      for (const book of books) titles.set(String(book.bookId || ''), String(book.title || ''))
+      const push = (kind, item, chapter, text, at, book) => {
+        if (!item || item.id === undefined || item.id === null) return
+        if (wanted !== '' && String(book || '') !== wanted) return
+        // The picker shows which record this is, not the record: a summary short
+        // enough to read at a glance, and the book it came from on the line above.
+        const body = clip(String(text || '').replace(/\s+/g, ' ').trim(), 40)
+        if (body === '') return
+        rows.push({
+          sourceId: `${kind}:${String(item.id)}`,
+          kind,
+          chapter: String(chapter || ''),
+          text: body,
+          bookTitle: String((item && item.bookTitle) || titles.get(String(book || '')) || ''),
+          at: Number(at) || 0,
+        })
+      }
+      const notes = Array.isArray(source.notes) ? source.notes : []
+      notes.forEach((note) => push('note', note, note.chapterTitle, note.text, note.createTime, note.bookId))
+      const thoughts = Array.isArray(source.thoughts) ? source.thoughts : []
+      thoughts.forEach((thought) => push('thought', thought, thought.chapterName, thought.content, thought.createTime, thought.bookId))
+      const kept = craft && Array.isArray(craft.responses) ? craft.responses : []
+      kept.forEach((response) => push('response', response, '', response.text, response.adoptedAt || response.createdAt, response.bookId))
+      return rows.sort((left, right) => right.at - left.at).slice(0, PICKER_LIMIT)
+    }
+
+    /** 「《书名》 · 章节」: the line that says which record a picker row is. */
+    function pickWhereOf(row) {
+      const item = row || {}
+      const title = String(item.bookTitle || '') === '' ? t('grow.noBook') : `《${String(item.bookTitle)}》`
+      const chapter = String(item.chapter || '')
+      return chapter === '' ? title : `${title} · ${chapter}`
+    }
+
+    // Multi-line draft boxes: rows are computed from content because no browser
+    // measures the wrapped height for us here; CSS caps the height at the same count.
+    const TEXTAREA_MAX_ROWS = 6
+    const TEXTAREA_CHARS_PER_ROW = 46
+
+    /** How many visual rows a draft needs (explicit breaks + soft wraps). */
+    const textareaRowsOf = (text) => {
+      const value = String(text === undefined || text === null ? '' : text)
+      if (value === '') return 1
+      return value.split('\n').reduce((total, line) => {
+        if (line === '') return total + 1
+        return total + Math.max(1, Math.ceil(line.length / TEXTAREA_CHARS_PER_ROW))
+      }, 0)
+    }
+
+    /** The `rows` attribute: one row to start, never more than six. */
+    const textareaRows = (text) => Math.min(TEXTAREA_MAX_ROWS, Math.max(1, textareaRowsOf(text)))
+
     function CraftEmpty(props) {
       return h(
         'div',
@@ -3726,31 +2773,6 @@ if (!open) return null
       )
     }
 
-    function JourneyBar(props) {
-      const active = VIEW_STAGE[props.view] || 'read'
-      const counts = props.counts || {}
-      return h(
-        'div',
-        { className: 'wr-journey', role: 'tablist' },
-        STAGES.map(([id, labelKey]) =>
-          h(
-            'button',
-            {
-              key: id,
-              className: 'wr-journey-tab',
-              type: 'button',
-              role: 'tab',
-              title: t(`journey.${id}.hint`),
-              'aria-selected': active === id ? 'true' : 'false',
-              'data-active': active === id ? 'true' : 'false',
-              onClick: () => props.onPick(id),
-            },
-            t(labelKey),
-            Number(counts[id]) > 0 ? h('span', { className: 'wr-journey-count' }, String(counts[id])) : null,
-          ),
-        ),
-      )
-    }
 
     /** A craft page's own title line: the page name, then one plain sentence. */
     function PageHead(props) {
@@ -3780,618 +2802,8 @@ if (!open) return null
       )
     }
 
-    function SubNav(props) {
-      const stage = VIEW_STAGE[props.view] || 'read'
-      const views = STAGE_VIEWS[stage] || STAGE_VIEWS.read
-      const scope = String(props.scopeTitle || '')
-      // One destination is not a navigation row: THINK has only the replies and
-      // CREATE only the drafts, so their titles live in the page head instead.
-      if (views.length <= 1) return null
-      return h(
-        'div',
-        { className: 'wr-subnav' },
-        h(
-          'div',
-          { className: 'wr-tabs' },
-          views.map(([id, labelKey]) =>
-            h(
-              'button',
-              {
-                key: id,
-                className: 'wr-tab',
-                type: 'button',
-                'data-active': props.view === id || (props.view === 'book' && id === 'shelf') ? 'true' : 'false',
-                onClick: () => props.onPick(id),
-              },
-              t(labelKey),
-            ),
-          ),
-        ),
-        scope === ''
-          ? null
-          : h(
-              'button',
-              { className: 'wr-chip', type: 'button', 'data-active': 'true', onClick: props.onClearScope, title: scope },
-              t('thinkView.backBook', { title: clip(scope, 14) }),
-            ),
-        // Stages with several destinations carry their one-liner here; the title
-        // line of a single-destination page would otherwise repeat it.
-        h('span', { className: 'wr-subnav-hint' }, t(`journey.${stage}.hint`)),
-      )
-    }
 
     /** F-19: the four steps of one book that still have a page, counted where the data lives. */
-/* ---------------------------------------------------------------- threads
-       1.2.2「我的阅读脉络」：一本书读完以后回头看的整体形状，不是「这条能和什么
-       一起看」。证据只走已经确认过的对照关系（threads 里存的是 relationIds），
-       正文 / 章节 / 日期一律在本机渲染，模型只给标题、理由和「这两条该放一起」
-       这样的建议。 */
-
-    const THREAD_LIMIT = 5
-    const THREAD_SUGGEST_LIMIT = 3
-    const THREAD_EMPTY_TITLE = /^(关于.{1,20}的(思考|感想|体会|梳理)|.{1,20}的(几点|一些)(思考|体会|感想)|浅析|浅谈)/
-
-    function threadChapterOf(entry) {
-      const value = entry && (entry.chapterTitle || entry.chapterName)
-      return String(value || '').trim()
-    }
-
-    function threadRecordText(entry, kind) {
-      if (!entry) return ''
-      if (kind === 'thought') return String(entry.content || '')
-      return String(entry.text || '')
-    }
-
-    /** Everything this book has, split by the shape each store uses. */
-    function threadBookPool(data, craft, bookId) {
-      const id = String(bookId || '')
-      const ofBook = (item) => String((item && item.bookId) || '') === id
-      return {
-        notes: (Array.isArray(data && data.notes) ? data.notes : []).filter(ofBook),
-        thoughts: (Array.isArray(data && data.thoughts) ? data.thoughts : []).filter(ofBook),
-        responses: (Array.isArray(craft && craft.responses) ? craft.responses : []).filter(ofBook),
-        relations: (Array.isArray(craft && craft.relations) ? craft.relations : []).filter(ofBook),
-      }
-    }
-
-    function threadChapters(pool) {
-      const chapters = []
-      const add = (value) => {
-        const text = String(value || '').trim()
-        if (text !== '' && chapters.indexOf(text) === -1) chapters.push(text)
-      }
-      ;(pool.notes || []).forEach((note) => add(threadChapterOf(note)))
-      ;(pool.thoughts || []).forEach((thought) => add(threadChapterOf(thought)))
-      return chapters
-    }
-
-    function threadRecordMap(pool) {
-      const map = new Map()
-      for (const note of pool.notes || []) map.set(`note:${note.id}`, { kind: 'note', item: note })
-      for (const thought of pool.thoughts || []) map.set(`thought:${thought.id}`, { kind: 'thought', item: thought })
-      for (const response of pool.responses || []) map.set(`response:${response.id}`, { kind: 'response', item: response })
-      return map
-    }
-
-    /**
-     * One natural-language pack: the whole book by chapter, plus the edges the
-     * reader already confirmed. The closing instruction is what makes a first run
-     * possible on a book with no edges yet — the model may *propose* a pair, but
-     * nothing is written until the reader taps 采纳.
-     */
-    function buildThreadsPack(input) {
-      const book = (input && input.book) || {}
-      const pool = (input && input.pool) || { notes: [], thoughts: [], responses: [], relations: [] }
-      const chapters = threadChapters(pool)
-      const lines = []
-      lines.push(
-        t('thread.packHead', {
-          title: String(book.title || '') || '—',
-          author: String(book.author || '') || '—',
-          chapters: chapters.length,
-          notes: (pool.notes || []).length,
-          thoughts: (pool.thoughts || []).length,
-          responses: (pool.responses || []).length,
-        }),
-      )
-      lines.push('')
-      if ((pool.notes || []).length > 0) {
-        lines.push(t('thread.packNotes'))
-        for (const note of pool.notes.slice(0, 40)) {
-          lines.push(`- (note:${note.id}) ${fmtDate(note.createTime)}《${threadChapterOf(note) || t('thread.noChapter')}》：${clip(note.text, 120)}`)
-        }
-        if (pool.notes.length > 40) lines.push(t('thread.packCut', { count: pool.notes.length - 40 }))
-        lines.push('')
-      }
-      if ((pool.thoughts || []).length > 0) {
-        lines.push(t('thread.packThoughts'))
-        for (const thought of pool.thoughts.slice(0, 24)) {
-          lines.push(`- (thought:${thought.id}) ${fmtDate(thought.createTime)}《${threadChapterOf(thought) || t('thread.noChapter')}》：${clip(thought.content, 120)}`)
-        }
-        if (pool.thoughts.length > 24) lines.push(t('thread.packCut', { count: pool.thoughts.length - 24 }))
-        lines.push('')
-      }
-      if ((pool.responses || []).length > 0) {
-        lines.push(t('thread.packResponses'))
-        for (const response of pool.responses.slice(0, 12)) {
-          lines.push(`- (response:${response.id}) ${fmtDate(response.adoptedAt)}：${clip(response.text, 120)}`)
-        }
-        lines.push('')
-      }
-      if ((pool.relations || []).length > 0) {
-        lines.push(t('thread.packRelations'))
-        for (const relation of pool.relations.slice(0, 40)) {
-          lines.push(`- (${relation.id}) ${relation.from.id} ↔ ${relation.to.id}【${relation.label}】${clip(relation.reason, 100)}`)
-        }
-        lines.push('')
-      }
-      lines.push(t('thread.packRule'))
-      lines.push((pool.relations || []).length > 0 ? t('thread.packSuggest') : t('thread.packSuggestOnly'))
-      lines.push(t('thread.packJson'))
-      return lines.join('\n')
-    }
-
-    /** The model answers with JSON only; a half frame is not worth rendering. */
-    function parseThreadsAnswer(text) {
-      const source = String(text || '')
-      const start = source.indexOf('{')
-      const end = source.lastIndexOf('}')
-      if (start === -1 || end <= start) return { ok: false, threads: [] }
-      let parsed = null
-      try {
-        parsed = JSON.parse(source.slice(start, end + 1))
-      } catch {
-        return { ok: false, threads: [] }
-      }
-      const list = Array.isArray(parsed && parsed.threads) ? parsed.threads : []
-      const threads = []
-      for (const raw of list) {
-        const item = raw && typeof raw === 'object' ? raw : {}
-        const relations = (Array.isArray(item.relations) ? item.relations : [])
-          .map((id) => String(id || '').trim())
-          .filter((id) => id !== '')
-        const suggest = (Array.isArray(item.suggest) ? item.suggest : [])
-          .map((pair) => (Array.isArray(pair) ? [String(pair[0] || '').trim(), String(pair[1] || '').trim()] : null))
-          .filter((pair) => pair !== null && pair[0] !== '' && pair[1] !== '' && pair[0] !== pair[1])
-        threads.push({ title: String(item.title || '').trim(), why: String(item.why || '').trim(), relations, suggest })
-      }
-      return { ok: true, threads }
-    }
-
-    /**
-     * 渲染前校验（与「放回书里看」同一条纪律）：relation 编号必须在本书已存的
-     * 对照里，建议对的两端必须在本次 pack 的记录里；一条证据都没有的线索整条
-     * 丢弃，空标题（「关于…的思考」这类）也丢弃。超过 5 条先截断并告知。
-     */
-    function validateThreads(input, pool) {
-      const relationIds = new Set((pool.relations || []).map((item) => String(item.id)))
-      const records = new Set()
-      for (const note of pool.notes || []) records.add(`note:${note.id}`)
-      for (const thought of pool.thoughts || []) records.add(`thought:${thought.id}`)
-      for (const response of pool.responses || []) records.add(`response:${response.id}`)
-      const seen = new Set()
-      const threads = []
-      let dropped = 0
-      for (const raw of Array.isArray(input) ? input : []) {
-        const title = String((raw && raw.title) || '').trim()
-        if (title === '' || THREAD_EMPTY_TITLE.test(title)) {
-          dropped += 1
-          continue
-        }
-        const relations = (raw.relations || []).filter((id) => relationIds.has(id))
-        const suggest = []
-        for (const pair of raw.suggest || []) {
-          if (!records.has(pair[0]) || !records.has(pair[1])) continue
-          const key = `${pair[0]}|${pair[1]}`
-          if (seen.has(key)) continue
-          seen.add(key)
-          suggest.push([pair[0], pair[1]])
-          if (suggest.length >= THREAD_SUGGEST_LIMIT) break
-        }
-        if (relations.length === 0 && suggest.length === 0) {
-          dropped += 1
-          continue
-        }
-        threads.push({ title, why: String((raw && raw.why) || '').trim(), relations, suggest })
-      }
-      const kept = threads.slice(0, THREAD_LIMIT)
-      return { threads: kept, dropped, overflow: Math.max(0, threads.length - kept.length) }
-    }
-
-    /** 一条线索里的证据：关系 → 两端记录，正文一律本地取。 */
-    function threadEvidence(thread, relationById, recordById) {
-      const rows = []
-      for (const id of thread.relationIds || []) {
-        const relation = relationById.get(String(id))
-        if (!relation) continue
-        // Relationships store bare ids; the record map is keyed by 编号 (kind:id),
-        // so the two ends resolve through their kind, never by bare id alone.
-        const from = relation.from ? recordById.get(`${relation.from.kind}:${relation.from.id}`) || null : null
-        const to = relation.to ? recordById.get(`${relation.to.kind}:${relation.to.id}`) || null : null
-        if (!from && !to) continue
-        rows.push({ id: String(id), label: relation.label, reason: relation.reason, from, to })
-      }
-      return rows
-    }
-
-    function BookThreads(props) {
-      const book = props.book || {}
-      const data = props.data || {}
-      const craft = props.craft || EMPTY_CRAFT
-      const [busy, setBusy] = useState(false)
-      const [error, setError] = useState('')
-      const [notice, setNotice] = useState('')
-      const [suggests, setSuggests] = useState([])
-      const [adopting, setAdopting] = useState('')
-      const [saving, setSaving] = useState('')
-      const [expand, setExpand] = useState(false)
-
-      const pool = useMemo(() => threadBookPool(data, craft, book.bookId), [data, craft, book.bookId])
-      const chapters = useMemo(() => threadChapters(pool), [pool])
-      const recordById = useMemo(() => threadRecordMap(pool), [pool])
-      const relationById = useMemo(() => {
-        const map = new Map()
-        for (const relation of pool.relations) map.set(String(relation.id), relation)
-        return map
-      }, [pool])
-      const rows = useMemo(() => {
-        const list = (Array.isArray(craft.threads) ? craft.threads : []).filter((item) => String(item.bookId) === String(book.bookId))
-        return list.slice().sort((left, right) => (Number(right.updatedAt) || 0) - (Number(left.updatedAt) || 0))
-      }, [craft.threads, book.bookId])
-      const snapshot = rows[0] || null
-      const coverage = snapshot && snapshot.coverage ? snapshot.coverage : null
-      // The gate is the one number we must compute locally: without it there is no
-      // button, and without a button there is no first run. It is never rendered as
-      // a coverage claim — the card only ever prints the host's numbers.
-      const enough = pool.notes.length >= 2 || (pool.notes.length >= 1 && pool.thoughts.length >= 1)
-      const stale = coverage
-        ? Math.abs(Number(coverage.notes) - pool.notes.length) + Math.abs(Number(coverage.thoughts) - pool.thoughts.length)
-        : 0
-      const gaps = useMemo(() => {
-        const thoughtChapters = new Set(pool.thoughts.map(threadChapterOf).filter((item) => item !== ''))
-        const counts = new Map()
-        for (const note of pool.notes) {
-          const chapter = threadChapterOf(note)
-          if (chapter === '') continue
-          counts.set(chapter, (counts.get(chapter) || 0) + 1)
-        }
-        const missing = Array.from(counts.keys()).filter((chapter) => !thoughtChapters.has(chapter))
-        const lines = []
-        if (missing.length > 0) {
-          const names = missing.slice(0, 3).map((chapter) => `《${chapter}》`).join('')
-          lines.push(t('thread.gapNoThought', { chapters: missing.length, names }))
-        }
-        const noChapter = pool.notes.filter((note) => threadChapterOf(note) === '').length
-        if (noChapter > 0) lines.push(t('thread.gapNoChapter', { count: noChapter }))
-        return lines.slice(0, 2)
-      }, [pool])
-
-      // threads.save replaces the whole set for one book, so the caller must hand
-      // over the complete list — never "existing plus new", which would grow past
-      // the host's five-thread limit on the second run.
-      const saveRows = async (list) => {
-        const outgoing = (list || []).map((row) => ({
-          ...(row.id ? { id: row.id } : {}),
-          title: row.title,
-          why: row.why || '',
-          relationIds: (row.relationIds || []).slice(),
-        }))
-        await props.write('threads.save', { bookId: book.bookId, threads: outgoing })
-      }
-      const rowsOut = () => rows.map((row) => ({ id: row.id, title: row.title, why: row.why, relationIds: (row.relationIds || []).slice() }))
-
-      const generate = async () => {
-        if (busy || !enough || typeof props.write !== 'function') return
-        setBusy(true)
-        setError('')
-        setNotice('')
-        setSuggests([])
-        let text = ''
-        let failed = ''
-        try {
-          await streamChat({ pack: buildThreadsPack({ book, pool, data }), question: '', mode: 'threads', history: [] }, (event) => {
-            if (!event) return
-            if (event.type === 'text' && typeof event.text === 'string') text += event.text
-            if (event.type === 'error') failed = String(event.message || event.error || '')
-          })
-        } catch (issue) {
-          failed = String((issue && issue.message) || issue || '')
-        }
-        if (failed !== '') {
-          setBusy(false)
-          setError(failed)
-          return
-        }
-        const parsed = parseThreadsAnswer(text)
-        if (!parsed.ok) {
-          setBusy(false)
-          setError(t('thread.badJson'))
-          return
-        }
-        const checked = validateThreads(parsed.threads, pool)
-        const ready = checked.threads.filter((item) => item.relations.length > 0)
-        const pending = checked.threads.filter((item) => item.relations.length === 0)
-        if (ready.length > 0) {
-          try {
-            await saveRows(ready.map((item) => ({ title: item.title, why: item.why, relationIds: item.relations })))
-          } catch (issue) {
-            setBusy(false)
-            setError(String((issue && issue.message) || issue || ''))
-            return
-          }
-        }
-        setSuggests(pending.map((item) => ({ thread: item })))
-        if (checked.overflow > 0) setNotice(t('thread.capped', { count: checked.overflow }))
-        else if (ready.length === 0 && pending.length === 0) setNotice(t('thread.none'))
-        setBusy(false)
-      }
-
-      // Cold start: a proposed pair only becomes an edge when the reader taps it.
-      const adopt = async (entry, pair) => {
-        if (adopting !== '' || typeof props.write !== 'function') return
-        setAdopting(`${pair[0]}|${pair[1]}`)
-        setError('')
-        try {
-          const result = await props.write('relation.add', {
-            from: relateEndOf(pair[0]),
-            to: relateEndOf(pair[1]),
-            label: '待核实',
-            reason: entry.thread.why || t('thread.suggestReason'),
-            bookId: book.bookId,
-            origin: 'ai',
-          })
-          // /craft answers { revision, created:{ relation }, craft } — the new edge is
-          // one level down, and a dropped pair simply has no created.relation.
-          const id = result && result.created && result.created.relation ? String(result.created.relation.id || '') : ''
-          if (id !== '') {
-            // Merge into the current set: the new edge joins this thread (or starts
-            // it), and every other thread stays exactly as it was.
-            const next = rowsOut()
-            const twin = next.find((row) => row.title === entry.thread.title)
-            if (twin) twin.relationIds = Array.from(new Set(twin.relationIds.concat([id])))
-            else next.push({ title: entry.thread.title, why: entry.thread.why, relationIds: [id] })
-            // The adopted thread goes first: at the five-thread ceiling it is the one
-            // that must survive the trim, not the oldest one.
-            const adoptedRow = next.find((row) => row.title === entry.thread.title)
-            const ordered = adoptedRow ? [adoptedRow].concat(next.filter((row) => row !== adoptedRow)) : next
-            await saveRows(ordered.slice(0, THREAD_LIMIT))
-            setSuggests((list) => list.filter((item) => item !== entry))
-            setNotice(t('thread.adopted'))
-          } else {
-            setNotice(t('thread.suggestDropped'))
-          }
-        } catch (issue) {
-          setError(String((issue && issue.message) || issue || ''))
-        }
-        setAdopting('')
-      }
-
-      const writeIntoWork = async (thread, evidence) => {
-        if (saving !== '' || typeof props.write !== 'function') return
-        setSaving(String(thread.id || thread.title))
-        setError('')
-        const sourceIds = []
-        for (const row of evidence) {
-          for (const end of [row.from, row.to]) {
-            if (!end) continue
-            const id = `${end.kind}:${end.item.id}`
-            if (sourceIds.indexOf(id) === -1) sourceIds.push(id)
-          }
-        }
-        const lines = [String(thread.title || '')]
-        if (thread.why) lines.push('', String(thread.why))
-        for (const row of evidence) {
-          const left = row.from ? threadRecordText(row.from.item, row.from.kind) : ''
-          const right = row.to ? threadRecordText(row.to.item, row.to.kind) : ''
-          const pair = [left, right].filter((item) => item !== '').map((item) => `「${clip(item, 60)}」`).join(' ↔ ')
-          if (pair !== '') lines.push('', pair)
-          if (row.reason) lines.push(String(row.reason))
-        }
-        try {
-          await props.write('work.add', {
-            title: clip(String(thread.title || t('nav.works')), 40),
-            paragraphs: [
-              {
-                text: lines.join('\n'),
-                sourceIds,
-                ai: true,
-                aiOriginIds: [`thread:${String(thread.id || '')}`],
-              },
-            ],
-          })
-          if (typeof props.onSwitchToWorks === 'function') props.onSwitchToWorks()
-        } catch (issue) {
-          setError(String((issue && issue.message) || issue || ''))
-        }
-        setSaving('')
-      }
-
-      const coverageText = coverage
-        ? t('thread.coverage', {
-            chapters: (coverage.chapters || []).length,
-            notes: Number(coverage.notes) || 0,
-            thoughts: Number(coverage.thoughts) || 0,
-            fullText: coverage.hasFullText === true ? t('thread.hasFullText') : t('thread.onlyHighlights'),
-          })
-        : ''
-
-      const renderEvidence = (thread) =>
-        threadEvidence(thread, relationById, recordById).map((row) =>
-          h(
-            'div',
-            { className: 'wr-thread-evidence', key: `${thread.id}:${row.id}` },
-            row.from
-              ? h(
-                  'button',
-                  {
-                    className: 'wr-thread-record',
-                    type: 'button',
-                    'data-kind': row.from.kind,
-                    title: String(row.from.item.id),
-                    onClick: () => {
-                      if (typeof props.onOpenSource === 'function') props.onOpenSource(`${row.from.kind}:${row.from.item.id}`)
-                    },
-                  },
-                  h('span', { className: 'wr-thread-chapter' }, `《${threadChapterOf(row.from.item) || t('thread.noChapter')}》`),
-                  h('span', { className: 'wr-thread-text' }, clip(threadRecordText(row.from.item, row.from.kind), 80)),
-                )
-              : null,
-            row.to
-              ? h(
-                  'button',
-                  {
-                    className: 'wr-thread-record',
-                    type: 'button',
-                    'data-kind': row.to.kind,
-                    title: String(row.to.item.id),
-                    onClick: () => {
-                      if (typeof props.onOpenSource === 'function') props.onOpenSource(`${row.to.kind}:${row.to.item.id}`)
-                    },
-                  },
-                  h('span', { className: 'wr-thread-chapter' }, `《${threadChapterOf(row.to.item) || t('thread.noChapter')}》`),
-                  h('span', { className: 'wr-thread-text' }, clip(threadRecordText(row.to.item, row.to.kind), 80)),
-                )
-              : null,
-            row.reason ? h('div', { className: 'wr-thread-link' }, `${t('thread.link')}：${row.reason}`) : null,
-            h('span', { className: 'wr-tag' }, row.label),
-          ),
-        )
-
-      const renderThread = (thread, index) => {
-        const evidence = threadEvidence(thread, relationById, recordById)
-        return h(
-          'article',
-          { className: 'wr-thread', key: String(thread.id || index) },
-          h('h4', { className: 'wr-thread-title' }, `${fmtCount(index + 1)} · ${thread.title}`),
-          thread.why ? h('p', { className: 'wr-thread-why' }, `${t('thread.why')}：${thread.why}`) : null,
-          evidence.length === 0 ? h('p', { className: 'wr-muted' }, t('thread.noEvidence')) : h('div', { className: 'wr-thread-body' }, renderEvidence(thread)),
-          h(
-            'div',
-            { className: 'wr-thread-actions' },
-            h(
-              'button',
-              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: evidence.length === 0 || saving !== '', onClick: () => void writeIntoWork(thread, evidence) },
-              t('thread.write'),
-            ),
-            evidence.length > 0 && evidence[0].from
-              ? h(
-                  'button',
-                  {
-                    className: 'wr-btn wr-btn-ghost',
-                    type: 'button',
-                    onClick: () => {
-                      if (typeof props.onOpenSource === 'function') props.onOpenSource(`${evidence[0].from.kind}:${evidence[0].from.item.id}`)
-                    },
-                  },
-                  t('thread.source'),
-                )
-              : null,
-          ),
-        )
-      }
-
-      const renderSuggest = (entry) => {
-        const allowed = (entry.thread.suggest || []).slice(0, THREAD_SUGGEST_LIMIT)
-        return h(
-          'div',
-          { className: 'wr-thread-suggest', key: `suggest:${entry.thread.title}` },
-          h('div', { className: 'wr-thread-suggest-head' }, h('strong', null, t('thread.suggestTitle')), h('span', { className: 'wr-muted' }, entry.thread.title)),
-          allowed.map((pair) =>
-            h(
-              'div',
-              { className: 'wr-thread-suggest-row', key: `${pair[0]}|${pair[1]}` },
-              h('span', { className: 'wr-thread-suggest-text' }, t('thread.suggest', { a: threadPairLabel(pair[0], recordById), b: threadPairLabel(pair[1], recordById) })),
-              h(
-                'button',
-                {
-                  className: 'wr-btn wr-btn-ghost wr-thread-adopt',
-                  type: 'button',
-                  disabled: adopting !== '',
-                  onClick: () => void adopt(entry, pair),
-                },
-                adopting === `${pair[0]}|${pair[1]}` ? t('thread.adopting') : t('thread.adopt'),
-              ),
-            ),
-          ),
-        )
-      }
-
-      const visible = expand ? rows : rows.slice(0, 3)
-
-      return h(
-        'section',
-        { className: 'wr-threads', 'data-empty': rows.length === 0 ? 'true' : 'false' },
-        h(
-          'div',
-          { className: 'wr-threads-head' },
-          h('strong', null, t('thread.title')),
-          coverage ? h('span', { className: 'wr-threads-coverage' }, coverageText) : null,
-          h('div', { className: 'wr-toolbar-fill' }),
-          enough
-            ? h(
-                'button',
-                { className: 'wr-btn wr-btn-ghost wr-threads-build', type: 'button', disabled: busy || typeof props.write !== 'function', onClick: () => void generate() },
-                busy ? t('thread.building') : rows.length > 0 ? t('thread.rebuild') : t('thread.build'),
-              )
-            : null,
-        ),
-        // The page footer already prints when writing data was refreshed; a second
-        // formatted timestamp here only repeats it. The stale hint stays — it counts
-        // new records, it does not restate a clock.
-        snapshot && stale > 0
-          ? h('div', { className: 'wr-threads-meta' }, h('span', { className: 'wr-threads-stale' }, t('thread.stale', { count: stale })))
-          : null,
-        busy ? h('div', { className: 'wr-threads-loading' }, h('span', { className: 'wr-spinner' }), h('span', null, t('thread.building')), h('span', { className: 'wr-muted' }, t('thread.slow'))) : null,
-        error
-          ? h(
-              'div',
-              { className: 'wr-adopt-error' },
-              h('span', null, t('thread.failed', { error })),
-              h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: busy, onClick: () => void generate() }, t('think.retry')),
-            )
-          : null,
-        notice ? h('p', { className: 'wr-threads-notice' }, notice) : null,
-        !enough
-          ? h(
-              'div',
-              { className: 'wr-threads-gate' },
-              h('strong', null, t('thread.empty')),
-              h('p', null, t('thread.emptyNeed')),
-              pool.notes.length === 0 ? h('p', { className: 'wr-muted' }, t('thread.emptyNone')) : null,
-            )
-          : null,
-        enough && rows.length === 0 && !busy && pool.relations.length === 0 && suggests.length === 0
-          ? h('p', { className: 'wr-threads-hint' }, t('thread.needRelation'))
-          : null,
-        visible.map(renderThread),
-        rows.length > 3
-          ? h('button', { className: 'wr-btn wr-btn-ghost wr-threads-more', type: 'button', onClick: () => setExpand(!expand) }, expand ? t('thread.less') : t('thread.more', { count: rows.length - 3 }))
-          : null,
-        suggests.map(renderSuggest),
-        h(
-          'div',
-          { className: 'wr-threads-gaps' },
-          chapters.length > 0 ? h('span', { className: 'wr-muted' }, t('thread.scanned', { chapters: chapters.slice(0, 6).map((item) => `《${item}》`).join('') })) : null,
-          gaps.map((line) => h('span', { className: 'wr-threads-gap', key: line }, line)),
-        ),
-      )
-    }
-
-        /** 建议对是编号字符串（note:x），关系端点要的是 {kind,id}。 */
-    function relateEndOf(value) {
-      const text = String(value === undefined || value === null ? '' : value)
-      const at = text.indexOf(':')
-      if (at <= 0) return null
-      return { kind: text.slice(0, at), id: text.slice(at + 1) }
-    }
-
-function threadPairLabel(id, recordById) {
-      const hit = recordById.get(String(id))
-      if (!hit) return String(id)
-      const chapter = threadChapterOf(hit.item)
-      const text = clip(threadRecordText(hit.item, hit.kind), 24)
-      return `${chapter === '' ? '' : `《${chapter}》`}${text}`
-    }
 
     /** THINK keeps only what was adopted; the conversation itself is never stored. */
     function ResponseList(props) {
@@ -6000,17 +4412,6 @@ function threadPairLabel(id, recordById) {
             book.intro ? h('p', { className: 'wr-notice', style: { maxHeight: '80px', overflow: 'auto' } }, book.intro) : null,
           ),
         ),
-        // 1.2.2: the six-step counter became 「我的阅读脉络」. A count says how
-        // many; threads say which few are worth going back to.
-        h(BookThreads, {
-          book,
-          data,
-          craft: props.craft,
-          craftState: props.craftState,
-          write: props.onWrite,
-          onOpenSource: props.onOpenSource,
-          onSwitchToWorks: props.onSwitchToWorks,
-        }),
         h(
           'div',
           { className: 'wr-toolbar', style: { marginTop: '18px' } },
@@ -6122,6 +4523,128 @@ function threadPairLabel(id, recordById) {
               h('div', { className: 'wr-cols' }, groups.thoughts.map((thought) => h(ThoughtRow, { key: thought.id, thought, needle, wall: true, onOpen: () => openBookOf(thought.bookId, 'thoughts') }))),
             )
           : null,
+      )
+    }
+
+    // ------------------------------------------------------------- new views
+    // 1.3.0 turns the IA from「四段旅程」into six places. Two of them are new and
+    // land here as honest empty rooms: the model work behind them arrives in its
+    // own change, but the seat, the copy and the navigation do not wait for it.
+
+    function InsightsView(props) {
+      return h(
+        'div',
+        { className: 'wr-page', 'data-view': 'insights' },
+        h(PageHead, { titleKey: 'nav.insights', hintKey: 'insights.hint' }),
+        h(
+          'div',
+          { className: 'wr-empty' },
+          h('strong', null, t('insights.empty.title')),
+          h('p', { className: 'wr-empty-next' }, t('insights.empty.next')),
+        ),
+      )
+    }
+
+    function WalkView(props) {
+      return h(
+        'div',
+        { className: 'wr-page', 'data-view': 'walk' },
+        h(PageHead, { titleKey: 'nav.walk', hintKey: 'walk.hint' }),
+        h(
+          'div',
+          { className: 'wr-empty' },
+          h('strong', null, t('walk.empty.title')),
+          h('p', { className: 'wr-empty-next' }, t('walk.empty.next')),
+        ),
+      )
+    }
+
+    // craft.json is not a place in the product any more: it is an archive the
+    // reader may look at and take away. Nothing here writes.
+    const ARCHIVE_GROUPS = [
+      ['works', 'craftArchive.works', (item) => String(item.title || '')],
+      ['responses', 'craftArchive.responses', (item) => clip(String(item.text || item.content || item.question || ''), 60)],
+      ['materials', 'craftArchive.materials', (item) => clip(String(item.text || ''), 60)],
+      ['topics', 'craftArchive.topics', (item) => String(item.title || '')],
+    ]
+    const archiveTimeOf = (item) => Number(item && (item.updatedAt || item.createdAt || item.adoptedAt)) || 0
+
+    function archiveRows(craft) {
+      return ARCHIVE_GROUPS.map(([key, labelKey, label]) => {
+        const all = Array.isArray(craft[key]) ? craft[key] : []
+        const rows = all.slice().sort((left, right) => archiveTimeOf(right) - archiveTimeOf(left)).slice(0, 3)
+        const count = Number(craft.counts && craft.counts[key]) || all.length
+        return { key, labelKey, count, rows: rows.map((item) => ({ id: String(item.id || ''), text: label(item) || t('craftArchive.untitled') })) }
+      })
+    }
+
+    function CraftArchive(props) {
+      const craft = props.craft || EMPTY_CRAFT
+      const groups = archiveRows(craft)
+      const failed = props.craftState === 'failed'
+      const exportFile = (format) => {
+        if (format === 'json') {
+          saveBlob('数字书房-历史创作数据.json', JSON.stringify(craft, null, 2), 'application/json')
+          return
+        }
+        const lines = ['# 数字书房 · 历史创作数据（只读）', '', `${t('craftArchive.exportedAt')} ${fmtDateTime(Math.floor(Date.now() / 1000))}`, '']
+        for (const group of groups) {
+          lines.push(`## ${t(group.labelKey)} · ${group.count}`)
+          if (group.rows.length === 0) lines.push('', t('craftArchive.emptyGroup'), '')
+          else {
+            for (const row of group.rows) lines.push(`- ${row.text}`)
+            lines.push('')
+          }
+        }
+        saveBlob('数字书房-历史创作数据.md', lines.join('\n'), 'text/markdown')
+      }
+      return h(
+        'div',
+        { className: 'wr-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('craftArchive.title') },
+        h(
+          'div',
+          { className: 'wr-overlay-card wr-archive' },
+          h(
+            'div',
+            { className: 'wr-overlay-head' },
+            h('strong', null, t('craftArchive.title')),
+            h('span', { className: 'wr-page-hint' }, t('craftArchive.hint')),
+            h('button', { className: 'wr-relate-close', type: 'button', 'data-action': 'close', 'aria-label': t('action.dismiss'), onClick: props.onClose }, '×'),
+          ),
+          h(
+            'div',
+            { className: 'wr-overlay-body' },
+            failed
+              ? h('p', { className: 'wr-relate-offline' }, t('craftArchive.failed'))
+              : h(
+                  'div',
+                  { className: 'wr-archive-groups' },
+                  groups.map((group) =>
+                    h(
+                      'div',
+                      { className: 'wr-archive-group', key: group.key, 'data-group': group.key },
+                      h('div', { className: 'wr-archive-count' }, String(group.count)),
+                      h('div', { className: 'wr-archive-label' }, t(group.labelKey)),
+                      group.rows.length === 0
+                        ? h('p', { className: 'wr-archive-empty' }, t('craftArchive.emptyGroup'))
+                        : h(
+                            'ul',
+                            { className: 'wr-archive-list' },
+                            group.rows.map((row) => h('li', { key: `${group.key}:${row.id}` }, row.text)),
+                          ),
+                    ),
+                  ),
+                ),
+            h('p', { className: 'wr-relate-offline' }, t('craftArchive.readonly')),
+          ),
+          h(
+            'div',
+            { className: 'wr-overlay-foot' },
+            h('button', { className: 'wr-btn', type: 'button', disabled: failed, onClick: () => exportFile('md') }, t('craftArchive.exportMd')),
+            h('button', { className: 'wr-btn', type: 'button', disabled: failed, onClick: () => exportFile('json') }, t('craftArchive.exportJson')),
+            h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: props.onClose }, t('craftArchive.close')),
+          ),
+        ),
       )
     }
 
@@ -6321,6 +4844,12 @@ function threadPairLabel(id, recordById) {
             ),
             h('p', { className: 'wr-muted', style: { margin: '6px 0 0' } }, t('settings.backupHint')),
             h('p', { className: 'wr-muted', style: { margin: '4px 0 0' } }, t('settings.fullSyncHint')),
+            h(
+              'div',
+              { className: 'wr-flex', style: { marginTop: '12px' } },
+              h('button', { className: 'wr-btn', type: 'button', onClick: () => props.onOpenArchive && props.onOpenArchive() }, t('craftArchive.settingsEntry')),
+              h('p', { className: 'wr-muted', style: { margin: 0 } }, t('craftArchive.settingsHint')),
+            ),
             pending
               ? h(
                   'div',
@@ -6488,6 +5017,9 @@ function threadPairLabel(id, recordById) {
       const [bookTab, setBookTab] = useState('notes')
       const [query, setQuery] = useState('')
       const [showSettings, setShowSettings] = useState(false)
+      // 1.3.0: craft.json is read-only in the interface — the only way in is a
+      // panel that lists what is stored and can export it, never edit it.
+      const [showArchive, setShowArchive] = useState(false)
       const [booting, setBooting] = useState(true)
       // The writing side loads on its own request: if it fails, READ keeps working.
       const [craft, setCraft] = useState(EMPTY_CRAFT)
@@ -6573,14 +5105,6 @@ function threadPairLabel(id, recordById) {
         [loadCraft],
       )
 
-      useEffect(() => {
-        craftBridge.write = craftWrite
-        craftBridge.craft = craft
-        return () => {
-          craftBridge.write = null
-        }
-      }, [craft, craftWrite])
-
       // One lookup table, so a `kind:id` chip can show the first words of the
       // thing it names instead of an opaque id.
       const lookup = useMemo(() => {
@@ -6648,55 +5172,32 @@ function threadPairLabel(id, recordById) {
       const counts = (data && data.counts) || (state && state.counts) || {}
       const synced = Boolean(data && data.updatedAt)
 
-      const journeyCounts = {
-        read: (Number(counts.notes) || 0) + (Number(counts.thoughts) || 0),
-        think: (craft.responses || []).length,
-        // 1.2.2 §5.1: materials and topics left the interface, so they no longer
-        // advertise themselves in the journey bar either.
-        create: (craft.works || []).length,
-        grow: (Number(counts.thoughts) || 0) + (craft.responses || []).length + (craft.works || []).length,
+      const navCounts = {
+        shelf: Number(counts.books) || 0,
+        notes: Number(counts.notes) || 0,
+        thoughts: Number(counts.thoughts) || 0,
       }
       const scopeTitle = scopeBookId === '' ? '' : bookTitleOf(scopeBookId, data, craft) || ''
-      const openCraftView = (nextView, bookId) => {
-        setQuery('')
-        setActiveBookId('')
-        setScopeBookId(String(bookId || ''))
-        setView(nextView)
-      }
       // F3: every source chip walks back to the asset it names — an excerpt or a
-      // thought opens the book it sits in, a kept reply opens in THINK. Materials
-      // are retired from the interface, so their chips stay inert (see SourceTags).
+      // thought opens the book it sits in. Kept replies and materials are archive
+      // data now (settings → 历史创作数据), so their chips stay inert.
       const sourceFocus = useRef('')
-      // 时间线点作品时用它指定「哪一篇」；用 ref 是因为 setView 已经会触发重渲染。
-      const focusWorkRef = useRef('')
-      const openWork = (workId) => {
-        focusWorkRef.current = String(workId || '')
-        setQuery('')
-        setActiveBookId('')
-        setScopeBookId('')
-        setView('works')
-      }
       const openSource = (sourceId) => {
         const hit = craftSourceHit(sourceId, lookup)
         if (!hit) return
         const kind = sourceKind(sourceId)
         sourceFocus.current = sourceRawId(sourceId)
-        if (kind === 'note' || kind === 'thought') {
-          const tab = kind === 'note' ? 'notes' : 'thoughts'
-          const bookId = String(hit.bookId || '')
-          if (bookId !== '' && books.some((book) => book.bookId === bookId)) {
-            openBookById(bookId, tab)
-            return
-          }
-          // The book left the sync window: land on the stream that still holds
-          // the excerpt instead of opening a book page with nothing on it.
-          setQuery('')
-          setView(tab)
+        if (kind !== 'note' && kind !== 'thought') return
+        const tab = kind === 'note' ? 'notes' : 'thoughts'
+        const bookId = String(hit.bookId || '')
+        if (bookId !== '' && books.some((book) => book.bookId === bookId)) {
+          openBookById(bookId, tab)
           return
         }
-        if (kind === 'response') {
-          openCraftView('responses', hit.bookId)
-        }
+        // The book left the sync window: land on the stream that still holds
+        // the excerpt instead of opening a book page with nothing on it.
+        setQuery('')
+        setView(tab)
       }
       // F2: a work carries no bookIds of its own; the answer comes from its
       // paragraphs' sources, which is also what the reader can verify.
@@ -6704,65 +5205,8 @@ function threadPairLabel(id, recordById) {
         const hit = craftSourceHit(sourceId, lookup)
         return hit && hit.bookId ? String(hit.bookId) : ''
       }
-      const craftProps = {
-        craft,
-        craftState,
-        craftError,
-        lookup,
-        data: data || {},
-        scopeBookId,
-        focusId: sourceFocus.current,
-        onOpenSource: openSource,
-        bookIdOf: bookIdOfSource,
-        onRetry: () => {
-          void loadCraft()
-        },
-        onOpenBook: (bookId, tab) => openBookById(bookId, tab),
-        onOpenWork: openWork,
-        focusWorkId: focusWorkRef.current,
-        onGoShelf: () => {
-          setScopeBookId('')
-          setView('shelf')
-        },
-        write: craftWrite,
-        onDelete: (id) => {
-          craftWrite('response.delete', { id }).catch(() => {})
-        },
-      }
-      // The record cards read the same snapshot the journeys do, through one bridge:
-      // a card deep inside a list cannot be handed props by every parent in between.
-      relateBridge.data = data || {}
-      relateBridge.craft = craft
-      relateBridge.lookup = lookup
-      relateBridge.openSource = openSource
-      // THINK / CREATE / GROW each open with one title line: what this page is,
-      // and one plain sentence about what it holds. No second navigation row and no
-      // per-page timestamp (the footer carries both clocks, labelled).
-      const PAGE_HEAD = {
-        responses: ['nav.responses', 'journey.think.hint', ''],
-        works: ['nav.works', 'journey.create.hint', t('work.count', { count: String((craft.works || []).length) })],
-        timeline: ['nav.timeline', '', ''],
-        annual: ['nav.annual', '', ''],
-      }
-      const pageHead = () => {
-        const spec = PAGE_HEAD[view]
-        if (!spec) return null
-        return h(PageHead, {
-          titleKey: spec[0],
-          hintKey: spec[1],
-          countText: spec[2],
-          scopeTitle,
-          onClearScope: () => {
-            setScopeBookId('')
-          },
-        })
-      }
-      const craftView = () => {
-        if (view === 'responses') return h(ResponseList, craftProps)
-        if (view === 'works') return h(WorkBoard, craftProps)
-        if (view === 'timeline') return h(GrowTimeline, craftProps)
-        return h(GrowAnnual, { data: data || {}, craft, craftCounts: craft.counts, onGoShelf: craftProps.onGoShelf, onOpenBook: craftProps.onOpenBook })
-      }
+      // 1.3.0: the four craft pages left the interface. The data stays on disk and
+      // is readable through 设置 → 历史创作数据（只读）; nothing here can edit it.
 
       const head = h(
         'div',
@@ -6775,14 +5219,14 @@ function threadPairLabel(id, recordById) {
               : t('synced.never'),
           ),
         ),
-        h(JourneyBar, {
-          view: query.trim() !== '' ? 'read' : view,
-          counts: journeyCounts,
-          onPick: (stage) => {
+        h(TopNav, {
+          view: query.trim() !== '' ? 'overview' : view === 'book' ? 'shelf' : view,
+          counts: navCounts,
+          onPick: (id) => {
             setQuery('')
             setActiveBookId('')
             setScopeBookId('')
-            setView(STAGE_VIEWS[stage][0][0])
+            setView(id)
           },
         }),
         h(
@@ -6807,22 +5251,6 @@ function threadPairLabel(id, recordById) {
 
       const syncBanner = h(SyncBanner, { sync: state && state.sync })
 
-      // The second row only lists the views of the journey you are standing in,
-      // so nothing from the old four pages is buried behind a new abstraction.
-      const subnav = state && state.configured
-        ? h(SubNav, {
-            view: query.trim() !== '' ? 'overview' : view,
-            scopeTitle,
-            onPick: (id) => {
-              setQuery('')
-              setActiveBookId('')
-              if (VIEW_STAGE[id] === 'read') setScopeBookId('')
-              setView(id)
-            },
-            onClearScope: () => setScopeBookId(''),
-          })
-        : null
-
       let body = null
       if (booting) {
         body = h('div', { className: 'wr-empty' }, h('span', { className: 'wr-spinner' }), h('div', { style: { marginTop: '10px' } }, t('state.loading')))
@@ -6845,10 +5273,6 @@ function threadPairLabel(id, recordById) {
           craftState,
           onWrite: craftWrite,
           onOpenSource: openSource,
-          onSwitchToWorks: () => {
-            setScopeBookId(activeBook.bookId)
-            setView('works')
-          },
           onBack: () => { setView('shelf'); setActiveBookId('') },
         })
       } else if (view === 'shelf') {
@@ -6857,10 +5281,16 @@ function threadPairLabel(id, recordById) {
         body = h(StreamView, { data: data || {}, kind: 'note', onOpenBook: openBookById })
       } else if (view === 'thoughts') {
         body = h(StreamView, { data: data || {}, kind: 'thought', onOpenBook: openBookById })
-      } else if (view === 'responses' || view === 'works' || view === 'timeline' || view === 'annual') {
-        body = craftView()
+      } else if (view === 'insights') {
+        body = h(InsightsView, { data: data || {}, onOpenBook: openBookById })
+      } else if (view === 'walk') {
+        body = h(WalkView, { data: data || {}, onOpenBook: openBookById })
       } else {
-        body = h(Overview, { data: data || {} })
+        body = h(Overview, {
+          data: data || {},
+          onGoInsights: () => { setQuery(''); setView('insights') },
+          onGoWalk: () => { setQuery(''); setView('walk') },
+        })
       }
 
       // Each room gets its own paper tint, and the tint follows the tab you are
@@ -6880,7 +5310,6 @@ function threadPairLabel(id, recordById) {
         ),
         h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
         head,
-        subnav,
         h(
           'div',
           { className: 'wr-body' },
@@ -6892,7 +5321,6 @@ function threadPairLabel(id, recordById) {
             data && data.warnings && data.warnings.length > 0 && synced
               ? h('div', { className: 'wr-banner' }, h('span', null, `部分数据同步失败：${data.warnings.slice(0, 2).join('；')}`))
               : null,
-            pageHead(),
             body,
             // Two clocks, kept apart on purpose: reading data and writing data
             // are refreshed by different actions and can be stale independently.
@@ -6914,6 +5342,17 @@ function threadPairLabel(id, recordById) {
     },
               onDataChanged: () => { void loadData(); void refreshState() },
               onSyncStarted: () => { void refreshState() },
+              onOpenArchive: () => {
+                setShowSettings(false)
+                setShowArchive(true)
+              },
+            })
+          : null,
+        showArchive
+          ? h(CraftArchive, {
+              craft,
+              craftState,
+              onClose: () => setShowArchive(false),
             })
           : null,
       )
@@ -6993,6 +5432,8 @@ function threadPairLabel(id, recordById) {
       // the export panel normally only appears after a click. Nothing else reads it.
       __smoke: {
         PageHead,
+        BookCard,
+        Cover,
         ExportPanel,
         MarkedText,
         PickButton,
@@ -7001,19 +5442,7 @@ function threadPairLabel(id, recordById) {
         ThoughtRow,
         THOUGHT_CLAMP_CHARS,
         buildSourcePack,
-        RelateBar,
-        RelateCard,
         NoteRow,
-        relateCandidates,
-        buildRelateAsk,
-        parseRelateAnswer,
-        storedRelation,
-        RELATION_LABELS,
-        relateBridge,
-        relateCardCap,
-        relateCardBox,
-        relateAtBottom,
-        WorkBoard,
         WorkMenu,
         textareaRows,
         textareaRowsOf,
@@ -7032,28 +5461,22 @@ function threadPairLabel(id, recordById) {
         materialAuthorIsAI,
         PACK_KIND_KEYS,
         THINK_LIMITS,
-        JourneyBar,
-        SubNav,
-        BookThreads,
-        buildThreadsPack,
-        parseThreadsAnswer,
-        validateThreads,
-        threadBookPool,
-        threadEvidence,
-        threadPairLabel,
-        THREAD_LIMIT,
-        THREAD_SUGGEST_LIMIT,
+        TOP_VIEWS,
+        TopNav,
+        InsightsView,
+        WalkView,
+        CraftArchive,
+        archiveRows,
+        ARCHIVE_GROUPS,
         ResponseList,
+        CraftEmpty,
         WorkBoard,
         GrowTimeline,
         GrowAnnual,
         asCraft,
         EMPTY_CRAFT,
-        STAGES,
-        STAGE_VIEWS,
         SourceTags,
         craftSourceHit,
-        craftBridge,
         MATERIAL_TYPES,
         SettingsModal,
         PALETTES,
