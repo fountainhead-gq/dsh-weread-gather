@@ -1722,6 +1722,101 @@ if (
   if (!/20\d\d-\d\d-\d\d/.test(fileName)) quoteGuards.push(`quote: 文件名没有日期（${fileName}）`)
 }
 
+// 头像：宿主把图片下载成 data URL 再交给页面，所以只有内联图片能进版式；远端 URL
+// 必须被丢掉（远端图会污染画布，toBlob 会抛 SecurityError）。竖排题签不放圆章，
+// 只留竖排名；其余三套按各自版式给半径，圆不压正文。
+const quoteAvatarDataUrl = 'data:image/jpeg;base64,AAAA'
+let avatarModel = null
+let avatarFallback = null
+let avatarFallbackLayout = null
+if (typeof smoke.quoteIdentityOf !== 'function') {
+  quoteGuards.push('quote[avatar]: __smoke 没导出 quoteIdentityOf')
+} else {
+  if (smoke.quoteIdentityOf({ nickname: '青果', avatar: quoteAvatarDataUrl }).avatar !== quoteAvatarDataUrl)
+    quoteGuards.push('quote[avatar]: 内联 data URL 头像没被采用')
+  for (const remote of ['https://res.weread.qq.com/head/a.jpg', 'http://example.com/a.png', 'data:text/html;base64,AAAA']) {
+    const kept = smoke.quoteIdentityOf({ nickname: '青果', avatar: remote }).avatar
+    if (kept !== '') quoteGuards.push(`quote[avatar]: 非内联图片没被拦下（${remote.slice(0, 18)}）`)
+  }
+  const avatarModelWithPicture = smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture, user: { nickname: '青果', avatar: quoteAvatarDataUrl } })
+  const avatarFallbackModel = smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture, user: { nickname: '' } })
+  avatarModel = avatarModelWithPicture
+  avatarFallback = avatarFallbackModel
+  for (const style of smoke.QUOTE_STYLES || []) {
+    const tag = `quote[avatar:${style.id}]`
+    const layout = smoke.quoteCardLayout(avatarModel, style.id, {})
+    const avatar = layout.identity ? layout.identity.avatar : null
+    if (style.vertical) {
+      if (avatar !== null) quoteGuards.push(`${tag}: 竖排样式仍留了头像位`)
+      continue
+    }
+    if (avatar === null) {
+      quoteGuards.push(`${tag}: 没有头像位`)
+      continue
+    }
+    if (avatar.src !== quoteAvatarDataUrl) quoteGuards.push(`${tag}: 头像 data URL 没进版式`)
+    if (!(avatar.r > 0)) quoteGuards.push(`${tag}: 头像半径是 ${avatar.r}`)
+    if (avatar.cx - avatar.r < layout.identity.x - 1) quoteGuards.push(`${tag}: 头像超出左栏`)
+    if (avatar.cy + avatar.r > layout.body.y) quoteGuards.push(`${tag}: 头像压到正文`)
+    if (avatar.cy - avatar.r < 0) quoteGuards.push(`${tag}: 头像超出画布顶部`)
+  }
+  const noAvatarLayout = smoke.quoteCardLayout(avatarFallback, 'ancient', {})
+  avatarFallbackLayout = noAvatarLayout
+  if (noAvatarLayout.identity.avatar.src !== '') quoteGuards.push('quote[avatar]: 没头像却带着 src')
+  if (noAvatarLayout.identity.avatar.initial !== 'quote.bylineFallback'.slice(0, 1).toUpperCase())
+    quoteGuards.push(`quote[avatar]: 降级首字是「${noAvatarLayout.identity.avatar.initial}」`)
+}
+
+// 绘制：有头像时走 save→arc→clip→drawImage→restore，不画首字；没有时画首字圆章。
+if (typeof smoke.drawQuoteCard !== 'function') {
+  quoteGuards.push('quote[avatar]: __smoke 没导出 drawQuoteCard')
+} else {
+  const recorder = () => {
+    const calls = []
+    const ctx = new Proxy(
+      {},
+      {
+        get(target, key) {
+          if (key === 'measureText') return (text) => ({ width: String(text).length * 10 })
+          return (...args) => {
+            calls.push({ name: String(key), args })
+          }
+        },
+        set() {
+          return true
+        },
+      },
+    )
+    return { calls, canvas: { width: 0, height: 0, getContext: () => ctx } }
+  }
+  const avatarShot = { width: 64, height: 64, tag: 'avatar' }
+  const withAvatar = recorder()
+  const avatarLayout = smoke.quoteCardLayout(avatarModel, 'ancient', {})
+  const painted = smoke.drawQuoteCard(withAvatar.canvas, avatarLayout, { scale: 3, avatarImage: avatarShot })
+  if (!painted || painted.ok !== true) quoteGuards.push('quote[avatar]: 带头像的卡片没画出来')
+  if (painted && painted.scale !== 3) quoteGuards.push(`quote[avatar]: 倍率是 ${painted && painted.scale}`)
+  if (withAvatar.canvas.width !== avatarLayout.width * 3) quoteGuards.push(`quote[avatar]: 画布宽是 ${withAvatar.canvas.width}`)
+  if (!withAvatar.calls.some((call) => call.name === 'drawImage')) quoteGuards.push('quote[avatar]: 有头像却没 drawImage')
+  const imageCall = withAvatar.calls.find((call) => call.name === 'drawImage')
+  if (imageCall && imageCall.args[0] !== avatarShot) quoteGuards.push('quote[avatar]: drawImage 拿到的不是加载好的图片')
+  if (imageCall && imageCall.args[3] !== imageCall.args[4])
+    quoteGuards.push('quote[avatar]: 圆形裁剪不是正方形')
+  if (withAvatar.calls.some((call) => call.name === 'fillText' && call.args[0] === '青'))
+    quoteGuards.push('quote[avatar]: 有头像还画了首字')
+  if (!withAvatar.calls.some((call) => call.name === 'clip')) quoteGuards.push('quote[avatar]: 头像没做圆形裁剪')
+
+  const initialOnly = recorder()
+  smoke.drawQuoteCard(initialOnly.canvas, avatarFallbackLayout, { scale: 2 })
+  if (initialOnly.calls.some((call) => call.name === 'drawImage')) quoteGuards.push('quote[avatar]: 没头像却 drawImage')
+  if (!initialOnly.calls.some((call) => call.name === 'fillText' && call.args[0] === avatarFallbackLayout.identity.avatar.initial))
+    quoteGuards.push('quote[avatar]: 没头像也没画首字')
+
+  const inkLayout = smoke.quoteCardLayout(avatarModel, 'ink', {})
+  const inkShot = recorder()
+  smoke.drawQuoteCard(inkShot.canvas, inkLayout, { scale: 2, avatarImage: avatarShot })
+  if (inkShot.calls.some((call) => call.name === 'drawImage')) quoteGuards.push('quote[avatar]: 竖排样式画了头像')
+}
+
 if (typeof smoke.QuoteImagePanel !== 'function') {
   quoteGuards.push('quote: __smoke 没导出 QuoteImagePanel')
 } else {

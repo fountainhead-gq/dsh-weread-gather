@@ -545,7 +545,7 @@ window.__ModuleLoader__.load({
       'quote.truncated': '原文较长，卡片上已截断 {count} 字',
       'quote.bylineFallback': '本地书友',
       'quote.bylineNote': '没拿到微读账号资料（未配置 API Key 或接口不可用），卡片使用本地署名',
-      'quote.bylineWeRead': '署名与首字母圆章取自微读账号，头像在本地绘制，不外链取图',
+      'quote.bylineWeRead': '署名取自微读账号，头像由本机代取后本地绘制，不外链取图',
       'quote.noCanvas': '这个环境没有可用的画布，生成不了图片',
       'quote.unknownBook': '未记录书名',
       'quote.export': '导出 PNG',
@@ -1072,7 +1072,7 @@ window.__ModuleLoader__.load({
       'quote.truncated': 'Long excerpt: {count} characters trimmed on the card',
       'quote.bylineFallback': 'Local reader',
       'quote.bylineNote': 'No WeRead profile available (no API key, or the call failed), so the card signs locally',
-      'quote.bylineWeRead': 'Byline and initial circle come from your WeRead account; the avatar is drawn locally, never fetched',
+      'quote.bylineWeRead': 'Byline comes from your WeRead account; the avatar is fetched by the host and drawn locally, never linked',
       'quote.noCanvas': 'No canvas in this environment, so the image cannot be generated',
       'quote.unknownBook': 'Untitled book',
       'quote.export': 'Export PNG',
@@ -3322,13 +3322,16 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
     /**
      * The byline on a card. `user` is the account profile the host read from the
-     * WeRead gateway (`/user` → name); only the nickname is used, and a missing
-     * or empty nickname degrades to 「本地书友」 rather than an invented name.
+     * WeRead gateway (`/user` → name + avatar). The host downloads the picture and
+     * hands it over as a data URL, so only an inline image is ever drawn here: a
+     * remote `<img>` would taint the card canvas and `toBlob` would then throw. A
+     * missing nickname degrades to 「本地书友」 rather than an invented name.
      */
     function quoteIdentityOf(user) {
       const source = user && typeof user === 'object' ? user : null
       const nickname = source && typeof source.nickname === 'string' ? source.nickname.trim() : ''
-      const avatar = source && typeof source.avatar === 'string' ? source.avatar.trim() : ''
+      const rawAvatar = source && typeof source.avatar === 'string' ? source.avatar.trim() : ''
+      const avatar = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(rawAvatar) ? rawAvatar : ''
       const name = nickname === '' ? t('quote.bylineFallback') : nickname
       return { nickname: name, avatar, initial: name.slice(0, 1).toUpperCase(), fallback: nickname === '' }
     }
@@ -3448,19 +3451,28 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const bodyHeight = wrapped.lines.length * bodyLeading
       const bodyY = bodyTop + Math.max(0, Math.round((available - bodyHeight) / 2))
 
+      // The portrait sits in the 78px header, so its diameter tracks the name type
+      // (22px): dark-paper 48px, moss 44px, plain 40px. The vertical 题签 style has
+      // no room for a circle, so it keeps the signed line only — the same rule the
+      // style's title follows.
+      const avatarRadius = style.id === 'plain' ? 20 : style.id === 'moss' ? 22 : 24
       const identity = showIdentity
         ? {
             x: style.content.x,
+            baseline: top + 35,
             name: model && model.identity ? model.identity.nickname : '',
             date: model && model.dateText ? model.dateText : '',
             right: style.content.x + style.content.w,
-            avatar: {
-              cx: style.content.x + 27,
-              cy: top + 27,
-              r: 27,
-              initial: model && model.identity ? model.identity.initial : '',
-              fallback: Boolean(model && model.identity && model.identity.fallback),
-            },
+            avatar: style.vertical
+              ? null
+              : {
+                  cx: style.content.x + avatarRadius,
+                  cy: top + avatarRadius,
+                  r: avatarRadius,
+                  initial: model && model.identity ? model.identity.initial : '',
+                  fallback: Boolean(model && model.identity && model.identity.fallback),
+                  src: model && model.identity ? model.identity.avatar : '',
+                },
           }
         : null
 
@@ -3595,19 +3607,39 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       }
 
       if (layout.identity) {
-        const avatar = layout.identity.avatar
-        ctx.beginPath()
-        ctx.arc(avatar.cx, avatar.cy, avatar.r, 0, Math.PI * 2)
-        ctx.globalAlpha = 0.2
-        ctx.fillStyle = colors.accent
-        ctx.fill()
-        ctx.globalAlpha = 1
-        ctx.strokeStyle = colors.accent
-        ctx.lineWidth = 1.4
-        ctx.stroke()
-        put(avatar.initial, avatar.cx, avatar.cy + 8, `22px ${QUOTE_SERIF}`, colors.ink, 'center')
-        put(layout.identity.name, avatar.cx + 46, avatar.cy + 8, `22px ${QUOTE_SANS}`, colors.ink)
-        if (layout.identity.date !== '') put(layout.identity.date, layout.identity.right, avatar.cy + 8, `19px ${QUOTE_SANS}`, colors.sub, 'right')
+        const identity = layout.identity
+        const avatar = identity.avatar
+        // The picture, when the host already cached it as a data URL, is clipped
+        // into the ring: same circle as the initial fallback, so a card looks
+        // signed either way. A remote URL never reaches this branch.
+        const picture = avatar !== null && avatar.src !== '' && options && options.avatarImage ? options.avatarImage : null
+        if (avatar !== null) {
+          if (picture) {
+            ctx.save()
+            ctx.beginPath()
+            ctx.arc(avatar.cx, avatar.cy, avatar.r, 0, Math.PI * 2)
+            ctx.clip()
+            ctx.drawImage(picture, avatar.cx - avatar.r, avatar.cy - avatar.r, avatar.r * 2, avatar.r * 2)
+            ctx.restore()
+          } else {
+            ctx.beginPath()
+            ctx.arc(avatar.cx, avatar.cy, avatar.r, 0, Math.PI * 2)
+            ctx.globalAlpha = 0.2
+            ctx.fillStyle = colors.accent
+            ctx.fill()
+            ctx.globalAlpha = 1
+          }
+          ctx.beginPath()
+          ctx.arc(avatar.cx, avatar.cy, avatar.r, 0, Math.PI * 2)
+          ctx.strokeStyle = colors.accent
+          ctx.lineWidth = 1.4
+          ctx.stroke()
+          if (!picture) put(avatar.initial, avatar.cx, avatar.cy + 8, `22px ${QUOTE_SERIF}`, colors.ink, 'center')
+        }
+        const nameX = avatar !== null ? avatar.cx + avatar.r + 19 : identity.x
+        const nameY = avatar !== null ? avatar.cy + 8 : identity.baseline
+        put(identity.name, nameX, nameY, `22px ${QUOTE_SANS}`, colors.ink)
+        if (identity.date !== '') put(identity.date, identity.right, nameY, `19px ${QUOTE_SANS}`, colors.sub, 'right')
       }
 
       layout.body.lines.forEach((line, index) => {
@@ -3737,17 +3769,19 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     }
 
     /**
-     * The byline comes from the WeRead account (`/user` → name/avatar). Only the
-     * nickname is used: the avatar is a remote URL, and a remote image drawn
-     * into the card canvas would taint it so toBlob could never export. The card
-     * therefore paints a local initial circle and this call never requests a
-     * picture. Any failure is normal — the dialog then signs 「本地书友」.
+     * The byline comes from the WeRead account (`/user` → name + avatar). The host
+     * downloads the picture itself and caches it as a data URL, so this call only
+     * ever carries inline bytes — a remote URL is dropped here, because drawing one
+     * would taint the card canvas and toBlob could never export. Any failure is
+     * normal: the dialog then signs 「本地书友」 or paints the initial circle.
      */
     async function apiQuoteProfile() {
       try {
         const payload = await request('/quote/profile')
         const nickname = typeof payload.nickname === 'string' ? payload.nickname.trim() : ''
-        return { nickname, avatar: '', source: payload.source === 'weread' ? 'weread' : 'none' }
+        const raw = typeof payload.avatarDataUrl === 'string' ? payload.avatarDataUrl.trim() : ''
+        const avatar = /^data:image\/(png|jpeg|webp);base64,/.test(raw) ? raw : ''
+        return { nickname, avatar, source: payload.source === 'weread' ? 'weread' : 'none' }
       } catch {
         return { nickname: '', avatar: '', source: 'none' }
       }
@@ -3769,6 +3803,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [withThought, setWithThought] = useState(false)
       const [busy, setBusy] = useState(false)
       const [receipt, setReceipt] = useState(null)
+      // The avatar arrives as a data URL from the host; it still has to be decoded
+      // into an image before drawImage can clip it into the ring.
+      const [avatarImage, setAvatarImage] = useState(null)
+      const avatarSrc = model && model.identity && typeof model.identity.avatar === 'string' ? model.identity.avatar : ''
       const hasThought = String(model && model.attached ? model.attached : '') !== ''
       const layout = useMemo(
         () => quoteCardLayout(model, styleId, { showIdentity, showChapter, withThought: hasThought && withThought }),
@@ -3776,8 +3814,31 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       )
 
       useEffect(() => {
-        drawQuoteCard(canvasRef.current, layout, { scale })
-      }, [layout, scale])
+        if (avatarSrc === '' || typeof Image !== 'function') {
+          setAvatarImage(null)
+          return undefined
+        }
+        let alive = true
+        try {
+          const picture = new Image()
+          picture.onload = () => {
+            if (alive) setAvatarImage(picture)
+          }
+          picture.onerror = () => {
+            if (alive) setAvatarImage(null)
+          }
+          picture.src = avatarSrc
+        } catch {
+          setAvatarImage(null)
+        }
+        return () => {
+          alive = false
+        }
+      }, [avatarSrc])
+
+      useEffect(() => {
+        drawQuoteCard(canvasRef.current, layout, { scale, avatarImage })
+      }, [layout, scale, avatarImage])
 
       const exportImage = async () => {
         if (busy) return
@@ -8107,9 +8168,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           bookTitle: record.bookTitle || meta.title,
           author: record.author || meta.author,
           thoughtText: quoteCard.kind === 'note' ? thoughtOfChapter(record) : '',
-          // `/user` gives the nickname; the avatar is never fetched, so the card
-          // draws its own initial circle.
-          user: profile && profile.nickname !== '' ? { nickname: profile.nickname, avatar: '' } : null,
+          // `/user` gives the nickname and the host hands the picture over as a
+          // data URL (it fetched the bytes itself). Missing ones fall back to
+          // 「本地书友」 and the initial circle, never to an invented name.
+          user: profile && (profile.nickname !== '' || profile.avatar !== '') ? { nickname: profile.nickname, avatar: profile.avatar } : null,
         })
       }, [quoteCard, data, profile])
       // 1.3.0: the four craft pages left the interface. The data stays on disk and
@@ -8413,6 +8475,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         quoteIdentityOf,
         quoteCardModel,
         quoteCardLayout,
+        drawQuoteCard,
         wrapQuoteText,
         quoteMeasure,
         quoteFileName,

@@ -1396,12 +1396,20 @@ function createHost(options) {
   }
 
   // The gateway's `/_list` advertises `/user` → { userVid, name, signature, avatar }
-  // ("获取当前用户的昵称、头像和签名"), so the card byline uses the real nickname.
-  // The avatar stays local on purpose: it is a remote URL, and drawing a remote
-  // image onto the card canvas taints it, which makes toBlob throw — so the card
-  // paints its own initial circle instead of fetching a picture.
+  // ("获取当前用户的昵称、头像和签名"). Measured live: HTTP 200, `name` set, `avatar`
+  // a `https://res.weread.qq.com/...` URL. The picture is downloaded *here*, with
+  // the host's own connection, and cached as a data URL: a remote image drawn by
+  // the browser would taint the card canvas and `toBlob` would throw, so the page
+  // never asks for it over the network. `/user` also answers with `upgrade_info`
+  // once a newer skill version exists; that message says the current reply is
+  // still usable ("本次请求已正常处理"), so this one call tolerates it instead of
+  // failing the byline. Everything else keeps going through `gateway()`.
   const profilePath = join(dir, 'profile.json')
   const PROFILE_TTL = 7 * 24 * 60 * 60 * 1000
+  /** The one host an avatar may come from; only its bytes are kept, never the URL. */
+  const QUOTE_AVATAR_HOST = 'res.weread.qq.com'
+  const QUOTE_AVATAR_LIMIT = 512 * 1024
+  const QUOTE_AVATAR_TIMEOUT = 8000
 
   function readProfile() {
     try {
@@ -1412,34 +1420,131 @@ function createHost(options) {
     }
   }
 
-  /** Nickname for a card byline. Cached for a week, and never required. */
+  /**
+   * `/user` for the card byline only. Unlike `gateway()` this tolerates
+   * `upgrade_info` (the gateway says the current reply is still usable) and still
+   * rejects a non-zero errcode, so a dead key stays a downgrade, not a guess.
+   */
+  async function gatewayUserProfile(apiKey) {
+    const response = await fetch(GATEWAY, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ api_name: '/user', skill_version: SKILL_VERSION }),
+    })
+    const text = await response.text()
+    let payload
+    try {
+      payload = JSON.parse(text)
+    } catch {
+      throw new Error(`微读网关返回了非 JSON 内容（HTTP ${response.status}）`)
+    }
+    if (!isObject(payload)) throw new Error('微读网关返回了意外的内容')
+    const errcode = Number(payload.errcode ?? 0)
+    if (errcode !== 0) {
+      const errmsg = payload.errmsg || payload.errmsg_msg || `接口错误 ${errcode}`
+      throw new Error(`/user 调用失败：${errmsg}`)
+    }
+    return payload
+  }
+
+  /** The real image type from its first bytes; an empty string means "not an image". */
+  function quoteAvatarKind(bytes) {
+    if (bytes.length < 12) return ''
+    if (bytes[0] === 0x89 && bytes.toString('latin1', 1, 4) === 'PNG') return 'png'
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg'
+    if (bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP') return 'webp'
+    return ''
+  }
+
+  /**
+   * Download the avatar so the page never has to. Only WeRead's own avatar host is
+   * accepted, redirects are refused (no third-party hop), and the reply must be a
+   * real png/jpeg/webp under 512KB. Any failure is a downgrade to the initial
+   * circle: the reader never sees an error and the nickname is unaffected.
+   */
+  async function fetchQuoteAvatar(avatarUrl) {
+    let target
+    try {
+      target = new URL(avatarUrl)
+    } catch {
+      throw new Error('头像地址无法解析')
+    }
+    if (target.protocol !== 'https:' || target.hostname !== QUOTE_AVATAR_HOST) {
+      throw new Error(`头像域名不在允许列表内（${target.hostname}）`)
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), QUOTE_AVATAR_TIMEOUT)
+    try {
+      const response = await fetch(target.toString(), { signal: controller.signal, redirect: 'error' })
+      if (!response.ok) throw new Error(`头像下载失败：HTTP ${response.status}`)
+      const type = String(response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+      if (!/^image\//.test(type)) throw new Error(`头像不是图片（${type || '未知类型'}）`)
+      const bytes = Buffer.from(await response.arrayBuffer())
+      if (bytes.length === 0) throw new Error('头像内容为空')
+      if (bytes.length > QUOTE_AVATAR_LIMIT) throw new Error(`头像超过 512KB（${bytes.length} 字节）`)
+      const kind = quoteAvatarKind(bytes)
+      if (kind === '') throw new Error('头像魔数不是 png/jpeg/webp')
+      const mime = kind === 'png' ? 'image/png' : kind === 'webp' ? 'image/webp' : 'image/jpeg'
+      return { dataUrl: `data:${mime};base64,${bytes.toString('base64')}`, kind, bytes: bytes.length, type }
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  /** Nickname + local avatar for a card byline. Cached for a week, never required. */
   async function quoteProfile(force) {
     const cached = readProfile()
     const cachedName = cached !== null && typeof cached.nickname === 'string' ? cached.nickname : ''
+    const cachedAvatar =
+      cached !== null && typeof cached.avatarDataUrl === 'string' && cached.avatarDataUrl.startsWith('data:image/') ? cached.avatarDataUrl : ''
     if (force !== true && cachedName !== '' && Number(cached.fetchedAt) > Date.now() - PROFILE_TTL) {
-      return { nickname: cachedName, source: 'weread', cached: true, fetchedAt: Number(cached.fetchedAt) || 0 }
+      return { nickname: cachedName, avatarDataUrl: cachedAvatar, source: 'weread', cached: true, fetchedAt: Number(cached.fetchedAt) || 0 }
     }
     const { apiKey } = settings()
-    if (apiKey === '') return { nickname: '', source: 'none', cached: false, fetchedAt: 0 }
+    if (apiKey === '') return { nickname: '', avatarDataUrl: '', source: 'none', cached: false, fetchedAt: 0 }
     try {
-      const payload = await gateway(apiKey, '/user')
+      const payload = await gatewayUserProfile(apiKey)
       const nickname = typeof payload.name === 'string' ? payload.name.trim().slice(0, 24) : ''
-      const fetchedAt = Date.now()
-      if (nickname !== '') {
+      const avatarUrl = typeof payload.avatar === 'string' ? payload.avatar.trim() : ''
+      // Only a digest of the URL is cached — enough to notice a new picture, never
+      // the link itself and never the api key.
+      const avatarKey = avatarUrl === '' ? '' : sha256Hex(avatarUrl).slice(0, 16)
+      const unchanged = avatarKey !== '' && cached !== null && cached.avatarKey === avatarKey && cachedAvatar !== ''
+      let avatarDataUrl = ''
+      if (unchanged) {
+        avatarDataUrl = cachedAvatar
+      } else if (avatarUrl !== '') {
         try {
-          // The avatar URL is deliberately not stored: it is never loaded, and a
-          // cached link would look like a promise the card does not keep.
-          writeJsonFile(profilePath, { nickname, userVid: Number(payload.userVid) || 0, hasAvatar: typeof payload.avatar === 'string' && payload.avatar !== '', fetchedAt })
+          avatarDataUrl = (await fetchQuoteAvatar(avatarUrl)).dataUrl
+        } catch (error) {
+          // A missing picture only costs the initial circle; the nickname stands.
+          console.warn('[weread-gather] avatar skipped:', error instanceof Error ? error.message : error)
+          avatarDataUrl = ''
+        }
+      }
+      const fetchedAt = Date.now()
+      if (nickname !== '' || avatarDataUrl !== '') {
+        try {
+          writeJsonFile(profilePath, {
+            nickname,
+            userVid: Number(payload.userVid) || 0,
+            hasAvatar: avatarUrl !== '',
+            avatarKey,
+            avatarDataUrl,
+            fetchedAt,
+          })
         } catch {
           // A failed cache write only costs one extra request next time.
         }
       }
-      return { nickname, source: nickname === '' ? 'none' : 'weread', cached: false, fetchedAt }
+      return { nickname, avatarDataUrl, source: nickname === '' && avatarDataUrl === '' ? 'none' : 'weread', cached: false, fetchedAt }
     } catch {
-      // A dead key must not break the dialog: the cached name, then the local
-      // byline, keep the card usable.
-      if (cachedName !== '') return { nickname: cachedName, source: 'weread', cached: true, fetchedAt: Number(cached.fetchedAt) || 0 }
-      return { nickname: '', source: 'none', cached: false, fetchedAt: 0 }
+      // A dead key must not break the dialog: the cached name and picture, then the
+      // local byline, keep the card usable.
+      if (cachedName !== '' || cachedAvatar !== '') {
+        return { nickname: cachedName, avatarDataUrl: cachedAvatar, source: 'weread', cached: true, fetchedAt: Number(cached.fetchedAt) || 0 }
+      }
+      return { nickname: '', avatarDataUrl: '', source: 'none', cached: false, fetchedAt: 0 }
     }
   }
 
