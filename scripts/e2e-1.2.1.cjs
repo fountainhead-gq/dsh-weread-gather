@@ -83,6 +83,20 @@ const llm = {
   stream(args) {
     llmState.calls.push(args)
     if (llmState.mode === 'rate') throw new Error('429 Too Many Requests')
+    const system = String((args && args.system) || '')
+    const prompt = args && args.messages && args.messages[0] && args.messages[0].content[0] ? String(args.messages[0].content[0].text) : ''
+    // 随机漫步要的是 JSON；从提示词里读出候选 id，避免测试写死一个 id。
+    if (system.includes('随机漫步')) {
+      const ids = Array.from(prompt.matchAll(/^- id: (.+)$/gm)).map((match) => match[1].trim()).filter(Boolean)
+      const text = JSON.stringify({
+        links: ids.map((id) => ({ id, relation: '概念共振', reason: '两处文字都先给画面，再谈判断。' })),
+      })
+      async function* walkFrames() {
+        yield { type: 'text-delta', text }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+      return walkFrames()
+    }
     async function* frames() {
       yield { type: 'text-delta', text: '先看原文，' }
       await new Promise((resolve) => setTimeout(resolve, 20))
@@ -202,6 +216,11 @@ async function main() {
     ['POST', '/craft/export'],
     ['POST', '/reset/data'],
     ['POST', '/chat'],
+    ['GET', '/insight/templates'],
+    ['POST', '/insight'],
+    ['GET', '/insights'],
+    ['POST', '/insights'],
+    ['POST', '/walk'],
     ['GET', '/backup'],
     ['POST', '/restore'],
   ]
@@ -525,6 +544,27 @@ async function main() {
   const noLlmCraft = await callNoLlm('/craft', { op: 'response.add', payload: { text: '没有模型也能手写回应。', sourceIds: [`note:${NOTE_A.id}`] }, revision })
   eq('无模型时手写回应仍成功', noLlmCraft.status, 200)
   revision = noLlmCraft.json.revision
+
+  // 洞察与漫步可以离线成立：没有模型服务时必须是 200 + 明确降级，而不是 500/400。
+  const noLlmInsight = await callNoLlm('/insight', { category: 'review', templateId: 'review.track', scope: { kind: 'all' } })
+  eq('无模型时 /insight 仍 200', noLlmInsight.status, 200)
+  has('无模型洞察也走 SSE', noLlmInsight.text, 'data: ')
+  const noLlmInsightFrames = frames(noLlmInsight.text)
+  const noLlmInsightOpen = noLlmInsightFrames.find((item) => item.type === 'open')
+  check('无模型洞察 open 帧标记降级', noLlmInsightOpen && noLlmInsightOpen.degraded === true && noLlmInsightOpen.degradedReason === 'no-model', JSON.stringify(noLlmInsightOpen))
+  const noLlmInsightBody = noLlmInsightFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
+  has('无模型洞察正文标注本地整理', noLlmInsightBody, '本地整理，未经模型')
+  const noLlmInsightDone = noLlmInsightFrames[noLlmInsightFrames.length - 1]
+  check('无模型洞察以降级 done 收尾', noLlmInsightDone && noLlmInsightDone.type === 'done' && noLlmInsightDone.degraded === true, JSON.stringify(noLlmInsightDone))
+  eq('无模型洞察降级标签', noLlmInsightDone && noLlmInsightDone.degradedLabel, '本地整理，未经模型')
+
+  const noLlmWalk = await callNoLlm('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
+  eq('无模型时 /walk 200', noLlmWalk.status, 200)
+  check('无模型漫步返回本地关联', noLlmWalk.json && noLlmWalk.json.ok === true && Array.isArray(noLlmWalk.json.links) && noLlmWalk.json.links.length >= 3, JSON.stringify(noLlmWalk.json && noLlmWalk.json.links))
+  eq('无模型漫步标记降级', noLlmWalk.json && noLlmWalk.json.degraded, true)
+  eq('无模型漫步降级标签', noLlmWalk.json && noLlmWalk.json.degradedLabel, '本地关联，未经模型')
+  check('无模型漫步每条都是本地来源', noLlmWalk.json && noLlmWalk.json.links.every((link) => link.source === 'local'), JSON.stringify(noLlmWalk.json && noLlmWalk.json.links.map((link) => link.source)))
+
   await new Promise((resolve) => noLlmServer.close(resolve))
 
   // --- 12. 旧版导出（READ）与选择器边界 -------------------------------------
@@ -541,12 +581,117 @@ async function main() {
   eq('单书导出文件名', exportOne.json.filename, '诗经 - 佚名.md')
   has('单书导出 containsAI 与事实一致', exportOne.json.markdown, 'containsAI: false')
 
+  // --- 12.5 AI 洞察 / 随机漫步：真入口、引用、无模型降级、独立存储 ----------
+  const catalog = await get('/insight/templates')
+  eq('洞察模板目录 200', catalog.status, 200)
+  eq('洞察一级分类 6 个', catalog.json && catalog.json.categories.length, 6)
+  eq('洞察模板 16 个', catalog.json && catalog.json.templates.length, 16)
+  check(
+    '回顾/决策/觉察/灵感各 4 个模板',
+    catalog.json &&
+      ['review', 'decision', 'awareness', 'inspiration'].every((id) => {
+        const category = catalog.json.categories.find((item) => item.id === id)
+        return category && category.templates.length === 4
+      }),
+    JSON.stringify(catalog.json && catalog.json.categories.map((item) => [item.id, item.templates.length])),
+  )
+
+  llmState.mode = 'ok'
+  const callsBeforeInsight = llmState.calls.length
+  const insightRes = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  eq('模型可用时 /insight 200', insightRes.status, 200)
+  has('洞察走 SSE', insightRes.headers['content-type'], 'text/event-stream')
+  const insightFrames = frames(insightRes.text)
+  const insightOpen = insightFrames.find((item) => item.type === 'open')
+  check('洞察 open 帧标记模式与模板', insightOpen && insightOpen.mode === 'insight' && insightOpen.template && insightOpen.template.id === 'review.track', JSON.stringify(insightOpen))
+  check('洞察 open 帧不标降级', insightOpen && insightOpen.degraded === false, JSON.stringify(insightOpen))
+  const insightText = insightFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
+  has('洞察文本流式返回', insightText, '先看原文')
+  const insightDone = insightFrames[insightFrames.length - 1]
+  check('洞察以 done 收尾且未降级', insightDone && insightDone.type === 'done' && insightDone.degraded === false, JSON.stringify(insightDone))
+  const insightSeen = llmState.calls.length > callsBeforeInsight ? llmState.calls[llmState.calls.length - 1] : null
+  const insightPrompt = insightSeen && insightSeen.messages && insightSeen.messages[0] ? String(insightSeen.messages[0].content[0].text) : ''
+  has('洞察来源包带真实引用标记', insightPrompt, `[${BOOK_A.bookId}:${NOTE_A.id}]`)
+  has('洞察来源包要求原样引用', insightPrompt, '引用标记')
+  has('洞察系统提示来自宿主', insightSeen && insightSeen.system, '数字书房')
+  eq('洞察 maxTokens=1400', insightSeen && insightSeen.maxTokens, 1400)
+
+  const badTemplate = await post('/insight', { templateId: 'review.nope', scope: { kind: 'all' } })
+  eq('未知洞察模板 → 400', badTemplate.status, 400)
+  eq('未知洞察模板错误码', badTemplate.json && badTemplate.json.code, 'UNKNOWN_TEMPLATE')
+  const emptyScope = await post('/insight', { templateId: 'review.track', scope: { kind: 'book', bookId: 'no-such-book' } })
+  eq('空范围洞察仍 200', emptyScope.status, 200)
+  const emptyFrames = frames(emptyScope.text)
+  const emptyOpen = emptyFrames.find((item) => item.type === 'open')
+  check('空范围洞察标记 empty-scope', emptyOpen && emptyOpen.empty === true && emptyOpen.degradedReason === 'empty-scope', JSON.stringify(emptyOpen))
+  const emptyDone = emptyFrames[emptyFrames.length - 1]
+  check('空范围洞察以降级 done 收尾', emptyDone && emptyDone.type === 'done' && emptyDone.degradedReason === 'empty-scope', JSON.stringify(emptyDone))
+
+  const callsBeforeWalk = llmState.calls.length
+  const walk = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
+  eq('模型可用时 /walk 200', walk.status, 200)
+  check('漫步至少三条关联', walk.json && Array.isArray(walk.json.links) && walk.json.links.length >= 3, JSON.stringify(walk.json && walk.json.links && walk.json.links.length))
+  check('漫步关联来自模型', walk.json && walk.json.links.every((link) => link.source === 'model'), JSON.stringify(walk.json && walk.json.links.map((link) => link.source)))
+  eq('漫步未降级', walk.json && walk.json.degraded, false)
+  check('漫步关系类型合法', walk.json && walk.json.links.every((link) => I.WALK_RELATIONS.includes(link.relation)), JSON.stringify(walk.json && walk.json.links.map((link) => link.relation)))
+  check('漫步关系理由非空', walk.json && walk.json.links.every((link) => String(link.reason || '').length > 0), JSON.stringify(walk.json && walk.json.links.map((link) => link.reason)))
+  const walkSeen = llmState.calls.length > callsBeforeWalk ? llmState.calls[llmState.calls.length - 1] : null
+  has('漫步提示词带候选 id', walkSeen && walkSeen.messages && walkSeen.messages[0] && walkSeen.messages[0].content[0].text, '- id: ')
+  has('漫步系统提示来自宿主', walkSeen && walkSeen.system, '随机漫步')
+
+  const badStart = await post('/walk', { startId: 'no-such-record' })
+  eq('未知漫步起点 → 400', badStart.status, 400)
+  eq('未知漫步起点错误码', badStart.json && badStart.json.code, 'UNKNOWN_START')
+
+  const insights0 = await get('/insights')
+  eq('冷启动洞察列表 200', insights0.status, 200)
+  eq('冷启动洞察为空', insights0.json && insights0.json.total, 0)
+  check('冷启动无 insights.json', insights0.json && insights0.json.hasInsights === false, JSON.stringify(insights0.json))
+  const saved = await post('/insights', {
+    op: 'save',
+    payload: {
+      insight: {
+        templateId: 'review.track',
+        category: 'review',
+        title: '测试洞察',
+        answer: '## 判断\n先给画面，再给判断。[3300043210:nt_a1]',
+        scope: { kind: 'all', label: '全部记录' },
+        citations: ['3300043210:nt_a1'],
+      },
+    },
+  })
+  eq('保存洞察 200', saved.status, 200)
+  eq('保存洞察 revision=1', saved.json && saved.json.revision, 1)
+  const savedId = saved.json && saved.json.insight && saved.json.insight.id
+  check('洞察 id 形态', typeof savedId === 'string' && /^ins_[A-Za-z0-9_-]{3,80}$/.test(savedId), savedId)
+  const insightsPath = path.join(dir, 'insights.json')
+  check('insights.json 已独立落盘', fs.existsSync(insightsPath))
+  const rawInsights = JSON.parse(fs.readFileSync(insightsPath, 'utf8'))
+  eq('insights.json schemaVersion', rawInsights.schemaVersion, 1)
+  const listed = await get('/insights')
+  eq('洞察列表读到 1 条', listed.json && listed.json.total, 1)
+  eq('洞察列表 id 一致', listed.json && listed.json.insights[0] && listed.json.insights[0].id, savedId)
+  const dataAfterInsight = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'data.json'))).digest('hex')
+  eq('保存洞察不写 data.json', dataAfterInsight, dataBefore)
+  const staleInsight = await post('/insights', { op: 'delete', payload: { id: savedId }, revision: saved.json.revision - 1 })
+  eq('旧 revision 保存洞察 → 409', staleInsight.status, 409)
+  const deleted = await post('/insights', { op: 'delete', payload: { id: savedId } })
+  eq('删除洞察 200', deleted.status, 200)
+  eq('删除后列表归零', (await get('/insights')).json.total, 0)
+  const kept = await post('/insights', {
+    op: 'save',
+    payload: { insight: { templateId: 'inspiration.daily', title: '备份前的洞察', answer: '给备份留一条。[3300043210:nt_a1]' } },
+  })
+  eq('为备份再存一条 200', kept.status, 200)
+  const keptId = kept.json && kept.json.insight && kept.json.insight.id
+
   // --- 13. 备份 / 恢复 / 旧备份包 / 清空 -------------------------------------
   const backupRes = await get('/backup')
   const bundle = backupRes.json && backupRes.json.bundle
   check('备份 200', backupRes.status === 200)
   check('备份声明 apiKey 已剔除', bundle && bundle.apiKeyOmitted === true)
   check('备份文件含 craft.json', bundle && bundle.files && Object.prototype.hasOwnProperty.call(bundle.files, 'craft.json'))
+  check('备份文件含 insights.json', bundle && bundle.files && Object.prototype.hasOwnProperty.call(bundle.files, 'insights.json'), JSON.stringify(bundle && bundle.files && Object.keys(bundle.files)))
   check('备份文案不含明文 key', !JSON.stringify(bundle || {}).includes(SECRET))
   const legacy = {
     format: bundle.format,
@@ -558,10 +703,16 @@ async function main() {
   const restoredLegacy = await post('/restore', { bundle: legacy })
   eq('旧备份包（无 craft）导入 200', restoredLegacy.status, 200)
   check('旧备份包不覆盖现有 craft', restoredLegacy.json && restoredLegacy.json.craftKept === true, JSON.stringify(restoredLegacy.json && restoredLegacy.json.craftKept))
+  check('旧备份包不覆盖现有洞察', restoredLegacy.json && restoredLegacy.json.insightsKept === true, JSON.stringify(restoredLegacy.json && restoredLegacy.json.insightsKept))
   eq('旧备份包导入后素材还在', (await get('/craft')).json.materials.length, 2)
+  eq('旧备份包导入后洞察还在', (await get('/insights')).json.total, 1)
   const restored = await post('/restore', { bundle })
   eq('完整备份恢复 200', restored.status, 200)
   check('完整备份恢复列出 craft.json', restored.json && Array.isArray(restored.json.restored) && restored.json.restored.includes('craft.json'), JSON.stringify(restored.json && restored.json.restored))
+  check('完整备份恢复列出 insights.json', restored.json && Array.isArray(restored.json.restored) && restored.json.restored.includes('insights.json'), JSON.stringify(restored.json && restored.json.restored))
+  eq('完整备份恢复后洞察仍在', (await get('/insights')).json.total, 1)
+  const restoredInsights = (await get('/insights')).json
+  eq('完整备份恢复后洞察 id 一致', restoredInsights.insights[0] && restoredInsights.insights[0].id, keptId)
 
   const noConfirm = await post('/reset/data', {})
   eq('清空缺 confirm → 400', noConfirm.status, 400)
@@ -569,6 +720,9 @@ async function main() {
   const cleared = await post('/reset/data', { confirm: true })
   eq('清空 200', cleared.status, 200)
   check('清空删掉 craft.json', !fs.existsSync(path.join(dir, 'craft.json')))
+  check('清空删掉 insights.json', !fs.existsSync(path.join(dir, 'insights.json')))
+  check('清空结果列出 insights.json', cleared.json && Array.isArray(cleared.json.cleared) && cleared.json.cleared.includes('insights.json'), JSON.stringify(cleared.json && cleared.json.cleared))
+  eq('清空后洞察归零', (await get('/insights')).json.total, 0)
   const clearBackupDir = fs.existsSync(path.join(dir, 'backups'))
   check('清空前自动备份', clearBackupDir && fs.readdirSync(path.join(dir, 'backups')).length > 0)
   const clearedCraft = (await get('/craft')).json

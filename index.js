@@ -1335,6 +1335,123 @@ function createHost(options) {
     return { ...base, saved: true, path }
   }
 
+  // ------------------------------------------------------- insights (AI insight)
+  //
+  // A third store, on purpose: `insights.json` only holds what the reader chose
+  // to keep. It is never merged into `data.json` and never rewritten by a sync,
+  // so 「重同步」 can never eat a saved insight report.
+
+  const insightsPath = join(dir, 'insights.json')
+
+  let insights = migrateInsights(readJsonFile(insightsPath, null))
+
+  function insightSummary() {
+    return {
+      hasInsights: existsSync(insightsPath),
+      schemaVersion: insights.schemaVersion,
+      revision: insights.revision,
+      updatedAt: insights.updatedAt,
+      total: insights.insights.length,
+    }
+  }
+
+  function sortedInsights() {
+    return insights.insights
+      .slice()
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)
+  }
+
+  function insightView() {
+    return { ok: true, ...insightSummary(), insights: sortedInsights() }
+  }
+
+  /** Persist first, adopt second: a failed rename must not lie in memory. */
+  function saveInsightsState(next) {
+    const stamped = {
+      schemaVersion: INSIGHT_SCHEMA_VERSION,
+      revision: (Number(insights.revision) || 0) + 1,
+      updatedAt: nowSeconds(),
+      insights: next.insights.slice(0, INSIGHT_STORE_LIMIT),
+    }
+    writeJsonFile(insightsPath, stamped)
+    insights = stamped
+    return insights
+  }
+
+  function assertInsightRevision(expectedRevision) {
+    if (expectedRevision === undefined || expectedRevision === null) return
+    const expected = Number(expectedRevision)
+    if (!Number.isFinite(expected)) return
+    if (Math.round(expected) !== insights.revision) {
+      throw insightError('洞察列表已经变化，请刷新后再试', 409, 'CONFLICT')
+    }
+  }
+
+  function insightOp(op, payload, expectedRevision) {
+    const name = String(op || '').trim()
+    const input = isObject(payload) ? payload : {}
+    assertInsightRevision(expectedRevision)
+    const stamp = nowSeconds()
+    const list = insights.insights.slice()
+
+    if (name === 'save') {
+      const source = isObject(input.insight) ? input.insight : input
+      const answer = String(source.answer || '').trim()
+      if (answer === '') throw insightError('洞察内容不能为空')
+      if (answer.length > INSIGHT_ANSWER_LIMIT) throw insightError(`洞察内容不能超过 ${INSIGHT_ANSWER_LIMIT} 字`)
+      const templateId = String(source.templateId || '').trim()
+      const template = templateId === '' ? null : insightTemplateById(templateId)
+      if (templateId !== '' && !template) throw insightError('找不到这个洞察模板', 400, 'UNKNOWN_TEMPLATE')
+      const idInput = String(source.id || '').trim()
+      if (idInput !== '' && !/^ins_[A-Za-z0-9_-]{3,80}$/.test(idInput)) throw insightError('洞察 id 不合法')
+      const at = idInput === '' ? -1 : list.findIndex((item) => item.id === idInput)
+      const base = at >= 0 ? list[at] : null
+      const categoryRaw = String(source.category || '')
+      const title = String(source.title || '').trim() || (template ? template.title : base ? base.title : '我的洞察')
+      const item = normalizeStoredInsight({
+        id: base ? base.id : idInput !== '' ? idInput : `ins_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        category: INSIGHT_CATEGORIES.includes(categoryRaw) ? categoryRaw : template ? template.category : base ? base.category : 'mine',
+        templateId,
+        scope: isObject(source.scope) ? source.scope : base ? base.scope : { kind: 'all' },
+        answer,
+        citations: Array.isArray(source.citations) ? source.citations : citationRefs(answer),
+        model: isObject(source.model) ? source.model : base ? base.model : null,
+        degraded: source.degraded === true || (base ? base.degraded : false),
+        pinned: source.pinned === true || (base ? base.pinned : false),
+        createdAt: base ? base.createdAt : stamp,
+        updatedAt: stamp,
+      })
+      if (!item) throw insightError('洞察内容不合法')
+      if (base) list[at] = item
+      else list.unshift(item)
+      const saved = saveInsightsState({ insights: list })
+      return { ok: true, op: name, revision: saved.revision, insight: item, insights: sortedInsights() }
+    }
+
+    if (name === 'delete') {
+      const id = String(input.id || '').trim()
+      if (id === '') throw insightError('缺少洞察 id')
+      const at = list.findIndex((item) => item.id === id)
+      if (at < 0) throw insightError('找不到这条洞察', 404, 'NOT_FOUND')
+      list.splice(at, 1)
+      const saved = saveInsightsState({ insights: list })
+      return { ok: true, op: name, revision: saved.revision, deleted: id, insights: sortedInsights() }
+    }
+
+    if (name === 'pin') {
+      const id = String(input.id || '').trim()
+      if (id === '') throw insightError('缺少洞察 id')
+      const at = list.findIndex((item) => item.id === id)
+      if (at < 0) throw insightError('找不到这条洞察', 404, 'NOT_FOUND')
+      list[at] = { ...list[at], pinned: input.pinned === true, updatedAt: stamp }
+      const saved = saveInsightsState({ insights: list })
+      return { ok: true, op: name, revision: saved.revision, insight: list[at], insights: sortedInsights() }
+    }
+
+    throw insightError(`未知的洞察操作：${name === '' ? '(空)' : name}`, 400, 'UNKNOWN_OP')
+  }
+
   // -------------------------------------------------------------- craft (CREATE)
   //
   // The second store: `craft.json` sits beside the reading four-pack and never
@@ -2054,6 +2171,7 @@ function createHost(options) {
       ['heat.json', heatPath],
       ['sync-state.json', syncStatePath],
       ['craft.json', craftPath],
+      ['insights.json', insightsPath],
     ]) {
       if (!existsSync(path)) continue
       unlinkSync(path)
@@ -2064,6 +2182,7 @@ function createHost(options) {
     heatCache = {}
     syncState = { version: SYNC_STATE_VERSION, lastSyncAt: 0, lastFullAt: 0, dashboardAt: {}, books: {} }
     craft = migrateCraft(null)
+    insights = migrateInsights(null)
     return {
       cleared,
       backup: { dir: folder, file: backupFile, counts: bundle.counts },
@@ -2092,6 +2211,7 @@ function createHost(options) {
         'heat.json': heatCache,
         'sync-state.json': syncState,
         'craft.json': craft,
+        'insights.json': insights,
       },
     }
   }
@@ -2118,6 +2238,7 @@ function createHost(options) {
       ['meta.json', metaPath],
       ['heat.json', heatPath],
       ['craft.json', craftPath],
+      ['insights.json', insightsPath],
     ]) {
       if (existsSync(path)) {
         copyFileSync(path, join(folder, name))
@@ -2170,7 +2291,17 @@ function createHost(options) {
     } else {
       craftKept = true
     }
-    return { restored, keptBackup: folder, keptFiles, craftKept, counts: counts() }
+    // insights.json arrived with 1.3.0. Older bundles keep the local collection
+    // instead of silently deleting what the reader chose to keep.
+    let insightsKept = false
+    if (isObject(files['insights.json'])) {
+      insights = migrateInsights(files['insights.json'])
+      writeJsonFile(insightsPath, insights)
+      restored.push('insights.json')
+    } else {
+      insightsKept = true
+    }
+    return { restored, keptBackup: folder, keptFiles, craftKept, insightsKept, counts: counts() }
   }
 
   /** Years that carry reading time, newest first: `[{ year, total }]`. */
@@ -2305,6 +2436,7 @@ function createHost(options) {
       dir,
       exportDir: exportDirPath(),
       craft: craftSummary(),
+      insights: insightSummary(),
       sync: job === null ? { running: false } : { ...job, apiKey: undefined },
     }
   }
@@ -2671,6 +2803,9 @@ function createHost(options) {
     craftView,
     craftSummary,
     craftOp,
+    insightView,
+    insightSummary,
+    insightOp,
     exportCraftWork,
     clearData,
     get craft() {
@@ -2772,6 +2907,904 @@ function buildChatPrompt(input) {
   }
   const body = lines.join('\n').replace(/\n+$/, '')
   return body
+}
+
+// ------------------------------------------------------- insight & walk (1.3.0)
+//
+// 「AI 洞察」与「随机漫步」只借 DSH 已经注入的 `llm` 服务，不读插件自己的
+// API Key，也不做 `/chat/models` 预检。两条能力都守同一条底线：模型不可用时
+// 仍要给出可用的本地结果，并在响应里明确标注降级，而不是 400/500。
+
+const INSIGHT_SCHEMA_VERSION = 1
+const INSIGHT_ANSWER_LIMIT = 20_000
+const INSIGHT_STORE_LIMIT = 500
+const INSIGHT_PACK_LIMIT = 60
+const INSIGHT_PACK_CHARS = 12_000
+const WALK_LINK_LIMIT = 5
+const WALK_CANDIDATE_LIMIT = 24
+
+const INSIGHT_CATEGORIES = ['featured', 'review', 'decision', 'awareness', 'inspiration', 'mine']
+const INSIGHT_GENERATABLE = ['featured', 'review', 'decision', 'awareness', 'inspiration']
+const WALK_RELATIONS = ['概念共振', '反例对照', '跨界隐喻', '前后呼应', '同域参照', '时间回声', '强制对照']
+
+const INSIGHT_SYSTEM =
+  '你是「数字书房」的阅读洞察伙伴。规则：' +
+  '1) 只依据来源包里的记录作答，不补充来源包之外的书本内容，不编造作者、章节或页码；' +
+  '2) 每条实质性判断后必须带至少一个来源标记，格式严格为 [bookId:记录id]，只能引用来源包里出现过的标记；' +
+  '3) 区分「书中原文」与「我的想法」，不把想法改写成原文，也不改写用户原话；' +
+  '4) 不做人格诊断、心理测评或道德评判，只描述阅读证据与可验证的倾向；' +
+  '5) 证据不足时直说，并说明还缺哪类记录；' +
+  '6) 用中文 Markdown 输出，先给判断，再给依据。'
+
+const WALK_SYSTEM =
+  '你是「数字书房」的随机漫步向导。规则：' +
+  '1) 只依据给出的起点与候选记录，不补充书外内容，不编造作者或章节；' +
+  '2) 每条关系必须落到具体文字上，理由里尽量点出共享的词或相反的判断；' +
+  `3) 关系类型只能从 ${WALK_RELATIONS.join(' / ')} 中选；` +
+  '4) 不改写用户原文，只做关联说明；' +
+  '5) 只输出 JSON，不要代码块，不要多余解释。'
+
+/** One place for the six tabs: four writing dimensions + 精选 + 我的. */
+const INSIGHT_CATEGORY_META = [
+  { id: 'featured', title: '精选', icon: '✨', desc: '从四个维度里挑一个今天最值得做的洞察' },
+  { id: 'review', title: '回顾', icon: '📅', desc: '把散落的划线与想法按时间重新串起来' },
+  { id: 'decision', title: '决策', icon: '⚖️', desc: '用书里的多种视角审视正在面对的选择' },
+  { id: 'awareness', title: '觉察', icon: '🪞', desc: '从反复出现的关注里看见自己的问题意识' },
+  { id: 'inspiration', title: '灵感', icon: '🌿', desc: '让旧笔记在新的语境里重新长出意义' },
+  { id: 'mine', title: '我的', icon: '📚', desc: '收藏下来的洞察报告，只读 insights.json' },
+]
+
+/**
+ * 16 个模板：回顾 / 决策 / 觉察 / 灵感 各 4 个。`focus` 是给模型的任务说明，
+ * `output` 是输出骨架，`questions` 是无模型时留给读者自己回答的问题。
+ * 模板只描述「怎么读这些记录」，不预设读者是什么样的人。
+ */
+const INSIGHT_TEMPLATES = [
+  {
+    id: 'review.track',
+    category: 'review',
+    title: '阅读轨迹',
+    icon: '🛤️',
+    desc: '按时间还原近阶段关注主题与观念的变化',
+    pick: 'spread',
+    focus: '按时间顺序看这批记录：先指出最早的关注点，再找出中途的转折，最后说明现在停在哪里。重点不是罗列书单，而是说明「什么问题被反复带到现在」。',
+    output: ['一句话概括这条轨迹', '三个阶段：起点 / 转折 / 现在，每段给出依据', '一个仍在变化、值得继续追的问题'],
+    questions: ['这批记录里最早关心的问题是什么？', '哪一个想法后来被你自己修正过？', '如果只保留三条记录代表这段阅读，你会留哪三条？'],
+  },
+  {
+    id: 'review.weekly',
+    category: 'review',
+    title: '每周复盘',
+    icon: '🗓️',
+    desc: '汇总所选范围的高频主题、作者与待追问的问题',
+    pick: 'recent',
+    focus: '把所选范围当成一段阅读周报来读：统计反复出现的主题与作者，指出这一段时间的注意力落在哪里，并留一个下周可以继续追的问题。',
+    output: ['本周/本段的三个关键词', '三条值得留下的收获，每条带引用', '一个下周继续追问的问题'],
+    questions: ['这段时间你划得最多的是哪类句子？', '有没有一个观点在不同书里重复出现？', '下周最想接着读什么？'],
+  },
+  {
+    id: 'review.revisit',
+    category: 'review',
+    title: '遗忘重拾',
+    icon: '🕯️',
+    desc: '从较早的记录里挑出今天仍值得重读的部分',
+    pick: 'old',
+    focus: '从较早的记录里挑三到五条今天仍值得重读的内容：先说它当时为什么可能被划下，再说它和现在的关注有什么不同，最后给一个重读理由。',
+    output: ['三条被遗忘但值得重读的记录', '每条：当时的语境 / 今天重读的新意', '一个可以立刻重读的章节或主题'],
+    questions: ['哪条旧划线今天读来意思变了？', '当时的你和现在的你分别在关心什么？', '有没有一条旧笔记正好回答了眼下的问题？'],
+  },
+  {
+    id: 'review.authors',
+    category: 'review',
+    title: '作者共振',
+    icon: '🫂',
+    desc: '比较常读作者之间被划线的问题意识',
+    pick: 'spread',
+    focus: '找出这批记录里出现最多的两三位作者，比较他们被划线时的问题意识：交集在哪里，分歧在哪里。只谈记录里的文字，不替作者补观点。',
+    output: ['被划线最多的两三位作者', '他们的交集：共同追问的问题', '他们的分歧：对同一问题的不同答法'],
+    questions: ['哪位作者被划线最多？为什么？', '两位作者会在哪个问题上吵起来？', '有没有一位作者的观点被你反复划下？'],
+  },
+  {
+    id: 'decision.multiview',
+    category: 'decision',
+    title: '多维思考',
+    icon: '🧭',
+    desc: '用不同学科或作者的视角审视同一个现实问题',
+    pick: 'spread',
+    focus: '从记录里提炼出一个正在面对的现实问题，然后用至少三个不同作者/学科的视角来看它。每个视角都要说明前提，最后给一条可验证的下一步。',
+    output: ['你正在面对的问题（从记录中提炼）', '三种视角：各自的前提与判断', '一条可验证的下一步'],
+    questions: ['这个问题在不同书里分别被怎么描述？', '哪个视角的前提你并不认同？', '下一步做什么可以检验其中一个判断？'],
+  },
+  {
+    id: 'decision.first',
+    category: 'decision',
+    title: '本质探寻',
+    icon: '🔍',
+    desc: '剥离表象，提炼记录背后的第一性原理与主要矛盾',
+    pick: 'spread',
+    focus: '从记录里提炼第一性原理与主要矛盾：先区分现象、机制、价值判断三层，再指出哪一层才是真正的分歧点。不要给万能答案。',
+    output: ['表面现象是什么', '背后的机制与主要矛盾', '一个能改变判断的关键变量'],
+    questions: ['你反复描述的是现象还是机制？', '如果只能保留一个约束条件，会是哪一个？', '哪个假设从未被这些记录检验过？'],
+  },
+  {
+    id: 'decision.reverse',
+    category: 'decision',
+    title: '逆向思考',
+    icon: '🔄',
+    desc: '假设事情要彻底失败，从记录里找反面警示',
+    pick: 'spread',
+    focus: '假设你要让这件事彻底失败，从记录里找出三条反面警示。每条都要说明失败路径、早期信号，以及记录里哪句话提醒了你。',
+    output: ['三条失败路径', '每条：早期信号 / 记录里的警示', '一条最该提前做的预防动作'],
+    questions: ['哪些记录其实在警告你？', '如果失败，最早会出现什么信号？', '你一直在忽略哪条反例？'],
+  },
+  {
+    id: 'decision.action',
+    category: 'decision',
+    title: '行动指南',
+    icon: '✅',
+    desc: '把方法论类记录转成可执行清单',
+    pick: 'spread',
+    focus: '把方法论类记录转成五条可执行清单。每条都要有依据引用、完成判据和最小启动动作；做不到的就不要写。',
+    output: ['五条行动，每条带引用', '每条：完成判据 / 最小启动动作', '一条本周就能做的'],
+    questions: ['哪条方法论你认同但从未执行？', '最小的第一步是什么？', '怎样算这条行动完成了？'],
+  },
+  {
+    id: 'awareness.question',
+    category: 'awareness',
+    title: '灵魂拷问',
+    icon: '🪞',
+    desc: '针对记录里的矛盾提出尖锐但不评判的问题',
+    pick: 'spread',
+    focus: '找出记录里反复出现的矛盾或执念，提出三个尖锐但不评判的问题。问题要能让读者自己回答，不做人格诊断，也不预设心理动机。',
+    output: ['三个问题，每个附一条记录依据', '这些问题共同指向的张力', '一个可以带着问题去读的方向'],
+    questions: ['你在哪两件事上反复摇摆？', '哪个判断你写下来又推翻了？', '如果没人会看到答案，你还会怎么回答？'],
+  },
+  {
+    id: 'awareness.portrait',
+    category: 'awareness',
+    title: '自我画像',
+    icon: '🧬',
+    desc: '只根据划线偏好描述知识结构与审美倾向',
+    pick: 'spread',
+    focus: '只根据划线偏好描述知识结构与审美倾向：常被哪类句子吸引、偏爱什么论证方式、在哪些主题上停留最久。全部用阅读证据说话，不做人格诊断、心理测评或标签化。',
+    output: ['三个阅读偏好，每个带两处引用', '这些偏好可能漏掉了什么', '一个值得尝试的陌生领域'],
+    questions: ['你总被什么样的句子吸引？', '哪些主题你从不划线？', '你的阅读口味有哪些盲区？'],
+  },
+  {
+    id: 'awareness.core',
+    category: 'awareness',
+    title: '心底之问',
+    icon: '🧭',
+    desc: '找出跨书反复追问的核心议题',
+    pick: 'spread',
+    focus: '找出跨书反复追问的核心议题，给出三个不同的问法，并指出它们分别出现在哪些书里。不要把它上升为人生诊断，只呈现记录中的重复。',
+    output: ['一个核心议题', '三种问法及各自出现的书', '这个问题目前最缺哪类材料'],
+    questions: ['哪句话你在不同书里都划过？', '你提问的方式变过吗？', '这个问题还缺哪一块拼图？'],
+  },
+  {
+    id: 'awareness.control',
+    category: 'awareness',
+    title: '可控二分',
+    icon: '🪷',
+    desc: '结合哲学与心理学记录区分可控与不可控',
+    pick: 'spread',
+    focus: '结合哲学/心理学记录，把当前关注拆成可控、不可控、可影响三部分，并给出一条把注意力放回可控部分的具体建议。',
+    output: ['可控 / 不可控 / 可影响三栏', '每栏一条记录依据', '一条注意力回收动作'],
+    questions: ['哪些担心其实不在你控制范围内？', '哪件事你可以影响但不能决定？', '今天能把注意力放回哪一件小事？'],
+  },
+  {
+    id: 'inspiration.daily',
+    category: 'inspiration',
+    title: '每日新知',
+    icon: '💡',
+    desc: '从一条旧记录引申一个跨学科新视角',
+    pick: 'spread',
+    focus: '从一条旧记录出发，引申一个跨学科的概念或视角。说明连接机制、它为什么成立、边界在哪里，并给一个可以继续读的方向。不要为了新奇而硬连。',
+    output: ['被引申的那条记录', '一个新概念及其连接机制', '适用边界与继续阅读的方向'],
+    questions: ['这条记录让你想到哪个完全不同的领域？', '这个类比在哪一步会失效？', '下一步可以读什么来验证？'],
+  },
+  {
+    id: 'inspiration.counter',
+    category: 'inspiration',
+    title: '反直觉洞见',
+    icon: '⚡',
+    desc: '挑出打破常识但自洽的观点组合',
+    pick: 'spread',
+    focus: '找出两到三组打破常识但自洽的观点，说明反直觉在哪里、它依赖什么前提、在哪些情况下不成立。不要制造廉价反转。',
+    output: ['两到三组反直觉观点', '每组：常识 / 反转 / 成立前提', '一条可以拿去检验的推论'],
+    questions: ['哪条记录和你原来的判断相反？', '这个反转依赖什么前提？', '什么情况下它会失效？'],
+  },
+  {
+    id: 'inspiration.godview',
+    category: 'inspiration',
+    title: '上帝视角',
+    icon: '🎬',
+    desc: '跳出单本书的作者立场做全局评述',
+    pick: 'spread',
+    focus: '跳出单本书的作者立场，比较不同作者对同一问题的隐含假设：谁在回答什么问题、谁把什么当成不言自明。做全局评述，但不裁判谁对谁错。',
+    output: ['几位作者共同面对的问题', '各自隐含的前提与盲区', '一个更高一层的观察'],
+    questions: ['这些作者默认了什么？', '谁的问题意识其实不同？', '如果换一个时代，他们会怎么答？'],
+  },
+  {
+    id: 'inspiration.expand',
+    category: 'inspiration',
+    title: '主题拓展延伸',
+    icon: '🌱',
+    desc: '顺着最近的阅读焦点推演深读方向',
+    pick: 'recent',
+    focus: '顺着最近的阅读焦点，推演三个值得深读的方向：每个方向给关键词、可以在现有记录里先读哪几条、以及还缺什么。不要凭空推荐书单。',
+    output: ['当前焦点是什么', '三个深读方向：关键词 / 先读哪条记录 / 还缺什么', '一个下周可以开始的入口'],
+    questions: ['当前焦点还能往哪三个方向长？', '现有记录里哪条最适合当入口？', '你还缺哪类材料？'],
+  },
+]
+
+const KEYWORD_STOP = new Set([
+  '我们', '你们', '他们', '她们', '它们', '自己', '这个', '那个', '这些', '那些', '这样', '那样', '这么', '那么',
+  '什么', '怎么', '因为', '所以', '但是', '可是', '不过', '而且', '或者', '还是', '就是', '如果', '虽然', '然后',
+  '已经', '可以', '可能', '应该', '需要', '必须', '以及', '并且', '于是', '因此', '然而', '由于', '对于', '关于',
+  '通过', '进行', '成为', '没有', '不是', '不能', '不会', '不要', '一种', '一些', '一样', '一起', '一直', '一切',
+  '一定', '一次', '之间', '其中', '之后', '之前', '以后', '以前', '起来', '出来', '下来', '上去', '一下', '一点',
+  '有些', '有的', '只有', '只要', '还有', '也是', '都是', '真是', '而是', '并不', '并非', '似乎', '好像', '其实',
+  '确实', '当然', '曾经', '正在', '现在', '同时', '此外', '另外', '这种', '那种', '每个', '每天', '每年', '所有',
+  '全部', '各种', '某个', '某些', '如何', '是否', '不会', '并不', '这个', '那个', '之一', '以及', '以为', '认为',
+  '觉得', '知道', '看到', '听到', '感到', '发现', '开始', '结束', '继续', '不断', '越来越', '一点', '一次',
+])
+const KEYWORD_STOP_EN = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'from', 'have', 'will', 'your', 'you', 'are', 'was', 'were', 'not',
+  'but', 'they', 'their', 'there', 'what', 'when', 'which', 'into', 'about', 'more', 'than', 'then', 'them', 'its',
+  'can', 'could', 'should', 'would', 'may', 'might', 'must', 'been', 'being', 'over', 'under', 'also', 'such',
+])
+
+function insightError(message, statusCode = 400, code = 'invalid') {
+  const error = new Error(message)
+  error.statusCode = statusCode
+  error.code = code
+  return error
+}
+
+function clampNumber(value, fallback, min, max) {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return fallback
+  return Math.min(max, Math.max(min, Math.round(number)))
+}
+
+function insightTemplateById(id) {
+  return INSIGHT_TEMPLATES.find((template) => template.id === String(id || '')) || null
+}
+
+/** Public catalogue: no prompt internals, only what the window needs to draw cards. */
+function buildInsightCatalog() {
+  return {
+    ok: true,
+    schemaVersion: INSIGHT_SCHEMA_VERSION,
+    categories: INSIGHT_CATEGORY_META.map((category) => ({
+      ...category,
+      templates: INSIGHT_TEMPLATES.filter((template) => template.category === category.id).map((template) => ({
+        id: template.id,
+        category: template.category,
+        title: template.title,
+        icon: template.icon,
+        desc: template.desc,
+      })),
+    })),
+    templates: INSIGHT_TEMPLATES.map((template) => ({
+      id: template.id,
+      category: template.category,
+      title: template.title,
+      icon: template.icon,
+      desc: template.desc,
+    })),
+    generatable: INSIGHT_GENERATABLE,
+    note: 'featured 由宿主按当天日期挑一个模板；mine 只读 insights.json，不能重新生成。',
+  }
+}
+
+/** Chinese bigrams + latin words. Good enough for recall; no extra dependency. */
+function extractKeywords(text, limit = 10) {
+  const cleaned = String(text || '')
+    .toLowerCase()
+    .replace(/[^\p{Script=Han}a-z0-9]+/gu, ' ')
+  const counts = new Map()
+  const add = (word) => {
+    if (word.length < 2) return
+    counts.set(word, (counts.get(word) || 0) + 1)
+  }
+  for (const token of cleaned.split(/\s+/)) {
+    if (token === '') continue
+    if (/^[a-z0-9]+$/.test(token)) {
+      if (token.length >= 3 && !KEYWORD_STOP_EN.has(token)) add(token)
+      continue
+    }
+    if (token.length === 2) {
+      if (!KEYWORD_STOP.has(token)) add(token)
+      continue
+    }
+    for (let index = 0; index + 2 <= token.length; index += 1) {
+      const gram = token.slice(index, index + 2)
+      if (KEYWORD_STOP.has(gram)) continue
+      add(gram)
+    }
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([word]) => word)
+}
+
+/**
+ * `data.json` -> one flat record list. Notes and thoughts keep their own text
+ * field, so the source pack never blurs 「书中原文」 with 「我的想法」.
+ */
+function collectInsightRecords(dataset) {
+  const books = new Map()
+  for (const book of Array.isArray(dataset && dataset.books) ? dataset.books : []) {
+    const id = String(book && book.bookId ? book.bookId : '')
+    if (id !== '') books.set(id, book)
+  }
+  const out = []
+  const add = (item, kind) => {
+    if (!isObject(item)) return
+    const bookId = String(item.bookId || '')
+    const recordId = String(item.id || '')
+    const body = String(kind === 'note' ? item.text : item.content || '').trim()
+    if (bookId === '' || recordId === '' || body === '') return
+    const book = books.get(bookId) || {}
+    out.push({
+      ref: `${bookId}:${recordId}`,
+      bookId,
+      recordId,
+      kind,
+      body,
+      bookTitle: String(item.bookTitle || book.title || ''),
+      author: String(item.author || book.author || ''),
+      chapter: String(kind === 'note' ? item.chapterTitle || '' : item.chapterName || ''),
+      createTime: Number(item.createTime) || 0,
+      category: String(book.category || ''),
+      group: String(book.group || ''),
+      keywords: extractKeywords(body, 12),
+    })
+  }
+  for (const note of Array.isArray(dataset && dataset.notes) ? dataset.notes : []) add(note, 'note')
+  for (const thought of Array.isArray(dataset && dataset.thoughts) ? dataset.thoughts : []) add(thought, 'thought')
+  return out
+}
+
+/**
+ * Scope is a closed vocabulary: the host decides which records are visible,
+ * never the caller's free text. `book`/`tag` without their id/tag is a caller
+ * mistake (400), while an empty result is a valid answer (200).
+ */
+function resolveInsightScope(input, dataset) {
+  const raw = isObject(input) ? input : {}
+  const kindRaw = String(raw.kind || raw.type || 'all').trim().toLowerCase()
+  const kind = ['all', 'recent', 'book', 'tag'].includes(kindRaw) ? kindRaw : 'all'
+  const records = collectInsightRecords(dataset)
+  const books = new Map()
+  for (const book of Array.isArray(dataset && dataset.books) ? dataset.books : []) {
+    const id = String(book && book.bookId ? book.bookId : '')
+    if (id !== '') books.set(id, book)
+  }
+  let picked = records
+  const scope = { kind }
+  let label = '全部记录'
+  if (kind === 'recent') {
+    const days = clampNumber(raw.days, 30, 1, 3650)
+    const cutoff = nowSeconds() - days * 86400
+    picked = records.filter((record) => record.createTime > 0 && record.createTime >= cutoff)
+    scope.days = days
+    label = `最近 ${days} 天`
+  } else if (kind === 'book') {
+    const bookId = String(raw.bookId || raw.id || '').trim()
+    if (bookId === '') throw insightError('指定书籍范围需要 bookId', 400, 'INVALID_SCOPE')
+    picked = records.filter((record) => record.bookId === bookId)
+    scope.bookId = bookId
+    const book = books.get(bookId)
+    const fallback = picked[0] ? picked[0].bookTitle : ''
+    label = `《${String((book && book.title) || fallback || bookId)}》`
+  } else if (kind === 'tag') {
+    const tag = String(raw.tag || raw.label || '').trim()
+    if (tag === '') throw insightError('指定标签范围需要 tag', 400, 'INVALID_SCOPE')
+    const lower = tag.toLowerCase()
+    const ids = new Set()
+    for (const book of books.values()) {
+      const category = String(book.category || '').toLowerCase()
+      const group = String(book.group || '').toLowerCase()
+      if (category === lower || group === lower) ids.add(String(book.bookId || ''))
+    }
+    if (ids.size === 0) {
+      for (const book of books.values()) {
+        if (`${book.category || ''} ${book.group || ''}`.toLowerCase().includes(lower)) ids.add(String(book.bookId || ''))
+      }
+    }
+    picked = records.filter((record) => ids.has(record.bookId))
+    scope.tag = tag
+    label = `标签「${tag}」`
+  }
+  scope.label = label
+  scope.counts = {
+    records: picked.length,
+    notes: picked.filter((record) => record.kind === 'note').length,
+    thoughts: picked.filter((record) => record.kind === 'thought').length,
+    books: new Set(picked.map((record) => record.bookId)).size,
+  }
+  return { scope, records: picked, books }
+}
+
+/** Templates may ask for recent / old / spread; all three are deterministic. */
+function orderRecordsForTemplate(records, template) {
+  const pick = template && template.pick ? template.pick : 'recent'
+  if (pick === 'old') {
+    return records.slice().sort((a, b) => {
+      const left = a.createTime > 0 ? a.createTime : Number.MAX_SAFE_INTEGER
+      const right = b.createTime > 0 ? b.createTime : Number.MAX_SAFE_INTEGER
+      return left - right
+    })
+  }
+  const byNewest = records.slice().sort((a, b) => b.createTime - a.createTime)
+  if (pick !== 'spread' || byNewest.length <= 30) return byNewest
+  const third = Math.ceil(byNewest.length / 3)
+  const out = []
+  for (let index = 0; index < third; index += 1) {
+    for (const bucket of [0, 1, 2]) {
+      const item = byNewest[bucket * third + index]
+      if (item) out.push(item)
+    }
+  }
+  return out
+}
+
+function selectInsightRecords(records) {
+  const picked = []
+  let chars = 0
+  for (const record of records) {
+    if (picked.length >= INSIGHT_PACK_LIMIT) break
+    const cost = record.body.length + 120
+    if (chars + cost > INSIGHT_PACK_CHARS && picked.length > 0) break
+    picked.push(record)
+    chars += cost
+  }
+  return picked
+}
+
+function buildInsightPack({ records, scope, total }) {
+  const counts = scope && scope.counts ? scope.counts : { notes: 0, thoughts: 0, books: 0 }
+  const first = records.length > 0 ? records[0].ref : 'bookId:recordId'
+  const lines = []
+  lines.push('【书房来源包】')
+  lines.push(`范围：${scope ? scope.label : '全部记录'}；共 ${total} 条（划线 ${counts.notes} / 想法 ${counts.thoughts}），来自 ${counts.books} 本书。本次实际带入 ${records.length} 条。`)
+  lines.push(`引用标记：每条记录开头的方括号就是引用，回答时原样复制，例如 [${first}]；只允许引用这里出现过的标记。`)
+  lines.push('')
+  for (const record of records) {
+    const meta = [`《${record.bookTitle || '未命名'}》`]
+    if (record.author) meta.push(record.author)
+    if (record.chapter) meta.push(record.chapter)
+    const day = formatDay(record.createTime)
+    if (day !== '') meta.push(day)
+    lines.push(`[${record.ref}] ${meta.join(' · ')}`)
+    lines.push(`${record.kind === 'note' ? '划线' : '想法'}：${record.body}`)
+    lines.push('')
+  }
+  return lines.join('\n').trim()
+}
+
+function buildInsightPrompt({ template, pack }) {
+  const sections = template.output.map((line, index) => `${index + 1}. ${line}`).join('\n')
+  return (
+    `${pack}\n\n` +
+    `【本次洞察：${template.title}】\n${template.focus}\n\n` +
+    `【输出结构】\n${sections}\n\n` +
+    '【写作边界】\n' +
+    '- 只使用来源包里的记录，不补充书外知识，不虚构页码、章节或作者观点。\n' +
+    '- 每条判断后面至少跟一个引用标记；没有记录支撑的推断要标注「推测」并说明依据。\n' +
+    '- 不改写用户想法原话；需要引用时保留原样。\n' +
+    '- 不做人格诊断或心理测评，只谈阅读证据。\n' +
+    '- 如果记录不足，先说明缺什么，再给能给出的部分。'
+  )
+}
+
+function resolveInsightTemplate(body, scope) {
+  const input = isObject(body) ? body : {}
+  const category = String(input.category || '').trim().toLowerCase()
+  if (category !== '' && !INSIGHT_GENERATABLE.includes(category)) {
+    throw insightError(
+      category === 'mine' ? '「我的」只读已收藏的洞察，不能重新生成' : `category 只能是 ${INSIGHT_GENERATABLE.join(' / ')}`,
+      400,
+      'UNKNOWN_CATEGORY',
+    )
+  }
+  const templateId = String(input.templateId || '').trim()
+  if (templateId !== '') {
+    const template = insightTemplateById(templateId)
+    if (!template) throw insightError('找不到这个洞察模板', 400, 'UNKNOWN_TEMPLATE')
+    if (category !== '' && category !== 'featured' && category !== template.category) {
+      throw insightError('模板与分类不匹配', 400, 'TEMPLATE_CATEGORY_MISMATCH')
+    }
+    return template
+  }
+  if (category === '' || category === 'featured') {
+    const seed = `${formatDay(nowSeconds())}|${scope.kind}|${scope.bookId || ''}|${scope.tag || ''}`
+    let hash = 0
+    for (const char of seed) hash = (hash * 31 + char.codePointAt(0)) % 1_000_003
+    return INSIGHT_TEMPLATES[hash % INSIGHT_TEMPLATES.length]
+  }
+  return INSIGHT_TEMPLATES.find((template) => template.category === category) || INSIGHT_TEMPLATES[0]
+}
+
+/** Validate template + scope before the SSE stream opens: caller mistakes stay 400 JSON. */
+function planInsight(body, dataset) {
+  const resolved = resolveInsightScope(body && body.scope, dataset)
+  const template = resolveInsightTemplate(body, resolved.scope)
+  const ordered = orderRecordsForTemplate(resolved.records, template)
+  const records = selectInsightRecords(ordered)
+  const pack = buildInsightPack({ records, scope: resolved.scope, total: resolved.records.length })
+  return {
+    template,
+    scope: resolved.scope,
+    records,
+    total: resolved.records.length,
+    pack,
+    empty: resolved.records.length === 0,
+  }
+}
+
+function topKeywords(records, limit = 8) {
+  const counts = new Map()
+  for (const record of records) for (const keyword of record.keywords) counts.set(keyword, (counts.get(keyword) || 0) + 1)
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([keyword]) => keyword)
+}
+
+/** Model-free answer: a clear local digest, never dressed up as an AI insight. */
+function buildLocalInsight(plan) {
+  const scope = plan.scope
+  const records = plan.records
+  const keywords = topKeywords(records, 8)
+  const lines = []
+  lines.push('> 本地整理，未经模型（当前没有可用的模型通道）。下面是记录盘点，不是 AI 生成的洞察。')
+  lines.push('')
+  lines.push(`**范围**：${scope.label}，共 ${plan.total} 条记录，来自 ${scope.counts.books} 本书。`)
+  if (keywords.length > 0) lines.push(`**高频词**：${keywords.map((keyword) => `「${keyword}」`).join('、')}`)
+  lines.push('')
+  lines.push('**可以先自己回答的问题**')
+  for (const question of plan.template.questions) lines.push(`- ${question}`)
+  if (records.length > 0) {
+    lines.push('')
+    lines.push('**可回看的记录**')
+    for (const record of records.slice(0, 4)) {
+      const body = record.body.length > 80 ? `${record.body.slice(0, 80)}…` : record.body
+      const chapter = record.chapter ? ` · ${record.chapter}` : ''
+      lines.push(`- [${record.ref}] 《${record.bookTitle || '未命名'}》${chapter}：${body}`)
+    }
+  }
+  lines.push('')
+  lines.push('配置模型后，同一模板会基于这些记录生成完整洞察。')
+  return lines.join('\n')
+}
+
+function citationRefs(text) {
+  const refs = []
+  const pattern = /\[([^\[\]\s:：]+)[:：]([^\[\]\s]+)\]/g
+  let match
+  while ((match = pattern.exec(String(text || ''))) !== null) refs.push(`${match[1]}:${match[2]}`)
+  return refs
+}
+
+function validateInsightCitations(answer, allowedRefs) {
+  const allowed = allowedRefs instanceof Set ? allowedRefs : new Set(allowedRefs || [])
+  const refs = citationRefs(answer)
+  const invalid = []
+  let valid = 0
+  for (const ref of refs) {
+    if (allowed.has(ref)) valid += 1
+    else if (!invalid.includes(ref)) invalid.push(ref)
+  }
+  return { total: refs.length, valid, invalid }
+}
+
+function dayParts(seconds) {
+  const stamp = Number(seconds)
+  if (!Number.isFinite(stamp) || stamp <= 0) return null
+  const date = new Date(stamp * 1000)
+  if (Number.isNaN(date.getTime())) return null
+  return { month: date.getMonth() + 1, day: date.getDate() }
+}
+
+function yearOf(seconds) {
+  const stamp = Number(seconds)
+  if (!Number.isFinite(stamp) || stamp <= 0) return null
+  return new Date(stamp * 1000).getFullYear()
+}
+
+function publicWalkRecord(record) {
+  return {
+    ref: record.ref,
+    bookId: record.bookId,
+    recordId: record.recordId,
+    kind: record.kind,
+    bookTitle: record.bookTitle,
+    author: record.author,
+    chapter: record.chapter,
+    text: record.body,
+    createTime: record.createTime,
+  }
+}
+
+/**
+ * Local recall. Four rules from the design: co-occurring keywords, same
+ * category, cross-book same theme, same month/day across years. Scores only
+ * order candidates; the reason always names the evidence that produced it.
+ */
+function walkCandidates(records, seed, limit = WALK_CANDIDATE_LIMIT) {
+  const keywordIndex = new Map()
+  for (const record of records) {
+    for (const keyword of record.keywords) {
+      if (!keywordIndex.has(keyword)) keywordIndex.set(keyword, new Set())
+      keywordIndex.get(keyword).add(record.ref)
+    }
+  }
+  const seedDay = dayParts(seed.createTime)
+  const seedYear = yearOf(seed.createTime)
+  const candidates = []
+  for (const record of records) {
+    if (record.ref === seed.ref) continue
+    const shared = record.keywords.filter((keyword) => seed.keywords.includes(keyword))
+    const crossBook = record.bookId !== seed.bookId
+    const sameGroup = Boolean(seed.group && record.group && seed.group === record.group)
+    const recordDay = dayParts(record.createTime)
+    const sameMonthDay = Boolean(seedDay && recordDay && seedDay.month === recordDay.month && seedDay.day === recordDay.day && yearOf(record.createTime) !== seedYear)
+    const evidence = []
+    let score = 0
+    if (shared.length > 0) {
+      score += 3 + Math.min(shared.length, 3)
+      evidence.push(`共享关键词：${shared.slice(0, 3).join(' / ')}`)
+    }
+    if (crossBook && shared.length > 0) {
+      const crossCount = shared.filter((keyword) => (keywordIndex.get(keyword) || new Set()).size >= 2).length
+      if (crossCount > 0) {
+        score += 1.5
+        evidence.push('跨书同主题')
+      }
+    }
+    if (sameGroup) {
+      score += 1.2
+      evidence.push(`同分类：${seed.group}`)
+    }
+    if (sameMonthDay) {
+      score += 1
+      evidence.push('同月同日')
+    }
+    if (!crossBook) score -= 1
+    candidates.push({ record, score, shared, crossBook, sameGroup, sameMonthDay, evidence })
+  }
+  candidates.sort((a, b) => b.score - a.score || b.record.createTime - a.record.createTime || a.record.ref.localeCompare(b.record.ref))
+  const picked = []
+  const perBook = new Map()
+  for (const candidate of candidates) {
+    if (picked.length >= limit) break
+    if (candidate.score <= 0 && picked.length >= 3) break
+    const count = perBook.get(candidate.record.bookId) || 0
+    if (candidate.crossBook && count >= 2) continue
+    picked.push(candidate)
+    perBook.set(candidate.record.bookId, count + 1)
+  }
+  // A small library may not yield three scored candidates; fill with the rest
+  // rather than returning a one-node walk.
+  if (picked.length < 3) {
+    for (const candidate of candidates) {
+      if (picked.length >= 3) break
+      if (!picked.includes(candidate)) picked.push(candidate)
+    }
+  }
+  return picked
+}
+
+function walkLocalLink(candidate, seed) {
+  const record = candidate.record
+  let relation = '强制对照'
+  let reason = `两条记录来自不同的书，暂时没有共享关键词，正适合做一次强制对照。`
+  if (candidate.sameMonthDay) {
+    relation = '时间回声'
+    const parts = dayParts(record.createTime)
+    const years = Math.abs(yearOf(record.createTime) - yearOf(seed.createTime))
+    reason = `两条记录写于 ${parts.month} 月 ${parts.day} 日，相隔 ${years} 年，可以当作一次跨时间的回望。`
+  } else if (candidate.shared.length >= 2) {
+    relation = '概念共振'
+    reason = `两处都写到「${candidate.shared.slice(0, 3).join('」「')}」，放在一起能看出同一个问题的两种说法。`
+  } else if (candidate.shared.length === 1) {
+    relation = '概念共振'
+    reason = `两处都出现「${candidate.shared[0]}」，可以从各自的上下文继续追问。`
+  } else if (candidate.sameGroup) {
+    relation = '同域参照'
+    reason = `同属「${seed.group}」，问题意识相近，适合对照阅读。`
+  } else if (!candidate.crossBook) {
+    relation = '前后呼应'
+    reason = `都来自《${record.bookTitle || '同一本书'}》，可以按阅读顺序对照前后变化。`
+  }
+  return {
+    ...publicWalkRecord(record),
+    relation,
+    reason,
+    evidence: candidate.evidence,
+    score: Math.round(candidate.score * 10) / 10,
+    source: 'local',
+  }
+}
+
+/**
+ * `startId` accepts either the bare record id or `bookId:recordId`. An unknown
+ * start is a caller mistake (400), not a silent random walk from somewhere else.
+ */
+function planWalk(body, dataset) {
+  const input = isObject(body) ? body : {}
+  const records = collectInsightRecords(dataset)
+  if (records.length === 0) return { empty: true, reason: 'no-data', seed: null, links: [], candidates: 0 }
+  const startId = String(input.startId || input.seedId || '').trim()
+  let seed = null
+  if (startId !== '') {
+    seed = records.find((record) => record.ref === startId) || records.find((record) => record.recordId === startId) || null
+    if (!seed) throw insightError(`找不到起点记录 ${startId}`, 400, 'UNKNOWN_START')
+  } else {
+    seed = records[Math.floor(Math.random() * records.length)]
+  }
+  const limit = clampNumber(input.limit, WALK_LINK_LIMIT, 3, 8)
+  const candidates = walkCandidates(records, seed, limit + 4).slice(0, limit)
+  const links = candidates.map((candidate) => walkLocalLink(candidate, seed))
+  if (links.length === 0) return { empty: true, reason: 'no-candidate', seed: publicWalkRecord(seed), links: [], candidates: 0 }
+  return { empty: false, reason: '', seed: publicWalkRecord(seed), links, candidates: candidates.length }
+}
+
+function buildWalkPrompt(seed, links) {
+  const lines = []
+  lines.push('【漫步起点】')
+  lines.push(`[${seed.ref}] 《${seed.bookTitle || '未命名'}》${seed.author ? ` · ${seed.author}` : ''}${seed.chapter ? ` · ${seed.chapter}` : ''}`)
+  lines.push(`${seed.kind === 'note' ? '划线' : '想法'}：${seed.text}`)
+  lines.push('')
+  lines.push('【候选记录】')
+  for (const link of links) {
+    lines.push(`- id: ${link.ref}`)
+    lines.push(`  《${link.bookTitle || '未命名'}》${link.author ? ` · ${link.author}` : ''}${link.chapter ? ` · ${link.chapter}` : ''}`)
+    lines.push(`  ${link.kind === 'note' ? '划线' : '想法'}：${link.text}`)
+    if (link.evidence.length > 0) lines.push(`  本地线索：${link.evidence.join('；')}`)
+  }
+  lines.push('')
+  lines.push('任务：为每个候选给出关系类型和一句关联理由。只输出 JSON，不要解释：')
+  lines.push('{"links":[{"id":"候选 id","relation":"概念共振|反例对照|跨界隐喻|前后呼应|同域参照|时间回声|强制对照","reason":"不超过 50 字的一句话"}]}')
+  return lines.join('\n')
+}
+
+/** Tolerant JSON reader: models sometimes wrap JSON in prose or a code fence. */
+function parseWalkLinks(text, allowedRefs) {
+  const allowed = allowedRefs instanceof Set ? allowedRefs : new Set(allowedRefs || [])
+  const raw = String(text || '').replace(/```(?:json)?/gi, '').trim()
+  const start = raw.indexOf('{')
+  const end = raw.lastIndexOf('}')
+  if (start < 0 || end <= start) return new Map()
+  let parsed
+  try {
+    parsed = JSON.parse(raw.slice(start, end + 1))
+  } catch {
+    return new Map()
+  }
+  const list = Array.isArray(parsed) ? parsed : Array.isArray(parsed.links) ? parsed.links : []
+  const out = new Map()
+  for (const item of list) {
+    if (!isObject(item)) continue
+    const id = String(item.id || '').trim()
+    if (!allowed.has(id)) continue
+    const relation = String(item.relation || '').trim()
+    const reason = String(item.reason || '').trim().slice(0, 120)
+    if (reason === '') continue
+    out.set(id, { relation: WALK_RELATIONS.includes(relation) ? relation : '', reason })
+  }
+  return out
+}
+
+function applyWalkModel(links, parsed) {
+  let used = 0
+  const merged = links.map((link) => {
+    const hit = parsed.get(link.ref)
+    if (!hit) return link
+    used += 1
+    return { ...link, relation: hit.relation || link.relation, reason: hit.reason, source: 'model' }
+  })
+  return { links: merged, used }
+}
+
+async function collectWalkAnswer(llm, target, plan) {
+  let text = ''
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 60_000)
+  try {
+    const stream = llm.stream({
+      provider: target.provider,
+      model: target.model,
+      system: WALK_SYSTEM,
+      messages: [{ role: 'user', content: [{ type: 'text', text: buildWalkPrompt(plan.seed, plan.links) }] }],
+      maxTokens: 900,
+      signal: controller.signal,
+    })
+    for await (const chunk of stream) {
+      if (chunk && chunk.type === 'text-delta' && chunk.text) text += chunk.text
+      else if (chunk && chunk.type === 'finish') {
+        const reason = chunk.reason || {}
+        if (reason.kind === 'error' || reason.kind === 'aborted') {
+          const message = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
+          throw new Error(message)
+        }
+      }
+    }
+  } finally {
+    clearTimeout(timer)
+  }
+  return text
+}
+
+// --------------------------------------------------------- insights.json store
+
+function normalizeStoredInsight(input) {
+  if (!isObject(input)) return null
+  const id = String(input.id || '').trim()
+  if (!/^ins_[A-Za-z0-9_-]{3,80}$/.test(id)) return null
+  const answer = String(input.answer || '').trim().slice(0, INSIGHT_ANSWER_LIMIT)
+  if (answer === '') return null
+  const template = insightTemplateById(input.templateId)
+  const categoryRaw = String(input.category || '')
+  const category = INSIGHT_CATEGORIES.includes(categoryRaw) ? categoryRaw : template ? template.category : 'mine'
+  const scopeRaw = isObject(input.scope) ? input.scope : {}
+  const kindRaw = String(scopeRaw.kind || 'all')
+  const scope = { kind: ['all', 'recent', 'book', 'tag'].includes(kindRaw) ? kindRaw : 'all' }
+  const days = Number(scopeRaw.days)
+  if (Number.isFinite(days) && days > 0) scope.days = Math.round(days)
+  if (String(scopeRaw.bookId || '') !== '') scope.bookId = String(scopeRaw.bookId)
+  if (String(scopeRaw.tag || '') !== '') scope.tag = String(scopeRaw.tag)
+  scope.label = String(scopeRaw.label || '').trim().slice(0, 120)
+  const citations = Array.isArray(input.citations)
+    ? input.citations
+        .map((value) => String(value || '').trim())
+        .filter((value) => /^[^:\s]+:[^:\s]+$/.test(value))
+        .slice(0, 200)
+    : []
+  const createdAt = Number(input.createdAt) > 0 ? Math.round(Number(input.createdAt)) : nowSeconds()
+  const updatedAt = Number(input.updatedAt) > 0 ? Math.round(Number(input.updatedAt)) : createdAt
+  const model = isObject(input.model) && String(input.model.model || '') !== ''
+    ? { provider: String(input.model.provider || '').slice(0, 80), model: String(input.model.model || '').slice(0, 120) }
+    : null
+  const title = String(input.title || '').trim().slice(0, 120) || (template ? template.title : '我的洞察')
+  return {
+    id,
+    title,
+    category,
+    templateId: template ? template.id : String(input.templateId || ''),
+    scope,
+    answer,
+    citations,
+    model,
+    degraded: input.degraded === true,
+    pinned: input.pinned === true,
+    createdAt,
+    updatedAt,
+  }
+}
+
+function migrateInsights(input) {
+  const state = isObject(input) ? input : {}
+  const seen = new Set()
+  const list = []
+  for (const item of Array.isArray(state.insights) ? state.insights : []) {
+    const normalized = normalizeStoredInsight(item)
+    if (!normalized || seen.has(normalized.id)) continue
+    seen.add(normalized.id)
+    list.push(normalized)
+  }
+  list.sort((a, b) => b.createdAt - a.createdAt)
+  return {
+    schemaVersion: INSIGHT_SCHEMA_VERSION,
+    revision: Math.max(0, Math.round(Number(state.revision) || 0)),
+    updatedAt: Math.max(0, Math.round(Number(state.updatedAt) || 0)),
+    insights: list.slice(0, INSIGHT_STORE_LIMIT),
+  }
 }
 
 function makeRoutes(host, ctx) {
@@ -3014,6 +4047,221 @@ function makeRoutes(host, ctx) {
         return true
       }
 
+      // ---- insight / walk (1.3.0) -----------------------------------------
+
+      if (route === '/insight/templates' && method === 'GET') {
+        sendJson(res, 200, buildInsightCatalog())
+        return true
+      }
+
+      if (route === '/insight' && method === 'POST') {
+        const body = await readBody(req)
+        // Everything that can be a caller mistake is validated *before* the SSE
+        // headers go out: once streaming starts the status code is already 200.
+        let plan
+        try {
+          plan = planInsight(body, host.dataset)
+        } catch (error) {
+          const statusCode = error && Number.isFinite(error.statusCode) ? error.statusCode : 400
+          const code = error && typeof error.code === 'string' ? error.code : 'invalid'
+          sendJson(res, statusCode, { ok: false, code, error: error instanceof Error ? error.message : String(error) })
+          return true
+        }
+        const llm = service('llm')
+        // No model is not an error here: `buildLocalInsight` still answers, with a
+        // visible 「本地整理，未经模型」 marker. Only `/chat` refuses without a model.
+        const target = plan.empty ? null : llm ? await chatRoute(body.provider, body.model) : null
+        const controller = new AbortController()
+        const onClose = () => controller.abort()
+        req.on('close', onClose)
+        res.writeHead(200, {
+          'content-type': 'text/event-stream; charset=utf-8',
+          'cache-control': 'no-cache, no-transform',
+          connection: 'keep-alive',
+          'x-accel-buffering': 'no',
+        })
+        const emit = (payload) => {
+          try {
+            res.write(`data: ${JSON.stringify(payload)}\n\n`)
+          } catch {
+            // The reader went away; the loop below stops on the aborted signal.
+          }
+        }
+        emit({
+          type: 'open',
+          mode: 'insight',
+          provider: target ? target.provider : '',
+          model: target ? target.model : '',
+          template: { id: plan.template.id, category: plan.template.category, title: plan.template.title },
+          category: plan.template.category,
+          scope: plan.scope,
+          total: plan.total,
+          records: plan.records.length,
+          empty: plan.empty,
+          degraded: target === null,
+          degradedReason: plan.empty ? 'empty-scope' : target === null ? 'no-model' : '',
+        })
+        if (plan.empty) {
+          emit({ type: 'text', text: '所选范围里还没有划线与想法。先同步笔记，或换一个范围再试。' })
+          emit({
+            type: 'done',
+            degraded: true,
+            degradedReason: 'empty-scope',
+            degradedLabel: '所选范围为空',
+            citations: { total: 0, valid: 0, invalid: [] },
+          })
+          if (typeof req.off === 'function') req.off('close', onClose)
+          res.end()
+          return true
+        }
+        if (target === null) {
+          emit({ type: 'text', text: buildLocalInsight(plan) })
+          emit({
+            type: 'done',
+            degraded: true,
+            degradedReason: 'no-model',
+            degradedLabel: '本地整理，未经模型',
+            citations: { total: 0, valid: 0, invalid: [] },
+          })
+          if (typeof req.off === 'function') req.off('close', onClose)
+          res.end()
+          return true
+        }
+        let answer = ''
+        let failed = false
+        let failure = ''
+        try {
+          const stream = llm.stream({
+            provider: target.provider,
+            model: target.model,
+            system: INSIGHT_SYSTEM,
+            messages: [{ role: 'user', content: [{ type: 'text', text: buildInsightPrompt({ template: plan.template, pack: plan.pack }) }] }],
+            maxTokens: 1400,
+            signal: controller.signal,
+          })
+          for await (const chunk of stream) {
+            if (chunk && chunk.type === 'text-delta' && chunk.text) {
+              answer += chunk.text
+              emit({ type: 'text', text: chunk.text })
+            } else if (chunk && chunk.type === 'finish') {
+              const reason = chunk.reason || {}
+              if (reason.kind === 'error' || reason.kind === 'aborted') {
+                failed = true
+                failure = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
+                emit({ type: 'error', error: failure, code: reason.kind === 'aborted' ? 'aborted' : 'model-error' })
+              }
+            }
+          }
+        } catch (error) {
+          failed = true
+          failure = error instanceof Error ? error.message : String(error)
+          emit({ type: 'error', error: failure, code: 'model-error' })
+        } finally {
+          if (typeof req.off === 'function') req.off('close', onClose)
+        }
+        if (!failed && answer.trim() === '') {
+          // A model that answers nothing is a degradation too; keep the turn useful.
+          emit({ type: 'text', text: buildLocalInsight(plan) })
+          emit({ type: 'done', degraded: true, degradedReason: 'empty-answer', degradedLabel: '本地整理，未经模型' })
+        } else if (failed) {
+          emit({ type: 'done', degraded: true, degradedReason: 'model-error', degradedLabel: '模型中断，未完成' })
+        } else {
+          const citations = validateInsightCitations(answer, plan.records.map((record) => record.ref))
+          emit({ type: 'citations', ...citations })
+          emit({ type: 'done', degraded: false, degradedReason: '', citations })
+        }
+        res.end()
+        return true
+      }
+
+      if (route === '/insights' && method === 'GET') {
+        sendJson(res, 200, host.insightView())
+        return true
+      }
+
+      if (route === '/insights' && method === 'POST') {
+        const body = await readBody(req)
+        try {
+          sendJson(res, 200, host.insightOp(body.op, body.payload, body.revision))
+        } catch (error) {
+          const statusCode = error && Number.isFinite(error.statusCode) ? error.statusCode : 400
+          const code = error && typeof error.code === 'string' ? error.code : 'invalid'
+          const message = error instanceof Error ? error.message : String(error)
+          if (statusCode === 409) {
+            sendJson(res, 409, { ...host.insightView(), ok: false, code, error: message })
+            return true
+          }
+          sendJson(res, statusCode, { ok: false, code, error: message, revision: host.insightSummary().revision })
+        }
+        return true
+      }
+
+      if (route === '/walk' && method === 'POST') {
+        const body = await readBody(req)
+        let plan
+        try {
+          plan = planWalk(body, host.dataset)
+        } catch (error) {
+          const statusCode = error && Number.isFinite(error.statusCode) ? error.statusCode : 400
+          const code = error && typeof error.code === 'string' ? error.code : 'invalid'
+          sendJson(res, statusCode, { ok: false, code, error: error instanceof Error ? error.message : String(error) })
+          return true
+        }
+        if (plan.empty) {
+          sendJson(res, 200, {
+            ok: true,
+            mode: 'walk',
+            empty: true,
+            reason: plan.reason,
+            seed: plan.seed,
+            links: [],
+            degraded: true,
+            degradedReason: plan.reason === 'no-data' ? 'no-data' : 'no-candidate',
+            degradedLabel: '本地关联，未经模型',
+            generatedAt: nowSeconds(),
+          })
+          return true
+        }
+        const llm = service('llm')
+        const target = llm ? await chatRoute(body.provider, body.model) : null
+        let links = plan.links
+        let degraded = target === null
+        let degradedReason = target === null ? 'no-model' : ''
+        const model = target ? { provider: target.provider, model: target.model } : null
+        if (target !== null) {
+          try {
+            const text = await collectWalkAnswer(llm, target, plan)
+            const parsed = parseWalkLinks(text, links.map((link) => link.ref))
+            const applied = applyWalkModel(links, parsed)
+            links = applied.links
+            if (applied.used === 0) {
+              degraded = true
+              degradedReason = 'model-unparsable'
+            }
+          } catch {
+            // Partial/blocked model output must not lose the local walk.
+            degraded = true
+            degradedReason = 'model-error'
+          }
+        }
+        sendJson(res, 200, {
+          ok: true,
+          mode: 'walk',
+          empty: false,
+          reason: '',
+          seed: plan.seed,
+          links,
+          candidates: plan.candidates,
+          degraded,
+          degradedReason,
+          degradedLabel: degraded ? '本地关联，未经模型' : '',
+          model,
+          generatedAt: nowSeconds(),
+          scope: { kind: 'walk', label: '随机漫步' },
+        })
+        return true
+      }
+
       // ---- craft (CREATE) --------------------------------------------------
       // A separate store on purpose: /data stays the single source for the READ
       // first paint, craft.json only ever answers for 素材/选题/初稿.
@@ -3157,6 +4405,27 @@ export const __internals = {
   resolveCraftSourceWith,
   buildWorkDocument,
   recomputeCraftFlags,
+  INSIGHT_SCHEMA_VERSION,
+  INSIGHT_CATEGORIES,
+  INSIGHT_TEMPLATES,
+  INSIGHT_SYSTEM,
+  WALK_SYSTEM,
+  WALK_RELATIONS,
+  buildInsightCatalog,
+  extractKeywords,
+  collectInsightRecords,
+  resolveInsightScope,
+  resolveInsightTemplate,
+  planInsight,
+  buildInsightPrompt,
+  buildLocalInsight,
+  citationRefs,
+  validateInsightCitations,
+  planWalk,
+  buildWalkPrompt,
+  parseWalkLinks,
+  applyWalkModel,
+  migrateInsights,
 }
 
 export function apply(ctx) {
