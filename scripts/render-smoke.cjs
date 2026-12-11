@@ -1647,6 +1647,187 @@ if (thoughtRows.length !== thoughtBooks.length) shelfGuards.push(`shelf-filter-t
 shelfMount('shelf-mode-bogus', ['all', '', 'recent', 'all', 'list', false, false], { shelfView: 'bogus' })
 const normHits = (code.match(/props\.shelfView === 'list' \? 'list' : 'card'/g) || []).length
 if (normHits < 2) shelfGuards.push(`shelf: shelfView 归一化只剩 ${normHits} 处（初始 + 同步都要有）`)
+// --------------------------------------------------------------- 1.3.0 书摘图
+// 四套样式全部走纯几何排版：每行不超栏宽、行数不超上限、正文不压页脚书名，
+// 长文必须标截断且末行带省略号；单卡有入口，批量模式没有入口但有提示。
+const quoteGuards = []
+const quoteLong = '在漫长而安静的夜里，灯下的字句比白天更清楚，人也就更容易承认自己真正想的是什么。'
+const quoteNoteFixture = {
+  id: 'n_quote_smoke',
+  bookId: bookOne.bookId,
+  createTime: 1700000000,
+  text: quoteLong.repeat(24),
+  chapterTitle: '第一章 观火',
+  bookTitle: '夜航西飞',
+  author: '柏瑞尔·马卡姆',
+}
+if (
+  typeof smoke.quoteCardModel !== 'function' ||
+  typeof smoke.quoteCardLayout !== 'function' ||
+  typeof smoke.wrapQuoteText !== 'function' ||
+  typeof smoke.quoteMeasure !== 'function'
+) {
+  quoteGuards.push('quote: __smoke 没导出排版/取宽函数')
+} else {
+  const qModel = smoke.quoteCardModel({
+    kind: 'note',
+    record: quoteNoteFixture,
+    thoughtText: '自己的想法也算进去。',
+    user: { nickname: '青果' },
+  })
+  if (qModel.identity.nickname !== '青果') quoteGuards.push(`quote: 昵称没被采用（${qModel.identity.nickname}）`)
+  if (qModel.identity.initial !== '青') quoteGuards.push(`quote: 首字圆章是「${qModel.identity.initial}」（应为「青」）`)
+  if (qModel.identity.fallback) quoteGuards.push('quote: 拿到昵称却仍标成降级')
+  const anonModel = smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture })
+  if (!anonModel.identity.fallback) quoteGuards.push('quote: 没昵称时没降级')
+  // smoke 沙箱里 t() 只回键名，所以断言键名而不是中文。
+  if (anonModel.identity.nickname !== 'quote.bylineFallback') quoteGuards.push(`quote: 降级笔名是「${anonModel.identity.nickname}」`)
+  if (anonModel.identity.initial !== anonModel.identity.nickname.slice(0, 1).toUpperCase())
+    quoteGuards.push(`quote: 降级首字与笔名不一致（${anonModel.identity.initial}）`)
+  const styleIds = (smoke.QUOTE_STYLES || []).map((style) => style.id)
+  if (styleIds.join(',') !== 'ancient,ink,moss,plain') quoteGuards.push(`quote: 样式只有 ${styleIds.join(',')}`)
+  for (const style of smoke.QUOTE_STYLES || []) {
+    const layout = smoke.quoteCardLayout(qModel, style.id, { withThought: true })
+    const tag = `quote[${style.id}]`
+    if (layout.body.lines.length === 0) quoteGuards.push(`${tag}: 正文一行都没排出来`)
+    if (layout.body.lines.length > layout.body.maxLines) quoteGuards.push(`${tag}: 排了 ${layout.body.lines.length} 行，超过 ${layout.body.maxLines}`)
+    for (const line of layout.body.lines) {
+      if (smoke.quoteMeasure(line, layout.body.font) > layout.body.width + 0.5) quoteGuards.push(`${tag}: 有一行超出栏宽`)
+    }
+    const bodyBottom = layout.body.y + layout.body.lines.length * layout.body.leading
+    if (bodyBottom > layout.watermark.y - 12) quoteGuards.push(`${tag}: 正文压到水印区（${bodyBottom} > ${layout.watermark.y - 12}）`)
+    if (layout.chapter && bodyBottom > layout.chapter.y - 16) quoteGuards.push(`${tag}: 正文压到章节行`)
+    if (layout.title && !layout.title.vertical && bodyBottom > layout.title.y - 34) quoteGuards.push(`${tag}: 正文压到书名`)
+    if (layout.title && layout.title.vertical && layout.body.x < layout.title.x + 40) quoteGuards.push(`${tag}: 竖题与正文重叠`)
+    if (!layout.body.truncated) quoteGuards.push(`${tag}: 长文没标截断`)
+    if (layout.body.dropped <= 0) quoteGuards.push(`${tag}: 截断字数是 ${layout.body.dropped}`)
+    const lastLine = layout.body.lines[layout.body.lines.length - 1] || ''
+    if (!lastLine.endsWith('…')) quoteGuards.push(`${tag}: 末行没有省略号`)
+    if (layout.thought && layout.thought.lines.length > 0) {
+      const thoughtBottom = layout.thought.y + layout.thought.lines.length * layout.thought.leading
+      if (thoughtBottom > layout.watermark.y - 8) quoteGuards.push(`${tag}: 附带的想法压到水印区`)
+    }
+  }
+  const shortLayout = smoke.quoteCardLayout(
+    smoke.quoteCardModel({ kind: 'thought', record: { content: '读到这里忽然明白了。', createTime: 1700000100, chapterName: '第二章' } }),
+    'plain',
+    {},
+  )
+  if (shortLayout.body.truncated) quoteGuards.push('quote: 短句也被标成截断')
+  if ((shortLayout.body.lines[shortLayout.body.lines.length - 1] || '').endsWith('…')) quoteGuards.push('quote: 短句末行多出省略号')
+  const fileName = smoke.quoteFileName(qModel, 'ancient')
+  if (!fileName.endsWith('.png')) quoteGuards.push(`quote: 文件名不是 png（${fileName}）`)
+  if (!fileName.includes('夜航西飞') || !fileName.includes('古籍暗夜')) quoteGuards.push(`quote: 文件名缺书名或样式名（${fileName}）`)
+  if (/[\\/:*?"<>|]/.test(fileName)) quoteGuards.push(`quote: 文件名含非法字符（${fileName}）`)
+  if (!/20\d\d-\d\d-\d\d/.test(fileName)) quoteGuards.push(`quote: 文件名没有日期（${fileName}）`)
+}
+
+if (typeof smoke.QuoteImagePanel !== 'function') {
+  quoteGuards.push('quote: __smoke 没导出 QuoteImagePanel')
+} else {
+  const panelModel = smoke.quoteCardModel({
+    kind: 'note',
+    record: quoteNoteFixture,
+    thoughtText: '自己的想法也算进去。',
+    user: { nickname: '青果' },
+  })
+  // useState 顺序：styleId, scale, showIdentity, showChapter, withThought, busy, receipt
+  renderStandalone('quote-panel', smoke.QuoteImagePanel, { model: panelModel, onClose() {} }, ['moss', 3, true, true, true, false, null])
+  const panel = byLabel('quote-panel')
+  if (!panel) {
+    quoteGuards.push('quote-panel: 没渲染出来')
+  } else {
+    const canvas = (panel.elements || []).find((el) => el.tag === 'canvas')
+    if (!canvas) quoteGuards.push('quote-panel: 没有预览画布')
+    else {
+      if (canvas.props['data-style'] !== 'moss') quoteGuards.push(`quote-panel: 画布样式是 ${canvas.props['data-style']}`)
+      if (canvas.props['data-scale'] !== '3') quoteGuards.push(`quote-panel: 画布倍率是 ${canvas.props['data-scale']}`)
+    }
+    const boxes = (panel.elements || []).filter((el) => el.tag === 'input' && el.props.type === 'checkbox')
+    if (boxes.length !== 3) quoteGuards.push(`quote-panel: 开关是 ${boxes.length} 个（应为 3）`)
+    for (const text of ['quote.style.ancient', 'quote.style.ink', 'quote.style.moss', 'quote.style.plain', 'quote.export', 'quote.scale2', 'quote.scale3', 'quote.opt.identity', 'quote.opt.chapter', 'quote.opt.thought'])
+      if (!panel.text.includes(text)) quoteGuards.push(`quote-panel: 缺「${text}」`)
+    if (!panel.text.includes('quote.bylineWeRead')) quoteGuards.push('quote-panel: 没说明署名来自微读账号')
+    if (!panel.text.includes('quote.truncated')) quoteGuards.push('quote-panel: 长文没有截断提示')
+  }
+  // 没昵称：弹窗里要看得见降级说明，不能静默换假名字。
+  renderStandalone(
+    'quote-panel-fallback',
+    smoke.QuoteImagePanel,
+    { model: smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture }), onClose() {} },
+    ['plain', 2, true, false, false, false, null],
+  )
+  const fallbackPanel = byLabel('quote-panel-fallback')
+  if (!fallbackPanel) quoteGuards.push('quote-panel-fallback: 没渲染出来')
+  else {
+    if (!fallbackPanel.text.includes('quote.bylineNote')) quoteGuards.push('quote-panel-fallback: 没写降级原因')
+    if (fallbackPanel.text.includes('quote.bylineWeRead')) quoteGuards.push('quote-panel-fallback: 降级却声称署名来自微读账号')
+    const canvas = (fallbackPanel.elements || []).find((el) => el.tag === 'canvas')
+    if (!canvas || canvas.props['data-style'] !== 'plain') quoteGuards.push('quote-panel-fallback: 样式没跟着种子走')
+  }
+  // 回执：成功的路径给文件名。
+  renderStandalone(
+    'quote-panel-receipt',
+    smoke.QuoteImagePanel,
+    { model: panelModel, onClose() {} },
+    ['ancient', 2, true, true, false, false, { tone: 'ok', text: '已下载 数字书房-书摘-夜航西飞-2026-12-11-古籍暗夜.png' }],
+  )
+  const receiptPanel = byLabel('quote-panel-receipt')
+  if (!receiptPanel) quoteGuards.push('quote-panel-receipt: 没渲染出来')
+  else {
+    const receipt = (receiptPanel.elements || []).find((el) => String(el.props.className || '').includes('wr-quote-receipt'))
+    if (!receipt) quoteGuards.push('quote-panel-receipt: 没有回执')
+    else {
+      if (receipt.props['data-tone'] !== 'ok') quoteGuards.push(`quote-panel-receipt: 回执语气是 ${receipt.props['data-tone']}`)
+      if (!String(receipt.props.children || '').includes('.png')) quoteGuards.push('quote-panel-receipt: 回执没给文件名')
+      if (receipt.props.role !== 'status') quoteGuards.push('quote-panel-receipt: 回执不是 status 角色')
+    }
+  }
+}
+
+// 单卡入口：单条笔记/想法各有一枚；批量选择（selected.size > 0）时按钮消失并提示。
+const quoteCalls = []
+renderStandalone(
+  'quote-note-row',
+  smoke.NoteRow,
+  { note: (payload.notes || [])[0], onQuote: (record) => quoteCalls.push(record) },
+  [],
+)
+const quoteRowDraw = byLabel('quote-note-row')
+if (!quoteRowDraw) quoteGuards.push('quote-note-row: 没渲染出来')
+else {
+  const buttons = (quoteRowDraw.elements || []).filter((el) => el.tag === 'button' && String(el.props.className || '') === 'wr-quote-img')
+  if (buttons.length !== 1) quoteGuards.push(`quote-note-row: 导出入口 ${buttons.length} 个（应为 1）`)
+  else buttons[0].props.onClick({ stopPropagation() {} })
+  if (quoteCalls.length !== 1) quoteGuards.push(`quote-note-row: 点按钮回调了 ${quoteCalls.length} 次`)
+}
+renderStandalone('quote-note-row-off', smoke.NoteRow, { note: (payload.notes || [])[0] }, [])
+const quietRow = byLabel('quote-note-row-off')
+const quietButtons = quietRow ? (quietRow.elements || []).filter((el) => el.tag === 'button' && String(el.props.className || '') === 'wr-quote-img') : []
+if (quietButtons.length !== 0) quoteGuards.push(`quote-note-row-off: 没传回调仍画出 ${quietButtons.length} 个入口`)
+
+const quoteStreamProps = { data: payload, kind: 'note', onQuote: () => {}, onOpenBook() {}, onToggle() {} }
+// StreamView 播种顺序：query, bookFilter, mode, page, selected, exporting
+renderStandalone('quote-stream-single', smoke.StreamView, quoteStreamProps, ['', 'all', 'wall', 0, new Set(), null])
+const streamSingle = byLabel('quote-stream-single')
+if (!streamSingle) quoteGuards.push('quote-stream-single: 没渲染出来')
+else {
+  const buttons = (streamSingle.elements || []).filter((el) => el.tag === 'button' && String(el.props.className || '') === 'wr-quote-img')
+  const cards = (streamSingle.elements || []).filter((el) => el.tag === 'div' && String(el.props.className || '') === 'wr-quote')
+  if (buttons.length === 0) quoteGuards.push('quote-stream-single: 单卡上没有导出书摘图入口')
+  if (cards.length > 0 && buttons.length !== cards.length) quoteGuards.push(`quote-stream-single: ${buttons.length} 个入口对 ${cards.length} 张卡（每卡应有一枚）`)
+  if (streamSingle.text.includes('quote.batchBlocked')) quoteGuards.push('quote-stream-single: 单卡却提示批量限制')
+}
+const pickedId = String(((payload.notes || [])[0] || {}).id || 'n_one')
+renderStandalone('quote-stream-batch', smoke.StreamView, quoteStreamProps, ['', 'all', 'wall', 0, new Set([pickedId]), null])
+const streamBatch = byLabel('quote-stream-batch')
+if (!streamBatch) quoteGuards.push('quote-stream-batch: 没渲染出来')
+else {
+  const buttons = (streamBatch.elements || []).filter((el) => el.tag === 'button' && String(el.props.className || '').includes('wr-quote-img'))
+  if (buttons.length !== 0) quoteGuards.push(`quote-stream-batch: 批量模式还剩 ${buttons.length} 个单卡入口`)
+  if (!streamBatch.text.includes('quote.batchBlocked')) quoteGuards.push('quote-stream-batch: 没提示批量不支持')
+}
+for (const item of quoteGuards) guards.push(item)
 for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))

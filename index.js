@@ -1349,6 +1349,100 @@ function createHost(options) {
     return { ...base, saved: true, path }
   }
 
+  // ----------------------------------------------------------- quote card PNG
+  //
+  // The card is painted in the browser (see the `1.3.0 quote card` block in
+  // client.js) and handed over as a PNG data URL. The host's only job is to
+  // prove the bytes really are a PNG and put them where exports go, which is
+  // the fallback path when a browser download is unavailable. Nothing here
+  // fetches an avatar or a nickname: the WeRead notebook sync carries neither,
+  // so a card without them keeps its local byline.
+
+  const QUOTE_IMAGE_LIMIT = 12 * 1024 * 1024
+
+  /** A file name that cannot climb out of the export folder or break Windows. */
+  function quoteImageStem(value) {
+    const raw = String(value ?? '').trim()
+    const base = raw === '' ? `数字书房-书摘-${formatNowIso().slice(0, 10)}` : raw
+    const cleaned = base
+      .replace(/\.png$/i, '')
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '')
+      .replace(/^\.+/, '')
+      .trim()
+    return cleaned === '' ? 'quote-card' : cleaned.slice(0, 120)
+  }
+
+  function saveQuoteImage(payload) {
+    const input = isObject(payload) ? payload : {}
+    const dataUrl = typeof input.dataUrl === 'string' ? input.dataUrl.trim() : ''
+    const match = /^data:image\/png;base64,([A-Za-z0-9+/=\s]+)$/.exec(dataUrl)
+    if (!match) throw new Error('只接受 PNG 图片数据')
+    const bytes = Buffer.from(match[1].replace(/\s+/g, ''), 'base64')
+    if (bytes.length === 0) throw new Error('图片数据是空的')
+    if (bytes.length > QUOTE_IMAGE_LIMIT) throw new Error('图片超过 12MB，请降到 2x 再导出')
+    // PNG magic: without it a renamed text file would land in the export folder.
+    if (bytes[0] !== 0x89 || bytes.toString('latin1', 1, 4) !== 'PNG') throw new Error('图片数据不是有效的 PNG')
+
+    const target = exportDirPath()
+    mkdirSync(target, { recursive: true })
+    const stem = quoteImageStem(input.filename)
+    let path = join(target, `${stem}.png`)
+    for (let index = 2; existsSync(path); index += 1) {
+      if (index > 999) throw new Error('导出目录里同名图片太多，请换一个目录')
+      path = join(target, `${stem}-${index}.png`)
+    }
+    writeFileSync(path, bytes)
+    return { saved: true, path, filename: path.replace(/^.*[\\/]/, ''), bytes: bytes.length, dir: target }
+  }
+
+  // The gateway's `/_list` advertises `/user` → { userVid, name, signature, avatar }
+  // ("获取当前用户的昵称、头像和签名"), so the card byline uses the real nickname.
+  // The avatar stays local on purpose: it is a remote URL, and drawing a remote
+  // image onto the card canvas taints it, which makes toBlob throw — so the card
+  // paints its own initial circle instead of fetching a picture.
+  const profilePath = join(dir, 'profile.json')
+  const PROFILE_TTL = 7 * 24 * 60 * 60 * 1000
+
+  function readProfile() {
+    try {
+      const parsed = JSON.parse(readFileSync(profilePath, 'utf8'))
+      return isObject(parsed) ? parsed : null
+    } catch {
+      return null
+    }
+  }
+
+  /** Nickname for a card byline. Cached for a week, and never required. */
+  async function quoteProfile(force) {
+    const cached = readProfile()
+    const cachedName = cached !== null && typeof cached.nickname === 'string' ? cached.nickname : ''
+    if (force !== true && cachedName !== '' && Number(cached.fetchedAt) > Date.now() - PROFILE_TTL) {
+      return { nickname: cachedName, source: 'weread', cached: true, fetchedAt: Number(cached.fetchedAt) || 0 }
+    }
+    const { apiKey } = settings()
+    if (apiKey === '') return { nickname: '', source: 'none', cached: false, fetchedAt: 0 }
+    try {
+      const payload = await gateway(apiKey, '/user')
+      const nickname = typeof payload.name === 'string' ? payload.name.trim().slice(0, 24) : ''
+      const fetchedAt = Date.now()
+      if (nickname !== '') {
+        try {
+          // The avatar URL is deliberately not stored: it is never loaded, and a
+          // cached link would look like a promise the card does not keep.
+          writeJsonFile(profilePath, { nickname, userVid: Number(payload.userVid) || 0, hasAvatar: typeof payload.avatar === 'string' && payload.avatar !== '', fetchedAt })
+        } catch {
+          // A failed cache write only costs one extra request next time.
+        }
+      }
+      return { nickname, source: nickname === '' ? 'none' : 'weread', cached: false, fetchedAt }
+    } catch {
+      // A dead key must not break the dialog: the cached name, then the local
+      // byline, keep the card usable.
+      if (cachedName !== '') return { nickname: cachedName, source: 'weread', cached: true, fetchedAt: Number(cached.fetchedAt) || 0 }
+      return { nickname: '', source: 'none', cached: false, fetchedAt: 0 }
+    }
+  }
+
   // ------------------------------------------------------- insights (AI insight)
   //
   // A third store, on purpose: `insights.json` only holds what the reader chose
@@ -2813,6 +2907,8 @@ function createHost(options) {
     runExport,
     exportDirectory,
     setExportDir,
+    saveQuoteImage,
+    quoteProfile,
     pluginBackup,
     restoreBackup,
     craftView,
@@ -3945,6 +4041,26 @@ function makeRoutes(host, ctx) {
       if (route === '/export/dir' && method === 'POST') {
         const body = await readBody(req)
         sendJson(res, 200, { ok: true, ...host.setExportDir(body.dir) })
+        return true
+      }
+
+      if (route === '/quote/image' && method === 'POST') {
+        const body = await readBody(req)
+        try {
+          sendJson(res, 200, { ok: true, ...host.saveQuoteImage(body) })
+        } catch (error) {
+          // A malformed data URL is the caller's mistake, not a server fault.
+          fail(res, 400, error instanceof Error ? error.message : String(error))
+        }
+        return true
+      }
+
+      if (route === '/quote/profile' && method === 'GET') {
+        try {
+          sendJson(res, 200, { ok: true, ...(await host.quoteProfile(req.url.includes('refresh=1'))) })
+        } catch (error) {
+          fail(res, 500, error instanceof Error ? error.message : String(error))
+        }
         return true
       }
 

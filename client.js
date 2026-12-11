@@ -40,6 +40,141 @@ window.__ModuleLoader__.load({
       'walk.hint': '从一本书走到另一本，看看它们在哪里接上。',
       'walk.empty.title': '这里还没有可以漫步的路',
       'walk.empty.next': '等你有几本书的划线之后，这里会把它们连成一张可以走的图。',
+      'insight.cat.featured': '精选',
+      'insight.cat.review': '回顾',
+      'insight.cat.decision': '决策',
+      'insight.cat.awareness': '觉察',
+      'insight.cat.inspiration': '灵感',
+      'insight.cat.mine': '我的',
+      'insight.cat.desc.featured': '每天挑几张卡片，从最近的划线与想法里长出来。',
+      'insight.cat.desc.review': '把走过的路重看一遍：轨迹、周报、旧划线与反复出现的作者。',
+      'insight.cat.desc.decision': '把正在犹豫的现实问题，放进几种思维模型里过一遍。',
+      'insight.cat.desc.awareness': '看清自己的关注与盲点。不做人格诊断，只把问题问准。',
+      'insight.cat.desc.inspiration': '从旧句子里长出新角度：跨学科、反直觉、换个位置看。',
+      'insight.cat.desc.mine': '收藏下来的洞察，可以置顶、删除、导出。',
+      'insight.t.review.track.title': '阅读轨迹',
+      'insight.t.review.track.desc': '按时间线看你近三个月的兴趣迁移和观念变化。',
+      'insight.t.review.weekly.title': '每周复盘',
+      'insight.t.review.weekly.desc': '把本周的划线、想法和高频词收成一封阅读周报。',
+      'insight.t.review.revisit.title': '遗忘重拾',
+      'insight.t.review.revisit.desc': '翻出很久没再打开的划线，看它今天还成不成立。',
+      'insight.t.review.authors.title': '作者共振',
+      'insight.t.review.authors.desc': '找出你反复回访的几位作者，以及他们共享的问题。',
+      'insight.t.decision.multiview.title': '多维思考',
+      'insight.t.decision.multiview.desc': '用几种思维模型交叉审视一个正在犹豫的现实议题。',
+      'insight.t.decision.first.title': '本质探寻',
+      'insight.t.decision.first.desc': '剥掉细节，找出这批记录背后最核心的矛盾。',
+      'insight.t.decision.reverse.title': '逆向思考',
+      'insight.t.decision.reverse.desc': '假设事情彻底失败，看看笔记里已经写了哪些前兆。',
+      'insight.t.decision.action.title': '行动指南',
+      'insight.t.decision.action.desc': '把洞察落成两三件能立刻做的事，并标出各自的代价。',
+      'insight.t.awareness.question.title': '灵魂拷问',
+      'insight.t.awareness.question.desc': '从记录里找出思维盲点，用尖锐的问题反问自己。',
+      'insight.t.awareness.portrait.title': '自我画像',
+      'insight.t.awareness.portrait.desc': '汇总反复划线与批注的主题，勾勒你的关注坐标。',
+      'insight.t.awareness.core.title': '心底之问',
+      'insight.t.awareness.core.desc': '找出你在不同书里反复追问自己的那个问题。',
+      'insight.t.awareness.control.title': '可控二分',
+      'insight.t.awareness.control.desc': '把记录分成能改变和不能改变的两半，看清着力点。',
+      'insight.t.inspiration.daily.title': '每日新知',
+      'insight.t.inspiration.daily.desc': '从一条旧划线出发，延展出一个跨学科的新视角。',
+      'insight.t.inspiration.counter.title': '反直觉洞见',
+      'insight.t.inspiration.counter.desc': '挖出你写过、但违背常识却自洽的那些判断。',
+      'insight.t.inspiration.godview.title': '上帝视角',
+      'insight.t.inspiration.godview.desc': '跳出单本书的立场，用观察者的位置重看这批笔记。',
+      'insight.t.inspiration.expand.title': '主题拓展',
+      'insight.t.inspiration.expand.desc': '顺着最近的阅读焦点，推演值得继续深挖的方向。',
+      'insight.action.more': '更多',
+      'insight.card.new': 'NEW',
+      'insight.cite.invalid': '有 {count} 条引用没能对上当前记录，已按原文保留。',
+      'insight.cite.unknown': '这条引用对应的记录已经不在当前数据里了。',
+      'insight.export.citations': '引用',
+      'insight.export.degraded': '这次是本地整理的结果，未经模型。',
+      'insight.export.footer': '由数字书房导出。',
+      'insight.mine.pinned': '已置顶',
+      'insight.mine.untitled': '未命名洞察',
+      'insight.panel.close': '关闭',
+      'insight.panel.delete': '删除',
+      'insight.panel.deleteConfirm': '再点一次删除',
+      'insight.panel.export': '导出 Markdown',
+      'insight.panel.footHint': '范围决定喂给模型哪些记录；引用只来自这个范围。',
+      'insight.panel.pin': '置顶',
+      'insight.panel.regenerate': '重新生成',
+      'insight.panel.save': '收藏到「我的」',
+      'insight.panel.saved': '已收藏',
+      'insight.panel.savedHint': '收藏后可以在「我的」里置顶、删除或导出。',
+      'insight.panel.unpin': '取消置顶',
+      'insight.scope.all': '全库',
+      'insight.scope.allLabel': '全库',
+      'insight.scope.bookLabel': '《{title}》',
+      'insight.scope.bookOption': '《{title}》',
+      'insight.scope.count': '{records} 条记录 · {books} 本书',
+      'insight.scope.label': '范围',
+      'insight.scope.recent': '最近 30 天',
+      'insight.scope.recentLabel': '最近 {days} 天',
+      'insight.state.emptyAnswer': '这一轮没有返回内容',
+      'insight.state.emptyAnswerNext': '换个范围，或者再生成一次。',
+      'insight.state.failed': '这次没有生成完成',
+      'insight.state.retry': '重试',
+      'insight.state.thinking': '正在整理…',
+      'insight.state.thinkingHint': '模型正按你的范围挑记录，结果会一段一段出现。',
+      'insight.degraded.emptyAnswer.label': '模型这次没有给出内容',
+      'insight.degraded.emptyAnswer.next': '下面是本地整理的结果，也可以再生成一次。',
+      'insight.degraded.emptyScope.label': '所选范围为空',
+      'insight.degraded.emptyScope.next': '这个范围里还没有划线与想法。先同步笔记，或换一个范围。',
+      'insight.degraded.modelError.label': '模型中断，未完成',
+      'insight.degraded.modelError.next': '已经写出来的部分保留在上面；重试会从头开始。',
+      'insight.degraded.noModel.label': '本地整理，未经模型',
+      'insight.degraded.noModel.next': '还没配置模型，所以这里只把原始记录按顺序排好。配好模型后，同样的范围会走生成。',
+      'insight.degraded.other.label': '这次是本地结果',
+      'insight.degraded.other.next': '生成没走完，先看本地整理的部分。',
+      'insights.retry': '重试',
+      'insights.mine.empty.title': '「我的」还是空的',
+      'insights.mine.empty.next': '任意一张洞察卡生成后，点「收藏到「我的」」就会留在这里。',
+      'insights.mine.empty.action': '去精选看看',
+      'insights.mine.failed.title': '没读到已收藏的洞察',
+      'insights.mine.failed.next': '收藏列表存在 insights.json 里。重试一次，或先去同步。',
+      'insights.mine.failed.hint': '收藏状态没读到，NEW 标记可能不准。',
+      'walk.action.cardImage': '书摘图',
+      'walk.action.less': '收起',
+      'walk.action.more': '展开',
+      'walk.action.openBook': '打开这本书',
+      'walk.action.shuffle': '换一批',
+      'walk.candidates': '本地召回 {count} 条',
+      'walk.clue.thought': '我的想法',
+      'walk.clue.why': '关联理由',
+      'walk.empty.candidate.next': '换一批，或者先多同步几本书的划线与想法。',
+      'walk.empty.candidate.title': '这次没找到能连起来的记录',
+      'walk.empty.link.next': '换一批试试；没配模型时只有本地关系可用。',
+      'walk.empty.link.title': '起点找到了，但没连出周边',
+      'walk.failed.next': '宿主没给出漫步结果，重试一次通常就好。',
+      'walk.failed.retry': '再走一次',
+      'walk.failed.title': '这次没走成',
+      'walk.graph.hint': '这里是这一轮的起点',
+      'walk.graph.pick': '设为新起点',
+      'walk.graph.sub': '点任一本书，把它换成新的起点',
+      'walk.graph.title': '关联图谱',
+      'walk.kind.note': '划线',
+      'walk.kind.seed': '起点',
+      'walk.kind.start': '这一轮的起点',
+      'walk.kind.thought': '想法',
+      'walk.rel.concept': '概念共振',
+      'walk.rel.contrast': '反例对照',
+      'walk.rel.domain': '同域参照',
+      'walk.rel.echo': '前后呼应',
+      'walk.rel.force': '强制对照',
+      'walk.rel.metaphor': '跨界隐喻',
+      'walk.rel.time': '时间回声',
+      'walk.state.walking': '正在找下一条线索…',
+      'walk.stamp': '生成于 {time}',
+      'walk.degraded.local.label': '本地关联，未经模型',
+      'walk.degraded.local.next': '关系按同书同章、关键词重叠和时间邻近挑出来，没有模型判断。',
+      'walk.degraded.modelError.label': '模型中断，已退回本地关联',
+      'walk.degraded.modelError.next': '这一轮的连线全部来自本地规则。',
+      'walk.degraded.noModel.label': '本地关联，未经模型',
+      'walk.degraded.noModel.next': '配置模型后，漫步会先本地召回，再让模型挑关系。',
+      'walk.degraded.unparsable.label': '模型输出没读懂，已退回本地关联',
+      'walk.degraded.unparsable.next': '这一轮的连线全部来自本地规则。',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早版本的 craft.json，只读保留，不再出现在主界面。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
@@ -150,6 +285,21 @@ window.__ModuleLoader__.load({
       'shelf.yearNone': '无日期',
       'shelf.yearHint': '按最后阅读年份筛选，可直接在搜索框输入年份',
       'shelf.count': '共 {count} 本',
+      'shelf.view.label': '书架视图',
+      'shelf.view.card': '卡片',
+      'shelf.view.list': '列表',
+      'shelf.filter.notes': '仅看有笔记',
+      'shelf.filter.thoughts': '仅看有想法',
+      'shelf.sort.thoughts': '想法最多',
+      'shelf.list.cover': '封面',
+      'shelf.list.title': '书名',
+      'shelf.list.author': '作者',
+      'shelf.list.category': '分类',
+      'shelf.list.notes': '划线',
+      'shelf.list.thoughts': '想法',
+      'shelf.list.recent': '最近阅读',
+      'shelf.list.action': '操作',
+      'shelf.list.open': '看笔记',
       'book.back': '返回书架',
       'book.notes': '划线 {count}',
       'book.thoughts': '想法 {count}',
@@ -158,6 +308,7 @@ window.__ModuleLoader__.load({
       'book.year': '出版于',
       'book.album': '有声书',
       'book.empty': '这本书还没有同步到笔记',
+      'book.untitled': '无题',
       'book.searchNotes': '在这本书里搜索…',
       'note.title': '笔记流',
       'note.search': '搜索划线原文、书名、章节…',
@@ -285,21 +436,6 @@ window.__ModuleLoader__.load({
       'mat.delete': '删除',
       'mat.sure': '确认删除？',
       'mat.filterAll': '全部',
-      'shelf.view.label': '书架视图',
-      'shelf.view.card': '卡片',
-      'shelf.view.list': '列表',
-      'shelf.filter.notes': '仅看有笔记',
-      'shelf.filter.thoughts': '仅看有想法',
-      'shelf.sort.thoughts': '想法最多',
-      'shelf.list.cover': '封面',
-      'shelf.list.title': '书名',
-      'shelf.list.author': '作者',
-      'shelf.list.category': '分类',
-      'shelf.list.notes': '划线',
-      'shelf.list.thoughts': '想法',
-      'shelf.list.recent': '最近阅读',
-      'shelf.list.action': '操作',
-      'shelf.list.open': '看笔记',
       // 这四个键由 `src.${kind}` 模板拼接取用（kind 的取值来自 SOURCE_PREFIX），
       // 静态 grep 看不见，删任何一个都会让来源标签渲染成字面量。
       'src.note': '摘录',
@@ -308,7 +444,6 @@ window.__ModuleLoader__.load({
       'src.material': '我整理的素材',
       'src.materialRetired': '素材已下线，仅作来源标记',
       'topic.statement': '一句话选题',
-      'book.untitled': '无题',
       'work.empty.title': '还没有初稿',
       'work.empty.next': '新建一篇初稿，把你的想法写成自己的段落。',
       'work.empty.actionShelf': '去书架',
@@ -389,6 +524,37 @@ window.__ModuleLoader__.load({
       'grow.annual.total': '全年阅读',
       'grow.annual.days': '有阅读的天',
       'synced.craftAt': '创作更新于 {time}',
+      // ------------------------------------------------ quote card (1.3.0)
+      'quote.entry': '书摘图',
+      'quote.title': '导出书摘图片',
+      'quote.subtitle': '挑一种样式，把这一条摘录存成图片',
+      'quote.style': '样式',
+      'quote.style.ancient': '古籍暗夜',
+      'quote.style.ink': '墨底题签',
+      'quote.style.moss': '纸感苔绿',
+      'quote.style.plain': '极简留白',
+      'quote.scale': '清晰度',
+      'quote.scale2': '2x 高清',
+      'quote.scale3': '3x 超清',
+      'quote.opt.identity': '显示摘录者与日期',
+      'quote.opt.chapter': '显示章节',
+      'quote.opt.thought': '附带个人想法',
+      'quote.opt.thoughtHint': '把同一章的这条想法印在摘录下面',
+      'quote.opt.thoughtNone': '这一章还没有你的想法，暂时没法附带',
+      'quote.preview': '右侧样式与开关会同步到预览',
+      'quote.truncated': '原文较长，卡片上已截断 {count} 字',
+      'quote.bylineFallback': '本地书友',
+      'quote.bylineNote': '没拿到微读账号资料（未配置 API Key 或接口不可用），卡片使用本地署名',
+      'quote.bylineWeRead': '署名与首字母圆章取自微读账号，头像在本地绘制，不外链取图',
+      'quote.noCanvas': '这个环境没有可用的画布，生成不了图片',
+      'quote.unknownBook': '未记录书名',
+      'quote.export': '导出 PNG',
+      'quote.exporting': '正在导出…',
+      'quote.saved.browser': '已下载 {name}',
+      'quote.saved.host': '浏览器下载不可用，已存到导出目录：{name}',
+      'quote.saved.failed': '导出失败：{error}',
+      'quote.batchBlocked': '批量模式暂不支持导出书摘图片',
+      'quote.close': '关闭',
     }
     const en = {
       'entry.label': 'Digital Study',
@@ -408,6 +574,141 @@ window.__ModuleLoader__.load({
       'walk.hint': 'Walk from one book to another and see where they meet.',
       'walk.empty.title': 'No path to walk yet',
       'walk.empty.next': 'Once a few books have highlights, this space will connect them into a map you can walk.',
+      'insight.cat.featured': 'Featured',
+      'insight.cat.review': 'Review',
+      'insight.cat.decision': 'Decide',
+      'insight.cat.awareness': 'Notice',
+      'insight.cat.inspiration': 'Spark',
+      'insight.cat.mine': 'Mine',
+      'insight.cat.desc.featured': 'A few cards a day, grown from your latest highlights and thoughts.',
+      'insight.cat.desc.review': 'Look back: the path, the week, old highlights, the authors you keep returning to.',
+      'insight.cat.desc.decision': 'Run a real decision you are weighing through several thinking models.',
+      'insight.cat.desc.awareness': 'See your focus and blind spots. Sharper questions, no personality verdicts.',
+      'insight.cat.desc.inspiration': 'New angles from old lines: cross-discipline, counter-intuitive, seen from elsewhere.',
+      'insight.cat.desc.mine': 'Saved insights you can pin, delete or export.',
+      'insight.t.review.track.title': 'Reading path',
+      'insight.t.review.track.desc': 'A timeline of how your interests and ideas moved over the last three months.',
+      'insight.t.review.weekly.title': 'Weekly review',
+      'insight.t.review.weekly.desc': 'This week\'s highlights, thoughts and recurring words in one report.',
+      'insight.t.review.revisit.title': 'Forgotten, revisited',
+      'insight.t.review.revisit.desc': 'Bring back highlights you stopped opening. Do they still hold?',
+      'insight.t.review.authors.title': 'Authors in common',
+      'insight.t.review.authors.desc': 'The authors you keep returning to, and the questions they share.',
+      'insight.t.decision.multiview.title': 'Many angles',
+      'insight.t.decision.multiview.desc': 'Cross-examine a pending real decision with several mental models.',
+      'insight.t.decision.first.title': 'First principles',
+      'insight.t.decision.first.desc': 'Strip the detail and name the core tension behind these records.',
+      'insight.t.decision.reverse.title': 'Inversion',
+      'insight.t.decision.reverse.desc': 'Assume it fails completely: which warnings are already in your notes?',
+      'insight.t.decision.action.title': 'Next actions',
+      'insight.t.decision.action.desc': 'Turn the insight into two or three actions, with what each costs.',
+      'insight.t.awareness.question.title': 'Hard questions',
+      'insight.t.awareness.question.desc': 'Find the blind spots in these records and ask yourself harder questions.',
+      'insight.t.awareness.portrait.title': 'Attention map',
+      'insight.t.awareness.portrait.desc': 'Sketch your attention map from the themes you highlight and annotate.',
+      'insight.t.awareness.core.title': 'The core question',
+      'insight.t.awareness.core.desc': 'Name the question you keep asking yourself across different books.',
+      'insight.t.awareness.control.title': 'What you control',
+      'insight.t.awareness.control.desc': 'Split the records into what you can change and what you cannot.',
+      'insight.t.inspiration.daily.title': 'Daily spark',
+      'insight.t.inspiration.daily.desc': 'Start from one old highlight and extend it into a cross-disciplinary angle.',
+      'insight.t.inspiration.counter.title': 'Counter-intuitive',
+      'insight.t.inspiration.counter.desc': 'Surface the judgements you wrote that are counter-intuitive yet coherent.',
+      'insight.t.inspiration.godview.title': 'Wider view',
+      'insight.t.inspiration.godview.desc': 'Step outside any single book and re-read these notes as an observer.',
+      'insight.t.inspiration.expand.title': 'Next reading',
+      'insight.t.inspiration.expand.desc': 'Follow your current focus into directions worth reading next.',
+      'insight.action.more': 'More',
+      'insight.card.new': 'NEW',
+      'insight.cite.invalid': '{count} citations did not match current records and were kept as plain text.',
+      'insight.cite.unknown': 'The record behind this citation is no longer in the current data.',
+      'insight.export.citations': 'Citations',
+      'insight.export.degraded': 'This result was assembled locally, without a model.',
+      'insight.export.footer': 'Exported from Digital Study.',
+      'insight.mine.pinned': 'Pinned',
+      'insight.mine.untitled': 'Untitled insight',
+      'insight.panel.close': 'Close',
+      'insight.panel.delete': 'Delete',
+      'insight.panel.deleteConfirm': 'Click again to delete',
+      'insight.panel.export': 'Export Markdown',
+      'insight.panel.footHint': 'Scope decides which records the model sees; citations come only from it.',
+      'insight.panel.pin': 'Pin',
+      'insight.panel.regenerate': 'Regenerate',
+      'insight.panel.save': 'Save to Mine',
+      'insight.panel.saved': 'Saved',
+      'insight.panel.savedHint': 'Once saved, pin, delete or export it under Mine.',
+      'insight.panel.unpin': 'Unpin',
+      'insight.scope.all': 'Whole library',
+      'insight.scope.allLabel': 'Whole library',
+      'insight.scope.bookLabel': '“{title}”',
+      'insight.scope.bookOption': '“{title}”',
+      'insight.scope.count': '{records} records · {books} books',
+      'insight.scope.label': 'Scope',
+      'insight.scope.recent': 'Last 30 days',
+      'insight.scope.recentLabel': 'Last {days} days',
+      'insight.state.emptyAnswer': 'Nothing came back this round',
+      'insight.state.emptyAnswerNext': 'Try another scope, or generate again.',
+      'insight.state.failed': 'This one did not finish',
+      'insight.state.retry': 'Retry',
+      'insight.state.thinking': 'Thinking…',
+      'insight.state.thinkingHint': 'The model is picking records in your scope; the answer streams in.',
+      'insight.degraded.emptyAnswer.label': 'The model returned nothing',
+      'insight.degraded.emptyAnswer.next': 'The local result is below; you can generate again.',
+      'insight.degraded.emptyScope.label': 'The scope is empty',
+      'insight.degraded.emptyScope.next': 'No highlights or thoughts in this scope. Sync first, or pick another scope.',
+      'insight.degraded.modelError.label': 'Model interrupted',
+      'insight.degraded.modelError.next': 'What was written is kept above; retrying starts over.',
+      'insight.degraded.noModel.label': 'Assembled locally, no model',
+      'insight.degraded.noModel.next': 'No model is configured, so this is just your records in order. With one configured, the same scope gets generated.',
+      'insight.degraded.other.label': 'Local result',
+      'insight.degraded.other.next': 'Generation did not finish; here is the local part.',
+      'insights.retry': 'Retry',
+      'insights.mine.empty.title': 'Mine is still empty',
+      'insights.mine.empty.next': 'Generate any card, then hit Save to Mine and it stays here.',
+      'insights.mine.empty.action': 'Browse Featured',
+      'insights.mine.failed.title': 'Could not load saved insights',
+      'insights.mine.failed.next': 'Saved insights live in insights.json. Retry, or sync first.',
+      'insights.mine.failed.hint': 'Saved state did not load, so NEW badges may be off.',
+      'walk.action.cardImage': 'Quote card',
+      'walk.action.less': 'Collapse',
+      'walk.action.more': 'Expand',
+      'walk.action.openBook': 'Open this book',
+      'walk.action.shuffle': 'Shuffle',
+      'walk.candidates': '{count} candidates recalled locally',
+      'walk.clue.thought': 'My thought',
+      'walk.clue.why': 'Why',
+      'walk.empty.candidate.next': 'Shuffle, or sync more highlights and thoughts first.',
+      'walk.empty.candidate.title': 'Nothing to link this time',
+      'walk.empty.link.next': 'Try Shuffle; without a model only local relations apply.',
+      'walk.empty.link.title': 'Start found, no links',
+      'walk.failed.next': 'The host returned no walk; a retry usually fixes it.',
+      'walk.failed.retry': 'Walk again',
+      'walk.failed.title': 'The walk did not start',
+      'walk.graph.hint': 'This round starts here',
+      'walk.graph.pick': 'Set as new start',
+      'walk.graph.sub': 'Click any book to make it the new start',
+      'walk.graph.title': 'Link map',
+      'walk.kind.note': 'Highlight',
+      'walk.kind.seed': 'Start',
+      'walk.kind.start': 'This round\'s start',
+      'walk.kind.thought': 'Thought',
+      'walk.rel.concept': 'Shared idea',
+      'walk.rel.contrast': 'Counter-example',
+      'walk.rel.domain': 'Same field',
+      'walk.rel.echo': 'Echo',
+      'walk.rel.force': 'Forced contrast',
+      'walk.rel.metaphor': 'Cross-domain metaphor',
+      'walk.rel.time': 'Time echo',
+      'walk.state.walking': 'Looking for the next thread…',
+      'walk.stamp': 'Generated {time}',
+      'walk.degraded.local.label': 'Local links, no model',
+      'walk.degraded.local.next': 'Links come from same chapter, shared words and time proximity — no model judgement.',
+      'walk.degraded.modelError.label': 'Model interrupted, fell back to local links',
+      'walk.degraded.modelError.next': 'Every link this round comes from local rules.',
+      'walk.degraded.noModel.label': 'Local links, no model',
+      'walk.degraded.noModel.next': 'With a model, the walk recalls locally then lets the model pick relations.',
+      'walk.degraded.unparsable.label': 'Model output unreadable, fell back to local links',
+      'walk.degraded.unparsable.next': 'Every link this round comes from local rules.',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, kept read-only — it is no longer part of the interface.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
@@ -518,6 +819,21 @@ window.__ModuleLoader__.load({
       'shelf.yearNone': 'No date',
       'shelf.yearHint': 'Filter by last-read year, or type a year in the search box',
       'shelf.count': '{count} books',
+      'shelf.view.label': 'Shelf view',
+      'shelf.view.card': 'Cards',
+      'shelf.view.list': 'List',
+      'shelf.filter.notes': 'With highlights',
+      'shelf.filter.thoughts': 'With thoughts',
+      'shelf.sort.thoughts': 'Most thoughts',
+      'shelf.list.cover': 'Cover',
+      'shelf.list.title': 'Title',
+      'shelf.list.author': 'Author',
+      'shelf.list.category': 'Category',
+      'shelf.list.notes': 'Highlights',
+      'shelf.list.thoughts': 'Thoughts',
+      'shelf.list.recent': 'Last read',
+      'shelf.list.action': 'Action',
+      'shelf.list.open': 'Read notes',
       'book.back': 'Back to shelf',
       'book.notes': 'Highlights {count}',
       'book.thoughts': 'Thoughts {count}',
@@ -526,6 +842,7 @@ window.__ModuleLoader__.load({
       'book.year': 'Published',
       'book.album': 'Audiobook',
       'book.empty': 'No notes synced for this book yet',
+      'book.untitled': 'Untitled',
       'book.searchNotes': 'Search in this book…',
       'note.title': 'Highlights',
       'note.search': 'Search highlight text, book, chapter…',
@@ -735,6 +1052,36 @@ window.__ModuleLoader__.load({
       'grow.annual.total': 'Total reading',
       'grow.annual.days': 'Days read',
       'synced.craftAt': 'Writing updated {time}',
+      'quote.entry': 'Card image',
+      'quote.title': 'Export card image',
+      'quote.subtitle': 'Pick a look and save this excerpt as an image',
+      'quote.style': 'Style',
+      'quote.style.ancient': 'Ancient night',
+      'quote.style.ink': 'Ink label',
+      'quote.style.moss': 'Moss paper',
+      'quote.style.plain': 'Plain white',
+      'quote.scale': 'Resolution',
+      'quote.scale2': '2x',
+      'quote.scale3': '3x',
+      'quote.opt.identity': 'Show reader and date',
+      'quote.opt.chapter': 'Show chapter',
+      'quote.opt.thought': 'Append my thought',
+      'quote.opt.thoughtHint': 'Print this chapter’s thought under the excerpt',
+      'quote.opt.thoughtNone': 'No thought in this chapter yet, so nothing to append',
+      'quote.preview': 'Style and switches update the preview immediately',
+      'quote.truncated': 'Long excerpt: {count} characters trimmed on the card',
+      'quote.bylineFallback': 'Local reader',
+      'quote.bylineNote': 'No WeRead profile available (no API key, or the call failed), so the card signs locally',
+      'quote.bylineWeRead': 'Byline and initial circle come from your WeRead account; the avatar is drawn locally, never fetched',
+      'quote.noCanvas': 'No canvas in this environment, so the image cannot be generated',
+      'quote.unknownBook': 'Untitled book',
+      'quote.export': 'Export PNG',
+      'quote.exporting': 'Exporting…',
+      'quote.saved.browser': 'Downloaded {name}',
+      'quote.saved.host': 'Download unavailable, saved to the export folder: {name}',
+      'quote.saved.failed': 'Export failed: {error}',
+      'quote.batchBlocked': 'Card images are single-entry only in batch mode',
+      'quote.close': 'Close',
     }
 
     /**
@@ -788,21 +1135,6 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------- craft
     /** First element is the exact value the host stores; the second is the locale key. */
     const MATERIAL_TYPES = [
-      'shelf.view.label': 'Shelf view',
-      'shelf.view.card': 'Cards',
-      'shelf.view.list': 'List',
-      'shelf.filter.notes': 'With highlights',
-      'shelf.filter.thoughts': 'With thoughts',
-      'shelf.sort.thoughts': 'Most thoughts',
-      'shelf.list.cover': 'Cover',
-      'shelf.list.title': 'Title',
-      'shelf.list.author': 'Author',
-      'shelf.list.category': 'Category',
-      'shelf.list.notes': 'Highlights',
-      'shelf.list.thoughts': 'Thoughts',
-      'shelf.list.recent': 'Last read',
-      'shelf.list.action': 'Action',
-      'shelf.list.open': 'Read notes',
       ['金句', 'mat.type.quote'],
       ['观点', 'mat.type.idea'],
       ['案例', 'mat.type.case'],
@@ -811,7 +1143,6 @@ window.__ModuleLoader__.load({
       ['灵感', 'mat.type.spark'],
     ]
     // ---------------------------------------------------------------- palette
-      'book.untitled': 'Untitled',
     /**
      * F-28: the five palettes the Appearance section offers. Glacier is the default, not a
      * separate "follow the host" mode: the panel has its own paper look, and following the host
@@ -931,18 +1262,18 @@ window.__ModuleLoader__.load({
 
     // ----------------------------------------------------------------- styles
     const CSS = `
-.wr-root{--wr-paper:#F6F8F7;--wr-paper-soft:#FFFFFF;--wr-wash:#F0F4F1;--wr-ink:#263C34;--wr-ink-soft:#6B7F74;--wr-ink-mute:#93A49B;--wr-sage:#A6CCB5;--wr-moss:#4F9274;--wr-clay:#A57F5B;--wr-progress:#73AD8A;--wr-track:#F0F4F1;--wr-line:#E7EEEA;--wr-line-2:#DCE6E0;--wr-card-line:#EDF1EE;--wr-divider:#EEF3F0;--wr-surface:#FBFCFB;--wr-heat-0:#F3F4F2;--wr-heat-1:#D5E9DD;--wr-heat-2:#A9D3BA;--wr-heat-3:#74B28E;--wr-heat-4:#438765;--wr-bg:#F6F8F7;--wr-glow:#FFFFFF;--wr-scrim:rgba(45,60,48,.34);--wr-accent:var(--wr-sage);--wr-accent-deep:var(--wr-moss);--wr-on-accent:#FFFFFF;--wr-clay-soft:#F2E7DC;--wr-info:#5B7A86;--wr-info-soft:#EDF3F6;--wr-gold:#B8955C;--wr-radius:12px;--dsw-alias-bg-base:var(--wr-paper);--dsw-alias-bg-layer-1:var(--wr-paper-soft);--dsw-alias-bg-layer-2:var(--wr-wash);--dsw-alias-label-primary:var(--wr-ink);--dsw-alias-label-secondary:var(--wr-ink-soft);--dsw-alias-border-l1:var(--wr-line);--dsw-alias-border-l2:var(--wr-line-2);--dsw-alias-brand-primary:var(--wr-moss);--dsw-alias-state-success-primary:#4F7A5B;--dsw-alias-state-warn-primary:#B98A57;--dsw-alias-state-error-primary:#A8574C;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;box-sizing:border-box;background:radial-gradient(900px 420px at 50% -18%,var(--wr-glow) 0%,transparent 70%),var(--wr-bg);color:var(--wr-ink);font-family:inherit}
+.wr-root{--wr-paper:#F6F8F7;--wr-paper-soft:#FFFFFF;--wr-wash:#F0F4F1;--wr-ink:#263C34;--wr-ink-soft:#6B7F74;--wr-ink-mute:#93A49B;--wr-sage:#A6CCB5;--wr-moss:#4F9274;--wr-clay:#A57F5B;--wr-progress:#73AD8A;--wr-track:#F0F4F1;--wr-line:#E7EEEA;--wr-line-2:#DCE6E0;--wr-card-line:#EDF1EE;--wr-divider:#EEF3F0;--wr-surface:#FBFCFB;--wr-heat-0:#F3F4F2;--wr-heat-1:#D5E9DD;--wr-heat-2:#A9D3BA;--wr-heat-3:#74B28E;--wr-heat-4:#438765;--wr-bg:#F6F8F7;--wr-glow:#FFFFFF;--wr-scrim:rgba(45,60,48,.34);--wr-accent:var(--wr-sage);--wr-accent-deep:var(--wr-moss);--wr-on-accent:#FFFFFF;--wr-clay-soft:#F2E7DC;--wr-info:#5B7A86;--wr-info-soft:#EDF3F6;--wr-gold:#B8955C;--wr-radius:12px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;--dsw-alias-bg-base:var(--wr-paper);--dsw-alias-bg-layer-1:var(--wr-paper-soft);--dsw-alias-bg-layer-2:var(--wr-wash);--dsw-alias-label-primary:var(--wr-ink);--dsw-alias-label-secondary:var(--wr-ink-soft);--dsw-alias-border-l1:var(--wr-line);--dsw-alias-border-l2:var(--wr-line-2);--dsw-alias-brand-primary:var(--wr-moss);--dsw-alias-state-success-primary:#4F7A5B;--dsw-alias-state-warn-primary:#B98A57;--dsw-alias-state-error-primary:#A8574C;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;box-sizing:border-box;background:radial-gradient(900px 420px at 50% -18%,var(--wr-glow) 0%,transparent 70%),var(--wr-bg);color:var(--wr-ink);font-family:inherit}
 .wr-root[data-view=shelf]{--wr-paper:#EDF2EE;--wr-paper-soft:#FFFFFF;--wr-bg:#EDF2EE}
 .wr-root[data-view=notes],.wr-root[data-view=thoughts]{--wr-paper:#F8FAF8;--wr-paper-soft:#FFFFFF;--wr-bg:#F8FAF8}
 /* F-28: 六套显式配色。取值逐字来自 docs/backlog.md §2.5；变量名按
    文档映射表落到本仓库的 --wr-*（--green→--wr-accent、--deep→--wr-accent-deep，
    --wr-sage/--wr-moss 只作别名），不照抄原型的 --bg/--ink。显式选择优先于
    data-view 的房间底色，所以这段必须排在上面两行之后。 */
-.wr-root[data-palette="mint"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f2f1e9;--wr-paper:#fbfaf5;--wr-paper-soft:#fbfaf5;--wr-wash:#dce7d4;--wr-ink:#20251f;--wr-ink-soft:#586251;--wr-ink-mute:#586251;--wr-accent:#718469;--wr-accent-deep:#253d2c;--wr-sage:#718469;--wr-moss:#253d2c;--wr-clay:#344e35;--wr-clay-soft:#dce7d4;--wr-info:#476260;--wr-info-soft:#e0e8e1;--wr-gold:#73613a;--wr-progress:#718469;--wr-track:#dce7d4;--wr-line:#b6c0ad;--wr-line-2:#b6c0ad;--wr-card-line:#b6c0ad;--wr-divider:#b6c0ad;--wr-surface:#fbfaf5;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#DCE7D4;--wr-heat-1:#A5B4A2;--wr-heat-2:#778A78;--wr-heat-3:#4A5F4E;--wr-heat-4:#253D2C;--wr-radius:3px}
-.wr-root[data-palette="night"]{--wr-bg:#0c1117;--wr-scrim:rgba(4,7,10,.66);--wr-paper:#141b24;--wr-paper-soft:#141b24;--wr-wash:#202b35;--wr-ink:#e7ebe8;--wr-ink-soft:#a6b2b6;--wr-ink-mute:#a6b2b6;--wr-accent:#83b6a5;--wr-accent-deep:#b7bce5;--wr-sage:#83b6a5;--wr-moss:#b7bce5;--wr-clay:#b7c5ab;--wr-clay-soft:#28362d;--wr-info:#b3bcdf;--wr-info-soft:#252b42;--wr-gold:#d4bf8c;--wr-progress:#83b6a5;--wr-track:#202b35;--wr-line:#33404e;--wr-line-2:#33404e;--wr-card-line:#33404e;--wr-divider:#33404e;--wr-surface:#141b24;--wr-on-accent:#0c1117;--wr-glow:#141b24;--wr-heat-0:#202B35;--wr-heat-1:#3E5557;--wr-heat-2:#567773;--wr-heat-3:#6F9A8F;--wr-heat-4:#83B6A5;--wr-radius:10px}
-.wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#287e68;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8c734a;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#e0e9e4;--wr-line-2:#e0e9e4;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px}
-.wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#456f9e;--wr-clay:#5f7e9b;--wr-clay-soft:#eaf1f8;--wr-info:#557ba5;--wr-info-soft:#eaf1f9;--wr-gold:#917652;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#e0e7f0;--wr-line-2:#e0e7f0;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px}
-.wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#7863a0;--wr-clay:#85759d;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#927755;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#e5e2ef;--wr-line-2:#e5e2ef;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px}
+.wr-root[data-palette="mint"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f2f1e9;--wr-paper:#fbfaf5;--wr-paper-soft:#fbfaf5;--wr-wash:#dce7d4;--wr-ink:#20251f;--wr-ink-soft:#586251;--wr-ink-mute:#586251;--wr-accent:#718469;--wr-accent-deep:#253d2c;--wr-sage:#718469;--wr-moss:#253d2c;--wr-clay:#344e35;--wr-clay-soft:#dce7d4;--wr-info:#476260;--wr-info-soft:#e0e8e1;--wr-gold:#73613a;--wr-progress:#718469;--wr-track:#dce7d4;--wr-line:#b6c0ad;--wr-line-2:#b6c0ad;--wr-card-line:#b6c0ad;--wr-divider:#b6c0ad;--wr-surface:#fbfaf5;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#DCE7D4;--wr-heat-1:#A5B4A2;--wr-heat-2:#778A78;--wr-heat-3:#4A5F4E;--wr-heat-4:#253D2C;--wr-radius:3px;--wr-tone-review:#9C5A28;--wr-tone-decision:#4F6B72;--wr-tone-awareness:#3F7350;--wr-tone-inspiration:#7A6490;}
+.wr-root[data-palette="night"]{--wr-bg:#0c1117;--wr-scrim:rgba(4,7,10,.66);--wr-paper:#141b24;--wr-paper-soft:#141b24;--wr-wash:#202b35;--wr-ink:#e7ebe8;--wr-ink-soft:#a6b2b6;--wr-ink-mute:#a6b2b6;--wr-accent:#83b6a5;--wr-accent-deep:#b7bce5;--wr-sage:#83b6a5;--wr-moss:#b7bce5;--wr-clay:#b7c5ab;--wr-clay-soft:#28362d;--wr-info:#b3bcdf;--wr-info-soft:#252b42;--wr-gold:#d4bf8c;--wr-progress:#83b6a5;--wr-track:#202b35;--wr-line:#33404e;--wr-line-2:#33404e;--wr-card-line:#33404e;--wr-divider:#33404e;--wr-surface:#141b24;--wr-on-accent:#0c1117;--wr-glow:#141b24;--wr-heat-0:#202B35;--wr-heat-1:#3E5557;--wr-heat-2:#567773;--wr-heat-3:#6F9A8F;--wr-heat-4:#83B6A5;--wr-radius:10px;--wr-tone-review:#E0A46A;--wr-tone-decision:#9FB9D6;--wr-tone-awareness:#8CCBA8;--wr-tone-inspiration:#C0A8DC;}
+.wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#287e68;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8c734a;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#e0e9e4;--wr-line-2:#e0e9e4;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
+.wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#456f9e;--wr-clay:#5f7e9b;--wr-clay-soft:#eaf1f8;--wr-info:#557ba5;--wr-info-soft:#eaf1f9;--wr-gold:#917652;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#e0e7f0;--wr-line-2:#e0e7f0;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
+.wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#7863a0;--wr-clay:#85759d;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#927755;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#e5e2ef;--wr-line-2:#e5e2ef;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#5A6F96;--wr-tone-awareness:#3C7A6A;--wr-tone-inspiration:#6F5B96;}
 .wr-head{flex:none;display:flex;align-items:center;gap:16px;padding:14px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:wrap}
 .wr-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-brand-title{font-size:15.5px;font-weight:700;letter-spacing:.07em;color:var(--wr-ink)}
@@ -1006,6 +1337,23 @@ window.__ModuleLoader__.load({
 .wr-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .wr-cover-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:var(--wr-on-accent);background:linear-gradient(150deg,var(--wr-sage),var(--wr-moss))}
 .wr-cover-badges{position:absolute;left:4px;top:4px;display:flex;gap:3px;flex-wrap:wrap;max-width:calc(100% - 8px)}
+.wr-seg{display:inline-flex;align-items:stretch;border:1px solid var(--wr-card-line);border-radius:999px;overflow:hidden;background:var(--wr-surface)}
+.wr-seg button{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.wr-seg button:hover{color:var(--wr-ink)}
+.wr-seg button[data-active=true]{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent);font-weight:600}
+.wr-table-wrap{overflow-x:auto;border:1px solid var(--wr-card-line);border-radius:var(--wr-radius);background:var(--wr-surface)}
+.wr-table{width:100%;border-collapse:collapse;font-size:13px}
+.wr-table th{text-align:left;font-weight:600;font-size:12px;color:var(--wr-ink-mute);padding:9px 10px;border-bottom:1px solid var(--wr-divider);white-space:nowrap;background:var(--wr-paper-soft)}
+.wr-table td{padding:8px 10px;border-bottom:1px solid var(--wr-divider);color:var(--wr-ink);vertical-align:middle}
+.wr-table tbody tr:last-child td{border-bottom:0}
+.wr-table tbody tr:hover{background:var(--wr-wash)}
+.wr-col-cover{width:44px}
+.wr-cover-sm{width:34px;border-radius:4px;overflow:hidden}
+.wr-col-notes,.wr-col-thoughts,.wr-col-recent{width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr-sortable{cursor:pointer;user-select:none}
+.wr-sortable:hover{color:var(--wr-ink)}
+.wr-sortable[aria-sort=descending]{color:var(--wr-ink)}
+@media (max-width:720px){.wr-col-author,.wr-col-category,.wr-col-recent{display:none}}
 .wr-badge{font-size:9px;line-height:1.5;padding:0 5px;border-radius:999px;background:color-mix(in srgb, var(--wr-ink) 62%, transparent);color:var(--wr-paper-soft);backdrop-filter:blur(3px)}
 .wr-badge[data-tone=brand]{background:color-mix(in srgb, var(--wr-sage) 92%, transparent)}
 .wr-book-title{font-size:11px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1276,23 +1624,6 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-pickrow-main{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-pickrow-where{font-size:11px;line-height:1.4;color:var(--wr-ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-pickrow-text{font-size:12.5px;line-height:1.45;color:var(--wr-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wr-seg{display:inline-flex;align-items:stretch;border:1px solid var(--wr-card-line);border-radius:999px;overflow:hidden;background:var(--wr-surface)}
-.wr-seg button{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;white-space:nowrap}
-.wr-seg button:hover{color:var(--wr-ink)}
-.wr-seg button[data-active=true]{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent);font-weight:600}
-.wr-table-wrap{overflow-x:auto;border:1px solid var(--wr-card-line);border-radius:var(--wr-radius);background:var(--wr-surface)}
-.wr-table{width:100%;border-collapse:collapse;font-size:13px}
-.wr-table th{text-align:left;font-weight:600;font-size:12px;color:var(--wr-ink-mute);padding:9px 10px;border-bottom:1px solid var(--wr-divider);white-space:nowrap;background:var(--wr-paper-soft)}
-.wr-table td{padding:8px 10px;border-bottom:1px solid var(--wr-divider);color:var(--wr-ink);vertical-align:middle}
-.wr-table tbody tr:last-child td{border-bottom:0}
-.wr-table tbody tr:hover{background:var(--wr-wash)}
-.wr-col-cover{width:44px}
-.wr-cover-sm{width:34px;border-radius:4px;overflow:hidden}
-.wr-col-notes,.wr-col-thoughts,.wr-col-recent{width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wr-sortable{cursor:pointer;user-select:none}
-.wr-sortable:hover{color:var(--wr-ink)}
-.wr-sortable[aria-sort=descending]{color:var(--wr-ink)}
-@media (max-width:720px){.wr-col-author,.wr-col-category,.wr-col-recent{display:none}}
 .wr-pickrow[data-on=true] .wr-pickrow-text{color:var(--wr-ink)}
 .wr-tl{display:flex;flex-direction:column;gap:22px}
 .wr-tl-month{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--wr-ink)}
@@ -1370,6 +1701,158 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-thread-suggest-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--wr-ink-soft);margin:0 0 6px}
 .wr-threads-gaps{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--wr-divider);font-size:11.5px;color:var(--wr-ink-mute);line-height:1.8}
 .wr-threads-more{margin:10px 0 0}
+/* 1.3.0 insights-walk — AI 洞察：六分类页签 + 三列卡片 ---- */
+.wr-ins-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.wr-ins-tabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1 1 auto;min-width:0;border-bottom:1px solid var(--wr-line)}
+.wr-ins-tab{position:relative;appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;font-weight:500;padding:7px 11px 10px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;transition:color .14s ease,background .14s ease}
+.wr-ins-tab:hover{color:var(--wr-ink);background:var(--wr-wash)}
+.wr-ins-tab:focus-visible{outline:2px solid var(--wr-moss);outline-offset:-2px}
+.wr-ins-tab[data-active=true]{color:var(--wr-ink);font-weight:700}
+.wr-ins-tab[data-active=true]:after{content:'';position:absolute;left:20%;right:20%;bottom:-1px;height:2px;border-radius:2px;background:var(--wr-moss)}
+.wr-ins-tab-count{margin-left:4px;font-size:10px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-ins-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.wr-ins-card{position:relative;display:flex;flex-direction:column;gap:9px;min-width:0;appearance:none;text-align:left;font:inherit;color:var(--wr-ink);cursor:pointer;border:1px solid var(--wr-card-line);border-radius:16px;padding:15px 17px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--wr-tone) 9%,var(--wr-paper-soft)) 0%,var(--wr-paper-soft) 88%);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.wr-ins-card:hover{transform:translateY(-2px);border-color:var(--wr-line-2);box-shadow:0 8px 20px color-mix(in srgb,var(--wr-ink) 9%,transparent)}
+.wr-ins-card:focus-visible{outline:2px solid var(--wr-moss);outline-offset:2px}
+.wr-ins-card[data-theme=review]{--wr-tone:var(--wr-tone-review)}
+.wr-ins-card[data-theme=decision]{--wr-tone:var(--wr-tone-decision)}
+.wr-ins-card[data-theme=awareness]{--wr-tone:var(--wr-tone-awareness)}
+.wr-ins-card[data-theme=inspiration]{--wr-tone:var(--wr-tone-inspiration)}
+.wr-ins-card[data-theme=mine]{--wr-tone:var(--wr-moss)}
+.wr-ins-card[data-theme=featured]{--wr-tone:var(--wr-moss)}
+.wr-ins-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wr-ins-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--wr-tone) 14%,transparent);color:var(--wr-tone)}
+.wr-ins-icon svg{width:17px;height:17px;display:block}
+.wr-ins-more{appearance:none;border:0;background:transparent;color:var(--wr-ink-mute);font:inherit;font-size:13px;line-height:1;letter-spacing:1px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.wr-ins-more:hover{background:var(--wr-wash);color:var(--wr-ink)}
+.wr-ins-more:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
+.wr-ins-title{display:flex;align-items:center;gap:6px;margin:0;font-size:14.5px;line-height:1.35;font-weight:700;color:var(--wr-ink);min-width:0}
+.wr-ins-title > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-ins-new{flex:none;font-size:9px;font-weight:700;letter-spacing:.06em;line-height:1.6;padding:0 5px;border-radius:999px;background:var(--dsw-alias-state-error-primary);color:var(--wr-paper-soft)}
+.wr-ins-desc{margin:0;font-size:12px;line-height:1.6;color:var(--wr-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-ins-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:2px;font-size:10.5px;color:var(--wr-ink-mute)}
+.wr-ins-skel{border:1px dashed var(--wr-line-2);border-radius:16px;padding:15px 17px 16px;min-height:104px;background:var(--wr-surface)}
+.wr-ins-skel i{display:block;height:9px;border-radius:999px;background:var(--wr-wash);margin:0 0 9px}
+.wr-ins-skel i:nth-child(1){width:52%}
+.wr-ins-skel i:nth-child(2){width:34%;height:8px}
+.wr-ins-skel i:nth-child(3){width:80%;height:7px;margin-top:14px}
+.wr-ins-skel i:nth-child(4){width:62%;height:7px;margin-bottom:0}
+.wr-ins-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px solid var(--wr-line);background:var(--wr-wash);font-size:11.5px;line-height:1.65;color:var(--wr-ink-soft)}
+.wr-ins-note[data-tone=warn]{border-color:color-mix(in srgb,var(--wr-gold) 42%,transparent);background:color-mix(in srgb,var(--wr-gold) 9%,var(--wr-paper-soft))}
+.wr-ins-note[data-tone=error]{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 38%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,var(--wr-paper-soft))}
+.wr-ins-note strong{color:var(--wr-ink);font-weight:600}
+.wr-ins-note-body{min-width:0}
+.wr-ins-note-body p{margin:2px 0 0}
+.wr-ins-note .wr-btn{height:24px;font-size:10.5px;padding:0 10px;flex:none}
+
+/* ---- 结果面板 ---- */
+.wr-ins-panel{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--wr-ink) 32%,transparent);backdrop-filter:blur(3px)}
+.wr-ins-sheet{display:flex;flex-direction:column;width:min(780px,calc(100vw - 32px));max-height:min(780px,86vh);background:var(--wr-paper);border:1px solid var(--wr-line);border-radius:16px;box-shadow:0 22px 54px color-mix(in srgb,var(--wr-ink) 24%,transparent);overflow:hidden}
+.wr-ins-sheet-head{display:flex;align-items:flex-start;gap:10px;padding:14px 18px 11px;border-bottom:1px solid var(--wr-line)}
+.wr-ins-sheet-head .wr-ins-icon{width:34px;height:34px;border-radius:11px}
+.wr-ins-sheet-titles{flex:1 1 auto;min-width:0}
+.wr-ins-sheet-titles h3{margin:0;font-size:15px;line-height:1.35}
+.wr-ins-sheet-sub{margin-top:2px;font-size:11.5px;line-height:1.5;color:var(--wr-ink-soft)}
+.wr-ins-x{appearance:none;flex:none;border:1px solid var(--wr-line);background:var(--wr-paper-soft);color:var(--wr-ink-soft);width:26px;height:26px;border-radius:8px;cursor:pointer;display:grid;place-items:center;padding:0}
+.wr-ins-x:hover{background:var(--wr-wash);color:var(--wr-ink)}
+.wr-ins-x svg{width:13px;height:13px}
+.wr-ins-scope{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--wr-divider);background:var(--wr-wash)}
+.wr-ins-scope label{font-size:11.5px;color:var(--wr-ink-soft)}
+.wr-ins-scope .wr-select{height:28px;font-size:11.5px;max-width:260px;background:var(--wr-paper-soft)}
+.wr-ins-scope-sp{flex:1 1 auto}
+.wr-ins-scope-count{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-ins-sheet-body{flex:1 1 auto;min-height:180px;overflow-y:auto;padding:14px 18px 18px;scrollbar-width:thin;scrollbar-color:var(--wr-line-2) transparent}
+.wr-ins-answer{font-size:13px;line-height:1.85;color:var(--wr-ink);word-break:break-word}
+.wr-ins-answer p{margin:0 0 10px}
+.wr-ins-answer h4{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--wr-ink)}
+.wr-ins-answer h4:first-child{margin-top:0}
+.wr-ins-answer ul,.wr-ins-answer ol{margin:0 0 10px;padding-left:19px}
+.wr-ins-answer li{margin:3px 0}
+.wr-ins-answer strong{font-weight:700}
+.wr-ins-answer em{font-style:italic;color:var(--wr-ink-soft)}
+.wr-ins-answer code{padding:1px 4px;border-radius:4px;background:var(--wr-wash);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.wr-ins-ref{appearance:none;border:0;border-bottom:1px dashed color-mix(in srgb,var(--wr-moss) 55%,transparent);border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--wr-moss) 8%,transparent);color:var(--wr-moss);font:inherit;font-size:11.5px;line-height:1.5;padding:0 3px;margin:0 1px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:baseline}
+.wr-ins-ref:hover{background:color-mix(in srgb,var(--wr-moss) 18%,transparent)}
+.wr-ins-ref:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
+.wr-ins-ref[data-unknown=true]{cursor:help;color:var(--wr-ink-mute);background:var(--wr-wash);border-bottom-style:dotted;text-decoration:none}
+.wr-ins-caret{display:inline-block;width:6px;height:12px;margin-left:2px;vertical-align:-1px;border-radius:1px;background:var(--wr-moss);animation:wrcaret 1.05s steps(2,start) infinite}
+@keyframes wrcaret{50%{opacity:0}}
+.wr-ins-sheet-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px 13px;border-top:1px solid var(--wr-line);background:var(--wr-paper-soft)}
+.wr-ins-foot-sp{flex:1 1 auto}
+.wr-ins-foot-note{font-size:10.5px;color:var(--wr-ink-mute);min-width:0}
+
+/* ---- 随机漫步：图谱 + 线索卡 ---- */
+.wr-walk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.wr-walk-bar-sp{flex:1 1 auto}
+.wr-walk-stamp{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:start}
+.wr-walk-graph{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
+.wr-walk-graph-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.wr-walk-graph-head strong{font-size:12.5px}
+.wr-walk-graph-head span{font-size:10.5px;color:var(--wr-ink-mute);text-align:right}
+.wr-walk-svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--wr-surface)}
+.wr-walk-edge{stroke:var(--wr-sage);stroke-width:1.4;stroke-dasharray:4 4;fill:none;opacity:.85}
+.wr-walk-node{cursor:pointer}
+.wr-walk-node rect{fill:var(--wr-paper-soft);stroke:var(--wr-line-2);stroke-width:1.2;transition:stroke .14s ease}
+.wr-walk-node:hover rect{stroke:var(--wr-moss)}
+.wr-walk-node:focus{outline:none}
+.wr-walk-node:focus-visible rect{stroke:var(--wr-moss);stroke-width:2}
+.wr-walk-node-title{font-size:11.5px;font-weight:700;fill:var(--wr-ink)}
+.wr-walk-node-rel{font-size:9.5px;font-weight:600;fill:var(--wr-tone-decision)}
+.wr-walk-hub{fill:var(--wr-moss)}
+.wr-walk-hub-title{font-size:12px;font-weight:700;fill:var(--wr-on-accent)}
+.wr-walk-hub-sub{font-size:9.5px;fill:color-mix(in srgb,var(--wr-on-accent) 84%,transparent)}
+.wr-walk-hint{font-size:9.5px;fill:var(--wr-ink-mute)}
+.wr-walk-clues{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wr-clue{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:12px 15px 13px;min-width:0}
+.wr-clue[data-seed=true]{border-color:color-mix(in srgb,var(--wr-moss) 48%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 12%,transparent)}
+.wr-clue-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wr-clue-rel{font-size:10px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--wr-moss) 12%,transparent);color:var(--wr-moss);border:1px solid color-mix(in srgb,var(--wr-moss) 28%,transparent);white-space:nowrap}
+.wr-clue-kind{font-size:10px;color:var(--wr-ink-mute);white-space:nowrap}
+.wr-clue-text{margin:0;font-size:12.8px;line-height:1.72;color:var(--wr-ink);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.wr-clue-text[data-open=true]{-webkit-line-clamp:unset;display:block}
+.wr-clue-thought{margin:8px 0 0;padding-left:9px;border-left:2px solid color-mix(in srgb,var(--wr-sage) 65%,transparent);font-size:11.8px;line-height:1.7;color:var(--wr-ink-soft);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.wr-clue-why{margin:8px 0 0;font-size:11px;line-height:1.65;color:var(--wr-ink-soft)}
+.wr-clue-why b{font-weight:600;color:var(--wr-ink)}
+.wr-clue-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.wr-clue-src{min-width:0;flex:1 1 120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:var(--wr-ink-mute)}
+.wr-clue-foot .wr-btn{height:24px;font-size:10.5px;padding:0 9px;gap:4px}
+.wr-clue-foot .wr-btn svg{width:12px;height:12px}
+.wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
+
+@media (max-width:1180px){.wr-ins-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1080px){.wr-walk-layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){
+  .wr-ins-grid{grid-template-columns:minmax(0,1fr)}
+  .wr-ins-sheet{max-height:calc(100vh - 24px)}
+  .wr-ins-scope .wr-select{max-width:100%}
+}
+
+/* [hidden] 要压过组件自身的 display：空态说明常驻 DOM、靠它收起 */
+.wr-page [hidden]{display:none!important}
+
+/* 1.3.0 quote-card: 单卡书摘图（离屏画布绘制 / 面板 / 回执） */
+.wr-quote-img{flex:0 0 auto;font:inherit;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:5px;border:1px solid var(--wr-line);background:transparent;color:var(--wr-ink-mute);cursor:pointer}
+.wr-quote-img:hover{color:var(--wr-ink);border-color:var(--wr-moss)}
+.wr-quote-img:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
+.wr-quote-batch{color:var(--wr-ink-mute);border-style:dashed}
+.wr-quote-panel{width:min(860px,94vw);max-height:92vh;display:flex;flex-direction:column}
+.wr-quote-stage{display:flex;justify-content:center;padding:12px 18px 2px;min-height:0}
+.wr-quote-preview{display:block;width:auto;max-width:100%;max-height:42vh;height:auto;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);background:var(--wr-paper)}
+.wr-quote-preview[data-style=ancient],.wr-quote-preview[data-style=ink]{box-shadow:0 6px 18px rgba(0,0,0,.26)}
+.wr-quote-controls{display:flex;flex-direction:column;gap:8px;padding:10px 18px 12px;overflow:auto}
+.wr-quote-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wr-quote-label{font-size:11px;color:var(--wr-ink-mute);min-width:52px}
+.wr-quote-switches{gap:14px}
+.wr-quote-opt{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--wr-ink-soft);cursor:pointer}
+.wr-quote-opt:has(.wr-quote-check:disabled){opacity:.55;cursor:not-allowed}
+.wr-quote-check{width:13px;height:13px;accent-color:var(--wr-moss);margin:0}
+.wr-quote-hint{font-size:10.5px;line-height:1.55;color:var(--wr-ink-mute)}
+.wr-quote-byline{max-width:62ch}
+.wr-quote-receipt{font-size:11px;line-height:1.5;min-width:0;overflow-wrap:anywhere;color:var(--wr-ink-soft)}
+.wr-quote-receipt[data-tone=ok]{color:var(--wr-moss)}
+.wr-quote-receipt[data-tone=error]{color:var(--wr-danger,#b3261e)}
+.wr-quote-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 `
 
     // ------------------------------------------------------------ components
@@ -2036,6 +2519,26 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [query, setQuery] = useState('')
       const [sort, setSort] = useState('recent')
       const [year, setYear] = useState('all')
+      // 视图模式存在 config.json 里：父级把 state.shelfView 传下来，切换时再写回宿主。
+      // 读不到、或值不认识，一律按卡片渲染 —— 旧配置不该把人关在空列表里。
+      const [mode, setMode] = useState(props.shelfView === 'list' ? 'list' : 'card')
+      // state lands after the first paint: when the stored mode arrives (or another
+      // window changes it) the toggle follows, so a refresh really does keep it.
+      useEffect(() => {
+        setMode(props.shelfView === 'list' ? 'list' : 'card')
+      }, [props.shelfView])
+      const [onlyNotes, setOnlyNotes] = useState(false)
+      const [onlyThoughts, setOnlyThoughts] = useState(false)
+
+      const pickMode = (next) => {
+        const name = next === 'list' ? 'list' : 'card'
+        setMode(name)
+        if (props.onShelfView) props.onShelfView(name)
+      }
+
+      const notesOf = (book) => (book.noteCount || 0) + (book.reviewCount || 0)
+      const thoughtsOf = (book) => book.thoughtCount || 0
+      const recentOf = (book) => Number(book.readUpdateTime || book.lastNoteTime) || 0
 
       // Every book is filed under the year it was last read, so the shelf can be
       // browsed year by year. Books that were never opened have no year (0).
@@ -2066,10 +2569,14 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         return counts
       }, [yearScope])
 
+      // 卡片和列表共用这一份 filtered：筛选（分类/年份/搜索/快捷筛选）先算完，
+      // 排序只改顺序、不改成员，所以两种视图看到的是同一批书。
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
         const list = yearScope.filter((book) => {
           if (category !== 'all' && (book.group || '其他') !== category) return false
+          if (onlyNotes && notesOf(book) === 0) return false
+          if (onlyThoughts && thoughtsOf(book) === 0) return false
           if (needle === '') return true
           if (contains(book.title, needle) || contains(book.author, needle) || contains(book.category, needle) || contains(book.group, needle)) return true
           return String(bookYear(book)).includes(needle)
@@ -2082,7 +2589,21 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         return sorted
       }, [yearScope, category, query, onlyNotes, onlyThoughts, sort])
 
-      return h(
+      const headCell = (key, labelKey, className) =>
+        h(
+          'th',
+          {
+            key,
+            className: className ? className + ' wr-sortable' : 'wr-sortable',
+            scope: 'col',
+            'data-sort': key,
+            'aria-sort': sort === key ? 'descending' : 'none',
+            onClick: () => setSort(key),
+          },
+          t(labelKey),
+        )
+
+      const toolbar = h(
         'div',
         { className: 'wr-toolbar' },
         h('input', { className: 'wr-input', style: { width: '240px' }, placeholder: t('shelf.search'), value: query, onChange: (event) => setQuery(event.target.value) }),
@@ -2107,6 +2628,69 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           h('button', { type: 'button', 'data-view': 'card', 'data-active': mode === 'card', 'aria-pressed': mode === 'card', onClick: () => pickMode('card') }, t('shelf.view.card')),
           h('button', { type: 'button', 'data-view': 'list', 'data-active': mode === 'list', 'aria-pressed': mode === 'list', onClick: () => pickMode('list') }, t('shelf.view.list')),
         ),
+        h('span', { className: 'wr-muted' }, t('shelf.count', { count: filtered.length })),
+      )
+
+      const quickFilters =
+        mode === 'list'
+          ? h(
+              'div',
+              { className: 'wr-chips', style: { marginBottom: '12px' } },
+              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyNotes, onClick: () => setOnlyNotes(!onlyNotes) }, t('shelf.filter.notes')),
+              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyThoughts, onClick: () => setOnlyThoughts(!onlyThoughts) }, t('shelf.filter.thoughts')),
+            )
+          : null
+
+      const list =
+        mode === 'list'
+          ? h(
+              'div',
+              { className: 'wr-table-wrap' },
+              h(
+                'table',
+                { className: 'wr-table wr-shelf-table' },
+                h(
+                  'thead',
+                  null,
+                  h(
+                    'tr',
+                    null,
+                    h('th', { className: 'wr-col-cover', scope: 'col', 'aria-label': t('shelf.list.cover') }),
+                    headCell('title', 'shelf.list.title', 'wr-col-title'),
+                    h('th', { className: 'wr-col-author', scope: 'col' }, t('shelf.list.author')),
+                    h('th', { className: 'wr-col-category', scope: 'col' }, t('shelf.list.category')),
+                    headCell('notes', 'shelf.list.notes', 'wr-col-notes'),
+                    headCell('thoughts', 'shelf.list.thoughts', 'wr-col-thoughts'),
+                    headCell('recent', 'shelf.list.recent', 'wr-col-recent'),
+                    h('th', { scope: 'col' }, t('shelf.list.action')),
+                  ),
+                ),
+                h(
+                  'tbody',
+                  null,
+                  filtered.map((book) =>
+                    h(
+                      'tr',
+                      { key: book.bookId, 'data-book': book.bookId },
+                      h('td', { className: 'wr-col-cover' }, h('div', { className: 'wr-cover-sm' }, h(Cover, { book }))),
+                      h('td', { className: 'wr-col-title' }, h('button', { className: 'wr-link', type: 'button', onClick: () => props.onOpenBook && props.onOpenBook(book) }, book.title || t('book.untitled'))),
+                      h('td', { className: 'wr-col-author' }, book.author || '—'),
+                      h('td', { className: 'wr-col-category' }, book.group || '其他'),
+                      h('td', { className: 'wr-col-notes' }, fmtCount(notesOf(book))),
+                      h('td', { className: 'wr-col-thoughts' }, fmtCount(thoughtsOf(book))),
+                      h('td', { className: 'wr-col-recent' }, recentOf(book) > 0 ? fmtDate(recentOf(book)) : '—'),
+                      h('td', null, h('button', { className: 'wr-btn wr-btn-quiet', type: 'button', onClick: () => props.onOpenBook && props.onOpenBook(book) }, t('shelf.list.open'))),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : h('div', { className: 'wr-grid' }, filtered.map((book) => h(BookCard, { key: book.bookId, book, onOpen: props.onOpenBook })))
+
+      return h(
+        'div',
+        null,
+        toolbar,
         h(
           'div',
           { className: 'wr-chips', style: { marginBottom: '16px' } },
@@ -2121,7 +2705,6 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         filtered.length === 0 ? h('div', { className: 'wr-empty' }, h('strong', null, t('shelf.empty'))) : list,
       )
     }
-
     /** Clipboard write with a fallback for webviews without the async API. */
     async function copyText(text) {
       const value = String(text || '')
@@ -2437,28 +3020,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
     function NoteRow(props) {
       const note = props.note
-      // 视图模式存在 config.json 里：父级把 state.shelfView 传下来，切换时再写回宿主。
-      // 读不到、或值不认识，一律按卡片渲染 —— 旧配置不该把人关在空列表里。
-      const [mode, setMode] = useState(props.shelfView === 'list' ? 'list' : 'card')
-      // state lands after the first paint: when the stored mode arrives (or another
-      // window changes it) the toggle follows, so a refresh really does keep it.
-      useEffect(() => {
-        setMode(props.shelfView === 'list' ? 'list' : 'card')
-      }, [props.shelfView])
-      const [onlyNotes, setOnlyNotes] = useState(false)
-      const [onlyThoughts, setOnlyThoughts] = useState(false)
-
-      const pickMode = (next) => {
-        const name = next === 'list' ? 'list' : 'card'
-        setMode(name)
-        if (props.onShelfView) props.onShelfView(name)
-      }
-
-      const notesOf = (book) => (book.noteCount || 0) + (book.reviewCount || 0)
-      const thoughtsOf = (book) => book.thoughtCount || 0
-      const recentOf = (book) => Number(book.readUpdateTime || book.lastNoteTime) || 0
       const open = typeof props.onOpen === 'function' ? props.onOpen : null
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
+      // Batch selection owns the row while it is on: no per-card image button.
+      const quote = typeof props.onQuote === 'function' ? props.onQuote : null
       return h(
         'div',
         { className: 'wr-quote', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
@@ -2473,6 +3038,21 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             'div',
             { className: 'wr-quote-tail' },
             h('span', null, fmtDate(note.createTime)),
+            quote
+              ? h(
+                  'button',
+                  {
+                    className: 'wr-quote-img',
+                    type: 'button',
+                    title: t('quote.entry'),
+                    onClick: (event) => {
+                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                      quote(note)
+                    },
+                  },
+                  t('quote.entry'),
+                )
+              : null,
             h(CopyButton, { text: note.text }),
           ),
         ),
@@ -2487,34 +3067,17 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
     function ThoughtRow(props) {
       const thought = props.thought
-      // 卡片和列表共用这一份 filtered：筛选（分类/年份/搜索/快捷筛选）先算完，
-      // 排序只改顺序、不改成员，所以两种视图看到的是同一批书。
       const open = typeof props.onOpen === 'function' ? props.onOpen : null
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
+      const quote = typeof props.onQuote === 'function' ? props.onQuote : null
       const content = String(thought.content || '')
       const clampable = Boolean(props.wall) && content.length > THOUGHT_CLAMP_CHARS
-          if (onlyNotes && notesOf(book) === 0) return false
-          if (onlyThoughts && thoughtsOf(book) === 0) return false
       const [expanded, setExpanded] = useState(false)
       const [threadOpen, setThreadOpen] = useState(false)
       const context = Array.isArray(props.context) ? props.context : []
       const slice = context.slice(0, 6)
       const showClamped = clampable && !expanded
-      const headCell = (key, labelKey, className) =>
-        h(
-          'th',
-          {
-            key,
-            className: className ? className + ' wr-sortable' : 'wr-sortable',
-            scope: 'col',
-            'data-sort': key,
-            'aria-sort': sort === key ? 'descending' : 'none',
-            onClick: () => setSort(key),
-          },
-          t(labelKey),
-        )
-
-      const toolbar = h(
+      return h(
         'div',
         { className: 'wr-thought', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
         pick,
@@ -2543,69 +3106,21 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             { className: 'wr-quote-tail' },
             thought.star >= 0 ? h('span', { className: 'wr-stars' }, '★'.repeat(Math.min(5, Math.max(0, thought.star)))) : null,
             h('span', null, fmtDate(thought.createTime)),
-        h('span', { className: 'wr-muted' }, t('shelf.count', { count: filtered.length })),
-      )
-
-      const quickFilters =
-        mode === 'list'
-          ? h(
-              'div',
-              { className: 'wr-chips', style: { marginBottom: '12px' } },
-              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyNotes, onClick: () => setOnlyNotes(!onlyNotes) }, t('shelf.filter.notes')),
-              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyThoughts, onClick: () => setOnlyThoughts(!onlyThoughts) }, t('shelf.filter.thoughts')),
-            )
-          : null
-
-      const list =
-        mode === 'list'
-          ? h(
-              'div',
-              { className: 'wr-table-wrap' },
-              h(
-                'table',
-                { className: 'wr-table wr-shelf-table' },
-                h(
-                  'thead',
-                  null,
-                  h(
-                    'tr',
-                    null,
-                    h('th', { className: 'wr-col-cover', scope: 'col', 'aria-label': t('shelf.list.cover') }),
-                    headCell('title', 'shelf.list.title', 'wr-col-title'),
-                    h('th', { className: 'wr-col-author', scope: 'col' }, t('shelf.list.author')),
-                    h('th', { className: 'wr-col-category', scope: 'col' }, t('shelf.list.category')),
-                    headCell('notes', 'shelf.list.notes', 'wr-col-notes'),
-                    headCell('thoughts', 'shelf.list.thoughts', 'wr-col-thoughts'),
-                    headCell('recent', 'shelf.list.recent', 'wr-col-recent'),
-                    h('th', { scope: 'col' }, t('shelf.list.action')),
-                  ),
-                ),
-                h(
-                  'tbody',
-                  null,
-                  filtered.map((book) =>
-                    h(
-                      'tr',
-                      { key: book.bookId, 'data-book': book.bookId },
-                      h('td', { className: 'wr-col-cover' }, h('div', { className: 'wr-cover-sm' }, h(Cover, { book }))),
-                      h('td', { className: 'wr-col-title' }, h('button', { className: 'wr-link', type: 'button', onClick: () => props.onOpenBook && props.onOpenBook(book) }, book.title || t('book.untitled'))),
-                      h('td', { className: 'wr-col-author' }, book.author || '—'),
-                      h('td', { className: 'wr-col-category' }, book.group || '其他'),
-                      h('td', { className: 'wr-col-notes' }, fmtCount(notesOf(book))),
-                      h('td', { className: 'wr-col-thoughts' }, fmtCount(thoughtsOf(book))),
-                      h('td', { className: 'wr-col-recent' }, recentOf(book) > 0 ? fmtDate(recentOf(book)) : '—'),
-                      h('td', null, h('button', { className: 'wr-btn wr-btn-quiet', type: 'button', onClick: () => props.onOpenBook && props.onOpenBook(book) }, t('shelf.list.open'))),
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : h('div', { className: 'wr-grid' }, filtered.map((book) => h(BookCard, { key: book.bookId, book, onOpen: props.onOpenBook })))
-
-      return h(
-        'div',
-        null,
-        toolbar,
+            quote
+              ? h(
+                  'button',
+                  {
+                    className: 'wr-quote-img',
+                    type: 'button',
+                    title: t('quote.entry'),
+                    onClick: (event) => {
+                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                      quote(thought)
+                    },
+                  },
+                  t('quote.entry'),
+                )
+              : null,
             h(CopyButton, { text: content }),
           ),
         ),
@@ -2659,6 +3174,742 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                 },
                 t('thought.contextToggle', { count: String(context.length) }),
               ),
+      )
+    }
+
+
+    // ------------------------------------------------------------ quote card
+    //
+    // One excerpt -> one PNG. Everything is painted off-screen at 2x or 3x so
+    // the file stays crisp on a phone, and the four looks below are the only
+    // styling input. Layout and painting are separate steps on purpose: the
+    // wrap rules can then be asserted without a real canvas, which the smoke
+    // harness does not have.
+    //
+    // Identity: the WeRead gateway exposes `/user` → { userVid, name, signature,
+    // avatar }, so the byline uses the account nickname. The avatar is a remote
+    // URL and is never loaded — a cross-origin image drawn into the card canvas
+    // would taint it, so toBlob could never export — the card paints its own
+    // initial circle. When the account is unreachable the byline degrades to
+    // 「本地书友」 with a visible note; the evidence lives in
+    // docs/design-1.3.0-quote-image.md.
+
+    const QUOTE_W = 900
+    const QUOTE_H = 1200
+    const QUOTE_MAX_LINES = 11
+    const QUOTE_WATERMARK = '数字书房 · 书摘'
+    const QUOTE_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, Georgia, serif'
+    const QUOTE_SANS = '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif'
+    const QUOTE_STYLE_NAMES = { ancient: '古籍暗夜', ink: '墨底题签', moss: '纸感苔绿', plain: '极简留白' }
+
+    // Four palettes, four frames. `frame` is the card rectangle and `content`
+    // the text column inside it, so the painter never guesses geometry.
+    const QUOTE_STYLES = [
+      {
+        id: 'ancient',
+        labelKey: 'quote.style.ancient',
+        serif: true,
+        bg: '#0b0a08',
+        card: '#141210',
+        outer: '#4a3d29',
+        inner: '#7c6642',
+        ink: '#f0e6cf',
+        sub: '#a89a79',
+        accent: '#c2a468',
+        watermark: '#6a5b3f',
+        frame: { x: 54, y: 54, w: 792, h: 1092 },
+        pad: 70,
+        content: { x: 126, w: 648 },
+        double: true,
+      },
+      {
+        id: 'ink',
+        labelKey: 'quote.style.ink',
+        serif: true,
+        bg: '#0f100f',
+        card: '#161917',
+        outer: '#2c312d',
+        inner: '#3a4039',
+        ink: '#eae6da',
+        sub: '#98a08f',
+        accent: '#8fa184',
+        watermark: '#5c635a',
+        frame: { x: 44, y: 44, w: 812, h: 1112 },
+        pad: 62,
+        content: { x: 272, w: 536 },
+        double: false,
+        vertical: true,
+        rail: 176,
+      },
+      {
+        id: 'moss',
+        labelKey: 'quote.style.moss',
+        serif: true,
+        bg: '#e9e7dc',
+        card: '#f7f5ec',
+        outer: '#c3c9b1',
+        inner: '#d6dabf',
+        ink: '#2c3630',
+        sub: '#6d7a63',
+        accent: '#5c7a52',
+        watermark: '#9aa58c',
+        frame: { x: 52, y: 52, w: 796, h: 1096 },
+        pad: 66,
+        content: { x: 120, w: 660 },
+        double: false,
+        texture: true,
+      },
+      {
+        id: 'plain',
+        labelKey: 'quote.style.plain',
+        serif: false,
+        bg: '#ffffff',
+        card: '#ffffff',
+        outer: '',
+        inner: '',
+        ink: '#1d1d1f',
+        sub: '#8a8a8e',
+        accent: '#1d1d1f',
+        watermark: '#c4c4c6',
+        frame: null,
+        pad: 96,
+        content: { x: 96, w: 708 },
+        double: false,
+      },
+    ]
+
+    function quoteStyle(styleId) {
+      return QUOTE_STYLES.find((style) => style.id === styleId) || QUOTE_STYLES[0]
+    }
+
+    // Measuring without a canvas: the smoke harness has no 2D context, so the
+    // fallback counts a CJK glyph as one em and everything else as 0.55em. It
+    // only runs where no context exists, which keeps the wrap rules testable
+    // instead of skipped.
+    let quoteMeasureCtx = null
+    let quoteMeasureProbed = false
+
+    function quoteFontSize(font) {
+      const match = /(\d+(?:\.\d+)?)px/.exec(String(font || ''))
+      return match ? Number(match[1]) : 32
+    }
+
+    const QUOTE_WIDE = /[\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/
+
+    function quoteFallbackWidth(text, font) {
+      const size = quoteFontSize(font)
+      let width = 0
+      for (const char of String(text || '')) width += QUOTE_WIDE.test(char) ? size : size * 0.55
+      return width
+    }
+
+    function quoteMeasure(text, font) {
+      try {
+        if (!quoteMeasureProbed && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+          quoteMeasureProbed = true
+          const probe = document.createElement('canvas')
+          quoteMeasureCtx = probe && typeof probe.getContext === 'function' ? probe.getContext('2d') : null
+        }
+        if (quoteMeasureCtx) {
+          quoteMeasureCtx.font = font
+          return quoteMeasureCtx.measureText(String(text || '')).width
+        }
+      } catch {
+        quoteMeasureCtx = null
+      }
+      return quoteFallbackWidth(text, font)
+    }
+
+    /**
+     * The byline on a card. `user` is the account profile the host read from the
+     * WeRead gateway (`/user` → name); only the nickname is used, and a missing
+     * or empty nickname degrades to 「本地书友」 rather than an invented name.
+     */
+    function quoteIdentityOf(user) {
+      const source = user && typeof user === 'object' ? user : null
+      const nickname = source && typeof source.nickname === 'string' ? source.nickname.trim() : ''
+      const avatar = source && typeof source.avatar === 'string' ? source.avatar.trim() : ''
+      const name = nickname === '' ? t('quote.bylineFallback') : nickname
+      return { nickname: name, avatar, initial: name.slice(0, 1).toUpperCase(), fallback: nickname === '' }
+    }
+
+    function quoteCardModel(input) {
+      const source = input && typeof input === 'object' ? input : {}
+      const kind = source.kind === 'thought' ? 'thought' : 'note'
+      const record = source.record && typeof source.record === 'object' ? source.record : {}
+      const text = kind === 'thought' ? record.content || '' : record.text || ''
+      const chapter = kind === 'thought' ? record.chapterName || '' : record.chapterTitle || ''
+      const created = Number(record.createTime) || 0
+      return {
+        kind,
+        text: String(text).trim(),
+        bookTitle: String(source.bookTitle || record.bookTitle || '').trim(),
+        author: String(source.author || record.author || '').trim(),
+        chapter: String(chapter).trim(),
+        createdAt: created,
+        dateText: created > 0 ? fmtDate(created) : '',
+        // A note can carry one thought from the same chapter; a thought card is
+        // already the reader's own words, so it never gets a second voice.
+        attached: kind === 'thought' ? '' : String(source.thoughtText || '').trim(),
+        identity: quoteIdentityOf(source.user),
+      }
+    }
+
+    const QUOTE_TOKEN = /[\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]|[^\s\u1100-\u11FF\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]+/g
+
+    function quoteEllipsis(line, measure, maxWidth) {
+      let text = String(line || '').replace(/\s+$/, '')
+      while (text.length > 0 && measure(`${text}…`) > maxWidth) text = text.slice(0, -1)
+      return `${text}…`
+    }
+
+    /**
+     * Greedy wrap that never exceeds `maxWidth` and never returns more than
+     * `maxLines` lines. A single token wider than the column is broken by
+     * character, so a pasted URL cannot push text off the card. The last kept
+     * line gets an ellipsis and `dropped` counts the characters left out.
+     */
+    function wrapQuoteText(text, measure, maxWidth, maxLines) {
+      const source = String(text || '').replace(/\s+/g, ' ').trim()
+      const limit = Math.max(1, Math.floor(Number(maxLines) || 1))
+      if (source === '') return { lines: [], truncated: false, dropped: 0 }
+      const lines = []
+      let line = ''
+      let dropped = 0
+      const flush = () => {
+        lines.push(line)
+        line = ''
+      }
+      const tokens = source.match(QUOTE_TOKEN) || []
+      for (const token of tokens) {
+        if (lines.length >= limit) {
+          dropped += token.trim() === '' ? 0 : token.length
+          continue
+        }
+        if (token.trim() === '' && line === '') continue
+        if (measure(line + token) <= maxWidth) {
+          line += token
+          continue
+        }
+        if (line !== '') {
+          flush()
+          if (lines.length >= limit) {
+            dropped += token.trim() === '' ? 0 : token.length
+            continue
+          }
+        }
+        if (measure(token) <= maxWidth) {
+          line = token.trim() === '' ? '' : token
+          continue
+        }
+        for (const char of token) {
+          if (line !== '' && measure(line + char) > maxWidth) flush()
+          if (lines.length >= limit) {
+            dropped += 1
+            continue
+          }
+          line += char
+        }
+      }
+      if (line !== '' && lines.length < limit) lines.push(line)
+      if (lines.length > 0 && dropped > 0) lines[lines.length - 1] = quoteEllipsis(lines[lines.length - 1], measure, maxWidth)
+      return { lines, truncated: dropped > 0, dropped }
+    }
+
+    /**
+     * Pure geometry for one card: no canvas, no DOM. Returns every position and
+     * line the painter needs, plus the truncation state the panel reports.
+     */
+    function quoteCardLayout(model, styleId, options) {
+      const opts = options || {}
+      const style = quoteStyle(styleId)
+      const measure = typeof opts.measure === 'function' ? opts.measure : quoteMeasure
+      const showIdentity = opts.showIdentity !== false
+      const showChapter = opts.showChapter !== false
+      const withThought = Boolean(opts.withThought) && String(model && model.attached ? model.attached : '') !== ''
+      const frame = style.frame
+      const top = frame === null ? 92 : frame.y + style.pad
+      const bottom = frame === null ? QUOTE_H - 92 : frame.y + frame.h - style.pad
+      const serif = style.serif ? QUOTE_SERIF : QUOTE_SANS
+      const bodySize = 34
+      const bodyFont = `${bodySize}px ${serif}`
+      const bodyLeading = Math.round(bodySize * (style.serif ? 1.92 : 1.76))
+      const thoughtSize = 24
+      const thoughtFont = `${thoughtSize}px ${QUOTE_SANS}`
+      const thoughtLeading = 40
+      const headerH = showIdentity ? 78 : 0
+      const footerH = style.vertical ? 104 : 154
+      const bodyTop = top + headerH + (style.vertical ? 4 : 10)
+      const bodyBottom = bottom - footerH
+      const thoughtReserve = withThought ? thoughtLeading * 4 + 48 : 0
+      const available = Math.max(bodyLeading * 3, bodyBottom - bodyTop - thoughtReserve)
+      const maxLines = Math.max(3, Math.min(QUOTE_MAX_LINES, Math.floor(available / bodyLeading)))
+      const wrapped = wrapQuoteText(model ? model.text : '', (text) => measure(text, bodyFont), style.content.w, maxLines)
+      const bodyHeight = wrapped.lines.length * bodyLeading
+      const bodyY = bodyTop + Math.max(0, Math.round((available - bodyHeight) / 2))
+
+      const identity = showIdentity
+        ? {
+            x: style.content.x,
+            name: model && model.identity ? model.identity.nickname : '',
+            date: model && model.dateText ? model.dateText : '',
+            right: style.content.x + style.content.w,
+            avatar: {
+              cx: style.content.x + 27,
+              cy: top + 27,
+              r: 27,
+              initial: model && model.identity ? model.identity.initial : '',
+              fallback: Boolean(model && model.identity && model.identity.fallback),
+            },
+          }
+        : null
+
+      let thought = null
+      if (withThought) {
+        const block = wrapQuoteText(model.attached, (text) => measure(text, thoughtFont), style.content.w - 28, 4)
+        const height = block.lines.length * thoughtLeading
+        thought = {
+          x: style.content.x + 22,
+          y: Math.min(bodyY + bodyHeight + 54, bodyBottom - height - 28),
+          width: style.content.w - 28,
+          font: thoughtFont,
+          leading: thoughtLeading,
+          lines: block.lines,
+          truncated: block.truncated,
+          dropped: block.dropped,
+          color: style.sub,
+          rule: style.content.x + 4,
+        }
+      }
+
+      const footerTop = bottom - footerH
+      const chapter =
+        showChapter && model && model.chapter
+          ? { text: model.chapter, x: style.content.x, y: footerTop + 22, font: `21px ${QUOTE_SANS}`, color: style.sub }
+          : null
+
+      const title = style.vertical
+        ? {
+            vertical: true,
+            x: (frame ? frame.x : 0) + style.rail,
+            y: top + headerH + 46,
+            step: 40,
+            size: 30,
+            font: `30px ${serif}`,
+            color: style.ink,
+            author: model && model.author ? model.author : '',
+            authorFont: `20px ${QUOTE_SANS}`,
+            chars: Array.from(String((model && model.bookTitle) || '')).slice(0, Math.max(4, Math.floor((bottom - top - headerH - 140) / 40))),
+          }
+        : {
+            vertical: false,
+            x: style.content.x,
+            y: footerTop + 68,
+            size: 30,
+            font: `30px ${serif}`,
+            color: style.ink,
+            text: String((model && model.bookTitle) || ''),
+            author: model && model.author ? model.author : '',
+            authorFont: `21px ${QUOTE_SANS}`,
+            authorY: footerTop + 108,
+          }
+
+      return {
+        width: QUOTE_W,
+        height: QUOTE_H,
+        style: style.id,
+        styleName: QUOTE_STYLE_NAMES[style.id],
+        serif: style.serif,
+        colors: { bg: style.bg, card: style.card, outer: style.outer, inner: style.inner, ink: style.ink, sub: style.sub, accent: style.accent, watermark: style.watermark },
+        frame,
+        double: Boolean(style.double),
+        texture: Boolean(style.texture),
+        divider: style.vertical ? { x: (frame ? frame.x : 0) + style.rail + 46, y: top + headerH + 10, y2: bottom } : null,
+        identity,
+        body: {
+          x: style.content.x,
+          y: bodyY,
+          width: style.content.w,
+          font: bodyFont,
+          leading: bodyLeading,
+          lines: wrapped.lines,
+          truncated: wrapped.truncated,
+          dropped: wrapped.dropped,
+          maxLines,
+          color: style.ink,
+        },
+        thought,
+        chapter,
+        title,
+        watermark: { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom - 2, font: `18px ${QUOTE_SANS}`, color: style.watermark },
+      }
+    }
+
+    /** Paint a layout. Returns what happened instead of throwing on a stub DOM. */
+    function drawQuoteCard(canvas, layout, options) {
+      const scale = options && Number(options.scale) === 3 ? 3 : 2
+      if (!canvas || typeof canvas.getContext !== 'function') return { ok: false, reason: 'no-canvas', scale }
+      canvas.width = layout.width * scale
+      canvas.height = layout.height * scale
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return { ok: false, reason: 'no-context', scale }
+      const colors = layout.colors
+      const put = (text, x, y, font, color, align) => {
+        ctx.font = font
+        ctx.fillStyle = color
+        ctx.textAlign = align || 'left'
+        ctx.textBaseline = 'alphabetic'
+        ctx.fillText(text, x, y)
+      }
+      ctx.save()
+      ctx.scale(scale, scale)
+      ctx.fillStyle = colors.bg
+      ctx.fillRect(0, 0, layout.width, layout.height)
+
+      if (layout.frame) {
+        const frame = layout.frame
+        ctx.fillStyle = colors.card
+        ctx.fillRect(frame.x, frame.y, frame.w, frame.h)
+        ctx.strokeStyle = colors.outer
+        ctx.lineWidth = layout.double ? 3 : 2
+        ctx.strokeRect(frame.x + 1.5, frame.y + 1.5, frame.w - 3, frame.h - 3)
+        if (layout.double) {
+          ctx.strokeStyle = colors.inner
+          ctx.lineWidth = 1
+          ctx.strokeRect(frame.x + 18, frame.y + 18, frame.w - 36, frame.h - 36)
+        }
+      }
+      if (layout.texture) {
+        for (let index = 0; index < 260; index += 1) {
+          ctx.fillStyle = index % 3 === 0 ? 'rgba(92,122,82,0.06)' : 'rgba(120,110,80,0.05)'
+          ctx.fillRect((index * 79) % layout.width, (index * 149) % layout.height, 2, 2)
+        }
+      }
+      if (layout.divider) {
+        ctx.strokeStyle = colors.outer
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.moveTo(layout.divider.x + 0.5, layout.divider.y)
+        ctx.lineTo(layout.divider.x + 0.5, layout.divider.y2)
+        ctx.stroke()
+      }
+
+      if (layout.identity) {
+        const avatar = layout.identity.avatar
+        ctx.beginPath()
+        ctx.arc(avatar.cx, avatar.cy, avatar.r, 0, Math.PI * 2)
+        ctx.globalAlpha = 0.2
+        ctx.fillStyle = colors.accent
+        ctx.fill()
+        ctx.globalAlpha = 1
+        ctx.strokeStyle = colors.accent
+        ctx.lineWidth = 1.4
+        ctx.stroke()
+        put(avatar.initial, avatar.cx, avatar.cy + 8, `22px ${QUOTE_SERIF}`, colors.ink, 'center')
+        put(layout.identity.name, avatar.cx + 46, avatar.cy + 8, `22px ${QUOTE_SANS}`, colors.ink)
+        if (layout.identity.date !== '') put(layout.identity.date, layout.identity.right, avatar.cy + 8, `19px ${QUOTE_SANS}`, colors.sub, 'right')
+      }
+
+      layout.body.lines.forEach((line, index) => {
+        put(line, layout.body.x, layout.body.y + index * layout.body.leading + Math.round(layout.body.leading * 0.72), layout.body.font, layout.body.color)
+      })
+
+      if (layout.thought) {
+        const thought = layout.thought
+        ctx.strokeStyle = colors.accent
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.moveTo(thought.rule + 1, thought.y + 6)
+        ctx.lineTo(thought.rule + 1, thought.y + thought.lines.length * thought.leading - 12)
+        ctx.stroke()
+        thought.lines.forEach((line, index) => {
+          put(line, thought.x, thought.y + index * thought.leading + Math.round(thought.leading * 0.7), thought.font, thought.color)
+        })
+      }
+
+      if (layout.chapter) put(layout.chapter.text, layout.chapter.x, layout.chapter.y, layout.chapter.font, layout.chapter.color)
+
+      if (layout.title.vertical) {
+        layout.title.chars.forEach((char, index) => {
+          put(char, layout.title.x, layout.title.y + index * layout.title.step, layout.title.font, layout.title.color, 'center')
+        })
+        if (layout.title.author !== '') {
+          Array.from(layout.title.author).slice(0, 8).forEach((char, index) => {
+            put(char, layout.title.x, layout.title.y + layout.title.chars.length * layout.title.step + 34 + index * 26, layout.title.authorFont, colors.sub, 'center')
+          })
+        }
+      } else {
+        if (layout.title.text !== '') put(layout.title.text, layout.title.x, layout.title.y, layout.title.font, layout.title.color)
+        if (layout.title.author !== '') put(`— ${layout.title.author}`, layout.title.x, layout.title.authorY, layout.title.authorFont, colors.sub)
+      }
+
+      put(layout.watermark.text, layout.watermark.x, layout.watermark.y, layout.watermark.font, layout.watermark.color, 'center')
+      ctx.restore()
+      return { ok: true, scale, truncated: layout.body.truncated, dropped: layout.body.dropped }
+    }
+
+    function quoteDateStamp(seconds) {
+      const when = Number(seconds) > 0 ? new Date(Number(seconds) * 1000) : new Date()
+      if (!(when instanceof Date) || Number.isNaN(when.getTime())) return ''
+      const pad = (value) => String(value).padStart(2, '0')
+      return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`
+    }
+
+    function quoteFileName(model, styleId) {
+      const style = quoteStyle(styleId)
+      const book = String((model && model.bookTitle) || '').trim() || t('quote.unknownBook')
+      const stamp = quoteDateStamp(model ? model.createdAt : 0)
+      const raw = `数字书房-书摘-${book}-${stamp}-${QUOTE_STYLE_NAMES[style.id]}`
+      return `${raw.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)}.png`
+    }
+
+    /** Browser download. Returns false when the environment has no `a[download]`. */
+    function saveQuoteBlob(filename, blob) {
+      let url = ''
+      try {
+        if (typeof document === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return false
+        url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        link.rel = 'noopener'
+        if (!link || typeof link.click !== 'function') return false
+        link.click()
+        return true
+      } catch {
+        return false
+      } finally {
+        if (url !== '') {
+          // Revoking too early cancels the download in Safari; 4s is the same
+          // grace period the markdown export uses.
+          setTimeout(() => {
+            try {
+              URL.revokeObjectURL(url)
+            } catch {
+              // A leaked object URL only costs memory until the tab closes.
+            }
+          }, 4000)
+        }
+      }
+    }
+
+    function quoteCanvasBlob(canvas) {
+      return new Promise((resolve, reject) => {
+        if (!canvas || typeof canvas.toBlob !== 'function') {
+          reject(new Error(t('quote.noCanvas')))
+          return
+        }
+        let settled = false
+        try {
+          canvas.toBlob((blob) => {
+            settled = true
+            if (blob) resolve(blob)
+            else reject(new Error(t('quote.noCanvas')))
+          }, 'image/png')
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)))
+          return
+        }
+        // A silent no-callback browser would otherwise hang the button forever.
+        if (!settled) {
+          setTimeout(() => {
+            if (!settled) reject(new Error(t('quote.noCanvas')))
+          }, 8000)
+        }
+      })
+    }
+
+    function quoteBlobDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        try {
+          const reader = new FileReader()
+          reader.onload = () => resolve(String(reader.result || ''))
+          reader.onerror = () => reject(new Error(t('quote.noCanvas')))
+          reader.readAsDataURL(blob)
+        } catch (error) {
+          reject(error instanceof Error ? error : new Error(String(error)))
+        }
+      })
+    }
+
+    function apiQuoteImage(payload) {
+      return jsonPost('/quote/image', payload)
+    }
+
+    /**
+     * The byline comes from the WeRead account (`/user` → name/avatar). Only the
+     * nickname is used: the avatar is a remote URL, and a remote image drawn
+     * into the card canvas would taint it so toBlob could never export. The card
+     * therefore paints a local initial circle and this call never requests a
+     * picture. Any failure is normal — the dialog then signs 「本地书友」.
+     */
+    async function apiQuoteProfile() {
+      try {
+        const payload = await request('/quote/profile')
+        const nickname = typeof payload.nickname === 'string' ? payload.nickname.trim() : ''
+        return { nickname, avatar: '', source: payload.source === 'weread' ? 'weread' : 'none' }
+      } catch {
+        return { nickname: '', avatar: '', source: 'none' }
+      }
+    }
+
+    /**
+     * The export dialog: live preview, four styles, 2x/3x, three switches and
+     * one visible receipt per attempt (download first, host export folder as the
+     * fallback). It never opens a system file picker.
+     */
+    function QuoteImagePanel(props) {
+      const model = props.model
+      const onClose = typeof props.onClose === 'function' ? props.onClose : null
+      const canvasRef = useRef(null)
+      const [styleId, setStyleId] = useState('ancient')
+      const [scale, setScale] = useState(2)
+      const [showIdentity, setShowIdentity] = useState(true)
+      const [showChapter, setShowChapter] = useState(true)
+      const [withThought, setWithThought] = useState(false)
+      const [busy, setBusy] = useState(false)
+      const [receipt, setReceipt] = useState(null)
+      const hasThought = String(model && model.attached ? model.attached : '') !== ''
+      const layout = useMemo(
+        () => quoteCardLayout(model, styleId, { showIdentity, showChapter, withThought: hasThought && withThought }),
+        [model, styleId, showIdentity, showChapter, hasThought, withThought],
+      )
+
+      useEffect(() => {
+        drawQuoteCard(canvasRef.current, layout, { scale })
+      }, [layout, scale])
+
+      const exportImage = async () => {
+        if (busy) return
+        setBusy(true)
+        setReceipt(null)
+        const filename = quoteFileName(model, styleId)
+        try {
+          const blob = await quoteCanvasBlob(canvasRef.current)
+          if (saveQuoteBlob(filename, blob)) {
+            setReceipt({ tone: 'ok', text: t('quote.saved.browser', { name: filename }) })
+            return
+          }
+          const dataUrl = await quoteBlobDataUrl(blob)
+          const result = await apiQuoteImage({ filename, dataUrl })
+          setReceipt({ tone: 'ok', text: t('quote.saved.host', { name: (result && result.filename) || filename, path: (result && result.path) || '' }) })
+        } catch (error) {
+          setReceipt({ tone: 'error', text: t('quote.saved.failed', { error: String((error && error.message) || error) }) })
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      const toggle = (checked, setter, disabled) =>
+        h('input', {
+          type: 'checkbox',
+          className: 'wr-quote-check',
+          checked: Boolean(checked),
+          disabled: Boolean(disabled),
+          onChange: (event) => setter(Boolean(event && event.target ? event.target.checked : !checked)),
+        })
+
+      const body = layout.body
+      return h(
+        'div',
+        {
+          className: 'wr-modal-mask',
+          onMouseDown: (event) => {
+            if (onClose && event && event.target === event.currentTarget) onClose()
+          },
+        },
+        h(
+          'div',
+          {
+            className: 'wr-modal wr-quote-panel',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': t('quote.title'),
+            onKeyDown: (event) => {
+              if (onClose && event && event.key === 'Escape') onClose()
+            },
+          },
+          h(
+            'div',
+            { className: 'wr-export-head' },
+            h('h3', null, t('quote.title')),
+            h('span', { className: 'wr-muted' }, t('quote.subtitle')),
+          ),
+          h(
+            'div',
+            { className: 'wr-quote-stage' },
+            h('canvas', { className: 'wr-quote-preview', ref: canvasRef, 'data-style': layout.style, 'data-scale': String(scale), width: layout.width, height: layout.height }),
+          ),
+          h(
+            'div',
+            { className: 'wr-quote-controls' },
+            h(
+              'div',
+              { className: 'wr-quote-row' },
+              h('span', { className: 'wr-quote-label' }, t('quote.style')),
+              QUOTE_STYLES.map((style) =>
+                h(
+                  'button',
+                  {
+                    key: style.id,
+                    type: 'button',
+                    className: 'wr-chip',
+                    'data-active': style.id === styleId ? 'true' : 'false',
+                    onClick: () => setStyleId(style.id),
+                  },
+                  t(style.labelKey),
+                ),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'wr-quote-row' },
+              h('span', { className: 'wr-quote-label' }, t('quote.scale')),
+              h(
+                'button',
+                { type: 'button', className: 'wr-chip', 'data-active': scale === 2 ? 'true' : 'false', onClick: () => setScale(2) },
+                t('quote.scale2'),
+              ),
+              h(
+                'button',
+                { type: 'button', className: 'wr-chip', 'data-active': scale === 3 ? 'true' : 'false', onClick: () => setScale(3) },
+                t('quote.scale3'),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'wr-quote-row wr-quote-switches' },
+              h('label', { className: 'wr-quote-opt' }, toggle(showIdentity, setShowIdentity, false), t('quote.opt.identity')),
+              h('label', { className: 'wr-quote-opt' }, toggle(showChapter, setShowChapter, false), t('quote.opt.chapter')),
+              h(
+                'label',
+                { className: 'wr-quote-opt', title: hasThought ? t('quote.opt.thoughtHint') : t('quote.opt.thoughtNone') },
+                toggle(withThought && hasThought, setWithThought, !hasThought),
+                t('quote.opt.thought'),
+              ),
+            ),
+            body.truncated ? h('div', { className: 'wr-quote-hint' }, t('quote.truncated', { count: String(body.dropped) })) : null,
+            hasThought ? null : h('div', { className: 'wr-quote-hint' }, t('quote.opt.thoughtNone')),
+            h('div', { className: 'wr-quote-hint wr-quote-byline' }, t(model && model.identity && model.identity.fallback ? 'quote.bylineNote' : 'quote.bylineWeRead')),
+          ),
+          h(
+            'div',
+            { className: 'wr-modal-foot' },
+            receipt
+              ? h('span', { className: 'wr-quote-receipt', 'data-tone': receipt.tone, role: 'status' }, receipt.text)
+              : h('span', { className: 'wr-muted' }, t('quote.preview')),
+            h(
+              'div',
+              { className: 'wr-quote-actions' },
+              h('button', { type: 'button', className: 'wr-btn', onClick: onClose || undefined }, t('quote.close')),
+              h(
+                'button',
+                { type: 'button', className: 'wr-btn wr-btn-primary', 'data-active': busy ? 'true' : 'false', disabled: busy, onClick: exportImage },
+                busy ? t('quote.exporting') : t('quote.export'),
+              ),
+            ),
+          ),
+        ),
       )
     }
 
@@ -4316,6 +5567,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [page, setPage] = useState(0)
       const [selected, setSelected] = useState(new Set())
       const [exporting, setExporting] = useState(null)
+      // Batch selection replaces the per-card actions: one card image at a time
+      // is the whole point of the format, so the entry disappears here.
+      const batch = selected.size > 0
+      const quoteRow = batch || typeof props.onQuote !== 'function' ? null : props.onQuote
 
       const bookOptions = useMemo(() => {
         const seen = new Map()
@@ -4388,6 +5643,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             bookOptions.map(([id, title]) => h('option', { key: id, value: id, title }, clip(title, 24))),
           ),
           h('div', { className: 'wr-toolbar-fill' }),
+          batch && typeof props.onQuote === 'function' ? h('span', { className: 'wr-chip-stat wr-quote-batch' }, t('quote.batchBlocked')) : null,
           selected.size > 0 ? h('span', { className: 'wr-chip-stat' }, t('export.selected', { count: String(selected.size) })) : null,
           h(
             'button',
@@ -4452,7 +5708,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                     return next
                   })
                 return kind === 'note'
-                  ? h(NoteRow, { key: item.id, note: item, needle: query.trim(), selected: selected.has(item.id), focus: String(props.focusId || '') === String(item.id), onToggle: pick, onOpen: props.onOpenBook ? () => props.onOpenBook(item.bookId, kind) : null })
+                  ? h(NoteRow, { key: item.id, note: item, needle: query.trim(), selected: selected.has(item.id), focus: String(props.focusId || '') === String(item.id), onToggle: pick, onQuote: quoteRow, onOpen: props.onOpenBook ? () => props.onOpenBook(item.bookId, kind) : null })
                   : h(ThoughtRow, {
                       key: item.id,
                       thought: item,
@@ -4462,6 +5718,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                       selected: selected.has(item.id),
                       focus: String(props.focusId || '') === String(item.id),
                       onToggle: pick,
+                      onQuote: quoteRow,
                       onOpen: props.onOpenBook ? () => props.onOpenBook(item.bookId, kind) : null,
                     })
               }),
@@ -4581,11 +5838,12 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           : h(
               'div',
               { className: 'wr-cols' },
-              pageItems.map((item) =>
-                tab === 'notes'
-                  ? h(NoteRow, { key: item.id, note: item, needle: needle })
-                  : h(ThoughtRow, { key: item.id, thought: item, needle: needle, wall: true, context: chapterIndex.get(item.chapterName || '') || [] }),
-              ),
+              pageItems.map((item) => {
+                const quote = typeof props.onQuote === 'function' ? (record) => props.onQuote(tab === 'notes' ? 'note' : 'thought', record) : null
+                return tab === 'notes'
+                  ? h(NoteRow, { key: item.id, note: item, needle: needle, onQuote: quote })
+                  : h(ThoughtRow, { key: item.id, thought: item, needle: needle, wall: true, onQuote: quote, context: chapterIndex.get(item.chapterName || '') || [] })
+              }),
             ),
         activeList.length > pageSize
           ? h(
@@ -4663,7 +5921,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               'div',
               { className: 'wr-section' },
               h('h3', { className: 'wr-section-title' }, t('search.notes'), h('span', { className: 'wr-section-hint' }, String(groups.notes.length))),
-              h('div', { className: 'wr-cols' }, groups.notes.map((note) => h(NoteRow, { key: note.id, note, needle, onOpen: () => openBookOf(note.bookId, 'notes') }))),
+              h('div', { className: 'wr-cols' }, groups.notes.map((note) => h(NoteRow, { key: note.id, note, needle, onQuote: typeof props.onQuote === 'function' ? (record) => props.onQuote('note', record) : null, onOpen: () => openBookOf(note.bookId, 'notes') }))),
             )
           : null,
         show('thoughts') && groups.thoughts.length > 0
@@ -4671,42 +5929,1462 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               'div',
               { className: 'wr-section' },
               h('h3', { className: 'wr-section-title' }, t('search.thoughts'), h('span', { className: 'wr-section-hint' }, String(groups.thoughts.length))),
-              h('div', { className: 'wr-cols' }, groups.thoughts.map((thought) => h(ThoughtRow, { key: thought.id, thought, needle, wall: true, onOpen: () => openBookOf(thought.bookId, 'thoughts') }))),
+              h('div', { className: 'wr-cols' }, groups.thoughts.map((thought) => h(ThoughtRow, { key: thought.id, thought, needle, wall: true, onQuote: typeof props.onQuote === 'function' ? (record) => props.onQuote('thought', record) : null, onOpen: () => openBookOf(thought.bookId, 'thoughts') }))),
             )
           : null,
       )
     }
 
     // ------------------------------------------------------------- new views
-    // 1.3.0 turns the IA from「四段旅程」into six places. Two of them are new and
-    // land here as honest empty rooms: the model work behind them arrives in its
-    // own change, but the seat, the copy and the navigation do not wait for it.
+    // 1.3.0 的两个新地方：
+    //   insights —— 六个分类（精选/回顾/决策/觉察/灵感/我的），点卡片开结果面板；
+    //   walk     —— 跨书关联图谱 + 线索卡，点周边节点换中心继续走。
+    // 模板与文案的真源在客户端：宿主 GET /insight/templates 只回中文。
+    // 1.3.0 的洞察目录由客户端自带：宿主 GET /insight/templates 只回中文
+    // title/desc，而界面必须 zh/en 成对，所以模板文案的唯一真源在这里；
+    // 宿主目录只用来确认"这个版本还认识哪些模板"——不认识的卡片不渲染，
+    // 免得点开必然 400 UNKNOWN_TEMPLATE。
+    const INSIGHT_ICON_PATHS = {
+      spark: ['M12 3.4l1.8 4.8 4.8 1.8-4.8 1.8L12 16.6l-1.8-4.8L5.4 10l4.8-1.8z'],
+      calendar: ['M4.6 7.6h14.8v11.6H4.6z', 'M4.6 10.9h14.8', 'M8.6 4.6v3.2', 'M15.4 4.6v3.2'],
+      clock: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 8.3V12l2.7 1.7'],
+      route: ['M6.6 5.8a2 2 0 104 0 2 2 0 00-4 0z', 'M13.4 18.2a2 2 0 104 0 2 2 0 00-4 0z', 'M8.8 7.8c0 3.4 3.4 3.4 3.4 6.8s2.4 3.6 3.2 3.6'],
+      people: ['M8.6 11.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z', 'M3.8 19c0-2.6 2.2-4.6 4.8-4.6s4.8 2 4.8 4.6', 'M15.2 6.6a2.4 2.4 0 010 4.6', 'M16.4 14.8c2 .4 3.4 2.1 3.4 4.2'],
+      grid: ['M4.6 4.6h6v6h-6z', 'M13.4 4.6h6v6h-6z', 'M4.6 13.4h6v6h-6z', 'M13.4 13.4h6v6h-6z'],
+      target: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 8.7a3.3 3.3 0 100 6.6 3.3 3.3 0 000-6.6z', 'M12 11.7h.01'],
+      scale: ['M12 4.8v14.4', 'M7.2 18.6h9.6', 'M6 8.2h12', 'M6 8.2L3.4 14h5.2z', 'M18 8.2L15.4 14h5.2z'],
+      reverse: ['M5.6 9.4A6.6 6.6 0 0118 7.5', 'M18.4 4.4v3.6h-3.6', 'M18.4 14.6A6.6 6.6 0 016 16.5', 'M5.6 19.6v-3.6h3.6'],
+      step: ['M5.6 18.6V5.6h7.6', 'M13.2 5.6l4.8 4.8-4.8 4.8'],
+      question: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M9.8 9.7a2.4 2.4 0 114 1.7c-.9.7-1.7 1.2-1.7 2.4', 'M12 16.4h.01'],
+      eye: ['M2.9 12s3.3-5.1 9.1-5.1S21.1 12 21.1 12s-3.3 5.1-9.1 5.1S2.9 12 2.9 12z', 'M12 14.3a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6z'],
+      compass: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M14.9 9.1l-1.6 4.2-4.2 1.6 1.6-4.2z'],
+      split: ['M12 4.6v6.6', 'M12 11.2L7.2 16.2', 'M12 11.2l4.8 5', 'M5.2 18.2h4', 'M14.8 18.2h4'],
+      bolt: ['M13.4 3.8L6.6 13h4.2l-1 7.2L17.4 11H13z'],
+      globe: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M4.9 12h14.2', 'M12 4.6c2.2 2 3.4 4.5 3.4 7.4s-1.2 5.4-3.4 7.4c-2.2-2-3.4-4.5-3.4-7.4S9.8 6.6 12 4.6z'],
+      leaf: ['M5.2 18.8c8 .2 13.2-4.8 13.2-13.6-8.4 0-13.2 4.8-13.2 13.6z', 'M5.2 18.8c1.5-4.4 4.2-7.6 8.4-9.8'],
+      book: ['M4.6 5.6h6.2a1.8 1.8 0 011.8 1.8v11a1.6 1.6 0 00-1.6-1.6H4.6z', 'M19.4 5.6h-6.2a1.8 1.8 0 00-1.8 1.8v11a1.6 1.6 0 011.6-1.6h6.4z'],
+      refresh: ['M19 12a7 7 0 10-2.4 5.3', 'M19 12V6.4', 'M19 12h-5.4'],
+      arrow: ['M7.4 16.6L16.6 7.4', 'M9.6 7.4h7v7'],
+      image: ['M4.6 6.6h14.8v10.8H4.6z', 'M4.6 14.4l3.7-3.3 2.9 2.5 2.4-2 5.4 4.2', 'M8.9 9.6h.01'],
+      close: ['M6.4 6.4l11.2 11.2', 'M17.6 6.4L6.4 17.6'],
+      star: ['M12 4.4l2.3 4.8 5.3.8-3.8 3.7.9 5.3-4.7-2.5-4.7 2.5.9-5.3L4.4 10l5.3-.8z'],
+      trash: ['M5.6 7.6h12.8', 'M9.6 7.6V5h4.8v2.6', 'M7.2 7.6l.8 12h8l.8-12'],
+      info: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 10.6v5.2', 'M12 8.2h.01'],
+    }
 
-    function InsightsView(props) {
+    const INSIGHT_CATEGORY_META = [
+      { id: 'featured', titleKey: 'insight.cat.featured', descKey: 'insight.cat.desc.featured', icon: 'spark' },
+      { id: 'review', titleKey: 'insight.cat.review', descKey: 'insight.cat.desc.review', icon: 'calendar' },
+      { id: 'decision', titleKey: 'insight.cat.decision', descKey: 'insight.cat.desc.decision', icon: 'scale' },
+      { id: 'awareness', titleKey: 'insight.cat.awareness', descKey: 'insight.cat.desc.awareness', icon: 'eye' },
+      { id: 'inspiration', titleKey: 'insight.cat.inspiration', descKey: 'insight.cat.desc.inspiration', icon: 'leaf' },
+      { id: 'mine', titleKey: 'insight.cat.mine', descKey: 'insight.cat.desc.mine', icon: 'book' },
+    ]
+
+    const INSIGHT_TEMPLATE_META = [
+      { id: 'review.track', category: 'review', titleKey: 'insight.t.review.track.title', descKey: 'insight.t.review.track.desc', icon: 'route' },
+      { id: 'review.weekly', category: 'review', titleKey: 'insight.t.review.weekly.title', descKey: 'insight.t.review.weekly.desc', icon: 'calendar' },
+      { id: 'review.revisit', category: 'review', titleKey: 'insight.t.review.revisit.title', descKey: 'insight.t.review.revisit.desc', icon: 'clock' },
+      { id: 'review.authors', category: 'review', titleKey: 'insight.t.review.authors.title', descKey: 'insight.t.review.authors.desc', icon: 'people' },
+      { id: 'decision.multiview', category: 'decision', titleKey: 'insight.t.decision.multiview.title', descKey: 'insight.t.decision.multiview.desc', icon: 'grid' },
+      { id: 'decision.first', category: 'decision', titleKey: 'insight.t.decision.first.title', descKey: 'insight.t.decision.first.desc', icon: 'target' },
+      { id: 'decision.reverse', category: 'decision', titleKey: 'insight.t.decision.reverse.title', descKey: 'insight.t.decision.reverse.desc', icon: 'reverse' },
+      { id: 'decision.action', category: 'decision', titleKey: 'insight.t.decision.action.title', descKey: 'insight.t.decision.action.desc', icon: 'step' },
+      { id: 'awareness.question', category: 'awareness', titleKey: 'insight.t.awareness.question.title', descKey: 'insight.t.awareness.question.desc', icon: 'question' },
+      { id: 'awareness.portrait', category: 'awareness', titleKey: 'insight.t.awareness.portrait.title', descKey: 'insight.t.awareness.portrait.desc', icon: 'eye' },
+      { id: 'awareness.core', category: 'awareness', titleKey: 'insight.t.awareness.core.title', descKey: 'insight.t.awareness.core.desc', icon: 'compass' },
+      { id: 'awareness.control', category: 'awareness', titleKey: 'insight.t.awareness.control.title', descKey: 'insight.t.awareness.control.desc', icon: 'split' },
+      { id: 'inspiration.daily', category: 'inspiration', titleKey: 'insight.t.inspiration.daily.title', descKey: 'insight.t.inspiration.daily.desc', icon: 'spark' },
+      { id: 'inspiration.counter', category: 'inspiration', titleKey: 'insight.t.inspiration.counter.title', descKey: 'insight.t.inspiration.counter.desc', icon: 'bolt' },
+      { id: 'inspiration.godview', category: 'inspiration', titleKey: 'insight.t.inspiration.godview.title', descKey: 'insight.t.inspiration.godview.desc', icon: 'globe' },
+      { id: 'inspiration.expand', category: 'inspiration', titleKey: 'insight.t.inspiration.expand.title', descKey: 'insight.t.inspiration.expand.desc', icon: 'leaf' },
+    ]
+
+    const INSIGHT_TEMPLATE_BY_ID = new Map(INSIGHT_TEMPLATE_META.map((item) => [item.id, item]))
+    // 数据还没到（或宿主返回 null）时的空壳，任何地方都不用再写一遍守卫。
+    const INSIGHT_EMPTY_DATA = { books: [], notes: [], thoughts: [], counts: {} }
+    // 宿主的关系名是中文常量，界面要 zh/en 成对，所以按原文查键，查不到就原样显示。
+    const WALK_RELATION_KEYS = {
+      '概念共振': 'walk.rel.concept',
+      '反例对照': 'walk.rel.contrast',
+      '跨界隐喻': 'walk.rel.metaphor',
+      '前后呼应': 'walk.rel.echo',
+      '同域参照': 'walk.rel.domain',
+      '时间回声': 'walk.rel.time',
+      '强制对照': 'walk.rel.force',
+    }
+
+    function insightCategoryOf(id) {
+      return INSIGHT_CATEGORY_META.find((item) => item.id === id) || INSIGHT_CATEGORY_META[0]
+    }
+
+    function insightRefOf(bookId, recordId) {
+      return `${String(bookId || '')}:${String(recordId || '')}`
+    }
+
+    /** [bookId:recordId] → 记录本身。答案里的引用靠它变成可点的 chip。 */
+    function insightRecordIndex(data) {
+      const index = new Map()
+      const source = data || INSIGHT_EMPTY_DATA
+      for (const note of Array.isArray(source.notes) ? source.notes : []) {
+        index.set(insightRefOf(note.bookId, note.id), {
+          kind: 'note',
+          bookId: String(note.bookId || ''),
+          recordId: String(note.id || ''),
+          bookTitle: String(note.bookTitle || ''),
+          chapter: String(note.chapterTitle || ''),
+          text: String(note.text || ''),
+          createTime: Number(note.createTime) || 0,
+        })
+      }
+      for (const thought of Array.isArray(source.thoughts) ? source.thoughts : []) {
+        index.set(insightRefOf(thought.bookId, thought.id), {
+          kind: 'thought',
+          bookId: String(thought.bookId || ''),
+          recordId: String(thought.id || ''),
+          bookTitle: String(thought.bookTitle || ''),
+          chapter: String(thought.chapterName || ''),
+          text: String(thought.content || ''),
+          createTime: Number(thought.createTime) || 0,
+        })
+      }
+      return index
+    }
+
+    /** 「同书同章的想法」：线索卡里原文与个人想法并排出现，靠它一眼找到。 */
+    function insightThoughtIndex(data) {
+      const index = new Map()
+      const source = data || INSIGHT_EMPTY_DATA
+      for (const thought of Array.isArray(source.thoughts) ? source.thoughts : []) {
+        const key = `${String(thought.bookId || '')}|${String(thought.chapterName || '')}`
+        const content = String(thought.content || '').trim()
+        if (content !== '' && !index.has(key)) index.set(key, content)
+      }
+      return index
+    }
+
+    function insightScopePayload(scope) {
+      const kind = scope && scope.kind ? scope.kind : 'all'
+      if (kind === 'recent') return { kind: 'recent', days: Number(scope.days) || 30 }
+      if (kind === 'book' && scope.bookId) return { kind: 'book', bookId: String(scope.bookId) }
+      return { kind: 'all' }
+    }
+
+    function insightScopeText(scope, bookTitle) {
+      const kind = scope && scope.kind ? scope.kind : 'all'
+      if (kind === 'recent') return t('insight.scope.recentLabel', { days: Number(scope.days) || 30 })
+      if (kind === 'book') return t('insight.scope.bookLabel', { title: clip(bookTitle || scope.bookId || '', 16) })
+      return t('insight.scope.allLabel')
+    }
+
+    // 降级不是错误：文案只说"这次少了什么"，不吓人，也不假装修好了。
+    function insightDegradedKeys(reason) {
+      if (reason === 'no-model') return ['insight.degraded.noModel.label', 'insight.degraded.noModel.next']
+      if (reason === 'empty-answer') return ['insight.degraded.emptyAnswer.label', 'insight.degraded.emptyAnswer.next']
+      if (reason === 'model-error') return ['insight.degraded.modelError.label', 'insight.degraded.modelError.next']
+      if (reason === 'empty-scope') return ['insight.degraded.emptyScope.label', 'insight.degraded.emptyScope.next']
+      return ['insight.degraded.other.label', 'insight.degraded.other.next']
+    }
+
+    function walkDegradedKeys(reason) {
+      if (reason === 'no-model') return ['walk.degraded.noModel.label', 'walk.degraded.noModel.next']
+      if (reason === 'model-error') return ['walk.degraded.modelError.label', 'walk.degraded.modelError.next']
+      if (reason === 'model-unparsable') return ['walk.degraded.unparsable.label', 'walk.degraded.unparsable.next']
+      return ['walk.degraded.local.label', 'walk.degraded.local.next']
+    }
+
+    function walkRelationText(relation) {
+      const key = WALK_RELATION_KEYS[String(relation || '')]
+      return key ? t(key) : String(relation || '')
+    }
+
+    function insightCitationInvalid(citations) {
+      if (citations && !Array.isArray(citations) && Array.isArray(citations.invalid)) return citations.invalid.length
+      return 0
+    }
+
+    function insightCitationList(citations) {
+      if (Array.isArray(citations)) return citations.slice(0, 40)
+      return []
+    }
+
+    /** 导出 Markdown：答案原样带走，引用清单只留能回跳的那些。 */
+    function insightMarkdown(entry) {
+      const lines = []
+      lines.push(`# ${entry.title || ''}`)
+      lines.push('')
+      lines.push(`> ${entry.categoryLabel || ''} · ${entry.scopeLabel || ''}${entry.dateText ? ` · ${entry.dateText}` : ''}`)
+      if (entry.degraded) lines.push(`> ${t('insight.export.degraded')}`)
+      lines.push('')
+      lines.push(String(entry.answer || ''))
+      const citations = insightCitationList(entry.citations)
+      if (citations.length > 0) {
+        lines.push('')
+        lines.push(`## ${t('insight.export.citations')}`)
+        for (const item of citations) lines.push(`- ${item && item.label ? String(item.label) : String(item && item.ref ? item.ref : '')}`)
+      }
+      lines.push('')
+      lines.push('---')
+      lines.push(t('insight.export.footer'))
+      return lines.join('\n')
+    }
+
+    // --------------------------------------------------------------- 洞察 API
+    const apiInsightCatalog = () => request('/insight/templates')
+    const apiInsightSaved = () => request('/insights')
+    const apiWalkRound = (startId, limit) => jsonPost('/walk', startId ? { startId, limit: limit || 5 } : { limit: limit || 5 })
+
+    /**
+     * POST /insights 的裸调用：409 时响应体里带着最新列表，request() 会把 body 丢掉，
+     * 而前端恰恰需要那份 body 才能"重载重试"，所以这里自己读 status + json。
+     */
+    async function insightOpCall(op, payload, revision) {
+      const body = revision === undefined || revision === null ? { op, payload } : { op, payload, revision }
+      const response = await fetch(`${API}/insights`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      let parsed = null
+      try {
+        parsed = await response.json()
+      } catch {
+        parsed = null
+      }
+      return { status: response.status, ok: response.ok, body: parsed || {} }
+    }
+
+    /** 把一块缓冲里所有完整的 SSE 帧喂给 onFrame，返回没读完的尾巴。 */
+    function insightTakeFrames(buffer, onFrame) {
+      let rest = String(buffer || '')
+      let at = rest.indexOf('\n\n')
+      while (at >= 0) {
+        const frame = rest.slice(0, at)
+        rest = rest.slice(at + 2)
+        for (const line of frame.split('\n')) {
+          if (line.indexOf('data:') !== 0) continue
+          const raw = line.slice(5).trim()
+          if (raw === '') continue
+          let parsed = null
+          try {
+            parsed = JSON.parse(raw)
+          } catch {
+            parsed = null
+          }
+          if (parsed && typeof parsed === 'object') onFrame(parsed)
+        }
+        at = rest.indexOf('\n\n')
+      }
+      return rest
+    }
+
+    /**
+     * POST /insight 的流式读取。帧序：open → text* → (error) → (citations) → done。
+     * 运行时不支持流（没有 getReader）时退化成整包读，再按同一套帧解析。
+     */
+    async function streamInsight(payload, onFrame, signal) {
+      const response = await fetch(`${API}/insight`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+        body: JSON.stringify(payload),
+        signal,
+      })
+      if (!response.ok) {
+        let detail = null
+        try {
+          detail = await response.json()
+        } catch {
+          detail = null
+        }
+        throw new Error(detail && detail.error ? String(detail.error) : `HTTP ${response.status}`)
+      }
+      if (!response.body || typeof response.body.getReader !== 'function') {
+        insightTakeFrames(await response.text(), onFrame)
+        return
+      }
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      for (;;) {
+        const chunk = await reader.read()
+        if (chunk.done) break
+        buffer += decoder.decode(chunk.value, { stream: true })
+        buffer = insightTakeFrames(buffer, onFrame)
+      }
+      buffer += decoder.decode()
+      if (buffer.indexOf('data:') >= 0) insightTakeFrames(buffer + '\n\n', onFrame)
+    }
+
+/* -------------------------------------------------------------------------
+     * AI 洞察视图：六分类页签 × 三列卡片 × 结果面板（流式 / 引用回跳 / 收藏 / 导出）
+     * ----------------------------------------------------------------------- */
+
+    /** 线性图标：只用 currentColor 描边，颜色全部来自父级的 --wr-tone。 */
+    function InsightIcon(props) {
+      const paths = INSIGHT_ICON_PATHS[String(props.name || '')] || INSIGHT_ICON_PATHS.spark
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.6,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        },
+        paths.map((d, index) => h('path', { key: `i${index}`, d })),
+      )
+    }
+
+    /** 降级 / 空范围 / 出错的同一条横幅：只说发生了什么，以及下一步能做什么。 */
+    function InsightNote(props) {
+      const tone = String(props.tone || 'info')
       return h(
         'div',
-        { className: 'wr-page', 'data-view': 'insights' },
-        h(PageHead, { titleKey: 'nav.insights', hintKey: 'insights.hint' }),
+        { className: 'wr-ins-note', 'data-tone': tone, role: tone === 'error' ? 'alert' : 'status' },
+        h(InsightIcon, { name: 'info' }),
         h(
           'div',
-          { className: 'wr-empty' },
-          h('strong', null, t('insights.empty.title')),
-          h('p', { className: 'wr-empty-next' }, t('insights.empty.next')),
+          { className: 'wr-ins-note-body' },
+          h('strong', null, props.titleText || (props.titleKey ? t(props.titleKey) : '')),
+          props.nextText || props.nextKey ? h('p', null, props.nextText || t(props.nextKey)) : null,
+        ),
+        props.actionKey ? h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: props.onAction }, t(props.actionKey)) : null,
+      )
+    }
+
+    function insightEmphasis(text, prefix) {
+      const nodes = []
+      const source = String(text || '')
+      const pattern = /\*\*([^*\n]{1,160})\*\*/g
+      let last = 0
+      let seq = 0
+      let match = pattern.exec(source)
+      while (match) {
+        if (match.index > last) nodes.push(source.slice(last, match.index))
+        nodes.push(h('strong', { key: `${prefix}b${seq}` }, match[1]))
+        seq += 1
+        last = match.index + match[0].length
+        match = pattern.exec(source)
+      }
+      if (last < source.length) nodes.push(source.slice(last))
+      return nodes
+    }
+
+    function insightRefLabel(record) {
+      if (!record) return ''
+      const book = String(record.bookTitle || '').trim()
+      const chapter = String(record.chapter || '').trim()
+      if (book !== '' && chapter !== '') return `${clip(book, 8)}·${clip(chapter, 8)}`
+      if (book !== '') return clip(book, 14)
+      return clip(String(record.ref || ''), 18)
+    }
+
+    /**
+     * 行内富文本：`[bookId:recordId]` 变成能回书的 chip，`**粗体**` 变 strong，
+     * 其余原样。宿主保证引用只来自来源包，所以点得动的都是真记录；
+     * 万一对不上（旧洞察、记录已删），退成不可点的灰 chip 并说明原因。
+     */
+    function insightRich(text, props) {
+      const nodes = []
+      const source = String(text || '')
+      const pattern = /\[([^\]\n]{3,160})\]/g
+      let last = 0
+      let seq = 0
+      let match = pattern.exec(source)
+      const pushText = (value) => {
+        if (value === '') return
+        for (const node of insightEmphasis(value, `t${seq}`)) nodes.push(node)
+        seq += 1
+      }
+      while (match) {
+        if (match.index > last) pushText(source.slice(last, match.index))
+        const raw = match[1].trim()
+        const record = props && props.index ? props.index.get(raw) : null
+        if (record && props.onOpenRecord) {
+          nodes.push(
+            h(
+              'button',
+              {
+                key: `r${seq}`,
+                className: 'wr-ins-ref',
+                type: 'button',
+                title: `${record.bookTitle || ''}${record.chapter ? ` · ${record.chapter}` : ''}`,
+                onClick: () => props.onOpenRecord(record),
+              },
+              insightRefLabel(record),
+            ),
+          )
+        } else if (/^[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$/.test(raw)) {
+          nodes.push(h('span', { key: `u${seq}`, className: 'wr-ins-ref', 'data-unknown': 'true', title: t('insight.cite.unknown') }, clip(raw, 18)))
+        } else {
+          nodes.push(`[${raw}]`)
+        }
+        seq += 1
+        last = match.index + match[0].length
+        match = pattern.exec(source)
+      }
+      if (last < source.length) pushText(source.slice(last))
+      return nodes
+    }
+
+    /** 极简 Markdown：标题 / 段落 / 有序无序列表已够用，别把答案当 HTML 解析。 */
+    function InsightAnswer(props) {
+      const text = String(props.text || '')
+      if (text === '') return null
+      const blocks = []
+      let list = null
+      const flush = () => {
+        if (list) {
+          blocks.push(list)
+          list = null
+        }
+      }
+      for (const rawLine of text.split('\n')) {
+        const line = rawLine.replace(/\s+$/, '')
+        if (line.trim() === '') {
+          flush()
+          continue
+        }
+        const heading = /^(#{1,4})\s+(.*)$/.exec(line)
+        if (heading) {
+          flush()
+          blocks.push({ kind: 'h', text: heading[2] })
+          continue
+        }
+        const bullet = /^\s*([-*+]|\d+[.)])\s+(.*)$/.exec(line)
+        if (bullet) {
+          const ordered = /^\d/.test(bullet[1])
+          if (!list || list.ordered !== ordered) {
+            flush()
+            list = { kind: 'list', ordered, items: [] }
+          }
+          list.items.push(bullet[2])
+          continue
+        }
+        flush()
+        blocks.push({ kind: 'p', text: line })
+      }
+      flush()
+      return h(
+        'div',
+        { className: 'wr-ins-answer', 'aria-live': 'polite' },
+        blocks.map((block, index) => {
+          const key = `${block.kind}${index}`
+          if (block.kind === 'h') return h('h4', { key }, insightRich(block.text, props))
+          if (block.kind === 'p') return h('p', { key }, insightRich(block.text, props))
+          return h(
+            block.ordered ? 'ol' : 'ul',
+            { key },
+            block.items.map((item, itemIndex) => h('li', { key: `l${itemIndex}` }, insightRich(item, props))),
+          )
+        }),
+      )
+    }
+
+    function InsightTabBar(props) {
+      return h(
+        'div',
+        { className: 'wr-ins-tabs', role: 'tablist', 'aria-label': t('nav.insights') },
+        props.categories.map((category) =>
+          h(
+            'button',
+            {
+              key: category.id,
+              className: 'wr-ins-tab',
+              type: 'button',
+              role: 'tab',
+              'aria-selected': props.active === category.id ? 'true' : 'false',
+              'data-active': props.active === category.id ? 'true' : 'false',
+              onClick: () => props.onPick(category.id),
+            },
+            t(category.titleKey),
+            props.counts && props.counts[category.id] ? h('span', { className: 'wr-ins-tab-count' }, String(props.counts[category.id])) : null,
+          ),
         ),
       )
     }
 
+    /**
+     * 一张洞察卡。整张卡可点开结果面板，右上「···」直接进指定范围
+     * （跳过一次 all → book 的来回）。两者都是键盘可达的。
+     */
+    function InsightCard(props) {
+      const open = () => props.onOpen()
+      return h(
+        'div',
+        {
+          className: 'wr-ins-card',
+          'data-theme': String(props.theme || 'featured'),
+          role: 'button',
+          tabIndex: 0,
+          'aria-label': props.title,
+          onClick: open,
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              open()
+            }
+          },
+        },
+        h(
+          'div',
+          { className: 'wr-ins-card-top' },
+          h('span', { className: 'wr-ins-icon' }, h(InsightIcon, { name: props.icon })),
+          h(
+            'span',
+            {
+              className: 'wr-ins-more',
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': t('insight.action.more'),
+              title: t('insight.action.more'),
+              onClick: (event) => {
+                event.stopPropagation()
+                if (props.onMore) props.onMore()
+              },
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  if (props.onMore) props.onMore()
+                }
+              },
+            },
+            '···',
+          ),
+        ),
+        h(
+          'h3',
+          { className: 'wr-ins-title' },
+          h('span', null, props.title),
+          props.fresh ? h('span', { className: 'wr-ins-new' }, t('insight.card.new')) : null,
+        ),
+        h('p', { className: 'wr-ins-desc', title: props.desc }, props.desc),
+        props.metaText ? h('div', { className: 'wr-ins-meta' }, h('span', null, props.metaText)) : null,
+      )
+    }
+
+    function InsightSkeleton(props) {
+      return h('div', { className: 'wr-ins-skel', 'aria-hidden': 'true' }, h('i', null), h('i', null), h('i', null), h('i', null))
+    }
+
+    /**
+     * 结果面板。两种身份：
+     *   mode='new'   —— 选范围 → 流式生成 → 收藏 / 导出
+     *   mode='saved' —— 读已收藏的答案 → 置顶 / 删除 / 导出
+     * 生成过程只有一条真源（answer 状态），范围一变就整体重跑，旧请求先 abort。
+     */
+    function InsightPanel(props) {
+      const isSaved = props.mode === 'saved'
+      const data = props.data || INSIGHT_EMPTY_DATA
+      const stored = isSaved && props.insight ? props.insight : null
+      const template =
+        (stored && INSIGHT_TEMPLATE_BY_ID.get(String(stored.templateId || ''))) || props.template || INSIGHT_TEMPLATE_META[0]
+      const books = useMemo(() => {
+        const list = Array.isArray(data.books) ? data.books.slice() : []
+        list.sort((left, right) => String(left.title || '').localeCompare(String(right.title || '')))
+        return list.slice(0, 200)
+      }, [data.books])
+      const [scope, setScope] = useState(
+        stored && stored.scope && stored.scope.kind ? stored.scope : props.scope || { kind: 'all' },
+      )
+      const [answer, setAnswer] = useState(stored ? String(stored.answer || '') : '')
+      const [status, setStatus] = useState(stored ? 'done' : 'idle')
+      const [stage, setStage] = useState('idle')
+      const [degradedReason, setDegradedReason] = useState(stored && stored.degraded ? 'no-model' : '')
+      const [citations, setCitations] = useState(stored ? stored.citations : null)
+      const [counts, setCounts] = useState(null)
+      const [error, setError] = useState('')
+      const [notice, setNotice] = useState('')
+      const [savedId, setSavedId] = useState(stored ? String(stored.id || '') : '')
+      const [pinned, setPinned] = useState(stored ? stored.pinned === true : false)
+      const [busy, setBusy] = useState('')
+      const [confirming, setConfirming] = useState(false)
+      const [round, setRound] = useState(0)
+      const abortRef = useRef(null)
+      const scopeBook = scope.kind === 'book' ? books.find((book) => String(book.bookId) === String(scope.bookId)) : null
+      const scopeText = insightScopeText(scope, scopeBook ? scopeBook.title : '')
+      const degradedKeys = degradedReason === '' ? null : insightDegradedKeys(degradedReason)
+      const scopeKey = scope.kind === 'book' ? `book:${String(scope.bookId || '')}` : String(scope.kind || 'all')
+
+      useEffect(() => {
+        if (isSaved) return undefined
+        const controller = typeof AbortController === 'function' ? new AbortController() : null
+        abortRef.current = controller
+        let live = true
+        let acc = ''
+        setAnswer('')
+        setStatus('streaming')
+        setStage('open')
+        setError('')
+        setNotice('')
+        setCitations(null)
+        setCounts(null)
+        setDegradedReason('')
+        streamInsight(
+          { category: template.category, templateId: template.id, scope: insightScopePayload(scope) },
+          (frame) => {
+            if (!live) return
+            if (frame.type === 'open') {
+              if (frame.degraded && frame.degradedReason) setDegradedReason(String(frame.degradedReason))
+              if (frame.scope && frame.scope.counts) setCounts(frame.scope.counts)
+              setStage('open')
+            } else if (frame.type === 'text') {
+              acc += String(frame.text || '')
+              setAnswer(acc)
+              setStage('text')
+            } else if (frame.type === 'citations') {
+              setCitations(frame)
+            } else if (frame.type === 'error') {
+              if (frame.error) setError(String(frame.error))
+            } else if (frame.type === 'done') {
+              setStatus('done')
+              setStage('done')
+              if (frame.degraded && frame.degradedReason) setDegradedReason(String(frame.degradedReason))
+              else if (frame.degraded === false) setDegradedReason('')
+              if (frame.citations) setCitations(frame.citations)
+            }
+          },
+          controller ? controller.signal : undefined,
+        )
+          .then(() => {
+            if (!live) return
+            setStatus((prev) => (prev === 'failed' ? prev : 'done'))
+          })
+          .catch((err) => {
+            if (!live) return
+            if (err && err.name === 'AbortError') return
+            setStatus('failed')
+            setError(String(err && err.message ? err.message : err))
+          })
+        return () => {
+          live = false
+          if (controller) controller.abort()
+        }
+      }, [isSaved, template.id, template.category, scopeKey, round])
+
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'Escape') props.onClose()
+        }
+        if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey)
+        return () => {
+          if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey)
+        }
+      }, [props.onClose])
+
+      /** 答案里出现过的 [ref] 就是这条洞察的引用清单：只收认得出来的那些。 */
+      const answerRefs = () => {
+        const out = []
+        const seen = new Set()
+        const pattern = /\[([^\]\n]{3,160})\]/g
+        let match = pattern.exec(String(answer || ''))
+        while (match) {
+          const raw = match[1].trim()
+          if (/^[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$/.test(raw) && !seen.has(raw)) {
+            seen.add(raw)
+            const record = props.index ? props.index.get(raw) : null
+            out.push({
+              ref: raw,
+              bookId: record ? record.bookId : raw.split(':')[0],
+              recordId: record ? record.recordId : raw.split(':')[1],
+              label: record ? insightRefLabel(record) : raw,
+            })
+          }
+          match = pattern.exec(String(answer || ''))
+        }
+        return out
+      }
+
+      const save = async () => {
+        if (String(answer).trim() === '' || busy !== '') return
+        setBusy('save')
+        setNotice('')
+        const payload = {
+          id: savedId !== '' ? savedId : `ins_${Date.now().toString(36)}`,
+          title: t(template.titleKey),
+          category: template.category,
+          templateId: template.id,
+          scope: insightScopePayload(scope),
+          answer: String(answer).slice(0, 20000),
+          citations: answerRefs(),
+          degraded: degradedReason !== '',
+          pinned: false,
+        }
+        try {
+          let out = await insightOpCall('save', payload, props.revision)
+          if (out.status === 409) {
+            props.onChanged(out.body)
+            out = await insightOpCall('save', payload, out.body ? out.body.revision : undefined)
+          }
+          if (!out.ok) throw new Error(String(out.body && out.body.error ? out.body.error : `HTTP ${out.status}`))
+          const body = out.body || {}
+          const item = body.insight || null
+          if (item && item.id) setSavedId(String(item.id))
+          props.onChanged(body)
+          setNotice(t('insight.panel.saved'))
+        } catch (err) {
+          setNotice(String(err && err.message ? err.message : err))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const togglePin = async () => {
+        if (savedId === '' || busy !== '') return
+        setBusy('pin')
+        try {
+          let out = await insightOpCall('pin', { id: savedId, pinned: !pinned }, props.revision)
+          if (out.status === 409) {
+            props.onChanged(out.body)
+            out = await insightOpCall('pin', { id: savedId, pinned: !pinned }, out.body ? out.body.revision : undefined)
+          }
+          if (!out.ok) throw new Error(String(out.body && out.body.error ? out.body.error : `HTTP ${out.status}`))
+          setPinned(!pinned)
+          props.onChanged(out.body)
+        } catch (err) {
+          setNotice(String(err && err.message ? err.message : err))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const remove = async () => {
+        if (savedId === '' || busy !== '') return
+        if (!confirming) {
+          setConfirming(true)
+          return
+        }
+        setBusy('delete')
+        try {
+          let out = await insightOpCall('delete', { id: savedId }, props.revision)
+          if (out.status === 409) {
+            props.onChanged(out.body)
+            out = await insightOpCall('delete', { id: savedId }, out.body ? out.body.revision : undefined)
+          }
+          if (!out.ok) throw new Error(String(out.body && out.body.error ? out.body.error : `HTTP ${out.status}`))
+          props.onChanged(out.body)
+          props.onClose()
+        } catch (err) {
+          setNotice(String(err && err.message ? err.message : err))
+          setBusy('')
+          setConfirming(false)
+        }
+      }
+
+      const exportMarkdown = () => {
+        const text = insightMarkdown({
+          title: t(template.titleKey),
+          categoryLabel: t(insightCategoryOf(template.category).titleKey),
+          scopeLabel: scopeText,
+          answer,
+          citations: answerRefs(),
+          degraded: degradedReason !== '',
+          dateText: stored && stored.updatedAt ? fmtDateTime(stored.updatedAt) : fmtDateTime(Date.now()),
+        })
+        saveBlob(`数字书房-洞察-${template.id.replace(/\./g, '-')}.md`, text, 'text/markdown;charset=utf-8')
+      }
+
+      const invalidCount = insightCitationInvalid(citations)
+      const countText =
+        counts && typeof counts === 'object'
+          ? t('insight.scope.count', { records: Number(counts.records) || 0, books: Number(counts.books) || 0 })
+          : ''
+
+      return h(
+        'div',
+        {
+          className: 'wr-ins-panel',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': t(template.titleKey),
+          onMouseDown: (event) => {
+            if (event.target === event.currentTarget) props.onClose()
+          },
+        },
+        h(
+          'div',
+          { className: 'wr-ins-sheet', onMouseDown: (event) => event.stopPropagation() },
+          h(
+            'div',
+            { className: 'wr-ins-sheet-head' },
+            h('span', { className: 'wr-ins-icon', 'data-theme': template.category }, h(InsightIcon, { name: template.icon })),
+            h(
+              'div',
+              { className: 'wr-ins-sheet-titles' },
+              h('h3', null, t(template.titleKey)),
+              h(
+                'div',
+                { className: 'wr-ins-sheet-sub' },
+                `${t(insightCategoryOf(template.category).titleKey)} · ${scopeText}`,
+                stored && stored.updatedAt ? ` · ${fmtDateTime(stored.updatedAt)}` : '',
+              ),
+            ),
+            h(
+              'button',
+              { className: 'wr-ins-x', type: 'button', 'aria-label': t('insight.panel.close'), title: t('insight.panel.close'), onClick: props.onClose },
+              h(InsightIcon, { name: 'close' }),
+            ),
+          ),
+          isSaved
+            ? null
+            : h(
+                'div',
+                { className: 'wr-ins-scope' },
+                h('label', { htmlFor: 'wr-ins-scope' }, t('insight.scope.label')),
+                h(
+                  'select',
+                  {
+                    id: 'wr-ins-scope',
+                    className: 'wr-select',
+                    value: scopeKey,
+                    disabled: busy !== '' || status === 'streaming',
+                    onChange: (event) => {
+                      const value = String(event.target.value || 'all')
+                      if (value === 'recent') setScope({ kind: 'recent', days: 30 })
+                      else if (value.indexOf('book:') === 0) setScope({ kind: 'book', bookId: value.slice(5) })
+                      else setScope({ kind: 'all' })
+                    },
+                  },
+                  h('option', { value: 'all' }, t('insight.scope.all')),
+                  h('option', { value: 'recent' }, t('insight.scope.recent')),
+                  books.map((book) =>
+                    h('option', { key: String(book.bookId), value: `book:${String(book.bookId)}` }, t('insight.scope.bookOption', { title: clip(book.title, 16) })),
+                  ),
+                ),
+                h('span', { className: 'wr-ins-scope-sp' }),
+                status === 'streaming' || status === 'idle'
+                  ? h('span', { className: 'wr-ins-scope-count' }, h('span', { className: 'wr-spinner' }), ` ${t('insight.state.thinking')}`)
+                  : countText !== ''
+                    ? h('span', { className: 'wr-ins-scope-count' }, countText)
+                    : null,
+              ),
+          h(
+            'div',
+            { className: 'wr-ins-sheet-body' },
+            degradedKeys
+              ? h(InsightNote, {
+                  tone: degradedReason === 'model-error' ? 'error' : 'warn',
+                  titleKey: degradedKeys[0],
+                  nextKey: degradedKeys[1],
+                })
+              : null,
+            error !== ''
+              ? h(InsightNote, {
+                  tone: 'error',
+                  titleKey: 'insight.state.failed',
+                  nextText: error,
+                  actionKey: isSaved ? '' : 'insight.state.retry',
+                  onAction: () => setRound((prev) => prev + 1),
+                })
+              : null,
+            status === 'streaming' && answer === ''
+              ? h('div', { className: 'wr-ins-note' }, h(InsightIcon, { name: 'info' }), h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('insight.state.thinking')), h('p', null, t('insight.state.thinkingHint'))))
+              : null,
+            answer !== ''
+              ? h(InsightAnswer, { text: answer, index: props.index, onOpenRecord: props.onOpenRecord })
+              : status === 'done' && degradedReason === ''
+                ? h(InsightNote, { tone: 'warn', titleKey: 'insight.state.emptyAnswer', nextKey: 'insight.state.emptyAnswerNext' })
+                : null,
+            status === 'streaming' && answer !== '' ? h('span', { className: 'wr-ins-caret', 'aria-hidden': 'true' }) : null,
+            invalidCount > 0
+              ? h('p', { className: 'wr-ins-foot-note', style: { marginTop: '10px' } }, t('insight.cite.invalid', { count: invalidCount }))
+              : null,
+          ),
+          h(
+            'div',
+            { className: 'wr-ins-sheet-foot' },
+            h('span', { className: 'wr-ins-foot-note' }, notice !== '' ? notice : isSaved ? t('insight.panel.savedHint') : t('insight.panel.footHint')),
+            h('span', { className: 'wr-ins-foot-sp' }),
+            isSaved
+              ? h(
+                  'button',
+                  { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: busy !== '', onClick: () => void togglePin() },
+                  h(InsightIcon, { name: 'star' }),
+                  pinned ? t('insight.panel.unpin') : t('insight.panel.pin'),
+                )
+              : h(
+                  'button',
+                  { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: busy !== '' || status === 'streaming', onClick: () => setRound((prev) => prev + 1) },
+                  h(InsightIcon, { name: 'refresh' }),
+                  t('insight.panel.regenerate'),
+                ),
+            isSaved
+              ? h(
+                  'button',
+                  { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: busy !== '', onClick: () => void remove() },
+                  h(InsightIcon, { name: 'trash' }),
+                  confirming ? t('insight.panel.deleteConfirm') : t('insight.panel.delete'),
+                )
+              : h(
+                  'button',
+                  { className: 'wr-btn wr-btn-primary', type: 'button', disabled: busy !== '' || status === 'streaming' || String(answer).trim() === '', onClick: () => void save() },
+                  h(InsightIcon, { name: savedId !== '' ? 'star' : 'star' }),
+                  savedId !== '' ? t('insight.panel.saved') : t('insight.panel.save'),
+                ),
+            h(
+              'button',
+              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: String(answer).trim() === '', onClick: exportMarkdown },
+              h(InsightIcon, { name: 'arrow' }),
+              t('insight.panel.export'),
+            ),
+          ),
+        ),
+      )
+    }
+
+    /**
+     * AI 洞察页。六分类页签 + 三列卡片：
+     *   精选 = 当日轮换的六张（四类各一张 + 两张跨类）；四类 = 分类过滤；
+     *   我的 = GET /insights 的已收藏列表。卡片本身不启动请求，点开才生成。
+     */
+    function InsightsView(props) {
+      const data = props.data || INSIGHT_EMPTY_DATA
+      const [tab, setTab] = useState('featured')
+      const [saved, setSaved] = useState(null)
+      const [savedState, setSavedState] = useState('idle')
+      const [savedError, setSavedError] = useState('')
+      const [known, setKnown] = useState(null)
+      const [panel, setPanel] = useState(null)
+      const [notice, setNotice] = useState('')
+      const [reloads, setReloads] = useState(0)
+      const index = useMemo(() => insightRecordIndex(data), [data])
+      const today = useMemo(() => Math.floor(Date.now() / 86400000), [])
+      const books = useMemo(() => (Array.isArray(data.books) ? data.books : []), [data.books])
+      const recordCount =
+        (Array.isArray(data.notes) ? data.notes.length : 0) + (Array.isArray(data.thoughts) ? data.thoughts.length : 0)
+      const savedList = saved && Array.isArray(saved.insights) ? saved.insights : []
+      const savedTemplates = useMemo(() => {
+        const set = new Set()
+        for (const item of savedList) set.add(String(item.templateId || ''))
+        return set
+      }, [savedList])
+      const bookIndex = useMemo(() => {
+        const map = new Map()
+        for (const book of books) map.set(String(book.bookId || ''), book)
+        return map
+      }, [books])
+      const revision = saved ? Number(saved.revision) || 0 : 0
+
+      useEffect(() => {
+        let live = true
+        setSavedState('loading')
+        setSavedError('')
+        apiInsightSaved()
+          .then((body) => {
+            if (!live) return
+            setSaved({ revision: Number(body && body.revision) || 0, insights: body && Array.isArray(body.insights) ? body.insights : [] })
+            setSavedState('ready')
+          })
+          .catch((err) => {
+            if (!live) return
+            setSavedState('failed')
+            setSavedError(String(err && err.message ? err.message : err))
+          })
+        return () => {
+          live = false
+        }
+      }, [reloads])
+
+      // 目录只用于"宿主还认识哪些模板"：不认识的卡片不渲染，免得点开必然 400。
+      useEffect(() => {
+        let live = true
+        apiInsightCatalog()
+          .then((body) => {
+            if (!live) return
+            const list = body && Array.isArray(body.templates) ? body.templates : []
+            if (list.length > 0) setKnown(new Set(list.map((item) => String(item.id || ''))))
+          })
+          .catch(() => {
+            if (live) setKnown(null)
+          })
+        return () => {
+          live = false
+        }
+      }, [])
+
+      const templates = useMemo(() => {
+        if (!known || known.size === 0) return INSIGHT_TEMPLATE_META
+        const hit = INSIGHT_TEMPLATE_META.filter((item) => known.has(item.id))
+        return hit.length > 0 ? hit : INSIGHT_TEMPLATE_META
+      }, [known])
+
+      const featured = useMemo(() => {
+        const picks = []
+        for (const category of ['review', 'decision', 'awareness', 'inspiration']) {
+          const list = templates.filter((item) => item.category === category)
+          if (list.length > 0) picks.push(list[today % list.length])
+        }
+        const rest = templates.filter((item) => picks.indexOf(item) < 0)
+        if (rest.length > 0) picks.push(rest[today % rest.length])
+        if (rest.length > 1) {
+          const extra = rest[(today + 5) % rest.length]
+          if (picks.indexOf(extra) < 0) picks.push(extra)
+        }
+        return picks.slice(0, 6)
+      }, [templates, today])
+
+      const applySaved = (body) => {
+        if (body && Array.isArray(body.insights)) {
+          setSaved({ revision: Number(body.revision) || 0, insights: body.insights })
+          setSavedState('ready')
+          return
+        }
+        setReloads((prev) => prev + 1)
+      }
+
+      const openRecord = (record) => {
+        if (!record) return
+        setPanel(null)
+        if (typeof props.onOpenBook === 'function') {
+          props.onOpenBook(String(record.bookId || ''), record.kind === 'thought' ? 'thoughts' : 'notes')
+        }
+      }
+
+      const panelNode = (() => {
+        if (!panel) return null
+        const shared = { data, index, revision, onClose: () => setPanel(null), onChanged: applySaved, onOpenRecord: openRecord }
+        if (panel.mode === 'saved') {
+          const item = savedList.find((entry) => String(entry.id) === String(panel.insightId))
+          return item ? h(InsightPanel, Object.assign({ key: `s${panel.insightId}`, mode: 'saved', insight: item }, shared)) : null
+        }
+        const template = INSIGHT_TEMPLATE_BY_ID.get(String(panel.templateId || '')) || null
+        return template
+          ? h(InsightPanel, Object.assign({ key: `n${template.id}`, mode: 'new', template, scope: panel.scope || { kind: 'all' } }, shared))
+          : null
+      })()
+
+      const headerCount = tab === 'mine' && savedState === 'ready' ? fmtCount(savedList.length) : ''
+      let content = null
+      if (tab === 'mine') {
+        if (savedState === 'idle' || savedState === 'loading') {
+          content = h(
+            'div',
+            { className: 'wr-ins-grid', 'aria-busy': 'true' },
+            [0, 1, 2].map((slot) => h(InsightSkeleton, { key: `sk${slot}` })),
+          )
+        } else if (savedState === 'failed') {
+          content = h(
+            'div',
+            { className: 'wr-empty' },
+            h('strong', null, t('insights.mine.failed.title')),
+            h('p', { className: 'wr-empty-next' }, t('insights.mine.failed.next')),
+            h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: () => setReloads((prev) => prev + 1) }, t('insights.retry')),
+            savedError !== '' ? h('p', { className: 'wr-muted', style: { marginTop: '8px' } }, savedError) : null,
+          )
+        } else if (savedList.length === 0) {
+          content = h(
+            'div',
+            { className: 'wr-empty' },
+            h('strong', null, t('insights.mine.empty.title')),
+            h('p', { className: 'wr-empty-next' }, t('insights.mine.empty.next')),
+            h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: () => setTab('featured') }, t('insights.mine.empty.action')),
+          )
+        } else {
+          content = h(
+            'div',
+            { className: 'wr-ins-grid' },
+            savedList.map((item) => {
+              const template = INSIGHT_TEMPLATE_BY_ID.get(String(item.templateId || '')) || null
+              const category = insightCategoryOf(String(item.category || (template ? template.category : 'mine')))
+              const book = item.scope && item.scope.kind === 'book' ? bookIndex.get(String(item.scope.bookId || '')) : null
+              const meta = [
+                item.pinned ? t('insight.mine.pinned') : '',
+                insightScopeText(item.scope, book ? book.title : ''),
+                item.updatedAt ? fmtDateTime(item.updatedAt) : '',
+              ]
+                .filter((piece) => piece !== '')
+                .join(' · ')
+              return h(InsightCard, {
+                key: String(item.id),
+                theme: category.id,
+                icon: template ? template.icon : category.icon,
+                title: String(item.title || t('insight.mine.untitled')),
+                desc: template ? t(template.descKey) : t(category.descKey),
+                fresh: false,
+                metaText: meta,
+                onOpen: () => setPanel({ mode: 'saved', insightId: String(item.id) }),
+                onMore: () => setPanel({ mode: 'saved', insightId: String(item.id) }),
+              })
+            }),
+          )
+        }
+      } else if (recordCount === 0) {
+        // 空态交给下面的常驻 live region 渲染，这里不再重复一份
+        content = null
+      } else {
+        const cards = tab === 'featured' ? featured : templates.filter((item) => item.category === tab)
+        content = h(
+          'div',
+          { className: 'wr-ins-grid' },
+          cards.map((template) =>
+            h(InsightCard, {
+              key: template.id,
+              theme: tab === 'featured' ? template.category : tab,
+              icon: template.icon,
+              title: t(template.titleKey),
+              desc: t(template.descKey),
+              fresh: savedState === 'ready' ? !savedTemplates.has(template.id) : false,
+              metaText: tab === 'featured' ? t(insightCategoryOf(template.category).titleKey) : '',
+              onOpen: () => setPanel({ mode: 'new', templateId: template.id, scope: { kind: 'all' } }),
+              onMore: () => setPanel({ mode: 'new', templateId: template.id, scope: { kind: 'recent', days: 30 } }),
+            }),
+          ),
+        )
+      }
+
+      // 空态块常驻 DOM（role=status）：范围里没有数据时露出来，有内容时以 hidden 收起。
+      // 常驻而不是条件挂载，是为了让读屏软件能在"有 → 无"时播报，也让静态渲染始终能读到这段说明。
+      const emptyShown = tab !== 'mine' && recordCount === 0
+      const emptyNote = h(
+        'div',
+        { className: 'wr-empty', role: 'status', 'aria-live': 'polite', hidden: !emptyShown },
+        h('strong', null, t('insights.empty.title')),
+        h('p', { className: 'wr-empty-next' }, t('insights.empty.next')),
+      )
+
+      return h(
+        'div',
+        { className: 'wr-page', 'data-view': 'insights' },
+        h(PageHead, { titleKey: 'nav.insights', hintKey: 'insights.hint', countText: headerCount }),
+        h(
+          'div',
+          { className: 'wr-ins-bar' },
+          h(InsightTabBar, {
+            categories: INSIGHT_CATEGORY_META,
+            active: tab,
+            counts: { mine: savedList.length },
+            onPick: (next) => {
+              setTab(next)
+              setNotice('')
+            },
+          }),
+        ),
+        savedState === 'failed' && tab !== 'mine'
+          ? h(InsightNote, {
+              tone: 'warn',
+              titleKey: 'insights.mine.failed.title',
+              nextKey: 'insights.mine.failed.hint',
+              actionKey: 'insights.retry',
+              onAction: () => setReloads((prev) => prev + 1),
+            })
+          : null,
+        notice !== '' ? h(InsightNote, { tone: 'warn', titleText: notice }) : null,
+        emptyNote,
+        content,
+        panelNode,
+      )
+    }
+
+/* -------------------------------------------------------------------------
+     * 随机漫步视图：左侧跨书关联图谱（点节点换起点）× 右侧线索卡流
+     * ----------------------------------------------------------------------- */
+
+    /** 右侧五个节点的纵向落点：一屏之内，互不压字，也留出关系线的空隙。 */
+    function walkNodeSlots(count) {
+      const total = Math.max(1, Math.min(5, Number(count) || 1))
+      const top = 46
+      const bottom = 314
+      const slots = []
+      for (let index = 0; index < total; index += 1) {
+        const y = total === 1 ? 180 : top + ((bottom - top) * index) / (total - 1)
+        slots.push({ x: 352, y })
+      }
+      return slots
+    }
+
+    /**
+     * 左栏图谱。中心是当前起点，右边是这次抽到的跨书记录，虚线连着中心，
+     * 节点第二行写关系类型。点任一周边节点 = 把它设成新起点接着走。
+     */
+    function WalkGraph(props) {
+      const seed = props.seed
+      if (!seed) return null
+      const links = Array.isArray(props.links) ? props.links.slice(0, 5) : []
+      const slots = walkNodeSlots(links.length)
+      return h(
+        'svg',
+        { className: 'wr-walk-svg', viewBox: '0 0 520 360', role: 'group', 'aria-label': t('walk.graph.title') },
+        links.map((link, index) =>
+          h('line', { key: `e${index}`, className: 'wr-walk-edge', x1: 218, y1: 181, x2: slots[index].x - 84, y2: slots[index].y }),
+        ),
+        h('rect', { className: 'wr-walk-hub', x: 20, y: 150, width: 198, height: 62, rx: 12 }),
+        h(
+          'text',
+          { className: 'wr-walk-hub-title', x: 119, y: 175, textAnchor: 'middle' },
+          `《${clip(String(seed.bookTitle || ''), 9)}》`,
+        ),
+        h('text', { className: 'wr-walk-hub-sub', x: 119, y: 193, textAnchor: 'middle' }, clip(String(seed.text || ''), 14)),
+        h('text', { className: 'wr-walk-hint', x: 119, y: 236, textAnchor: 'middle' }, t('walk.graph.hint')),
+        links.map((link, index) => {
+          const slot = slots[index]
+          const title = `${link.bookTitle || ''}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
+          const pick = () => {
+            if (props.onPick) props.onPick(link)
+          }
+          return h(
+            'g',
+            {
+              key: `n${index}`,
+              className: 'wr-walk-node',
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': `${t('walk.graph.pick')}：${title}`,
+              onClick: pick,
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  pick()
+                }
+              },
+            },
+            h('rect', { x: slot.x - 84, y: slot.y - 27, width: 168, height: 54, rx: 10 }),
+            h('text', { className: 'wr-walk-node-title', x: slot.x, y: slot.y - 4, textAnchor: 'middle' }, `《${clip(String(link.bookTitle || ''), 9)}》`),
+            h('text', { className: 'wr-walk-node-rel', x: slot.x, y: slot.y + 13, textAnchor: 'middle' }, walkRelationText(link.relation)),
+          )
+        }),
+      )
+    }
+
+    /**
+     * 一张线索卡：关系类型、原文、个人想法（同书同章）、出处、回书、书摘图。
+     * 原文超长先截断，展开后才读全文——漫步是用来扫的，不是用来读的。
+     */
+    function ClueCard(props) {
+      const item = props.item || {}
+      const text = String(item.text || '')
+      const [open, setOpen] = useState(false)
+      const seed = props.seed === true
+      const kindLabel = item.kind === 'thought' ? t('walk.kind.thought') : t('walk.kind.note')
+      const src = [item.bookTitle ? `《${item.bookTitle}》` : '', item.chapter ? ` · ${item.chapter}` : '', item.createTime ? ` · ${fmtDateTime(item.createTime)}` : '']
+        .join('')
+        .trim()
+      return h(
+        'div',
+        { className: 'wr-clue', 'data-seed': seed ? 'true' : 'false' },
+        h(
+          'div',
+          { className: 'wr-clue-head' },
+          h('span', { className: 'wr-clue-rel' }, seed ? t('walk.kind.seed') : walkRelationText(item.relation)),
+          h('span', { className: 'wr-clue-kind' }, seed ? t('walk.kind.start') : kindLabel),
+        ),
+        h('p', { className: 'wr-clue-text', 'data-open': open ? 'true' : 'false' }, text),
+        text.length > 140
+          ? h(
+              'button',
+              { className: 'wr-btn wr-btn-ghost wr-walk-more', type: 'button', onClick: () => setOpen(!open) },
+              open ? t('walk.action.less') : t('walk.action.more'),
+            )
+          : null,
+        props.thought
+          ? h('p', { className: 'wr-clue-thought', title: t('walk.clue.thought') }, props.thought)
+          : null,
+        !seed && item.reason
+          ? h('p', { className: 'wr-clue-why' }, h('b', null, t('walk.clue.why')), ` ${String(item.reason)}`)
+          : null,
+        h(
+          'div',
+          { className: 'wr-clue-foot' },
+          h('span', { className: 'wr-clue-src', title: src }, src),
+          h(
+            'button',
+            {
+              className: 'wr-btn wr-btn-ghost',
+              type: 'button',
+              onClick: () => {
+                if (props.onOpenBook) props.onOpenBook(String(item.bookId || ''), item.kind === 'thought' ? 'thoughts' : 'notes')
+              },
+            },
+            h(InsightIcon, { name: 'arrow' }),
+            t('walk.action.openBook'),
+          ),
+          props.onExportCard
+            ? h(
+                'button',
+                {
+                  className: 'wr-btn wr-btn-ghost',
+                  type: 'button',
+                  onClick: () =>
+                    props.onExportCard({ kind: item.kind === 'thought' ? 'thought' : 'note', bookId: String(item.bookId || ''), recordId: String(item.recordId || ''), source: 'walk' }),
+                },
+                h(InsightIcon, { name: 'image' }),
+                t('walk.action.cardImage'),
+              )
+            : null,
+        ),
+      )
+    }
+
+    /**
+     * 随机漫步页：左边图谱、右边线索。换一批 = 不带 startId 重抽；点节点 = 带
+     * startId 以它为起点重抽。宿主对空数据也回 200 + 降级标签，所以这里没有
+     * "请求失败"以外的白屏路径。
+     */
     function WalkView(props) {
+      const data = props.data || INSIGHT_EMPTY_DATA
+      const [walk, setWalk] = useState(null)
+      const [walkState, setWalkState] = useState('idle')
+      const [walkError, setWalkError] = useState('')
+      const [round, setRound] = useState(0)
+      const [startRef, setStartRef] = useState('')
+      const index = useMemo(() => insightRecordIndex(data), [data])
+      const thoughts = useMemo(() => insightThoughtIndex(data), [data])
+      const seed = walk && walk.seed ? walk.seed : null
+      const links = walk && Array.isArray(walk.links) ? walk.links : []
+      const degradedKeys = walk && walk.degraded === true && walk.empty !== true ? walkDegradedKeys(String(walk.degradedReason || '')) : null
+
+      useEffect(() => {
+        let live = true
+        setWalkState('loading')
+        setWalkError('')
+        apiWalkRound(startRef === '' ? undefined : startRef, 5)
+          .then((body) => {
+            if (!live) return
+            setWalk(body && typeof body === 'object' ? body : null)
+            setWalkState('ready')
+          })
+          .catch((err) => {
+            if (!live) return
+            setWalkState('failed')
+            setWalkError(String(err && err.message ? err.message : err))
+          })
+        return () => {
+          live = false
+        }
+      }, [round, startRef])
+
+      const thoughtOf = (item) => {
+        if (!item || item.kind === 'thought') return ''
+        const found = thoughts.get(`${String(item.bookId || '')}|${String(item.chapter || '')}`)
+        if (!found || found === String(item.text || '').trim()) return ''
+        return found
+      }
+
+      const shuffle = () => {
+        setStartRef('')
+        setRound((prev) => prev + 1)
+      }
+      const pick = (link) => {
+        if (!link || !link.ref) return
+        setStartRef(String(link.ref))
+        setRound((prev) => prev + 1)
+      }
+
+      const loading =
+        walkState === 'idle' || walkState === 'loading'
+          ? h(
+              'div',
+              { className: 'wr-walk-layout', 'aria-busy': 'true' },
+              h(
+                'div',
+                { className: 'wr-walk-graph' },
+                h('div', { className: 'wr-walk-graph-head' }, h('strong', null, t('walk.graph.title')), h('span', null, t('walk.state.walking'))),
+                h('div', { className: 'wr-ins-skel', style: { minHeight: '300px' } }, h('i', null), h('i', null), h('i', null), h('i', null)),
+              ),
+              h(
+                'div',
+                { className: 'wr-walk-clues' },
+                [0, 1, 2].map((slot) => h(InsightSkeleton, { key: `wl${slot}` })),
+              ),
+            )
+          : null
+
+      const failed =
+        walkState === 'failed'
+          ? h(
+              'div',
+              { className: 'wr-empty' },
+              h('strong', null, t('walk.failed.title')),
+              h('p', { className: 'wr-empty-next' }, t('walk.failed.next')),
+              h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: shuffle }, t('walk.failed.retry')),
+              walkError !== '' ? h('p', { className: 'wr-muted', style: { marginTop: '8px' } }, walkError) : null,
+            )
+          : null
+
+      // 空态块常驻 DOM（role=status）：真的没有可走的线索时露出来，有时以 hidden 收起。
+      // 常驻而不是条件挂载，读屏软件才能在"有 → 无"时播报，静态渲染也始终能读到这段说明。
+      const emptyShown = walkState === 'ready' && walk && walk.empty === true
+      const candidateGap = emptyShown && walk.reason === 'no-candidate'
+      const empty = h(
+        'div',
+        { className: 'wr-empty', role: 'status', 'aria-live': 'polite', hidden: !emptyShown },
+        h('strong', null, t(candidateGap ? 'walk.empty.candidate.title' : 'walk.empty.title')),
+        h('p', { className: 'wr-empty-next' }, t(candidateGap ? 'walk.empty.candidate.next' : 'walk.empty.next')),
+        h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: shuffle }, t('walk.action.shuffle')),
+      )
+
+      const ready =
+        walkState === 'ready' && walk && walk.empty !== true && seed
+          ? h(
+              'div',
+              { className: 'wr-walk-layout' },
+              h(
+                'div',
+                { className: 'wr-walk-graph' },
+                h(
+                  'div',
+                  { className: 'wr-walk-graph-head' },
+                  h('strong', null, t('walk.graph.title')),
+                  h('span', null, t('walk.graph.sub')),
+                ),
+                h(WalkGraph, { seed, links, onPick: pick }),
+              ),
+              h(
+                'div',
+                { className: 'wr-walk-clues' },
+                h(ClueCard, {
+                  key: `seed-${String(seed.ref || '')}`,
+                  item: seed,
+                  thought: thoughtOf(seed),
+                  seed: true,
+                  onOpenBook: props.onOpenBook,
+                  onExportCard: props.onExportCard,
+                }),
+                links.map((link, position) =>
+                  h(ClueCard, {
+                    key: `${String(link.ref || position)}`,
+                    item: link,
+                    thought: thoughtOf(link),
+                    onOpenBook: props.onOpenBook,
+                    onExportCard: props.onExportCard,
+                  }),
+                ),
+                links.length === 0
+                  ? h('div', { className: 'wr-ins-note' }, h(InsightIcon, { name: 'info' }), h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))))
+                  : null,
+              ),
+            )
+          : null
+
+      const stamp =
+        walk && walk.generatedAt
+          ? [t('walk.stamp', { time: fmtDateTime(walk.generatedAt) }), walk.candidates ? t('walk.candidates', { count: Number(walk.candidates) || 0 }) : '']
+              .filter((piece) => piece !== '')
+              .join(' · ')
+          : ''
+
       return h(
         'div',
         { className: 'wr-page', 'data-view': 'walk' },
-        h(PageHead, { titleKey: 'nav.walk', hintKey: 'walk.hint' }),
+        h(PageHead, { titleKey: 'nav.walk', hintKey: 'walk.hint', countText: links.length > 0 ? fmtCount(links.length) : '' }),
         h(
           'div',
-          { className: 'wr-empty' },
-          h('strong', null, t('walk.empty.title')),
-          h('p', { className: 'wr-empty-next' }, t('walk.empty.next')),
+          { className: 'wr-walk-bar' },
+          h(
+            'button',
+            { className: 'wr-btn wr-btn-primary', type: 'button', disabled: walkState === 'loading', onClick: shuffle },
+            h(InsightIcon, { name: 'refresh' }),
+            t('walk.action.shuffle'),
+          ),
+          h('span', { className: 'wr-walk-bar-sp' }),
+          stamp !== '' ? h('span', { className: 'wr-walk-stamp' }, stamp) : null,
         ),
+        degradedKeys
+          ? h(InsightNote, { tone: 'warn', titleKey: degradedKeys[0], nextKey: degradedKeys[1] })
+          : null,
+        loading,
+        failed,
+        empty,
+        ready,
       )
     }
 
@@ -5177,6 +7855,13 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [craftState, setCraftState] = useState('loading')
       const [craftError, setCraftError] = useState('')
       const [scopeBookId, setScopeBookId] = useState('')
+      // One excerpt at a time: { kind, record }. The card image dialog is the
+      // only consumer, and the record is resolved here so the batch views never
+      // need to know about the renderer.
+      const [quoteCard, setQuoteCard] = useState(null)
+      // The account byline is fetched once and may stay empty; the card falls
+      // back to 「本地书友」 instead of failing.
+      const [profile, setProfile] = useState(null)
       const mounted = useRef(true)
       const craftRef = useRef(EMPTY_CRAFT)
 
@@ -5184,6 +7869,17 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         mounted.current = true
         return () => {
           mounted.current = false
+        }
+      }, [])
+
+      // One request for the byline; a stale or missing account is not an error.
+      useEffect(() => {
+        let alive = true
+        apiQuoteProfile().then((next) => {
+          if (alive) setProfile(next)
+        })
+        return () => {
+          alive = false
         }
       }, [])
 
@@ -5206,6 +7902,19 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         } catch (issue) {
           if (mounted.current) setError(String(issue.message || issue))
           return null
+        }
+      }, [])
+
+      // The shelf's card/list choice is a preference, not content: it is written to
+      // config.json and restored on the next open. A failed write leaves the toggle
+      // showing what the user just picked; the next launch simply falls back.
+      const saveShelfView = useCallback(async (next) => {
+        const mode = next === 'list' ? 'list' : 'card'
+        try {
+          const payload = await apiConfig({ shelfView: mode })
+          if (mounted.current && payload) setState(payload)
+        } catch (issue) {
+          /* keep the local toggle; the preference just did not persist */
         }
       }, [])
 
@@ -5356,6 +8065,53 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         const hit = craftSourceHit(sourceId, lookup)
         return hit && hit.bookId ? String(hit.bookId) : ''
       }
+
+      // One card image per excerpt. The record is resolved here so the list and
+      // walk views never need to know how a card is built; the book is looked up
+      // from the sync data because an entry may carry only its id.
+      const bookMetaOf = (bookId) => {
+        const id = String(bookId || '')
+        const hit = books.find((book) => String(book.bookId) === id)
+        return hit ? { title: String(hit.title || ''), author: String(hit.author || '') } : { title: '', author: '' }
+      }
+      const thoughtOfChapter = (record) => {
+        const chapter = String(record.chapterTitle || '')
+        if (chapter === '') return ''
+        const pool = data && Array.isArray(data.thoughts) ? data.thoughts : []
+        const hit = pool.find((entry) => String(entry.bookId) === String(record.bookId) && String(entry.chapterName || '') === chapter)
+        return hit ? String(hit.content || '') : ''
+      }
+      const openQuoteCard = useCallback((kind, record) => {
+        if (!record) return
+        setQuoteCard({ kind: kind === 'thought' ? 'thought' : 'note', record })
+      }, [])
+      // A walk clue asks for an image by id, not by object: look the record up
+      // in the same data the walk was built from.
+      const openQuoteCardById = useCallback(
+        (payload) => {
+          const input = payload && typeof payload === 'object' ? payload : {}
+          const kind = input.kind === 'thought' ? 'thought' : 'note'
+          const pool = kind === 'thought' ? (data && data.thoughts) || [] : (data && data.notes) || []
+          const hit = pool.find((entry) => String(entry.id) === String(input.recordId || ''))
+          if (hit) setQuoteCard({ kind, record: hit })
+        },
+        [data],
+      )
+      const quoteModel = useMemo(() => {
+        if (!quoteCard) return null
+        const record = quoteCard.record
+        const meta = bookMetaOf(record.bookId)
+        return quoteCardModel({
+          kind: quoteCard.kind,
+          record,
+          bookTitle: record.bookTitle || meta.title,
+          author: record.author || meta.author,
+          thoughtText: quoteCard.kind === 'note' ? thoughtOfChapter(record) : '',
+          // `/user` gives the nickname; the avatar is never fetched, so the card
+          // draws its own initial circle.
+          user: profile && profile.nickname !== '' ? { nickname: profile.nickname, avatar: '' } : null,
+        })
+      }, [quoteCard, data, profile])
       // 1.3.0: the four craft pages left the interface. The data stays on disk and
       // is readable through 设置 → 历史创作数据（只读）; nothing here can edit it.
 
@@ -5412,7 +8168,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           onStarted: () => { void refreshState() },
         })
       } else if (query.trim() !== '') {
-        body = h(SearchResults, { data: data || {}, query, onOpenBook: openBook })
+        body = h(SearchResults, { data: data || {}, query, onQuote: openQuoteCard, onOpenBook: openBook })
       } else if (view === 'book' && activeBook) {
         body = h(BookView, {
           key: `${activeBook.bookId}:${bookTab}`,
@@ -5424,6 +8180,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           craftState,
           onWrite: craftWrite,
           onOpenSource: openSource,
+          onQuote: openQuoteCard,
           onBack: () => { setView('shelf'); setActiveBookId('') },
         })
       } else if (view === 'shelf') {
@@ -5434,13 +8191,13 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           onOpenBook: openBook,
         })
       } else if (view === 'notes') {
-        body = h(StreamView, { data: data || {}, kind: 'note', onOpenBook: openBookById })
+        body = h(StreamView, { data: data || {}, kind: 'note', onQuote: openQuoteCard, onOpenBook: openBookById })
       } else if (view === 'thoughts') {
-        body = h(StreamView, { data: data || {}, kind: 'thought', onOpenBook: openBookById })
+        body = h(StreamView, { data: data || {}, kind: 'thought', onQuote: openQuoteCard, onOpenBook: openBookById })
       } else if (view === 'insights') {
         body = h(InsightsView, { data: data || {}, onOpenBook: openBookById })
       } else if (view === 'walk') {
-        body = h(WalkView, { data: data || {}, onOpenBook: openBookById })
+        body = h(WalkView, { data: data || {}, onExportCard: openQuoteCardById, onOpenBook: openBookById })
       } else {
         body = h(Overview, {
           data: data || {},
@@ -5509,6 +8266,13 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               craft,
               craftState,
               onClose: () => setShowArchive(false),
+            })
+          : null,
+        // Sits last so it stacks above every other surface, including settings.
+        quoteModel
+          ? h(QuoteImagePanel, {
+              model: quoteModel,
+              onClose: () => setQuoteCard(null),
             })
           : null,
       )
@@ -5590,6 +8354,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         PageHead,
         BookCard,
         Cover,
+        ShelfView,
         ExportPanel,
         MarkedText,
         PickButton,
@@ -5599,6 +8364,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         THOUGHT_CLAMP_CHARS,
         buildSourcePack,
         NoteRow,
+        StreamView,
         WorkMenu,
         textareaRows,
         textareaRowsOf,
@@ -5639,20 +8405,18 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         PALETTE_KEYS,
         paletteOf,
         paletteAttr,
+        QuoteImagePanel,
+        QUOTE_STYLES,
+        QUOTE_STYLE_NAMES,
+        QUOTE_MAX_LINES,
+        quoteStyle,
+        quoteIdentityOf,
+        quoteCardModel,
+        quoteCardLayout,
+        wrapQuoteText,
+        quoteMeasure,
+        quoteFileName,
       },
     }
   },
-})      // The shelf's card/list choice is a preference, not content: it is written to
-      // config.json and restored on the next open. A failed write leaves the toggle
-      // showing what the user just picked; the next launch simply falls back.
-      const saveShelfView = useCallback(async (next) => {
-        const mode = next === 'list' ? 'list' : 'card'
-        try {
-          const payload = await apiConfig({ shelfView: mode })
-          if (mounted.current && payload) setState(payload)
-        } catch (issue) {
-          /* keep the local toggle; the preference just did not persist */
-        }
-      }, [])
-
-        ShelfView,
+})
