@@ -1505,6 +1505,9 @@ renderStandalone('pick-button-on', smoke.PickButton, { picked: true, onToggle() 
 renderStandalone('pick-button-off', smoke.PickButton, { picked: false, onToggle() {} }, [])
 renderStandalone('source-tags-empty', smoke.SourceTags, { ids: [] }, [])
 renderStandalone('insights-data', smoke.InsightsView, { data: payload, onOpenBook() {} }, [])
+renderStandalone('insights-model-off', smoke.InsightsView, { data: payload, modelAvailable: false, onOpenBook() {} }, [])
+renderStandalone('insights-model-on', smoke.InsightsView, { data: payload, modelAvailable: true, onOpenBook() {} }, [])
+renderStandalone('insights-model-unknown', smoke.InsightsView, { data: payload, onOpenBook() {} }, [])
 renderStandalone('walk-data', smoke.WalkView, { data: payload, onOpenBook() {} }, [])
 // 1.3.0：一级导航只有六项；四段旅程、关系卡与脉络块必须真的下线。
 const versionGuards = []
@@ -1517,6 +1520,28 @@ if ((topDraw && topDraw.text) && /journey\.|nav\.read|nav\.think|nav\.create|nav
 const insightsDraw = byLabel('insights')
 if (!insightsDraw) versionGuards.push('insights: 未渲染')
 else for (const needle of ['insights.empty.title', 'insights.empty.next']) if (!insightsDraw.text.includes(needle)) versionGuards.push('insights: 空态缺 ' + needle)
+// 无可用模型时常显「本地整理」，可用时不误报，字段缺失按未知处理。
+const insightsOff = byLabel('insights-model-off')
+const insightsOn = byLabel('insights-model-on')
+const insightsUnknown = byLabel('insights-model-unknown')
+if (!insightsOff) versionGuards.push('insights-model-off: 未渲染')
+else for (const needle of ['insights.degradedLocal.label', 'insights.degradedLocal.next']) if (!insightsOff.text.includes(needle)) versionGuards.push('insights-model-off: 缺降级说明 ' + needle)
+if (!insightsOn) versionGuards.push('insights-model-on: 未渲染')
+else if (insightsOn.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-on: 有模型时误报降级')
+if (!insightsUnknown) versionGuards.push('insights-model-unknown: 未渲染')
+else if (insightsUnknown.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-unknown: 字段缺失时误报降级')
+// 总览的「洞察沉淀」小卡：条数、进「我的」、书摘图入口（有笔记才可用）。
+if (!topDraw) versionGuards.push('overview: 未渲染')
+else {
+  if (!topDraw.text.includes('overview.stash.title')) versionGuards.push('overview: 缺洞察沉淀卡')
+  const stashButtons = (topDraw.elements || []).filter((el) => ['insights-mine', 'quote-image'].includes(String(el.props['data-go'] || '')))
+  if (stashButtons.length !== 2) versionGuards.push(`overview: 洞察卡入口有 ${stashButtons.length} 个（应为 2）`)
+  else {
+    const quote = stashButtons.find((el) => el.props['data-go'] === 'quote-image')
+    if (quote.props.disabled === true) versionGuards.push('overview: 有笔记时书摘图入口却是禁用态')
+    if (stashButtons[0].props.disabled === true) versionGuards.push('overview: 「去我的」不该禁用')
+  }
+}
 const walkDraw = byLabel('walk')
 if (!walkDraw) versionGuards.push('walk: 未渲染')
 else for (const needle of ['walk.empty.title', 'walk.empty.next']) if (!walkDraw.text.includes(needle)) versionGuards.push('walk: 空态缺 ' + needle)

@@ -247,6 +247,12 @@ async function main() {
   check('/state 200', state0.status === 200, state0.status)
   check('/state configured', state0.json && state0.json.configured === true, state0.json && state0.json.configured)
   check('/state 不含明文 apiKey', !JSON.stringify(state0.json || {}).includes(SECRET), 'raw key leaked')
+  check('/state modelAvailable 是布尔', state0.json && typeof state0.json.modelAvailable === 'boolean', state0.json && typeof state0.json.modelAvailable)
+  check('/state 模型可用时 modelAvailable=true', state0.json && state0.json.modelAvailable === true, state0.json && state0.json.modelAvailable)
+  llmState.mode = 'none'
+  const stateNone = await get('/state')
+  check('/state 无可用模型时 modelAvailable=false', stateNone.json && stateNone.json.modelAvailable === false, stateNone.json && stateNone.json.modelAvailable)
+  llmState.mode = 'ok'
   const craft0 = await get('/craft')
   check('冷启动 hasCraft=false', craft0.json && craft0.json.hasCraft === false, craft0.json && craft0.json.hasCraft)
   eq('冷启动 revision=0', craft0.json && craft0.json.revision, 0)

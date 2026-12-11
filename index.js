@@ -2631,9 +2631,9 @@ function createHost(options) {
     }
   }
 
-  function status() {
+  function status(extra) {
     const current = settings()
-    return {
+    return Object.assign({
       ok: true,
       version: pluginVersion(),
       configured: current.apiKey !== '',
@@ -2652,7 +2652,7 @@ function createHost(options) {
       craft: craftSummary(),
       insights: insightSummary(),
       sync: job === null ? { running: false } : { ...job, apiKey: undefined },
-    }
+    }, extra || {})
   }
 
   async function sync(options = {}) {
@@ -4058,6 +4058,15 @@ function makeRoutes(host, ctx) {
     return { provider: provider.id, model: model.id }
   }
 
+  /** Boolean only: whether the same preflight that chatRoute() runs would find a route. */
+  async function modelAvailableNow() {
+    try {
+      return Boolean(await chatRoute())
+    } catch {
+      return false
+    }
+  }
+
   /**
    * Every route below hands out the reader's private shelf, writes files, or
    * spends model tokens, so it asks the host `connection` service first: that
@@ -4090,7 +4099,7 @@ function makeRoutes(host, ctx) {
     try {
       if (rejected(req, res)) return true
       if (route === '/state' && method === 'GET') {
-        sendJson(res, 200, host.status())
+        sendJson(res, 200, host.status({ modelAvailable: await modelAvailableNow() }))
         return true
       }
 

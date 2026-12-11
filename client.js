@@ -34,7 +34,16 @@ window.__ModuleLoader__.load({
       'nav.walk': '随机漫步',
       'overview.goInsights': '✨ AI 洞察',
       'overview.goWalk': '🧭 随机漫步',
+      'overview.stash.title': '洞察沉淀',
+      'overview.stash.hint': '你已经收下的那些判断',
+      'overview.stash.count': '{count} 条已收藏',
+      'overview.stash.empty': '还没有收藏的洞察',
+      'overview.stash.go': '去「我的」看看',
+      'overview.stash.notes': '做一张书摘图',
+      'overview.stash.notesEmpty': '先摘几条划线，再来做图',
       'insights.hint': '从你的划线与想法里，找出反复出现的几件事。',
+      'insights.degradedLocal.label': '本地整理，未经模型',
+      'insights.degradedLocal.next': '配置可用的模型后，这里会给出带原文引用的洞察。',
       'insights.empty.title': '这里还没有洞察',
       'insights.empty.next': '读得越多，能对照的地方越多。先去划几句、写一点想法，再回来看。',
       'walk.hint': '从一本书走到另一本，看看它们在哪里接上。',
@@ -568,7 +577,16 @@ window.__ModuleLoader__.load({
       'nav.walk': 'Random walk',
       'overview.goInsights': '✨ AI insights',
       'overview.goWalk': '🧭 Random walk',
+      'overview.stash.title': 'Saved insights',
+      'overview.stash.hint': 'The calls you decided to keep',
+      'overview.stash.count': '{count} saved',
+      'overview.stash.empty': 'No saved insight yet',
+      'overview.stash.go': 'Open saved',
+      'overview.stash.notes': 'Make a quote card',
+      'overview.stash.notesEmpty': 'Highlight something first',
       'insights.hint': 'What keeps coming back, found in your own highlights and thoughts.',
+      'insights.degradedLocal.label': 'Built locally, no model',
+      'insights.degradedLocal.next': 'Configure a usable model to get insights with source citations.',
       'insights.empty.title': 'No insights yet',
       'insights.empty.next': 'The more you read, the more there is to compare. Highlight a few lines, write a thought, then come back.',
       'walk.hint': 'Walk from one book to another and see where they meet.',
@@ -1262,18 +1280,18 @@ window.__ModuleLoader__.load({
 
     // ----------------------------------------------------------------- styles
     const CSS = `
-.wr-root{--wr-paper:#F6F8F7;--wr-paper-soft:#FFFFFF;--wr-wash:#F0F4F1;--wr-ink:#263C34;--wr-ink-soft:#6B7F74;--wr-ink-mute:#93A49B;--wr-sage:#A6CCB5;--wr-moss:#4F9274;--wr-clay:#A57F5B;--wr-progress:#73AD8A;--wr-track:#F0F4F1;--wr-line:#E7EEEA;--wr-line-2:#DCE6E0;--wr-card-line:#EDF1EE;--wr-divider:#EEF3F0;--wr-surface:#FBFCFB;--wr-heat-0:#F3F4F2;--wr-heat-1:#D5E9DD;--wr-heat-2:#A9D3BA;--wr-heat-3:#74B28E;--wr-heat-4:#438765;--wr-bg:#F6F8F7;--wr-glow:#FFFFFF;--wr-scrim:rgba(45,60,48,.34);--wr-accent:var(--wr-sage);--wr-accent-deep:var(--wr-moss);--wr-on-accent:#FFFFFF;--wr-clay-soft:#F2E7DC;--wr-info:#5B7A86;--wr-info-soft:#EDF3F6;--wr-gold:#B8955C;--wr-radius:12px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;--dsw-alias-bg-base:var(--wr-paper);--dsw-alias-bg-layer-1:var(--wr-paper-soft);--dsw-alias-bg-layer-2:var(--wr-wash);--dsw-alias-label-primary:var(--wr-ink);--dsw-alias-label-secondary:var(--wr-ink-soft);--dsw-alias-border-l1:var(--wr-line);--dsw-alias-border-l2:var(--wr-line-2);--dsw-alias-brand-primary:var(--wr-moss);--dsw-alias-state-success-primary:#4F7A5B;--dsw-alias-state-warn-primary:#B98A57;--dsw-alias-state-error-primary:#A8574C;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;box-sizing:border-box;background:radial-gradient(900px 420px at 50% -18%,var(--wr-glow) 0%,transparent 70%),var(--wr-bg);color:var(--wr-ink);font-family:inherit}
+.wr-root{--wr-paper:#F6F8F7;--wr-paper-soft:#FFFFFF;--wr-wash:#F0F4F1;--wr-ink:#263C34;--wr-ink-soft:#6B7F74;--wr-ink-mute:#93A49B;--wr-sage:#A6CCB5;--wr-moss:#4F9274;--wr-clay:#A57F5B;--wr-progress:#73AD8A;--wr-track:#F0F4F1;--wr-line:#7C8B9E;--wr-line-2:#7C8B9E;--wr-card-line:#EDF1EE;--wr-divider:#EEF3F0;--wr-surface:#FBFCFB;--wr-heat-0:#F3F4F2;--wr-heat-1:#D5E9DD;--wr-heat-2:#A9D3BA;--wr-heat-3:#74B28E;--wr-heat-4:#438765;--wr-bg:#F6F8F7;--wr-glow:#FFFFFF;--wr-scrim:rgba(45,60,48,.34);--wr-accent:var(--wr-sage);--wr-accent-deep:var(--wr-moss);--wr-on-accent:#FFFFFF;--wr-clay-soft:#F2E7DC;--wr-info:#5B7A86;--wr-info-soft:#EDF3F6;--wr-gold:#B8955C;--wr-radius:12px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;--dsw-alias-bg-base:var(--wr-paper);--dsw-alias-bg-layer-1:var(--wr-paper-soft);--dsw-alias-bg-layer-2:var(--wr-wash);--dsw-alias-label-primary:var(--wr-ink);--dsw-alias-label-secondary:var(--wr-ink-soft);--dsw-alias-border-l1:var(--wr-line);--dsw-alias-border-l2:var(--wr-line-2);--dsw-alias-brand-primary:var(--wr-moss);--dsw-alias-state-success-primary:#4F7A5B;--dsw-alias-state-warn-primary:#B98A57;--wr-danger:#A8574C;--dsw-alias-state-error-primary:#A8574C;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;box-sizing:border-box;background:radial-gradient(900px 420px at 50% -18%,var(--wr-glow) 0%,transparent 70%),var(--wr-bg);color:var(--wr-ink);font-family:inherit}
 .wr-root[data-view=shelf]{--wr-paper:#EDF2EE;--wr-paper-soft:#FFFFFF;--wr-bg:#EDF2EE}
 .wr-root[data-view=notes],.wr-root[data-view=thoughts]{--wr-paper:#F8FAF8;--wr-paper-soft:#FFFFFF;--wr-bg:#F8FAF8}
 /* F-28: 六套显式配色。取值逐字来自 docs/backlog.md §2.5；变量名按
    文档映射表落到本仓库的 --wr-*（--green→--wr-accent、--deep→--wr-accent-deep，
    --wr-sage/--wr-moss 只作别名），不照抄原型的 --bg/--ink。显式选择优先于
    data-view 的房间底色，所以这段必须排在上面两行之后。 */
-.wr-root[data-palette="mint"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f2f1e9;--wr-paper:#fbfaf5;--wr-paper-soft:#fbfaf5;--wr-wash:#dce7d4;--wr-ink:#20251f;--wr-ink-soft:#586251;--wr-ink-mute:#586251;--wr-accent:#718469;--wr-accent-deep:#253d2c;--wr-sage:#718469;--wr-moss:#253d2c;--wr-clay:#344e35;--wr-clay-soft:#dce7d4;--wr-info:#476260;--wr-info-soft:#e0e8e1;--wr-gold:#73613a;--wr-progress:#718469;--wr-track:#dce7d4;--wr-line:#b6c0ad;--wr-line-2:#b6c0ad;--wr-card-line:#b6c0ad;--wr-divider:#b6c0ad;--wr-surface:#fbfaf5;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#DCE7D4;--wr-heat-1:#A5B4A2;--wr-heat-2:#778A78;--wr-heat-3:#4A5F4E;--wr-heat-4:#253D2C;--wr-radius:3px;--wr-tone-review:#9C5A28;--wr-tone-decision:#4F6B72;--wr-tone-awareness:#3F7350;--wr-tone-inspiration:#7A6490;}
-.wr-root[data-palette="night"]{--wr-bg:#0c1117;--wr-scrim:rgba(4,7,10,.66);--wr-paper:#141b24;--wr-paper-soft:#141b24;--wr-wash:#202b35;--wr-ink:#e7ebe8;--wr-ink-soft:#a6b2b6;--wr-ink-mute:#a6b2b6;--wr-accent:#83b6a5;--wr-accent-deep:#b7bce5;--wr-sage:#83b6a5;--wr-moss:#b7bce5;--wr-clay:#b7c5ab;--wr-clay-soft:#28362d;--wr-info:#b3bcdf;--wr-info-soft:#252b42;--wr-gold:#d4bf8c;--wr-progress:#83b6a5;--wr-track:#202b35;--wr-line:#33404e;--wr-line-2:#33404e;--wr-card-line:#33404e;--wr-divider:#33404e;--wr-surface:#141b24;--wr-on-accent:#0c1117;--wr-glow:#141b24;--wr-heat-0:#202B35;--wr-heat-1:#3E5557;--wr-heat-2:#567773;--wr-heat-3:#6F9A8F;--wr-heat-4:#83B6A5;--wr-radius:10px;--wr-tone-review:#E0A46A;--wr-tone-decision:#9FB9D6;--wr-tone-awareness:#8CCBA8;--wr-tone-inspiration:#C0A8DC;}
-.wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#287e68;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8c734a;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#e0e9e4;--wr-line-2:#e0e9e4;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
-.wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#456f9e;--wr-clay:#5f7e9b;--wr-clay-soft:#eaf1f8;--wr-info:#557ba5;--wr-info-soft:#eaf1f9;--wr-gold:#917652;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#e0e7f0;--wr-line-2:#e0e7f0;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
-.wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#7863a0;--wr-clay:#85759d;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#927755;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#e5e2ef;--wr-line-2:#e5e2ef;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#5A6F96;--wr-tone-awareness:#3C7A6A;--wr-tone-inspiration:#6F5B96;}
+.wr-root[data-palette="mint"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f2f1e9;--wr-paper:#fbfaf5;--wr-paper-soft:#fbfaf5;--wr-wash:#dce7d4;--wr-ink:#20251f;--wr-ink-soft:#586251;--wr-ink-mute:#586251;--wr-accent:#718469;--wr-accent-deep:#253d2c;--wr-sage:#718469;--wr-moss:#253d2c;--wr-clay:#344e35;--wr-clay-soft:#dce7d4;--wr-info:#476260;--wr-info-soft:#e0e8e1;--wr-gold:#73613a;--wr-progress:#718469;--wr-track:#dce7d4;--wr-line:#7D8A74;--wr-line-2:#7D8A74;--wr-card-line:#b6c0ad;--wr-divider:#b6c0ad;--wr-surface:#fbfaf5;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#DCE7D4;--wr-heat-1:#A5B4A2;--wr-heat-2:#778A78;--wr-heat-3:#4A5F4E;--wr-heat-4:#253D2C;--wr-radius:3px;--wr-tone-review:#9C5A28;--wr-tone-decision:#4F6B72;--wr-tone-awareness:#3F7350;--wr-tone-inspiration:#7A6490;}
+.wr-root[data-palette="night"]{--wr-bg:#0c1117;--wr-scrim:rgba(4,7,10,.66);--wr-paper:#141b24;--wr-paper-soft:#141b24;--wr-wash:#202b35;--wr-ink:#e7ebe8;--wr-ink-soft:#a6b2b6;--wr-ink-mute:#a6b2b6;--wr-accent:#83b6a5;--wr-accent-deep:#b7bce5;--wr-sage:#83b6a5;--wr-moss:#b7bce5;--wr-clay:#b7c5ab;--wr-clay-soft:#28362d;--wr-info:#b3bcdf;--wr-info-soft:#252b42;--wr-gold:#d4bf8c;--wr-progress:#83b6a5;--wr-track:#202b35;--wr-line:#5C6B7C;--wr-line-2:#5C6B7C;--wr-danger:#F2A89B;--dsw-alias-state-error-primary:#E08C7E;--wr-card-line:#33404e;--wr-divider:#33404e;--wr-surface:#141b24;--wr-on-accent:#0c1117;--wr-glow:#141b24;--wr-heat-0:#202B35;--wr-heat-1:#3E5557;--wr-heat-2:#567773;--wr-heat-3:#6F9A8F;--wr-heat-4:#83B6A5;--wr-radius:10px;--wr-tone-review:#E0A46A;--wr-tone-decision:#9FB9D6;--wr-tone-awareness:#8CCBA8;--wr-tone-inspiration:#C0A8DC;}
+.wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#217761;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8A7148;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#7E8F88;--wr-line-2:#7E8F88;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
+.wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#436d9c;--wr-clay:#5A7893;--wr-clay-soft:#eaf1f8;--wr-info:#53769B;--wr-info-soft:#eaf1f9;--wr-gold:#8B714E;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#7C8B9E;--wr-line-2:#7C8B9E;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
+.wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#75609d;--wr-clay:#7E6E98;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#8A7148;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#918AA5;--wr-line-2:#918AA5;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#5A6F96;--wr-tone-awareness:#3C7A6A;--wr-tone-inspiration:#6F5B96;}
 .wr-head{flex:none;display:flex;align-items:center;gap:16px;padding:14px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:wrap}
 .wr-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-brand-title{font-size:15.5px;font-weight:700;letter-spacing:.07em;color:var(--wr-ink)}
@@ -1566,7 +1584,7 @@ window.__ModuleLoader__.load({
 .wr-archive-list{margin:0;padding:0 0 0 14px;font-size:11.5px;line-height:1.6;color:var(--wr-ink-soft)}
 .wr-archive-item,.wr-archive-list li{overflow-wrap:anywhere}
 .wr-archive-empty{margin:0;font-size:11px;color:var(--wr-ink-mute)}
-.wr-topnav{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--wr-wash);border:1px solid var(--wr-line);flex-wrap:nowrap;flex:none}
+.wr-topnav{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--wr-wash);border:1px solid var(--wr-line);flex-wrap:nowrap;flex:none;max-width:100%;overflow-x:auto}
 .wr-topnav-tab{appearance:none;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
 .wr-topnav-tab:hover{color:var(--wr-ink);background:var(--wr-paper-soft)}
 .wr-topnav-tab[data-active=true],.wr-topnav-tab[data-active=true]:hover{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent)}
@@ -1578,7 +1596,9 @@ window.__ModuleLoader__.load({
 .wr-page-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.01em;color:var(--wr-ink)}
 .wr-page-hint{flex:1 1 240px;min-width:0;font-size:12px;line-height:1.65;color:var(--wr-ink-mute);text-align:right;white-space:normal;overflow-wrap:anywhere}
 .wr-page-count{flex:none;font-size:11.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+@media (max-width:820px){.wr-topnav{gap:1px;padding:2px}.wr-topnav-tab{padding:6px 10px;font-size:12px;letter-spacing:.02em}.wr-topnav-count{display:none}}
 @media (max-width:640px){.wr-topnav-tab{padding:6px 9px;font-size:12px}.wr-topnav-count{display:none}}
+@media (max-width:640px){.wr-cols{column-count:1}.wr-quote-foot{flex-wrap:wrap;row-gap:6px}.wr-quote-tail{margin-left:0;flex-wrap:wrap;justify-content:flex-end;width:100%}}
 .wr-chain{margin-top:18px;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:16px;padding:14px 16px}
 .wr-chain-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:10px}
 .wr-chain-head strong{font-size:13px}
@@ -2417,11 +2437,43 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         h('button', { className: 'wr-btn', type: 'button', 'data-go': 'walk', onClick: () => props.onGoWalk && props.onGoWalk() }, t('overview.goWalk')),
       )
 
+      // What the reader already kept: a count they can trust, and one shortcut into
+      // the quote-image flow that only lights up when there is something to quote.
+      const savedCount = Math.max(0, Number(props.insightCount) || 0)
+      const notePool = Array.isArray(data.notes) ? data.notes.length : 0
+      const stashCard = h(
+        'div',
+        { className: 'wr-card wr-section', 'data-stash': 'insights' },
+        h('h3', { className: 'wr-section-title' }, t('overview.stash.title'), h('span', { className: 'wr-section-hint' }, t('overview.stash.hint'))),
+        h(
+          'div',
+          { className: 'wr-flex', style: { alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
+          h('div', { className: 'wr-kpi-value' }, fmtCount(savedCount)),
+          h('div', { className: 'wr-muted' }, savedCount > 0 ? t('overview.stash.count', { count: fmtCount(savedCount) }) : t('overview.stash.empty')),
+          h('button', { className: 'wr-btn', type: 'button', 'data-go': 'insights-mine', onClick: () => props.onGoInsights && props.onGoInsights('mine') }, t('overview.stash.go')),
+          h(
+            'button',
+            {
+              className: 'wr-btn',
+              type: 'button',
+              'data-go': 'quote-image',
+              disabled: notePool === 0,
+              title: notePool === 0 ? t('overview.stash.notesEmpty') : '',
+              onClick: () => {
+                if (notePool > 0 && props.onGoNotes) props.onGoNotes()
+              },
+            },
+            t('overview.stash.notes'),
+          ),
+        ),
+      )
+
       return h(
         'div',
         null,
         yearCard,
         shortcutRow,
+        stashCard,
         heatCard,
         Number(stats.totalReadTime) > 0
           ? null
@@ -3187,11 +3239,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     // harness does not have.
     //
     // Identity: the WeRead gateway exposes `/user` → { userVid, name, signature,
-    // avatar }, so the byline uses the account nickname. The avatar is a remote
-    // URL and is never loaded — a cross-origin image drawn into the card canvas
-    // would taint it, so toBlob could never export — the card paints its own
-    // initial circle. When the account is unreachable the byline degrades to
-    // 「本地书友」 with a visible note; the evidence lives in
+    // avatar }, so the byline uses the account nickname. The avatar is fetched by
+    // the host (res.weread.qq.com → data URL) and painted into the card locally;
+    // the card never links out to the remote image. When the account is unreachable
+    // the byline degrades to 「本地书友」 with a visible note; the evidence lives in
     // docs/design-1.3.0-quote-image.md.
 
     const QUOTE_W = 900
@@ -6900,7 +6951,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
      */
     function InsightsView(props) {
       const data = props.data || INSIGHT_EMPTY_DATA
-      const [tab, setTab] = useState('featured')
+      const [tab, setTab] = useState(props.initialTab === 'mine' ? 'mine' : 'featured')
+      useEffect(() => {
+        if (props.initialTab === 'mine') setTab('mine')
+      }, [props.initialTab])
       const [saved, setSaved] = useState(null)
       const [savedState, setSavedState] = useState('idle')
       const [savedError, setSavedError] = useState('')
@@ -7107,6 +7161,13 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         'div',
         { className: 'wr-page', 'data-view': 'insights' },
         h(PageHead, { titleKey: 'nav.insights', hintKey: 'insights.hint', countText: headerCount }),
+        props.modelAvailable === false
+          ? h(InsightNote, {
+              tone: 'warn',
+              titleKey: 'insights.degradedLocal.label',
+              nextKey: 'insights.degradedLocal.next',
+            })
+          : null,
         h(
           'div',
           { className: 'wr-ins-bar' },
@@ -7916,6 +7977,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [craftState, setCraftState] = useState('loading')
       const [craftError, setCraftError] = useState('')
       const [scopeBookId, setScopeBookId] = useState('')
+      const [insightsTab, setInsightsTab] = useState('')
       // One excerpt at a time: { kind, record }. The card image dialog is the
       // only consumer, and the record is resolved here so the batch views never
       // need to know about the renderer.
@@ -8195,6 +8257,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             setQuery('')
             setActiveBookId('')
             setScopeBookId('')
+            setInsightsTab('')
             setView(id)
           },
         }),
@@ -8257,14 +8320,25 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       } else if (view === 'thoughts') {
         body = h(StreamView, { data: data || {}, kind: 'thought', onQuote: openQuoteCard, onOpenBook: openBookById })
       } else if (view === 'insights') {
-        body = h(InsightsView, { data: data || {}, onOpenBook: openBookById })
+        body = h(InsightsView, {
+          data: data || {},
+          initialTab: insightsTab,
+          modelAvailable: state && state.modelAvailable,
+          onOpenBook: openBookById,
+        })
       } else if (view === 'walk') {
         body = h(WalkView, { data: data || {}, onExportCard: openQuoteCardById, onOpenBook: openBookById })
       } else {
         body = h(Overview, {
           data: data || {},
-          onGoInsights: () => { setQuery(''); setView('insights') },
+          insightCount: state && state.insights ? Number(state.insights.total) || 0 : 0,
+          onGoInsights: (tab) => {
+            setQuery('')
+            setInsightsTab(tab === 'mine' ? 'mine' : '')
+            setView('insights')
+          },
           onGoWalk: () => { setQuery(''); setView('walk') },
+          onGoNotes: () => { setQuery(''); setView('notes') },
         })
       }
 
