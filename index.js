@@ -4360,59 +4360,170 @@ function makeRoutes(host, ctx) {
   /**
    * The provider/model comes from DSH itself (`agentDefaultModel`), never from a
    * plugin setting: the reader already chose a model in the host, and the plugin
-   * has no business keeping a second key or Base URL. When the host exposes a
-   * selector but has no selection, there is no route — callers must degrade
-   * locally instead of guessing a provider.
+   * has no business keeping a second key or Base URL.
+   *
+   * The selection is preferred, but it is not the only way to a route. A host
+   * can expose the selector while its selection is still empty (fresh profile,
+   * reset config, a selection that points at a provider this build no longer
+   * lists). Treating that as "no model" is what made real devices fall back to
+   * the local digest even though DSH had a perfectly usable default model.
+   * Therefore: use the selection when it resolves, otherwise walk the live
+   * catalog (`listProviders` + `listModels`) and take the first real route.
+   * Only an empty/erroring catalog is a true no-model state.
    */
+  let lastModelRoute = {
+    available: false,
+    provider: '',
+    model: '',
+    source: 'none',
+    reason: 'not-probed',
+    selectionProvider: '',
+    selectionModel: '',
+    checkedAt: 0,
+  }
+
+  function setModelRoute(patch) {
+    lastModelRoute = {
+      available: false,
+      provider: '',
+      model: '',
+      source: 'none',
+      reason: '',
+      selectionProvider: '',
+      selectionModel: '',
+      checkedAt: nowSeconds(),
+      ...patch,
+    }
+    return lastModelRoute.available ? { provider: lastModelRoute.provider, model: lastModelRoute.model } : null
+  }
+
+  async function firstCatalogRoute(llm, providers) {
+    for (const provider of providers) {
+      if (!provider || typeof provider.id !== 'string' || provider.id === '') continue
+      let models = []
+      try {
+        models = await llm.listModels(provider.id)
+      } catch {
+        models = []
+      }
+      const model = Array.isArray(models) ? models.find((item) => item && typeof item.id === 'string' && item.id !== '') : null
+      if (model) return { provider: provider.id, model: model.id }
+    }
+    return null
+  }
+
   async function chatRoute() {
     const llm = service('llm')
-    if (!llm) return null
+    if (!llm) return setModelRoute({ reason: 'llm-service-missing' })
+
     const selector = service('agentDefaultModel')
+    let selection = null
+    let selectionError = ''
     if (selector && typeof selector.currentSelection === 'function') {
-      let selection = null
       try {
         selection = selector.currentSelection()
         if (selection && typeof selection.then === 'function') selection = await selection
-      } catch {
-        return null
+      } catch (error) {
+        selectionError = error instanceof Error ? error.message : String(error)
       }
-      const provider = selection && typeof selection.provider === 'string' ? selection.provider.trim() : ''
-      const model = selection && typeof selection.model === 'string' ? selection.model.trim() : ''
-      if (provider === '' || model === '') return null
-      return { provider, model }
     }
-    // Legacy harnesses (tests, the live probe) do not expose `agentDefaultModel`.
-    // Keep them working with the first configured route; real DSH always takes
-    // the branch above.
+    const selectionProvider = selection && typeof selection.provider === 'string' ? selection.provider.trim() : ''
+    const selectionModel = selection && typeof selection.model === 'string' ? selection.model.trim() : ''
+
     let providers = []
+    let catalogError = ''
     try {
       providers = await llm.listProviders()
-    } catch {
-      return null
+    } catch (error) {
+      catalogError = error instanceof Error ? error.message : String(error)
     }
-    if (!Array.isArray(providers) || providers.length === 0) return null
-    const provider = providers.find((item) => item && typeof item.id === 'string' && item.id !== '')
-    if (!provider) return null
-    let models = []
-    try {
-      models = await llm.listModels(provider.id)
-    } catch {
-      return null
+    const catalog = Array.isArray(providers) ? providers.filter((item) => item && typeof item.id === 'string' && item.id !== '') : []
+    const base = { selectionProvider, selectionModel }
+
+    if (selectionProvider !== '' && selectionModel !== '') {
+      // A selection outside today's catalog is not a reason to give up: fall
+      // through to the catalog below.
+      if (catalog.length === 0) {
+        // Nothing to cross-check against, but the host did choose a route.
+        return setModelRoute({
+          ...base,
+          available: true,
+          provider: selectionProvider,
+          model: selectionModel,
+          source: 'selection',
+          reason: catalogError ? 'catalog-unavailable' : 'catalog-empty',
+        })
+      }
+      const providerHit = catalog.find((item) => item.id === selectionProvider)
+      if (providerHit) {
+        let models = []
+        let modelsError = ''
+        try {
+          models = await llm.listModels(selectionProvider)
+        } catch (error) {
+          modelsError = error instanceof Error ? error.message : String(error)
+        }
+        const modelList = Array.isArray(models) ? models.filter((item) => item && typeof item.id === 'string' && item.id !== '') : []
+        if (modelList.length === 0 || modelList.some((item) => item.id === selectionModel)) {
+          return setModelRoute({
+            ...base,
+            available: true,
+            provider: selectionProvider,
+            model: selectionModel,
+            source: 'selection',
+            reason: modelsError ? 'catalog-model-unavailable' : '',
+          })
+        }
+      }
+      const fallback = await firstCatalogRoute(llm, catalog)
+      if (fallback) {
+        return setModelRoute({
+          ...base,
+          available: true,
+          ...fallback,
+          source: 'catalog',
+          reason: providerHit ? 'selection-model-missing' : 'selection-provider-missing',
+        })
+      }
+      return setModelRoute({ ...base, reason: providerHit ? 'selection-model-missing' : 'selection-provider-missing' })
     }
-    if (!Array.isArray(models) || models.length === 0) return null
-    const model = models.find((item) => item && typeof item.id === 'string' && item.id !== '')
-    if (!model) return null
-    return { provider: provider.id, model: model.id }
+
+    const fallback = await firstCatalogRoute(llm, catalog)
+    if (fallback) {
+      return setModelRoute({
+        ...base,
+        available: true,
+        ...fallback,
+        source: 'catalog',
+        reason: selector ? (selectionError ? 'selection-error' : 'selection-empty') : 'selector-missing',
+      })
+    }
+    const emptyReason = catalog.length === 0 ? (catalogError ? 'catalog-unavailable' : 'catalog-empty') : 'catalog-model-empty'
+    return setModelRoute({
+      ...base,
+      reason: selector ? emptyReason : emptyReason === 'catalog-empty' ? 'selector-missing' : emptyReason,
+    })
   }
 
-  /** Boolean only: whether the same preflight that chatRoute() runs would find a route. */
+  /** Diagnostic route for /state: not just a boolean, also why a route failed. */
+  async function modelRouteNow() {
+    await chatRoute()
+    return { ...lastModelRoute }
+  }
+
   async function modelAvailableNow() {
     try {
-      return Boolean(await chatRoute())
+      return (await modelRouteNow()).available === true
     } catch {
       return false
     }
   }
+
+  // 1.3.1: an insight without a model is not "a local insight". The reader asked
+  // for an interpretation, so a deterministic digest pretending to be one is
+  // worse than an honest, actionable stop.
+  const NO_MODEL_NOTICE = '这次没有生成洞察：DSH 还没有可用的默认模型。打开 DSH 设置 → 模型，选择一个默认模型后再试。'
+  const EMPTY_ANSWER_NOTICE = '这次没有生成洞察：模型没有返回内容。可以稍后重试，或换一个范围再试。'
 
   /**
    * Every route below hands out the reader's private shelf, writes files, or
@@ -4446,7 +4557,8 @@ function makeRoutes(host, ctx) {
     try {
       if (rejected(req, res)) return true
       if (route === '/state' && method === 'GET') {
-        sendJson(res, 200, host.status({ modelAvailable: await modelAvailableNow() }))
+        const route = await modelRouteNow()
+        sendJson(res, 200, host.status({ modelAvailable: route.available === true, modelRoute: route }))
         return true
       }
 
@@ -4572,7 +4684,7 @@ function makeRoutes(host, ctx) {
         }
         const target = await chatRoute()
         if (target === null) {
-          fail(res, 400, '没有找到可用的模型')
+          fail(res, 400, `DSH 没有可用的默认模型：请在 DSH 设置 → 模型中选择一个默认模型后重试（${lastModelRoute.reason || 'no-route'}）`)
           return true
         }
         // `mode` only picks a system prompt. Absent (or empty) keeps the original
@@ -4692,6 +4804,7 @@ function makeRoutes(host, ctx) {
           empty: plan.empty,
           degraded: target === null,
           degradedReason: plan.empty ? 'empty-scope' : target === null ? 'no-model' : '',
+          route: lastModelRoute,
         })
         if (plan.empty) {
           emit({ type: 'text', text: '所选范围里还没有划线与想法。先同步笔记，或换一个范围再试。' })
@@ -4700,6 +4813,8 @@ function makeRoutes(host, ctx) {
             degraded: true,
             degradedReason: 'empty-scope',
             degradedLabel: '所选范围为空',
+            noticeKey: 'insight.emptyScope',
+            action: '',
             citations: { total: 0, valid: 0, invalid: [] },
           })
           if (typeof req.off === 'function') req.off('close', onClose)
@@ -4707,12 +4822,15 @@ function makeRoutes(host, ctx) {
           return true
         }
         if (target === null) {
-          emit({ type: 'text', text: buildLocalInsight(plan) })
+          emit({ type: 'text', text: NO_MODEL_NOTICE })
           emit({
             type: 'done',
             degraded: true,
             degradedReason: 'no-model',
-            degradedLabel: '本地整理，未经模型',
+            degradedLabel: '未生成：未配置模型',
+            noticeKey: 'insight.noModel',
+            action: 'open-model-settings',
+            route: lastModelRoute,
             citations: { total: 0, valid: 0, invalid: [] },
           })
           if (typeof req.off === 'function') req.off('close', onClose)
@@ -4752,11 +4870,28 @@ function makeRoutes(host, ctx) {
           if (typeof req.off === 'function') req.off('close', onClose)
         }
         if (!failed && answer.trim() === '') {
-          // A model that answers nothing is a degradation too; keep the turn useful.
-          emit({ type: 'text', text: buildLocalInsight(plan) })
-          emit({ type: 'done', degraded: true, degradedReason: 'empty-answer', degradedLabel: '本地整理，未经模型' })
+          // Do not replace a silent model with a local digest the reader did not
+          // ask for; say what happened and how to retry.
+          emit({ type: 'text', text: EMPTY_ANSWER_NOTICE })
+          emit({
+            type: 'done',
+            degraded: true,
+            degradedReason: 'empty-answer',
+            degradedLabel: '未生成：模型未返回内容',
+            noticeKey: 'insight.emptyAnswer',
+            action: 'retry',
+            route: lastModelRoute,
+          })
         } else if (failed) {
-          emit({ type: 'done', degraded: true, degradedReason: 'model-error', degradedLabel: '模型中断，未完成' })
+          emit({
+            type: 'done',
+            degraded: true,
+            degradedReason: 'model-error',
+            degradedLabel: '模型中断，未完成',
+            noticeKey: 'insight.modelError',
+            action: 'retry',
+            route: lastModelRoute,
+          })
         } else {
           const citations = validateInsightCitations(answer, plan.records.map((record) => record.ref))
           emit({ type: 'citations', ...citations })
@@ -4819,6 +4954,9 @@ function makeRoutes(host, ctx) {
             degraded: true,
             degradedReason: plan.reason === 'no-data' ? 'no-data' : 'no-candidate',
             degradedLabel: '本地关联，未经模型',
+            noticeKey: 'walk.localOnly',
+            action: 'open-model-settings',
+            route: lastModelRoute,
             generatedAt,
           })
           return true
@@ -4841,6 +4979,9 @@ function makeRoutes(host, ctx) {
             degraded: true,
             degradedReason: 'mode-local',
             degradedLabel: '本地关联，未经模型',
+            noticeKey: 'walk.localOnly',
+            action: '',
+            route: { available: false, provider: '', model: '', source: 'none', reason: 'mode-local' },
             model: null,
             cached: true,
             generatedAt,
@@ -4882,6 +5023,8 @@ function makeRoutes(host, ctx) {
             model: target ? target.model : '',
             degraded: target === null,
             degradedReason: target === null ? 'no-model' : '',
+            noticeKey: target === null ? 'walk.localOnly' : '',
+            route: lastModelRoute,
           })
           emit({ type: 'local', links: plan.links, candidates: plan.candidates })
           let links = plan.links
@@ -4913,6 +5056,9 @@ function makeRoutes(host, ctx) {
             degraded,
             degradedReason,
             degradedLabel: degraded ? '本地关联，未经模型' : '',
+            noticeKey: degraded ? 'walk.localOnly' : '',
+            action: degraded ? 'open-model-settings' : '',
+            route: lastModelRoute,
             model,
             cached: true,
             generatedAt,
@@ -4925,6 +5071,7 @@ function makeRoutes(host, ctx) {
             links,
             degraded,
             degradedReason,
+            noticeKey: degraded ? 'walk.localOnly' : '',
             model,
             generatedAt,
           })
@@ -4969,6 +5116,9 @@ function makeRoutes(host, ctx) {
           degraded,
           degradedReason,
           degradedLabel: degraded ? '本地关联，未经模型' : '',
+          noticeKey: degraded ? 'walk.localOnly' : '',
+          action: degraded ? 'open-model-settings' : '',
+          route: lastModelRoute,
           model,
           cached: true,
           generatedAt,

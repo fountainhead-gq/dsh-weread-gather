@@ -84,6 +84,13 @@ const llm = {
   stream(args) {
     llmState.calls.push(args)
     if (llmState.mode === 'rate') throw new Error('429 Too Many Requests')
+    // 模型有路由但一个字都不吐：宿主必须说明「没有生成」，不能拿本地整理冒充。
+    if (llmState.mode === 'empty') {
+      async function* emptyFrames() {
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+      return emptyFrames()
+    }
     const system = String((args && args.system) || '')
     const prompt = args && args.messages && args.messages[0] && args.messages[0].content[0] ? String(args.messages[0].content[0].text) : ''
     // 用于验证宿主 8s 超时：模型永不返回，只在 abort 时失败。
@@ -152,7 +159,10 @@ async function main() {
         return {
           currentSelection() {
             llmState.selections += 1
-            return llmState.mode === 'none' ? null : { provider: 'fake', model: 'fake-1' }
+            // `noselect`：DSH 服务在、但选择为空（真机最常见的降级来源）。
+            // `none`：连服务都没有。
+            if (llmState.mode === 'none' || llmState.mode === 'noselect') return null
+            return { provider: 'fake', model: 'fake-1' }
           },
         }
       }
@@ -638,16 +648,20 @@ async function main() {
   const noLlmInsightOpen = noLlmInsightFrames.find((item) => item.type === 'open')
   check('无模型洞察 open 帧标记降级', noLlmInsightOpen && noLlmInsightOpen.degraded === true && noLlmInsightOpen.degradedReason === 'no-model', JSON.stringify(noLlmInsightOpen))
   const noLlmInsightBody = noLlmInsightFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
-  has('无模型洞察正文标注本地整理', noLlmInsightBody, '本地整理，未经模型')
+  has('无模型洞察给出可操作提示', noLlmInsightBody, 'DSH 设置')
+  check('无模型洞察不再生成本地伪结果', !noLlmInsightBody.includes('本地整理，未经模型'), noLlmInsightBody.slice(0, 80))
   const noLlmInsightDone = noLlmInsightFrames[noLlmInsightFrames.length - 1]
   check('无模型洞察以降级 done 收尾', noLlmInsightDone && noLlmInsightDone.type === 'done' && noLlmInsightDone.degraded === true, JSON.stringify(noLlmInsightDone))
-  eq('无模型洞察降级标签', noLlmInsightDone && noLlmInsightDone.degradedLabel, '本地整理，未经模型')
+  eq('无模型洞察降级标签', noLlmInsightDone && noLlmInsightDone.degradedLabel, '未生成：未配置模型')
+  eq('无模型洞察提示键', noLlmInsightDone && noLlmInsightDone.noticeKey, 'insight.noModel')
+  eq('无模型洞察动作', noLlmInsightDone && noLlmInsightDone.action, 'open-model-settings')
 
   const noLlmWalk = await callNoLlm('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
   eq('无模型时 /walk 200', noLlmWalk.status, 200)
   check('无模型漫步返回本地关联', noLlmWalk.json && noLlmWalk.json.ok === true && Array.isArray(noLlmWalk.json.links) && noLlmWalk.json.links.length >= 3, JSON.stringify(noLlmWalk.json && noLlmWalk.json.links))
   eq('无模型漫步标记降级', noLlmWalk.json && noLlmWalk.json.degraded, true)
   eq('无模型漫步降级标签', noLlmWalk.json && noLlmWalk.json.degradedLabel, '本地关联，未经模型')
+  eq('无模型漫步提示键', noLlmWalk.json && noLlmWalk.json.noticeKey, 'walk.localOnly')
   check('无模型漫步每条都是本地来源', noLlmWalk.json && noLlmWalk.json.links.every((link) => link.source === 'local'), JSON.stringify(noLlmWalk.json && noLlmWalk.json.links.map((link) => link.source)))
 
   // F21：无模型时 refine 也必须先落本地，并明确标降级，不能 500。
@@ -715,6 +729,41 @@ async function main() {
   check('洞察系统提示 300–600 字', insightSeen && String(insightSeen.system).length >= 300 && String(insightSeen.system).length <= 600, insightSeen && String(insightSeen.system).length)
   check('模板目录不返回提示词正文', catalog.json && catalog.json.templates.every((item) => !('system' in item) && !('user' in item) && !('prompt' in item)), JSON.stringify(catalog.json && catalog.json.templates[0]))
   eq('洞察 maxTokens=1400', insightSeen && insightSeen.maxTokens, 1400)
+  check('/state 暴露模型路由来源', state0.json && state0.json.modelRoute && state0.json.modelRoute.source === 'selection', JSON.stringify(state0.json && state0.json.modelRoute))
+
+  // 真机根因回归：selector 服务在、但 currentSelection 为空。旧实现直接 return
+  // null 去走本地摘要；现在必须回退到 llm 的 provider/model 目录。
+  llmState.mode = 'noselect'
+  const noselectState = await get('/state')
+  check(
+    'selection 为空时 /state 回退 catalog',
+    noselectState.json &&
+      noselectState.json.modelAvailable === true &&
+      noselectState.json.modelRoute &&
+      noselectState.json.modelRoute.source === 'catalog' &&
+      noselectState.json.modelRoute.reason === 'selection-empty' &&
+      noselectState.json.modelRoute.provider === 'fake',
+    JSON.stringify(noselectState.json && noselectState.json.modelRoute),
+  )
+  const noselectInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  const noselectFrames = frames(noselectInsight.text)
+  const noselectOpen = noselectFrames.find((item) => item.type === 'open')
+  check('selection 为空时洞察仍走模型', noselectOpen && noselectOpen.degraded === false && noselectOpen.provider === 'fake', JSON.stringify(noselectOpen))
+  const noselectDone = noselectFrames[noselectFrames.length - 1]
+  check('selection 为空时洞察未降级', noselectDone && noselectDone.type === 'done' && noselectDone.degraded === false, JSON.stringify(noselectDone))
+  has('selection 为空时仍有模型文本', noselectFrames.filter((item) => item.type === 'text').map((item) => item.text).join(''), '先看原文')
+
+  // 模型有路由但零输出：同样不能拿本地整理冒充洞察。
+  llmState.mode = 'empty'
+  const emptyAnswerInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  const emptyAnswerFrames = frames(emptyAnswerInsight.text)
+  const emptyAnswerText = emptyAnswerFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
+  has('空回答给出重试提示', emptyAnswerText, '模型没有返回内容')
+  check('空回答不再生成本地伪结果', !emptyAnswerText.includes('本地整理，未经模型'), emptyAnswerText.slice(0, 80))
+  const emptyAnswerDone = emptyAnswerFrames[emptyAnswerFrames.length - 1]
+  eq('空回答提示键', emptyAnswerDone && emptyAnswerDone.noticeKey, 'insight.emptyAnswer')
+  eq('空回答动作', emptyAnswerDone && emptyAnswerDone.action, 'retry')
+  llmState.mode = 'ok'
 
   const badTemplate = await post('/insight', { templateId: 'review.nope', scope: { kind: 'all' } })
   eq('未知洞察模板 → 400', badTemplate.status, 400)
