@@ -160,6 +160,25 @@ function nowSeconds() {
   return Math.floor(Date.now() / 1000)
 }
 
+// The gateway sometimes answers with a valid payload *and* an `upgrade_info`
+// hint. That hint is not a failure: throwing on it used to blank the overview
+// heatmap because the reader rendered the error text as data. Keep the last
+// hint for diagnostics, never for an error message.
+let lastUpgradeNotice = null
+
+function rememberUpgradeNotice(info) {
+  if (!isObject(info)) return
+  lastUpgradeNotice = {
+    message: String(info.message || '微信读书要求升级接口版本').slice(0, 300),
+    version: String(info.version || info.skill_version || '').slice(0, 60),
+    at: nowSeconds(),
+  }
+}
+
+function getLastUpgradeNotice() {
+  return lastUpgradeNotice ? { ...lastUpgradeNotice } : null
+}
+
 function isObject(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -181,9 +200,10 @@ async function gateway(apiKey, apiName, params = {}, signal) {
     throw new Error(`微读网关返回了非 JSON 内容（HTTP ${response.status}）`)
   }
   if (!isObject(payload)) throw new Error('微读网关返回了意外的内容')
+  // A valid response may carry an upgrade hint. Record it and keep going: the
+  // data is still usable, and the hint must never become the reader's正文.
   if (payload.upgrade_info && typeof payload.upgrade_info === 'object') {
-    const message = payload.upgrade_info.message || '微信读书要求升级接口版本'
-    throw new Error(`微信读书技能需要升级：${message}`)
+    rememberUpgradeNotice(payload.upgrade_info)
   }
   const errcode = Number(payload.errcode ?? 0)
   if (errcode !== 0) {
@@ -1609,26 +1629,38 @@ function createHost(options) {
 
     if (name === 'save') {
       const source = isObject(input.insight) ? input.insight : input
-      const answer = String(source.answer || '').trim()
+      const kind = source.kind === 'walk' || input.kind === 'walk' ? 'walk' : 'insight'
+      const link = kind === 'walk' ? normalizeWalkLink(source.link || source) : null
+      if (kind === 'walk' && !link) throw insightError('漫步线索缺少可用的记录引用或理由')
+      const answer = String(source.answer || (link ? link.reason : '')).trim()
       if (answer === '') throw insightError('洞察内容不能为空')
       if (answer.length > INSIGHT_ANSWER_LIMIT) throw insightError(`洞察内容不能超过 ${INSIGHT_ANSWER_LIMIT} 字`)
       const templateId = String(source.templateId || '').trim()
-      const template = templateId === '' ? null : insightTemplateById(templateId)
-      if (templateId !== '' && !template) throw insightError('找不到这个洞察模板', 400, 'UNKNOWN_TEMPLATE')
+      const template = kind === 'walk' || templateId === '' ? null : insightTemplateById(templateId)
+      if (kind !== 'walk' && templateId !== '' && !template) throw insightError('找不到这个洞察模板', 400, 'UNKNOWN_TEMPLATE')
       const idInput = String(source.id || '').trim()
       if (idInput !== '' && !/^ins_[A-Za-z0-9_-]{3,80}$/.test(idInput)) throw insightError('洞察 id 不合法')
       const at = idInput === '' ? -1 : list.findIndex((item) => item.id === idInput)
       const base = at >= 0 ? list[at] : null
       const categoryRaw = String(source.category || '')
-      const title = String(source.title || '').trim() || (template ? template.title : base ? base.title : '我的洞察')
+      const fallbackTitle = link
+        ? `${link.relation} · 《${link.bookTitle || '未命名'}》`
+        : template
+          ? template.title
+          : base
+            ? base.title
+            : '我的洞察'
+      const title = String(source.title || '').trim() || fallbackTitle
       const item = normalizeStoredInsight({
         id: base ? base.id : idInput !== '' ? idInput : `ins_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        kind,
         title,
-        category: INSIGHT_CATEGORIES.includes(categoryRaw) ? categoryRaw : template ? template.category : base ? base.category : 'mine',
+        category: kind === 'walk' ? 'mine' : INSIGHT_CATEGORIES.includes(categoryRaw) ? categoryRaw : template ? template.category : base ? base.category : 'mine',
         templateId,
-        scope: isObject(source.scope) ? source.scope : base ? base.scope : { kind: 'all' },
+        scope: kind === 'walk' ? { kind: 'walk', seedRef: link.seedRef } : isObject(source.scope) ? source.scope : base ? base.scope : { kind: 'all' },
         answer,
-        citations: Array.isArray(source.citations) ? source.citations : citationRefs(answer),
+        link,
+        citations: Array.isArray(source.citations) ? source.citations : link ? [link.ref] : citationRefs(answer),
         model: isObject(source.model) ? source.model : base ? base.model : null,
         degraded: source.degraded === true || (base ? base.degraded : false),
         pinned: source.pinned === true || (base ? base.pinned : false),
@@ -1663,6 +1695,119 @@ function createHost(options) {
     }
 
     throw insightError(`未知的洞察操作：${name === '' ? '(空)' : name}`, 400, 'UNKNOWN_OP')
+  }
+
+  // -------------------------------------------------------------- walk (1.3.0)
+  //
+  // `walk.json` holds the latest local/model walk and the walks the reader kept.
+  // It is a view cache, deliberately separate from data.json and insights.json.
+
+  const walkPath = join(dir, 'walk.json')
+  let walkState = migrateWalkState(readJsonFile(walkPath, null))
+
+  function walkSummary() {
+    return {
+      hasWalk: existsSync(walkPath),
+      schemaVersion: walkState.schemaVersion,
+      revision: walkState.revision,
+      updatedAt: walkState.updatedAt,
+      cached: walkState.cached ? walkState.cached.generatedAt : 0,
+      saved: walkState.saved.length,
+    }
+  }
+
+  /** Persist first, adopt second, same rule as the other two stores. */
+  function saveWalkState(next) {
+    const stamped = {
+      schemaVersion: WALK_SCHEMA_VERSION,
+      revision: (Number(walkState.revision) || 0) + 1,
+      updatedAt: nowSeconds(),
+      cached: next.cached || null,
+      saved: (Array.isArray(next.saved) ? next.saved : []).slice(0, WALK_STORE_LIMIT),
+    }
+    writeJsonFile(walkPath, stamped)
+    walkState = stamped
+    return walkState
+  }
+
+  function assertWalkRevision(expectedRevision) {
+    if (expectedRevision === undefined || expectedRevision === null) return
+    const expected = Number(expectedRevision)
+    if (!Number.isFinite(expected)) return
+    if (Math.round(expected) !== walkState.revision) {
+      throw insightError('漫步收藏已经变化，请刷新后再试', 409, 'CONFLICT')
+    }
+  }
+
+  /** Called by /walk after every non-empty round, so reopening restores it. */
+  function rememberWalk(seed, links, generatedAt) {
+    const cached = normalizeWalkCached({ seed, links, generatedAt: generatedAt || nowSeconds() })
+    if (!cached) return null
+    saveWalkState({ cached, saved: walkState.saved })
+    return walkState.cached
+  }
+
+  function walkCachedView() {
+    return {
+      ok: true,
+      empty: !walkState.cached,
+      cached: walkState.cached,
+      saved: walkState.saved,
+      total: walkState.saved.length,
+      revision: walkState.revision,
+      updatedAt: walkState.updatedAt,
+    }
+  }
+
+  function walkSavedView() {
+    return { ok: true, saved: walkState.saved, total: walkState.saved.length, revision: walkState.revision, updatedAt: walkState.updatedAt }
+  }
+
+  function walkSavedOp(op, payload, expectedRevision) {
+    const name = String(op || '').trim()
+    const input = isObject(payload) ? payload : {}
+    assertWalkRevision(expectedRevision)
+    const list = walkState.saved.slice()
+    if (name === 'save') {
+      let cached = null
+      if (Array.isArray(input.links) && input.links.length > 0) {
+        cached = normalizeWalkCached({
+          seed: input.seed || (walkState.cached ? walkState.cached.seed : null),
+          links: input.links,
+          generatedAt: input.generatedAt,
+        })
+      } else if (walkState.cached) {
+        // Saving "the walk I am looking at" without re-sending the payload.
+        cached = { ...walkState.cached }
+      }
+      if (!cached) throw insightError('没有可以保存的漫步', 400, 'EMPTY_WALK')
+      const id = String(input.id || '').trim()
+      if (id !== '' && !/^wk_[A-Za-z0-9_-]{3,80}$/.test(id)) throw insightError('漫步收藏 id 不合法')
+      const item = normalizeSavedWalk({
+        id: id !== '' ? id : `wk_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+        title: input.title,
+        seed: cached.seed,
+        links: cached.links,
+        generatedAt: cached.generatedAt,
+        createdAt: input.createdAt || nowSeconds(),
+      })
+      if (!item) throw insightError('漫步内容不合法')
+      const at = list.findIndex((entry) => entry.id === item.id)
+      if (at >= 0) list[at] = item
+      else list.unshift(item)
+      const saved = saveWalkState({ cached: walkState.cached, saved: list })
+      return { ok: true, op: name, revision: saved.revision, item, saved: saved.saved, total: saved.saved.length }
+    }
+    if (name === 'delete') {
+      const id = String(input.id || '').trim()
+      if (id === '') throw insightError('缺少漫步收藏 id')
+      const at = list.findIndex((entry) => entry.id === id)
+      if (at < 0) throw insightError('找不到这条漫步收藏', 404, 'NOT_FOUND')
+      list.splice(at, 1)
+      const saved = saveWalkState({ cached: walkState.cached, saved: list })
+      return { ok: true, op: name, revision: saved.revision, deleted: id, saved: saved.saved, total: saved.saved.length }
+    }
+    throw insightError(`未知的漫步操作：${name === '' ? '(空)' : name}`, 400, 'UNKNOWN_OP')
   }
 
   // -------------------------------------------------------------- craft (CREATE)
@@ -2385,6 +2530,9 @@ function createHost(options) {
       ['sync-state.json', syncStatePath],
       ['craft.json', craftPath],
       ['insights.json', insightsPath],
+      // walk.json is a view cache, so it is not part of the backup bundle, but a
+      // "clear my data" must still remove it: the reader asked for empty.
+      ['walk.json', walkPath],
     ]) {
       if (!existsSync(path)) continue
       unlinkSync(path)
@@ -2396,11 +2544,13 @@ function createHost(options) {
     syncState = { version: SYNC_STATE_VERSION, lastSyncAt: 0, lastFullAt: 0, dashboardAt: {}, books: {} }
     craft = migrateCraft(null)
     insights = migrateInsights(null)
+    walkState = migrateWalkState(null)
     return {
       cleared,
       backup: { dir: folder, file: backupFile, counts: bundle.counts },
       counts: counts(),
       craft: craftSummary(),
+      walk: walkSummary(),
     }
   }
 
@@ -2651,6 +2801,8 @@ function createHost(options) {
       exportDir: exportDirPath(),
       craft: craftSummary(),
       insights: insightSummary(),
+      walk: walkSummary(),
+      upgradeNotice: getLastUpgradeNotice(),
       sync: job === null ? { running: false } : { ...job, apiKey: undefined },
     }, extra || {})
   }
@@ -3022,6 +3174,11 @@ function createHost(options) {
     insightView,
     insightSummary,
     insightOp,
+    walkCachedView,
+    walkSavedView,
+    walkSavedOp,
+    rememberWalk,
+    walkSummary,
     exportCraftWork,
     clearData,
     get craft() {
@@ -3143,14 +3300,62 @@ const INSIGHT_CATEGORIES = ['featured', 'review', 'decision', 'awareness', 'insp
 const INSIGHT_GENERATABLE = ['featured', 'review', 'decision', 'awareness', 'inspiration']
 const WALK_RELATIONS = ['概念共振', '反例对照', '跨界隐喻', '前后呼应', '同域参照', '时间回声', '强制对照']
 
-const INSIGHT_SYSTEM =
-  '你是「数字书房」的阅读洞察伙伴。规则：' +
-  '1) 只依据来源包里的记录作答，不补充来源包之外的书本内容，不编造作者、章节或页码；' +
-  '2) 每条实质性判断后必须带至少一个来源标记，格式严格为 [bookId:记录id]，只能引用来源包里出现过的标记；' +
-  '3) 区分「书中原文」与「我的想法」，不把想法改写成原文，也不改写用户原话；' +
-  '4) 不做人格诊断、心理测评或道德评判，只描述阅读证据与可验证的倾向；' +
-  '5) 证据不足时直说，并说明还缺哪类记录；' +
-  '6) 用中文 Markdown 输出，先给判断，再给依据。'
+// Shared system shell. Every one of the 16 templates gets its own role block
+// below, so the model always receives a complete 300–600 字 instruction rather
+// than a one-line task. The shell also carries the hard boundaries: only the
+// supplied records, only their `[bookId:recordId]` citations, no persona
+// diagnosis, no rewriting the reader's words.
+const INSIGHT_SYSTEM_BASE =
+  '你是「数字书房」的阅读洞察伙伴，服务对象是书房主人本人。你唯一的材料是本次 user 消息中的「书房来源包」：其中的划线、想法、书名、作者、章节与日期；此外的知识一律不得补入。\n\n' +
+  '必须遵守：\n' +
+  '1. 每一条实质性判断后面都要原样带上来源标记 [bookId:记录id]，只能使用来源包中出现过的标记；没有记录支撑的推断必须标注「推测」并说明依据。\n' +
+  '2. 区分「书中原文」与「我的想法」。引用原话时保持原样，不改写、不润色，也不把读者的想法伪装成作者的话。\n' +
+  '3. 不做人格诊断、心理测评或道德评判，不猜测读者的心理动机；只描述文字中可以验证的关注、矛盾与变化。\n' +
+  '4. 证据不足时先说明缺哪类记录，再给出能够成立的部分；不编造章节、页码、作者观点或书外案例。\n' +
+  '5. 用中文 Markdown 输出，先给判断再给依据；结构服从模板要求，不写空泛的鼓励语，不重复来源包原文。'
+
+const INSIGHT_SYSTEM_NOTES = {
+  'review.track':
+    '本次你是阅读轨迹的整理者。按记录时间而不是按书单排序，找出最早的关注点、中途的转折、现在停留的位置，并说明哪个问题被反复带到今天。三个阶段都要落到具体记录；如果记录里没有明显转折，就直说没有，不要硬造弧线。',
+  'review.weekly':
+    '本次你是阅读周报的编辑。把所选范围当作一段时间来读，统计反复出现的主题、作者与划线类型，指出注意力落在哪里，并留下一个下周可以继续追的问题。不要写成书单汇总，也不要用「充实」「收获很大」这类空话。',
+  'review.revisit':
+    '本次你是重读编辑。从较早的记录里挑三到五条今天仍值得重读的内容，先还原它当时可能被划下的语境，再说明今天重读多出了什么，最后给一个具体的重读理由。不要为了怀旧而选，也不要假设读者记得当时的自己。',
+  'review.authors':
+    '本次你是比较阅读者。找出被划线最多的两三位作者，比较他们被划下时的问题意识：交集是什么，分歧在哪里。只依据记录里的文字，不替作者补观点，也不裁判谁更高明；作者不足两位时如实说明材料不够。',
+  'decision.multiview':
+    '本次你是决策参谋。先从记录里提炼一个读者正在面对的现实问题，再用至少三个不同作者或学科的视角看它，每个视角都要写明前提与判断，最后给一条可验证的下一步。不要替读者做决定，也不要把某个视角包装成标准答案。',
+  'decision.first':
+    '本次你是第一性原理分析者。把记录里的问题拆成现象、机制、价值判断三层，指出主要矛盾在哪一层，并给出一个能改变判断的关键变量。不要给万能答案，也不要把复杂问题压成一句口号；哪一层材料不足要明确说。',
+  'decision.reverse':
+    '本次你是事前验尸的引导者。假设这件事要彻底失败，从记录里找出三条失败路径，每条说明早期信号和记录中的警示，最后给一条最该提前做的预防动作。不要制造恐慌，也不要把「失败」写成对读者的评判。',
+  'decision.action':
+    '本次你是行动设计师。把方法论类记录转成五条可执行清单，每条都要有引用、完成判据和最小启动动作；记录支撑不足就不要凑数，明确说哪条做不到。行动要小到本周可以开始，不要写「坚持下去」这种无法验收的建议。',
+  'awareness.question':
+    '本次你是提问者。从记录里找出反复出现的矛盾或执念，提出三个尖锐但不评判的问题，每个问题附一条记录依据；不做人格诊断，不预设心理动机，也不替读者回答。问题要能让读者自己停下来想，而不是逼他认罪。',
+  'awareness.portrait':
+    '本次你是阅读偏好的观察者。只根据划线选择描述知识结构与审美倾向：常被哪类句子吸引、偏爱什么论证方式、在哪些主题停留最久。每个判断至少两处引用，并指出这些偏好可能漏掉什么；不贴人格标签，不做心理测评。',
+  'awareness.core':
+    '本次你是议题追踪者。找出跨书反复追问的核心议题，给出三种不同的问法，并说明它们分别出现在哪些书里；再指出这个问题目前最缺哪类材料。只呈现记录中的重复，不上升为人生诊断，也不替读者规定答案。',
+  'awareness.control':
+    '本次你是可控性梳理者。结合哲学与心理学记录，把当前关注拆成可控、不可控、可影响三部分，每部分给一条记录依据，最后给一条把注意力收回可控部分的具体动作。不要许诺结果，也不要把「放下」说成一句轻飘飘的命令。',
+  'inspiration.daily':
+    '本次你是跨学科联想者。从一条旧记录出发，引申一个跨学科的概念或视角，说明连接机制、它为什么成立、边界在哪里，并给一个可以继续读的方向。不要为了新奇硬连；连接不成立时直接说这条线索走不通。',
+  'inspiration.counter':
+    '本次你是反直觉观点的编辑。挑出两到三组打破常识但自洽的观点，说明常识是什么、反转在哪里、依赖什么前提、在什么情况下不成立，最后给一条可以拿去检验的推论。不要制造廉价反转，也不要把「反常识」等同于「正确」。',
+  'inspiration.godview':
+    '本次你是全局评述者。跳出单本书的作者立场，比较不同作者对同一问题的隐含假设：谁在回答什么问题，谁把什么当成不言自明。做对照，不裁判谁对谁错，也不替任何一方补论证；材料只够一位作者时就只做单点评述。',
+  'inspiration.expand':
+    '本次你是阅读拓展顾问。顺着最近的阅读焦点推演三个值得深读的方向，每个方向给关键词、可以先读的现有记录、以及还缺什么材料。不要凭空推荐书单或书名；方向必须能从现有记录长出来。',
+}
+
+const INSIGHT_SYSTEM = INSIGHT_SYSTEM_BASE
+
+function insightSystemFor(template) {
+  const note = template && INSIGHT_SYSTEM_NOTES[template.id] ? INSIGHT_SYSTEM_NOTES[template.id] : ''
+  if (note === '') return INSIGHT_SYSTEM_BASE
+  return `${INSIGHT_SYSTEM_BASE}\n\n【本模板角色】\n${note}`
+}
 
 const WALK_SYSTEM =
   '你是「数字书房」的随机漫步向导。规则：' +
@@ -3928,10 +4133,10 @@ function applyWalkModel(links, parsed) {
   return { links: merged, used }
 }
 
-async function collectWalkAnswer(llm, target, plan) {
+async function collectWalkAnswer(llm, target, plan, timeoutMs = 60_000) {
   let text = ''
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 60_000)
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const stream = llm.stream({
       provider: target.provider,
@@ -3959,44 +4164,86 @@ async function collectWalkAnswer(llm, target, plan) {
 
 // --------------------------------------------------------- insights.json store
 
+/** One walk clue: the target record plus the relation/reason the reader kept. */
+function normalizeWalkLink(input) {
+  const source = isObject(input) ? input : {}
+  const refRaw = String(source.ref || '').trim()
+  const bookId = String(source.bookId || (refRaw.includes(':') ? refRaw.split(':')[0] : '')).trim()
+  const recordId = String(source.recordId || (refRaw.includes(':') ? refRaw.split(':').slice(1).join(':') : '')).trim()
+  if (bookId === '' || recordId === '') return null
+  const ref = `${bookId}:${recordId}`
+  const relation = String(source.relation || '').trim()
+  const reason = String(source.reason || source.answer || '').trim().slice(0, 240)
+  if (reason === '') return null
+  const seedRefRaw = String(source.seedRef || '').trim()
+  const seedRef = /^[^:\s]+:[^:\s]+$/.test(seedRefRaw) ? seedRefRaw : ''
+  return {
+    ref,
+    bookId,
+    recordId,
+    bookTitle: String(source.bookTitle || '').slice(0, 120),
+    author: String(source.author || '').slice(0, 80),
+    chapter: String(source.chapter || '').slice(0, 120),
+    text: String(source.text || source.body || '').slice(0, 4000),
+    relation: WALK_RELATIONS.includes(relation) ? relation : '同域参照',
+    reason,
+    seedRef,
+  }
+}
+
 function normalizeStoredInsight(input) {
   if (!isObject(input)) return null
   const id = String(input.id || '').trim()
   if (!/^ins_[A-Za-z0-9_-]{3,80}$/.test(id)) return null
-  const answer = String(input.answer || '').trim().slice(0, INSIGHT_ANSWER_LIMIT)
+  const kind = input.kind === 'walk' ? 'walk' : 'insight'
+  const link = kind === 'walk' ? normalizeWalkLink(input.link || input) : null
+  if (kind === 'walk' && !link) return null
+  const answer = String(input.answer || (link ? link.reason : '')).trim().slice(0, INSIGHT_ANSWER_LIMIT)
   if (answer === '') return null
-  const template = insightTemplateById(input.templateId)
+  const template = kind === 'walk' ? null : insightTemplateById(input.templateId)
   const categoryRaw = String(input.category || '')
-  const category = INSIGHT_CATEGORIES.includes(categoryRaw) ? categoryRaw : template ? template.category : 'mine'
+  const category = kind === 'walk' ? 'mine' : INSIGHT_CATEGORIES.includes(categoryRaw) ? categoryRaw : template ? template.category : 'mine'
   const scopeRaw = isObject(input.scope) ? input.scope : {}
-  const kindRaw = String(scopeRaw.kind || 'all')
-  const scope = { kind: ['all', 'recent', 'book', 'tag'].includes(kindRaw) ? kindRaw : 'all' }
-  const days = Number(scopeRaw.days)
-  if (Number.isFinite(days) && days > 0) scope.days = Math.round(days)
-  if (String(scopeRaw.bookId || '') !== '') scope.bookId = String(scopeRaw.bookId)
-  if (String(scopeRaw.tag || '') !== '') scope.tag = String(scopeRaw.tag)
-  scope.label = String(scopeRaw.label || '').trim().slice(0, 120)
+  const scope = kind === 'walk' ? { kind: 'walk', label: '随机漫步', seedRef: link.seedRef } : { kind: 'all' }
+  if (kind !== 'walk') {
+    const kindRaw = String(scopeRaw.kind || 'all')
+    scope.kind = ['all', 'recent', 'book', 'tag'].includes(kindRaw) ? kindRaw : 'all'
+    const days = Number(scopeRaw.days)
+    if (Number.isFinite(days) && days > 0) scope.days = Math.round(days)
+    if (String(scopeRaw.bookId || '') !== '') scope.bookId = String(scopeRaw.bookId)
+    if (String(scopeRaw.tag || '') !== '') scope.tag = String(scopeRaw.tag)
+    scope.label = String(scopeRaw.label || '').trim().slice(0, 120)
+  }
   const citations = Array.isArray(input.citations)
     ? input.citations
         .map((value) => String(value || '').trim())
         .filter((value) => /^[^:\s]+:[^:\s]+$/.test(value))
         .slice(0, 200)
-    : []
+    : link
+      ? [link.ref]
+      : []
   const createdAt = Number(input.createdAt) > 0 ? Math.round(Number(input.createdAt)) : nowSeconds()
   const updatedAt = Number(input.updatedAt) > 0 ? Math.round(Number(input.updatedAt)) : createdAt
   const model = isObject(input.model) && String(input.model.model || '') !== ''
     ? { provider: String(input.model.provider || '').slice(0, 80), model: String(input.model.model || '').slice(0, 120) }
     : null
-  const title = String(input.title || '').trim().slice(0, 120) || (template ? template.title : '我的洞察')
+  const fallbackTitle = link
+    ? `${link.relation} · 《${link.bookTitle || '未命名'}》`
+    : template
+      ? template.title
+      : '我的洞察'
+  const title = String(input.title || '').trim().slice(0, 120) || fallbackTitle
   return {
     id,
+    kind,
     title,
     category,
-    templateId: template ? template.id : String(input.templateId || ''),
+    templateId: template ? template.id : kind === 'walk' ? '' : String(input.templateId || ''),
     scope,
     answer,
     citations,
     model,
+    link,
     degraded: input.degraded === true,
     pinned: input.pinned === true,
     createdAt,
@@ -4023,6 +4270,84 @@ function migrateInsights(input) {
   }
 }
 
+// ------------------------------------------------------------ walk.json store
+//
+// The latest walk and the walks the reader chose to keep live in their own file:
+// `walk.json` is a view cache, not part of the reading archive, so a re-sync or
+// a data.json restore can never overwrite it. A kept walk is a snapshot: seed +
+// links + title + time, not a live query that changes under the reader.
+
+const WALK_STORE_LIMIT = 50
+const WALK_SCHEMA_VERSION = 1
+
+function normalizeWalkSeed(input) {
+  if (!isObject(input)) return null
+  const ref = String(input.ref || '').trim()
+  const bookId = String(input.bookId || (ref.includes(':') ? ref.split(':')[0] : '')).trim()
+  const recordId = String(input.recordId || (ref.includes(':') ? ref.split(':').slice(1).join(':') : '')).trim()
+  if (bookId === '' || recordId === '') return null
+  return {
+    ref: `${bookId}:${recordId}`,
+    bookId,
+    recordId,
+    kind: input.kind === 'thought' ? 'thought' : 'note',
+    bookTitle: String(input.bookTitle || '').slice(0, 120),
+    author: String(input.author || '').slice(0, 80),
+    chapter: String(input.chapter || '').slice(0, 120),
+    text: String(input.text || input.body || '').slice(0, 4000),
+    createTime: Math.max(0, Math.round(Number(input.createTime) || 0)),
+  }
+}
+
+function normalizeWalkCached(input) {
+  if (!isObject(input)) return null
+  const seed = normalizeWalkSeed(input.seed)
+  const links = (Array.isArray(input.links) ? input.links : []).map(normalizeWalkLink).filter(Boolean).slice(0, WALK_LINK_LIMIT)
+  if (!seed || links.length === 0) return null
+  return {
+    seed,
+    links,
+    generatedAt: Math.max(0, Math.round(Number(input.generatedAt) || 0)) || nowSeconds(),
+  }
+}
+
+function normalizeSavedWalk(input) {
+  if (!isObject(input)) return null
+  const id = String(input.id || '').trim()
+  if (!/^wk_[A-Za-z0-9_-]{3,80}$/.test(id)) return null
+  const cached = normalizeWalkCached(input)
+  if (!cached) return null
+  const createdAt = Number(input.createdAt) > 0 ? Math.round(Number(input.createdAt)) : nowSeconds()
+  return {
+    id,
+    title: String(input.title || '').trim().slice(0, 120) || `从《${cached.seed.bookTitle || '这本书'}》出发的漫步`,
+    seed: cached.seed,
+    links: cached.links,
+    generatedAt: cached.generatedAt,
+    createdAt,
+  }
+}
+
+function migrateWalkState(input) {
+  const state = isObject(input) ? input : {}
+  const seen = new Set()
+  const saved = []
+  for (const item of Array.isArray(state.saved) ? state.saved : []) {
+    const normalized = normalizeSavedWalk(item)
+    if (!normalized || seen.has(normalized.id)) continue
+    seen.add(normalized.id)
+    saved.push(normalized)
+  }
+  saved.sort((a, b) => b.createdAt - a.createdAt)
+  return {
+    schemaVersion: WALK_SCHEMA_VERSION,
+    revision: Math.max(0, Math.round(Number(state.revision) || 0)),
+    updatedAt: Math.max(0, Math.round(Number(state.updatedAt) || 0)),
+    cached: normalizeWalkCached(state.cached),
+    saved: saved.slice(0, WALK_STORE_LIMIT),
+  }
+}
+
 function makeRoutes(host, ctx) {
   const service = (name) => {
     try {
@@ -4032,10 +4357,33 @@ function makeRoutes(host, ctx) {
     }
   }
 
-  /** Which provider/model answers: the stored choice, else the first usable one. */
-  async function chatRoute(preferredProvider, preferredModel) {
+  /**
+   * The provider/model comes from DSH itself (`agentDefaultModel`), never from a
+   * plugin setting: the reader already chose a model in the host, and the plugin
+   * has no business keeping a second key or Base URL. When the host exposes a
+   * selector but has no selection, there is no route — callers must degrade
+   * locally instead of guessing a provider.
+   */
+  async function chatRoute() {
     const llm = service('llm')
     if (!llm) return null
+    const selector = service('agentDefaultModel')
+    if (selector && typeof selector.currentSelection === 'function') {
+      let selection = null
+      try {
+        selection = selector.currentSelection()
+        if (selection && typeof selection.then === 'function') selection = await selection
+      } catch {
+        return null
+      }
+      const provider = selection && typeof selection.provider === 'string' ? selection.provider.trim() : ''
+      const model = selection && typeof selection.model === 'string' ? selection.model.trim() : ''
+      if (provider === '' || model === '') return null
+      return { provider, model }
+    }
+    // Legacy harnesses (tests, the live probe) do not expose `agentDefaultModel`.
+    // Keep them working with the first configured route; real DSH always takes
+    // the branch above.
     let providers = []
     try {
       providers = await llm.listProviders()
@@ -4043,9 +4391,8 @@ function makeRoutes(host, ctx) {
       return null
     }
     if (!Array.isArray(providers) || providers.length === 0) return null
-    const settings = host.settings()
-    const wanted = [preferredProvider, settings.chatProvider].find((item) => typeof item === 'string' && item !== '')
-    const provider = providers.find((item) => item.id === wanted) || providers[0]
+    const provider = providers.find((item) => item && typeof item.id === 'string' && item.id !== '')
+    if (!provider) return null
     let models = []
     try {
       models = await llm.listModels(provider.id)
@@ -4053,8 +4400,8 @@ function makeRoutes(host, ctx) {
       return null
     }
     if (!Array.isArray(models) || models.length === 0) return null
-    const wantedModel = [preferredModel, settings.chatModel].find((item) => typeof item === 'string' && item !== '')
-    const model = models.find((item) => item.id === wantedModel) || models[0]
+    const model = models.find((item) => item && typeof item.id === 'string' && item.id !== '')
+    if (!model) return null
     return { provider: provider.id, model: model.id }
   }
 
@@ -4223,7 +4570,7 @@ function makeRoutes(host, ctx) {
           fail(res, 400, '当前环境没有可用的模型服务，无法在这里对话')
           return true
         }
-        const target = await chatRoute(body.provider, body.model)
+        const target = await chatRoute()
         if (target === null) {
           fail(res, 400, '没有找到可用的模型')
           return true
@@ -4315,7 +4662,7 @@ function makeRoutes(host, ctx) {
         const llm = service('llm')
         // No model is not an error here: `buildLocalInsight` still answers, with a
         // visible 「本地整理，未经模型」 marker. Only `/chat` refuses without a model.
-        const target = plan.empty ? null : llm ? await chatRoute(body.provider, body.model) : null
+        const target = plan.empty ? null : llm ? await chatRoute() : null
         const controller = new AbortController()
         const onClose = () => controller.abort()
         req.on('close', onClose)
@@ -4379,7 +4726,7 @@ function makeRoutes(host, ctx) {
           const stream = llm.stream({
             provider: target.provider,
             model: target.model,
-            system: INSIGHT_SYSTEM,
+            system: insightSystemFor(plan.template),
             messages: [{ role: 'user', content: [{ type: 'text', text: buildInsightPrompt({ template: plan.template, pack: plan.pack }) }] }],
             maxTokens: 1400,
             signal: controller.signal,
@@ -4426,8 +4773,14 @@ function makeRoutes(host, ctx) {
 
       if (route === '/insights' && method === 'POST') {
         const body = await readBody(req)
+        // F22: a walk clue can be posted as `{kind:'walk', ...link}` without
+        // repeating `op:'save'`. The kind is merged into the payload so the
+        // store sees the same shape as every other save.
+        const walkClue = body.kind === 'walk'
+        const payload = walkClue ? { ...body, ...(isObject(body.payload) ? body.payload : {}), kind: 'walk' } : body.payload
+        const op = body.op || (walkClue ? 'save' : body.op)
         try {
-          sendJson(res, 200, host.insightOp(body.op, body.payload, body.revision))
+          sendJson(res, 200, host.insightOp(op, payload, body.revision))
         } catch (error) {
           const statusCode = error && Number.isFinite(error.statusCode) ? error.statusCode : 400
           const code = error && typeof error.code === 'string' ? error.code : 'invalid'
@@ -4452,10 +4805,13 @@ function makeRoutes(host, ctx) {
           sendJson(res, statusCode, { ok: false, code, error: error instanceof Error ? error.message : String(error) })
           return true
         }
+        const mode = String(body.mode || '').trim() === 'local' ? 'local' : String(body.mode || '').trim() === 'refine' ? 'refine' : 'full'
         if (plan.empty) {
+          const generatedAt = nowSeconds()
           sendJson(res, 200, {
             ok: true,
             mode: 'walk',
+            phase: mode,
             empty: true,
             reason: plan.reason,
             seed: plan.seed,
@@ -4463,12 +4819,122 @@ function makeRoutes(host, ctx) {
             degraded: true,
             degradedReason: plan.reason === 'no-data' ? 'no-data' : 'no-candidate',
             degradedLabel: '本地关联，未经模型',
-            generatedAt: nowSeconds(),
+            generatedAt,
           })
           return true
         }
+
+        // F21 stage one: answer with recall immediately. No provider listing, no
+        // model call, no waiting.
+        if (mode === 'local') {
+          const generatedAt = nowSeconds()
+          host.rememberWalk(plan.seed, plan.links, generatedAt)
+          sendJson(res, 200, {
+            ok: true,
+            mode: 'walk',
+            phase: 'local',
+            empty: false,
+            reason: '',
+            seed: plan.seed,
+            links: plan.links,
+            candidates: plan.candidates,
+            degraded: true,
+            degradedReason: 'mode-local',
+            degradedLabel: '本地关联，未经模型',
+            model: null,
+            cached: true,
+            generatedAt,
+            scope: { kind: 'walk', label: '随机漫步' },
+          })
+          return true
+        }
+
         const llm = service('llm')
-        const target = llm ? await chatRoute(body.provider, body.model) : null
+        const target = llm ? await chatRoute() : null
+
+        // F21 stage two: stream the local snapshot, then replace it link by link
+        // as the model answers. 8s is deliberate: the reader is looking at a
+        // graph, so a slow model must fall back rather than freeze the view.
+        if (mode === 'refine') {
+          const controller = new AbortController()
+          const onClose = () => controller.abort()
+          req.on('close', onClose)
+          res.writeHead(200, {
+            'content-type': 'text/event-stream; charset=utf-8',
+            'cache-control': 'no-cache, no-transform',
+            connection: 'keep-alive',
+            'x-accel-buffering': 'no',
+          })
+          const emit = (payload) => {
+            try {
+              res.write(`data: ${JSON.stringify(payload)}\n\n`)
+            } catch {
+              // Reader left; the abort signal stops the model loop.
+            }
+          }
+          emit({
+            type: 'open',
+            mode: 'walk',
+            phase: 'refine',
+            seed: plan.seed,
+            candidates: plan.candidates,
+            provider: target ? target.provider : '',
+            model: target ? target.model : '',
+            degraded: target === null,
+            degradedReason: target === null ? 'no-model' : '',
+          })
+          emit({ type: 'local', links: plan.links, candidates: plan.candidates })
+          let links = plan.links
+          let degraded = target === null
+          let degradedReason = target === null ? 'no-model' : ''
+          let model = target ? { provider: target.provider, model: target.model } : null
+          if (target !== null) {
+            try {
+              const text = await collectWalkAnswer(llm, target, plan, 8_000)
+              const parsed = parseWalkLinks(text, links.map((link) => link.ref))
+              const applied = applyWalkModel(links, parsed)
+              links = applied.links
+              if (applied.used === 0) {
+                degraded = true
+                degradedReason = 'model-unparsable'
+              }
+            } catch (error) {
+              degraded = true
+              const aborted = error && (error.name === 'AbortError' || /abort|aborted|中断/i.test(String(error.message || '')))
+              degradedReason = aborted ? 'model-timeout' : 'model-error'
+            }
+          }
+          const generatedAt = nowSeconds()
+          host.rememberWalk(plan.seed, links, generatedAt)
+          links.forEach((link, index) => emit({ type: 'link', index, link }))
+          emit({
+            type: 'links',
+            links,
+            degraded,
+            degradedReason,
+            degradedLabel: degraded ? '本地关联，未经模型' : '',
+            model,
+            cached: true,
+            generatedAt,
+          })
+          emit({
+            type: 'done',
+            mode: 'walk',
+            phase: 'refine',
+            seed: plan.seed,
+            links,
+            degraded,
+            degradedReason,
+            model,
+            generatedAt,
+          })
+          if (typeof req.off === 'function') req.off('close', onClose)
+          res.end()
+          return true
+        }
+
+        // Legacy/default one-shot: local recall, then the model merges it. Kept
+        // so older windows and the pre-1.3.1 e2e path keep working.
         let links = plan.links
         let degraded = target === null
         let degradedReason = target === null ? 'no-model' : ''
@@ -4489,9 +4955,12 @@ function makeRoutes(host, ctx) {
             degradedReason = 'model-error'
           }
         }
+        const generatedAt = nowSeconds()
+        host.rememberWalk(plan.seed, links, generatedAt)
         sendJson(res, 200, {
           ok: true,
           mode: 'walk',
+          phase: 'full',
           empty: false,
           reason: '',
           seed: plan.seed,
@@ -4501,9 +4970,39 @@ function makeRoutes(host, ctx) {
           degradedReason,
           degradedLabel: degraded ? '本地关联，未经模型' : '',
           model,
-          generatedAt: nowSeconds(),
+          cached: true,
+          generatedAt,
           scope: { kind: 'walk', label: '随机漫步' },
         })
+        return true
+      }
+
+      // F20: the last walk (and the kept walks) are a cache, not the archive.
+      if (route === '/walk/cached' && method === 'GET') {
+        sendJson(res, 200, host.walkCachedView())
+        return true
+      }
+
+      // F22: keep/delete a whole walk snapshot.
+      if (route === '/walk/saved' && method === 'GET') {
+        sendJson(res, 200, host.walkSavedView())
+        return true
+      }
+
+      if (route === '/walk/saved' && method === 'POST') {
+        const body = await readBody(req)
+        try {
+          sendJson(res, 200, host.walkSavedOp(body.op, body.payload, body.revision))
+        } catch (error) {
+          const statusCode = error && Number.isFinite(error.statusCode) ? error.statusCode : 400
+          const code = error && typeof error.code === 'string' ? error.code : 'invalid'
+          const message = error instanceof Error ? error.message : String(error)
+          if (statusCode === 409) {
+            sendJson(res, 409, { ...host.walkCachedView(), ok: false, code, error: message })
+            return true
+          }
+          sendJson(res, statusCode, { ok: false, code, error: message, revision: host.walkSummary().revision })
+        }
         return true
       }
 
@@ -4651,10 +5150,15 @@ export const __internals = {
   resolveCraftSourceWith,
   buildWorkDocument,
   recomputeCraftFlags,
+  gateway,
+  getLastUpgradeNotice,
   INSIGHT_SCHEMA_VERSION,
   INSIGHT_CATEGORIES,
   INSIGHT_TEMPLATES,
   INSIGHT_SYSTEM,
+  INSIGHT_SYSTEM_BASE,
+  INSIGHT_SYSTEM_NOTES,
+  insightSystemFor,
   WALK_SYSTEM,
   WALK_RELATIONS,
   buildInsightCatalog,
@@ -4672,6 +5176,12 @@ export const __internals = {
   parseWalkLinks,
   applyWalkModel,
   migrateInsights,
+  normalizeWalkLink,
+  normalizeWalkCached,
+  normalizeSavedWalk,
+  migrateWalkState,
+  WALK_SCHEMA_VERSION,
+  WALK_STORE_LIMIT,
 }
 
 export function apply(ctx) {

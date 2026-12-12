@@ -71,9 +71,10 @@ function connectionFor(mode) {
     mode,
   }
 }
-const llmState = { mode: 'ok', calls: [] }
+const llmState = { mode: 'ok', calls: [], selections: 0, providerCalls: 0 }
 const llm = {
   async listProviders() {
+    llmState.providerCalls += 1
     if (llmState.mode === 'none') return []
     return [{ id: 'fake', name: 'Fake 出品' }]
   },
@@ -85,6 +86,33 @@ const llm = {
     if (llmState.mode === 'rate') throw new Error('429 Too Many Requests')
     const system = String((args && args.system) || '')
     const prompt = args && args.messages && args.messages[0] && args.messages[0].content[0] ? String(args.messages[0].content[0].text) : ''
+    // 用于验证宿主 8s 超时：模型永不返回，只在 abort 时失败。
+    if (llmState.mode === 'slow') {
+      return {
+        [Symbol.asyncIterator]() {
+          return {
+            next() {
+              return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error('slow model never answered')), 30_000)
+                const onAbort = () => {
+                  clearTimeout(timer)
+                  const error = new Error('aborted')
+                  error.name = 'AbortError'
+                  reject(error)
+                }
+                if (args.signal) {
+                  if (args.signal.aborted) onAbort()
+                  else args.signal.addEventListener('abort', onAbort, { once: true })
+                }
+              })
+            },
+            return() {
+              return Promise.resolve({ done: true })
+            },
+          }
+        },
+      }
+    }
     // 随机漫步要的是 JSON；从提示词里读出候选 id，避免测试写死一个 id。
     if (system.includes('随机漫步')) {
       const ids = Array.from(prompt.matchAll(/^- id: (.+)$/gm)).map((match) => match[1].trim()).filter(Boolean)
@@ -119,6 +147,15 @@ async function main() {
     get(name) {
       if (name === 'connection') return connectionFor('browser')
       if (name === 'llm') return llm
+      // F16: the host model route comes from DSH, never from plugin settings.
+      if (name === 'agentDefaultModel') {
+        return {
+          currentSelection() {
+            llmState.selections += 1
+            return llmState.mode === 'none' ? null : { provider: 'fake', model: 'fake-1' }
+          },
+        }
+      }
       return null
     },
   }
@@ -221,6 +258,9 @@ async function main() {
     ['GET', '/insights'],
     ['POST', '/insights'],
     ['POST', '/walk'],
+    ['GET', '/walk/cached'],
+    ['GET', '/walk/saved'],
+    ['POST', '/walk/saved'],
     ['GET', '/backup'],
     ['POST', '/restore'],
   ]
@@ -260,6 +300,45 @@ async function main() {
   check('冷启动有 craft 版本常量', typeof I.CRAFT_SCHEMA_VERSION === 'number' && I.CRAFT_SCHEMA_VERSION >= 2, I.CRAFT_SCHEMA_VERSION)
   check('冷启动素材/选题/作品都为空', craft0.json && [craft0.json.materials, craft0.json.topics, craft0.json.works].every((list) => Array.isArray(list) && list.length === 0))
   check('冷启动关系/线索都为空', craft0.json && [craft0.json.relations, craft0.json.threads].every((list) => Array.isArray(list) && list.length === 0), craft0.json && JSON.stringify({ relations: craft0.json.relations, threads: craft0.json.threads }))
+  // R1：网关的 upgrade_info 只是提示，不是失败。以前它被抛成错误，前端把
+  // 「微信读书技能需要升级」当正文渲染，总览热力图因此空掉。
+  const realFetch = globalThis.fetch
+  try {
+    globalThis.fetch = async () => ({
+      status: 200,
+      text: async () =>
+        JSON.stringify({
+          errcode: 0,
+          data: { books: [] },
+          upgrade_info: { message: '请把微读技能升级到 1.4.0', version: '1.4.0' },
+        }),
+    })
+    let upgradePayload = null
+    let upgradeThrow = null
+    try {
+      upgradePayload = await I.gateway('test-key', 'book.shelf', {})
+    } catch (error) {
+      upgradeThrow = error
+    }
+    check('upgrade_info 不再抛错', upgradeThrow === null && upgradePayload && upgradePayload.errcode === 0, upgradeThrow && upgradeThrow.message)
+    const notice = I.getLastUpgradeNotice()
+    check('upgrade_info 记录为提示', notice && notice.message === '请把微读技能升级到 1.4.0' && notice.version === '1.4.0', JSON.stringify(notice))
+    const stateNotice = await get('/state')
+    check('/state 暴露 upgradeNotice 供诊断', stateNotice.json && stateNotice.json.upgradeNotice && stateNotice.json.upgradeNotice.version === '1.4.0', JSON.stringify(stateNotice.json && stateNotice.json.upgradeNotice))
+
+    globalThis.fetch = async () => ({ status: 200, text: async () => JSON.stringify({ errcode: 1000, errmsg: '业务失败' }) })
+    let businessThrow = null
+    try {
+      await I.gateway('test-key', 'book.shelf', {})
+    } catch (error) {
+      businessThrow = error
+    }
+    check('errcode≠0 仍然抛错', businessThrow instanceof Error, businessThrow && businessThrow.message)
+    check('业务错误不夹带 upgrade 原文', businessThrow && !/升级|upgrade/i.test(businessThrow.message), businessThrow && businessThrow.message)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+
   const data0 = await get('/data')
   check('/data 有数据', data0.json && data0.json.hasData === true)
   eq('/data 书目数', data0.json && data0.json.books && data0.json.books.length, 2)
@@ -571,6 +650,18 @@ async function main() {
   eq('无模型漫步降级标签', noLlmWalk.json && noLlmWalk.json.degradedLabel, '本地关联，未经模型')
   check('无模型漫步每条都是本地来源', noLlmWalk.json && noLlmWalk.json.links.every((link) => link.source === 'local'), JSON.stringify(noLlmWalk.json && noLlmWalk.json.links.map((link) => link.source)))
 
+  // F21：无模型时 refine 也必须先落本地，并明确标降级，不能 500。
+  const noLlmRefine = await callNoLlm('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5, mode: 'refine' })
+  eq('无模型 refine 仍 200', noLlmRefine.status, 200)
+  const noLlmRefineFrames = frames(noLlmRefine.text)
+  const noLlmRefineOpen = noLlmRefineFrames.find((item) => item.type === 'open')
+  check('无模型 refine open 标降级', noLlmRefineOpen && noLlmRefineOpen.degraded === true && noLlmRefineOpen.degradedReason === 'no-model', JSON.stringify(noLlmRefineOpen))
+  const noLlmRefineLinks = noLlmRefineFrames.find((item) => item.type === 'links')
+  check('无模型 refine 保留本地关联', noLlmRefineLinks && noLlmRefineLinks.links.length >= 3 && noLlmRefineLinks.links.every((link) => link.source === 'local'), JSON.stringify(noLlmRefineLinks && noLlmRefineLinks.links))
+  eq('无模型 refine 降级标签', noLlmRefineLinks && noLlmRefineLinks.degradedLabel, '本地关联，未经模型')
+  const noLlmRefineDone = noLlmRefineFrames[noLlmRefineFrames.length - 1]
+  check('无模型 refine 以 done 收尾', noLlmRefineDone && noLlmRefineDone.type === 'done' && noLlmRefineDone.degraded === true, JSON.stringify(noLlmRefineDone))
+
   await new Promise((resolve) => noLlmServer.close(resolve))
 
   // --- 12. 旧版导出（READ）与选择器边界 -------------------------------------
@@ -620,6 +711,9 @@ async function main() {
   has('洞察来源包带真实引用标记', insightPrompt, `[${BOOK_A.bookId}:${NOTE_A.id}]`)
   has('洞察来源包要求原样引用', insightPrompt, '引用标记')
   has('洞察系统提示来自宿主', insightSeen && insightSeen.system, '数字书房')
+  check('洞察系统提示使用模板角色', insightSeen && String(insightSeen.system).includes('【本模板角色】'), insightSeen && String(insightSeen.system).slice(0, 40))
+  check('洞察系统提示 300–600 字', insightSeen && String(insightSeen.system).length >= 300 && String(insightSeen.system).length <= 600, insightSeen && String(insightSeen.system).length)
+  check('模板目录不返回提示词正文', catalog.json && catalog.json.templates.every((item) => !('system' in item) && !('user' in item) && !('prompt' in item)), JSON.stringify(catalog.json && catalog.json.templates[0]))
   eq('洞察 maxTokens=1400', insightSeen && insightSeen.maxTokens, 1400)
 
   const badTemplate = await post('/insight', { templateId: 'review.nope', scope: { kind: 'all' } })
@@ -648,6 +742,77 @@ async function main() {
   const badStart = await post('/walk', { startId: 'no-such-record' })
   eq('未知漫步起点 → 400', badStart.status, 400)
   eq('未知漫步起点错误码', badStart.json && badStart.json.code, 'UNKNOWN_START')
+
+  // F20：最近一次漫步独立落盘为 walk.json，随时能恢复现场。
+  const cachedWalk = await get('/walk/cached')
+  eq('漫步缓存 200', cachedWalk.status, 200)
+  eq('漫步缓存不为空', cachedWalk.json && cachedWalk.json.empty, false)
+  check('漫步缓存记住起点', cachedWalk.json && cachedWalk.json.cached && cachedWalk.json.cached.seed && cachedWalk.json.cached.seed.ref === `${BOOK_A.bookId}:${NOTE_A.id}`, JSON.stringify(cachedWalk.json && cachedWalk.json.cached && cachedWalk.json.cached.seed))
+  check('漫步缓存保留关联', cachedWalk.json && cachedWalk.json.cached && cachedWalk.json.cached.links.length >= 3, JSON.stringify(cachedWalk.json && cachedWalk.json.cached && cachedWalk.json.cached.links.length))
+  const walkPath = path.join(dir, 'walk.json')
+  check('walk.json 独立落盘', fs.existsSync(walkPath))
+  const rawWalk = JSON.parse(fs.readFileSync(walkPath, 'utf8'))
+  eq('walk.json schemaVersion', rawWalk.schemaVersion, 1)
+  eq('walk.json 不写 data.json', crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'data.json'))).digest('hex'), dataBefore)
+
+  // F21 第一段：local 必须立即返回，不列 provider、不调模型。
+  const callsBeforeLocal = llmState.calls.length
+  const providersBeforeLocal = llmState.providerCalls
+  const localWalk = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5, mode: 'local' })
+  eq('mode=local 200', localWalk.status, 200)
+  eq('mode=local 标记阶段', localWalk.json && localWalk.json.phase, 'local')
+  eq('mode=local 不走模型', llmState.calls.length, callsBeforeLocal)
+  eq('mode=local 不列 provider', llmState.providerCalls, providersBeforeLocal)
+  check('mode=local 全部本地关联', localWalk.json && localWalk.json.links.length >= 3 && localWalk.json.links.every((link) => link.source === 'local'), JSON.stringify(localWalk.json && localWalk.json.links.map((link) => link.source)))
+  eq('mode=local 降级原因', localWalk.json && localWalk.json.degradedReason, 'mode-local')
+  has('mode=local 降级标签', localWalk.json && localWalk.json.degradedLabel, '本地关联，未经模型')
+
+  // F21 第二段：refine 先用 local 帧占位，再把模型合并结果逐条推进来。
+  const refine = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5, mode: 'refine' })
+  eq('mode=refine 200', refine.status, 200)
+  has('mode=refine 走 SSE', refine.headers['content-type'], 'text/event-stream')
+  const refineFrames = frames(refine.text)
+  const refineTypes = refineFrames.map((item) => item.type)
+  eq('refine 首帧 open', refineTypes[0], 'open')
+  check('refine 先给本地现场', refineFrames.some((item) => item.type === 'local' && item.links.length >= 3), JSON.stringify(refineTypes))
+  check('refine 逐条推送模型关联', refineFrames.filter((item) => item.type === 'link').length >= 3, JSON.stringify(refineTypes))
+  check('refine 以 links 快照和 done 收尾', refineTypes.includes('links') && refineTypes[refineTypes.length - 1] === 'done', JSON.stringify(refineTypes))
+  const refineOpen = refineFrames.find((item) => item.type === 'open')
+  eq('refine open 标记 phase', refineOpen && refineOpen.phase, 'refine')
+  const refineLinksFrame = refineFrames.find((item) => item.type === 'links')
+  check('refine 模型结果替换本地来源', refineLinksFrame && refineLinksFrame.links.every((link) => link.source === 'model'), JSON.stringify(refineLinksFrame && refineLinksFrame.links.map((link) => link.source)))
+  eq('refine 未降级', refineLinksFrame && refineLinksFrame.degraded, false)
+  check('refine 关系仍在白名单', refineLinksFrame && refineLinksFrame.links.every((link) => I.WALK_RELATIONS.includes(link.relation)), JSON.stringify(refineLinksFrame && refineLinksFrame.links.map((link) => link.relation)))
+  const refineDone = refineFrames[refineFrames.length - 1]
+  eq('refine done 与快照一致', refineDone && refineDone.links.length, refineLinksFrame && refineLinksFrame.links.length)
+
+  // 模型 8s 不返回时必须落到本地结果，而不是让图谱一直转圈。
+  llmState.mode = 'slow'
+  const refineTimeout = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5, mode: 'refine' })
+  llmState.mode = 'ok'
+  eq('refine 超时仍 200', refineTimeout.status, 200)
+  const timeoutFrames = frames(refineTimeout.text)
+  const timeoutLinks = timeoutFrames.find((item) => item.type === 'links')
+  eq('refine 超时降级为本地', timeoutLinks && timeoutLinks.degraded, true)
+  eq('refine 超时原因', timeoutLinks && timeoutLinks.degradedReason, 'model-timeout')
+  check('refine 超时保留本地关联', timeoutLinks && timeoutLinks.links.every((link) => link.source === 'local'), JSON.stringify(timeoutLinks && timeoutLinks.links.map((link) => link.source)))
+
+  // F22：整图保存与删除。
+  const savedWalks0 = await get('/walk/saved')
+  eq('漫步收藏冷启动为空', savedWalks0.json && savedWalks0.json.total, 0)
+  const savedWalkRes = await post('/walk/saved', { op: 'save', payload: { title: '测试漫步' } })
+  eq('保存整图漫步 200', savedWalkRes.status, 200)
+  const savedWalkId = savedWalkRes.json && savedWalkRes.json.item && savedWalkRes.json.item.id
+  check('漫步收藏 id 形态', typeof savedWalkId === 'string' && /^wk_[A-Za-z0-9_-]{3,80}$/.test(savedWalkId), savedWalkId)
+  eq('漫步收藏标题', savedWalkRes.json && savedWalkRes.json.item && savedWalkRes.json.item.title, '测试漫步')
+  check('漫步收藏带关联', savedWalkRes.json && savedWalkRes.json.item && savedWalkRes.json.item.links.length >= 3)
+  eq('漫步收藏列表 1 条', (await get('/walk/saved')).json.total, 1)
+  const staleWalk = await post('/walk/saved', { op: 'delete', payload: { id: savedWalkId }, revision: savedWalkRes.json.revision - 1 })
+  eq('旧 revision 删除漫步 → 409', staleWalk.status, 409)
+  eq('删除漫步收藏 200', (await post('/walk/saved', { op: 'delete', payload: { id: savedWalkId } })).status, 200)
+  eq('删除后漫步收藏归零', (await get('/walk/saved')).json.total, 0)
+
+  check('/state 走 agentDefaultModel 而不是插件设置', llmState.selections > 0, llmState.selections)
 
   const insights0 = await get('/insights')
   eq('冷启动洞察列表 200', insights0.status, 200)
@@ -691,6 +856,20 @@ async function main() {
   eq('为备份再存一条 200', kept.status, 200)
   const keptId = kept.json && kept.json.insight && kept.json.insight.id
 
+  // F22：单条线索作为 kind=walk 的洞察保存，不要求 templateId；存完即删，
+  // 不影响后面的备份计数。
+  const clue = await post('/insights', { kind: 'walk', link: refineLinksFrame.links[0] })
+  eq('保存单条漫步线索 200', clue.status, 200)
+  eq('线索种类为 walk', clue.json && clue.json.insight && clue.json.insight.kind, 'walk')
+  eq('线索归入我的洞察', clue.json && clue.json.insight && clue.json.insight.category, 'mine')
+  eq('线索不需要模板', clue.json && clue.json.insight && clue.json.insight.templateId, '')
+  check('线索引用落在关联记录上', clue.json && clue.json.insight && clue.json.insight.citations.includes(refineLinksFrame.links[0].ref), JSON.stringify(clue.json && clue.json.insight && clue.json.insight.citations))
+  has('线索标题带关系类型', clue.json && clue.json.insight && clue.json.insight.title, refineLinksFrame.links[0].relation)
+  const clueId = clue.json && clue.json.insight && clue.json.insight.id
+  eq('删除线索 200', (await post('/insights', { op: 'delete', payload: { id: clueId } })).status, 200)
+
+  check('/state 走 agentDefaultModel 而不是插件设置', llmState.selections > 0, llmState.selections)
+
   // --- 13. 备份 / 恢复 / 旧备份包 / 清空 -------------------------------------
   const backupRes = await get('/backup')
   const bundle = backupRes.json && backupRes.json.bundle
@@ -727,6 +906,10 @@ async function main() {
   eq('清空 200', cleared.status, 200)
   check('清空删掉 craft.json', !fs.existsSync(path.join(dir, 'craft.json')))
   check('清空删掉 insights.json', !fs.existsSync(path.join(dir, 'insights.json')))
+  check('清空删掉 walk.json', !fs.existsSync(path.join(dir, 'walk.json')))
+  check('清空结果列出 walk.json', cleared.json && Array.isArray(cleared.json.cleared) && cleared.json.cleared.includes('walk.json'), JSON.stringify(cleared.json && cleared.json.cleared))
+  eq('清空后漫步缓存为空', (await get('/walk/cached')).json.empty, true)
+  eq('清空后漫步收藏归零', (await get('/walk/saved')).json.total, 0)
   check('清空结果列出 insights.json', cleared.json && Array.isArray(cleared.json.cleared) && cleared.json.cleared.includes('insights.json'), JSON.stringify(cleared.json && cleared.json.cleared))
   eq('清空后洞察归零', (await get('/insights')).json.total, 0)
   const clearBackupDir = fs.existsSync(path.join(dir, 'backups'))
