@@ -1960,6 +1960,122 @@ else {
   if (buttons.length !== 0) quoteGuards.push(`quote-stream-batch: 批量模式还剩 ${buttons.length} 个单卡入口`)
   if (!streamBatch.text.includes('quote.batchBlocked')) quoteGuards.push('quote-stream-batch: 没提示批量不支持')
 }
+// ---------------------------------------------- 1.3.1 卡片排版与书摘面板（t17）
+// F10 入口与复制同规则；F11 点击必须把 kind 一起传下去（否则面板永远打不开）；
+// F12/F13 卡的阅读顺序；F23 面板两栏、默认 3x、1:1 画布。
+const cardGuards = []
+const ruleOf = (selector) => {
+  const at = code.indexOf(`${selector}{`)
+  return at < 0 ? '' : code.slice(at, code.indexOf('}', at))
+}
+const imgCss = ruleOf('.wr-quote-img')
+if (imgCss.indexOf('opacity:0') < 0) cardGuards.push('CSS: 书摘入口没有和「复制」一样默认隐形')
+if (code.indexOf('.wr-quote:hover .wr-quote-img') < 0 || code.indexOf('.wr-thought:hover .wr-quote-img') < 0)
+  cardGuards.push('CSS: hover 没把书摘入口带出来')
+if (code.indexOf('.wr-quote:focus-within .wr-quote-img') < 0 || code.indexOf('.wr-thought:focus-within .wr-quote-img') < 0)
+  cardGuards.push('CSS: 键盘聚焦时书摘入口不可见')
+if (!/@media \(hover:none\)\{\.wr-quote-img\{opacity:1\}\}/.test(code)) cardGuards.push('CSS: 无悬停设备上书摘入口一直不可见')
+if (/['"]书摘图['"]/.test(code)) cardGuards.push('文案: 界面上还留着「书摘图」')
+
+// F11：StreamView 必须把 kind 与记录一起交给面板（旧实现只转发记录，点击无效）。
+const q17Calls = []
+renderStandalone(
+  'quote-stream-kind',
+  smoke.StreamView,
+  { data: payload, kind: 'thought', onQuote: (kind, record) => q17Calls.push([kind, record && record.id]), onOpenBook() {}, onToggle() {} },
+  ['', 'all', 'wall', 0, new Set(), null],
+)
+const q17KindDraw = byLabel('quote-stream-kind')
+if (!q17KindDraw) cardGuards.push('quote-stream-kind: 没渲染出来')
+else {
+  const q17Buttons = (q17KindDraw.elements || []).filter((el) => el.tag === 'button' && String(el.props.className || '') === 'wr-quote-img')
+  if (q17Buttons.length === 0) cardGuards.push('quote-stream-kind: 想法流没有书摘入口')
+  else q17Buttons[0].props.onClick({ stopPropagation() {} })
+  if (q17Calls.length !== 1) cardGuards.push(`quote-stream-kind: 点击回调 ${q17Calls.length} 次（应为 1）`)
+  else if (q17Calls[0][0] !== 'thought' || !q17Calls[0][1]) cardGuards.push(`quote-stream-kind: 回调参数是 ${JSON.stringify(q17Calls[0])}（应为 ('thought', 记录)）`)
+}
+
+// F13：笔记卡底部三段式。
+if (quoteRowDraw) {
+  for (const name of ['wr-quote-src', 'wr-quote-book', 'wr-quote-chapter', 'wr-quote-date'])
+    if (byClass(quoteRowDraw, name).length !== 1) cardGuards.push(`quote-note-row: .${name} 出现 ${byClass(quoteRowDraw, name).length} 次（应为 1）`)
+  const srcCss = ruleOf('.wr-quote-src')
+  if (srcCss.indexOf('min-width:0') < 0 || srcCss.indexOf('flex:1 1 auto') < 0) cardGuards.push('CSS: 书名·章节列不会收缩省略')
+  if (/flex-wrap/.test(ruleOf('.wr-quote-foot'))) cardGuards.push('CSS: 笔记卡底部还会换行（应单行三段）')
+}
+
+// F12：想法卡顺序「书名+时间 → 正文 → … → 底部只有两个动作」。
+const q17Thought = {
+  id: 't_quote_smoke',
+  bookId: bookOne.bookId,
+  createTime: 1700000100,
+  content: '这本书里最打动我的，是他写夜航的那一段：人到了高处，话就少了。',
+  chapterName: '第一章 观火',
+  bookTitle: '夜航西飞',
+  author: '柏瑞尔·马卡姆',
+  star: 4,
+}
+renderStandalone('quote-thought-card', smoke.ThoughtRow, { thought: q17Thought, wall: true, onQuote() {}, onOpen() {} }, [false, false])
+const q17ThoughtDraw = byLabel('quote-thought-card')
+if (!q17ThoughtDraw) cardGuards.push('quote-thought-card: 没渲染出来')
+else {
+  if (byClass(q17ThoughtDraw, 'wr-thought-meta').length !== 1) cardGuards.push('quote-thought-card: 没有「书名+时间」顶部行')
+  if (byClass(q17ThoughtDraw, 'wr-thought-book').length !== 1) cardGuards.push('quote-thought-card: 顶部行缺书名')
+  if (byClass(q17ThoughtDraw, 'wr-thought-time').length !== 1) cardGuards.push('quote-thought-card: 顶部行缺时间')
+  if (byClass(q17ThoughtDraw, 'wr-stars').length !== 0) cardGuards.push('quote-thought-card: 还画着星级')
+  if (byClass(q17ThoughtDraw, 'wr-quote-book').length !== 0) cardGuards.push('quote-thought-card: 底部还重复书名')
+  if (q17ThoughtDraw.text.indexOf(q17Thought.chapterName) >= 0) cardGuards.push('quote-thought-card: 还重复章节名')
+  const q17Foot = byClass(q17ThoughtDraw, 'wr-quote-foot')
+  if (q17Foot.length !== 1) cardGuards.push(`quote-thought-card: 底部操作行 ${q17Foot.length} 个（应为 1）`)
+  if (byClass(q17ThoughtDraw, 'wr-quote-img').length !== 1) cardGuards.push('quote-thought-card: 底部没有书摘入口')
+  if (byClass(q17ThoughtDraw, 'wr-copy').length !== 1) cardGuards.push('quote-thought-card: 底部没有复制')
+  const thoughtCss = ruleOf('.wr-thought')
+  if (thoughtCss.indexOf('border-left') >= 0) cardGuards.push('CSS: 想法卡还带左竖线（wall 应与笔记卡同皮肤）')
+  if (ruleOf('.wr-thought .wr-quote-foot').indexOf('order:4') < 0) cardGuards.push('CSS: 想法卡底部操作行没排到最后')
+  if (ruleOf('.wr-thought-meta').indexOf('order:0') < 0) cardGuards.push('CSS: 想法卡顶部行没排到最前')
+}
+
+// F23：面板两栏、默认 3x、1:1 画布、不再出现「微信读书 / 摘录于 / 头像」。
+if (typeof smoke.QuoteImagePanel === 'function') {
+  const q17PanelModel = smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture, user: { nickname: '青果' } })
+  renderStandalone('quote-panel-columns', smoke.QuoteImagePanel, { model: q17PanelModel, onClose() {} }, [])
+  const q17Panel = byLabel('quote-panel-columns')
+  if (!q17Panel) cardGuards.push('quote-panel-columns: 没渲染出来')
+  else {
+    if (byClass(q17Panel, 'wr-quote-panel-body').length !== 1) cardGuards.push('quote-panel-columns: 没有两栏容器')
+    const q17Side = byClass(q17Panel, 'wr-quote-side')
+    const q17Stage = byClass(q17Panel, 'wr-quote-stage')
+    if (q17Side.length !== 1) cardGuards.push('quote-panel-columns: 没有左缩略栏')
+    if (q17Stage.length !== 1) cardGuards.push('quote-panel-columns: 没有右预览栏')
+    const q17Thumb = byClass(q17Panel, 'wr-quote-thumb')
+    if (q17Thumb.length !== 1 || q17Thumb[0].tag !== 'button' || typeof q17Thumb[0].props.onClick !== 'function')
+      cardGuards.push('quote-panel-columns: 缩略图不是可点的放大按钮')
+    else if (q17Thumb[0].props.title !== 'quote.zoom') cardGuards.push(`quote-panel-columns: 缩略图标题是 ${q17Thumb[0].props.title}`)
+    const q17Canvases = (q17Panel.elements || []).filter((el) => el.tag === 'canvas')
+    if (q17Canvases.length !== 2) cardGuards.push(`quote-panel-columns: 画布 ${q17Canvases.length} 块（应为缩略 + 预览两块）`)
+    for (const canvas of q17Canvases) {
+      if (canvas.props['data-scale'] !== '3') cardGuards.push(`quote-panel-columns: 默认倍率是 ${canvas.props['data-scale']}（应为 3）`)
+    }
+    const q17Preview = q17Canvases.find((el) => String(el.props.className || '') === 'wr-quote-preview')
+    if (!q17Preview) cardGuards.push('quote-panel-columns: 没有预览画布')
+    else if (!q17Preview.props.style || q17Preview.props.style.width !== '900px')
+      cardGuards.push(`quote-panel-columns: 预览不是 1:1（宽度 ${q17Preview.props.style && q17Preview.props.style.width}）`)
+    const q17Caption = byClass(q17Panel, 'wr-quote-caption')
+    if (q17Caption.length !== 1) cardGuards.push('quote-panel-columns: 没有书名+章节小字')
+    else {
+      const q17CaptionText = JSON.stringify(q17Panel.text)
+      if (q17CaptionText.indexOf(q17PanelModel.bookTitle) < 0 || q17CaptionText.indexOf(q17PanelModel.chapter) < 0)
+        cardGuards.push('quote-panel-columns: 小字缺书名或章节')
+    }
+    for (const banned of ['微信读书', '摘录于', '头像']) {
+      if (q17Panel.text.indexOf(banned) >= 0) cardGuards.push(`quote-panel-columns: 面板还写着「${banned}」`)
+    }
+    if (ruleOf('.wr-quote-panel').indexOf('min(1120px,96vw)') < 0) cardGuards.push('CSS: 面板宽度没放宽到两栏')
+    if (ruleOf('.wr-quote-preview').indexOf('flex:none') < 0) cardGuards.push('CSS: 预览画布会被压窄')
+    if (ruleOf('.wr-quote-zoom').indexOf('position:fixed') < 0) cardGuards.push('CSS: 放大层不是覆盖全屏')
+  }
+}
+for (const item of cardGuards) guards.push(item)
 for (const item of quoteGuards) guards.push(item)
 for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)

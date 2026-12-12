@@ -39,7 +39,7 @@ window.__ModuleLoader__.load({
       'overview.stash.count': '{count} 条已收藏',
       'overview.stash.empty': '还没有收藏的洞察',
       'overview.stash.go': '去「我的」看看',
-      'overview.stash.notes': '做一张书摘图',
+      'overview.stash.notes': '做一张书摘',
       'overview.stash.notesEmpty': '先摘几条划线，再来做图',
       'insights.hint': '从你的划线与想法里，找出反复出现的几件事。',
       'insights.degradedLocal.label': '本地整理，未经模型',
@@ -144,7 +144,7 @@ window.__ModuleLoader__.load({
       'insights.mine.failed.title': '没读到已收藏的洞察',
       'insights.mine.failed.next': '收藏列表存在 insights.json 里。重试一次，或先去同步。',
       'insights.mine.failed.hint': '收藏状态没读到，NEW 标记可能不准。',
-      'walk.action.cardImage': '书摘图',
+      'walk.action.cardImage': '书摘',
       'walk.action.less': '收起',
       'walk.action.more': '展开',
       'walk.action.openBook': '打开这本书',
@@ -535,9 +535,9 @@ window.__ModuleLoader__.load({
       'grow.annual.days': '有阅读的天',
       'synced.craftAt': '创作更新于 {time}',
       // ------------------------------------------------ quote card (1.3.0)
-      'quote.entry': '书摘图',
-      'quote.title': '导出书摘图片',
-      'quote.subtitle': '挑一种样式，把这一条摘录存成图片',
+      'quote.entry': '书摘',
+      'quote.title': '书摘',
+      'quote.subtitle': '挑一种样式，把这一条摘录存成 PNG',
       'quote.style': '样式',
       'quote.style.ancient': '古籍暗夜',
       'quote.style.ink': '墨底题签',
@@ -554,8 +554,8 @@ window.__ModuleLoader__.load({
       'quote.preview': '右侧样式与开关会同步到预览',
       'quote.truncated': '原文较长，卡片上已截断 {count} 字',
       'quote.bylineFallback': '本地书友',
-      'quote.bylineNote': '没拿到微读账号资料（未配置 API Key 或接口不可用），卡片使用本地署名',
-      'quote.bylineWeRead': '署名取自微读账号，头像由本机代取后本地绘制，不外链取图',
+      'quote.bylineNote': '没拿到微读资料，卡片用本地署名',
+      'quote.bylineWeRead': '署名取自微读账号',
       'quote.noCanvas': '这个环境没有可用的画布，生成不了图片',
       'quote.unknownBook': '未记录书名',
       'quote.export': '导出 PNG',
@@ -563,7 +563,9 @@ window.__ModuleLoader__.load({
       'quote.saved.browser': '已下载 {name}',
       'quote.saved.host': '浏览器下载不可用，已存到导出目录：{name}',
       'quote.saved.failed': '导出失败：{error}',
-      'quote.batchBlocked': '批量模式暂不支持导出书摘图片',
+      'quote.batchBlocked': '批量模式暂不支持导出书摘',
+      'quote.zoom': '点击放大',
+      'quote.zoomClose': '点击任意处关闭',
       'quote.close': '关闭',
     }
     const en = {
@@ -583,7 +585,7 @@ window.__ModuleLoader__.load({
       'overview.stash.count': '{count} saved',
       'overview.stash.empty': 'No saved insight yet',
       'overview.stash.go': 'Open saved',
-      'overview.stash.notes': 'Make a quote card',
+      'overview.stash.notes': 'Make an excerpt',
       'overview.stash.notesEmpty': 'Highlight something first',
       'insights.hint': 'What keeps coming back, found in your own highlights and thoughts.',
       'insights.degradedLocal.label': 'Built locally, no model',
@@ -688,7 +690,7 @@ window.__ModuleLoader__.load({
       'insights.mine.failed.title': 'Could not load saved insights',
       'insights.mine.failed.next': 'Saved insights live in insights.json. Retry, or sync first.',
       'insights.mine.failed.hint': 'Saved state did not load, so NEW badges may be off.',
-      'walk.action.cardImage': 'Quote card',
+      'walk.action.cardImage': 'Excerpt',
       'walk.action.less': 'Collapse',
       'walk.action.more': 'Expand',
       'walk.action.openBook': 'Open this book',
@@ -1072,9 +1074,9 @@ window.__ModuleLoader__.load({
       'grow.annual.total': 'Total reading',
       'grow.annual.days': 'Days read',
       'synced.craftAt': 'Writing updated {time}',
-      'quote.entry': 'Card image',
-      'quote.title': 'Export card image',
-      'quote.subtitle': 'Pick a look and save this excerpt as an image',
+      'quote.entry': 'Excerpt',
+      'quote.title': 'Excerpt',
+      'quote.subtitle': 'Pick a look and save this excerpt as a PNG',
       'quote.style': 'Style',
       'quote.style.ancient': 'Ancient night',
       'quote.style.ink': 'Ink label',
@@ -1091,8 +1093,8 @@ window.__ModuleLoader__.load({
       'quote.preview': 'Style and switches update the preview immediately',
       'quote.truncated': 'Long excerpt: {count} characters trimmed on the card',
       'quote.bylineFallback': 'Local reader',
-      'quote.bylineNote': 'No WeRead profile available (no API key, or the call failed), so the card signs locally',
-      'quote.bylineWeRead': 'Byline comes from your WeRead account; the avatar is fetched by the host and drawn locally, never linked',
+      'quote.bylineNote': 'No WeRead profile, so the card signs locally',
+      'quote.bylineWeRead': 'Byline from your WeRead account',
       'quote.noCanvas': 'No canvas in this environment, so the image cannot be generated',
       'quote.unknownBook': 'Untitled book',
       'quote.export': 'Export PNG',
@@ -1100,7 +1102,9 @@ window.__ModuleLoader__.load({
       'quote.saved.browser': 'Downloaded {name}',
       'quote.saved.host': 'Download unavailable, saved to the export folder: {name}',
       'quote.saved.failed': 'Export failed: {error}',
-      'quote.batchBlocked': 'Card images are single-entry only in batch mode',
+      'quote.batchBlocked': 'Bulk mode does not export excerpts',
+      'quote.zoom': 'Click to enlarge',
+      'quote.zoomClose': 'Click anywhere to close',
       'quote.close': 'Close',
     }
 
@@ -1449,16 +1453,27 @@ window.__ModuleLoader__.load({
 .wr-quote{break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:14px 16px;position:relative}
 .wr-quote:before{content:'“';position:absolute;left:9px;top:3px;font-size:26px;color:color-mix(in srgb, var(--wr-sage) 55%, transparent);font-family:Georgia,serif;line-height:1}
 .wr-quote-text{font-size:12.8px;line-height:1.62;white-space:pre-wrap;word-break:break-word;padding-left:12px;margin:0}
-.wr-quote-foot{display:flex;align-items:center;gap:6px;margin-top:9px;padding-left:12px;font-size:11px;color:var(--dsw-alias-label-secondary);min-width:0}
-.wr-quote-book{font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
-.wr-quote-tail{margin-left:auto;flex:none;display:flex;gap:6px;align-items:center}
-.wr-thought{position:relative;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-left:2px solid color-mix(in srgb, var(--wr-sage) 70%, transparent);border-radius:14px;padding:15px 17px}
-.wr-cols .wr-thought{margin-bottom:20px;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-left:2px solid color-mix(in srgb, var(--wr-sage) 70%, transparent);box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
+.wr-quote-foot{display:flex;align-items:center;gap:10px;margin-top:9px;padding-left:12px;font-size:11px;color:var(--dsw-alias-label-secondary);min-width:0}
+/* 底部三段：书名·章节（可收缩省略）/ 日期 / 书摘+复制 */
+.wr-quote-src{display:flex;align-items:baseline;gap:5px;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.wr-quote-book{font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.wr-quote-chapter{color:var(--wr-ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.wr-quote-tail{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center}
+.wr-quote-date{color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 想法卡与笔记卡同一套皮肤：没有左竖线，靠间距和圆角区分，wall 与列表一致 */
+.wr-thought{position:relative;display:flex;flex-direction:column;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:15px 17px}
+.wr-cols .wr-thought{margin-bottom:20px;background:var(--wr-paper-soft);border:1px solid var(--wr-line);box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
 .wr-cols .wr-thought[data-clickable=true]:hover{background:var(--wr-paper-soft);border-color:var(--wr-sage);box-shadow:0 4px 12px color-mix(in srgb, var(--wr-ink) 9%, transparent)}
 .wr-cols .wr-thought[data-picked=true]{border-color:var(--dsw-alias-brand-primary)}
-.wr-thought .wr-quote-text{font-size:13.5px;line-height:1.75;text-wrap:pretty}
-.wr-thought .wr-quote-foot{flex-wrap:wrap;gap:4px 8px;margin-top:12px;padding-top:9px;border-top:1px solid var(--wr-divider)}
-.wr-thought .wr-quote-book{white-space:normal;overflow:visible;max-width:none;text-overflow:clip}
+.wr-thought .wr-quote-text{order:1;font-size:13.5px;line-height:1.75;text-wrap:pretty}
+/* 想法卡的阅读顺序：书名+时间 → 正文 → 展开 → 同章上下文 → 底部只有两个动作。
+   DOM 顺序保持不变，靠 order 把上下文挪到操作行之上。 */
+.wr-thought-meta{order:0;display:flex;align-items:baseline;gap:8px;margin-bottom:7px;min-width:0}
+.wr-thought-book{font-weight:600;font-size:12px;color:var(--wr-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-thought-time{margin-left:auto;flex:none;font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr-thought .wr-more{order:2;align-self:flex-start}
+.wr-thought .wr-thread-toggle,.wr-thought [class~=wr-thread-pop]{order:3}
+.wr-thought .wr-quote-foot{order:4;gap:8px;margin-top:12px;padding-top:9px;padding-left:0;border-top:1px solid var(--wr-divider)}
 .wr-clamp{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
 .wr-more{appearance:none;border:0;background:transparent;color:var(--wr-moss);font:inherit;font-size:11.5px;line-height:1.5;padding:6px 0 0;cursor:pointer;text-align:left}
 .wr-more:hover{text-decoration:underline}
@@ -1866,14 +1881,29 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-page [hidden]{display:none!important}
 
 /* 1.3.0 quote-card: 单卡书摘图（离屏画布绘制 / 面板 / 回执） */
-.wr-quote-img{flex:0 0 auto;font:inherit;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:5px;border:1px solid var(--wr-line);background:transparent;color:var(--wr-ink-mute);cursor:pointer}
+/* 书摘入口与「复制」同规则：平时不占视线，hover / 聚焦 / 无悬停设备才出现 */
+.wr-quote-img{flex:0 0 auto;font:inherit;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:5px;border:1px solid var(--wr-line);background:transparent;color:var(--wr-ink-mute);cursor:pointer;opacity:0;transition:opacity .14s ease,color .14s ease,border-color .14s ease}
+.wr-quote:hover .wr-quote-img,.wr-thought:hover .wr-quote-img,.wr-quote:focus-within .wr-quote-img,.wr-thought:focus-within .wr-quote-img,.wr-quote-img:focus{opacity:1}
 .wr-quote-img:hover{color:var(--wr-ink);border-color:var(--wr-moss)}
 .wr-quote-img:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
+@media (hover:none){.wr-quote-img{opacity:1}}
 .wr-quote-batch{color:var(--wr-ink-mute);border-style:dashed}
-.wr-quote-panel{width:min(860px,94vw);max-height:92vh;display:flex;flex-direction:column}
-.wr-quote-stage{display:flex;justify-content:center;padding:12px 18px 2px;min-height:0}
-.wr-quote-preview{display:block;width:auto;max-width:100%;max-height:42vh;height:auto;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);background:var(--wr-paper)}
+.wr-quote-panel{width:min(1120px,96vw);max-height:92vh;display:flex;flex-direction:column}
+/* 两栏：左缩略（点击放大）/ 右 1:1 预览（不随弹窗变窄而缩小，窄了就滚动） */
+.wr-quote-panel-body{display:flex;gap:16px;align-items:stretch;min-height:0;padding:12px 18px 2px}
+.wr-quote-side{flex:0 0 168px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.wr-quote-thumb{appearance:none;display:block;width:100%;padding:0;border:1px solid var(--wr-line);border-radius:8px;overflow:hidden;background:transparent;cursor:zoom-in}
+.wr-quote-thumb:hover{border-color:var(--wr-moss)}
+.wr-quote-thumb-canvas{display:block;width:100%;height:auto}
+.wr-quote-caption{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:10.5px;line-height:1.5;color:var(--wr-ink-mute)}
+.wr-quote-caption-src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-quote-caption .wr-quote-byline{margin-left:auto;flex:none;max-width:none;white-space:nowrap}
+.wr-quote-stage{flex:1 1 auto;display:flex;align-items:flex-start;justify-content:center;min-width:0;max-height:64vh;overflow:auto}
+.wr-quote-preview{display:block;flex:none;width:auto;max-width:none;height:auto;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);background:var(--wr-paper)}
 .wr-quote-preview[data-style=ancient],.wr-quote-preview[data-style=ink]{box-shadow:0 6px 18px rgba(0,0,0,.26)}
+.wr-quote-zoom{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--wr-scrim);cursor:zoom-out}
+.wr-quote-zoom-canvas{max-width:100%;max-height:calc(100vh - 56px);width:auto;height:auto;border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.42)}
+.wr-quote-zoom-tip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--wr-paper);opacity:.85}
 .wr-quote-controls{display:flex;flex-direction:column;gap:8px;padding:10px 18px 12px;overflow:auto}
 .wr-quote-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .wr-quote-label{font-size:11px;color:var(--wr-ink-mute);min-width:52px}
@@ -3081,12 +3111,18 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         h(
           'div',
           { className: 'wr-quote-foot' },
-          h('span', { className: 'wr-quote-book', title: note.bookTitle }, note.bookTitle || ''),
-          note.chapterTitle ? h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `· ${note.chapterTitle}`) : null,
+          // Three columns on one baseline: source (shrinks with an ellipsis) /
+          // date / the two actions. Nothing wraps to a second line any more.
+          h(
+            'span',
+            { className: 'wr-quote-src' },
+            h('span', { className: 'wr-quote-book', title: note.bookTitle }, note.bookTitle || ''),
+            note.chapterTitle ? h('span', { className: 'wr-quote-chapter', title: note.chapterTitle }, `· ${note.chapterTitle}`) : null,
+          ),
           h(
             'div',
             { className: 'wr-quote-tail' },
-            h('span', null, fmtDate(note.createTime)),
+            h('span', { className: 'wr-quote-date' }, fmtDate(note.createTime)),
             quote
               ? h(
                   'button',
@@ -3130,6 +3166,14 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         'div',
         { className: 'wr-thought', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
         pick,
+        // 顶部一行：书名 + 时间。想法卡先说「哪本书、什么时候」，再进正文；
+        // 章节名不再重复（同章划线在下面的上下文里自己带章节）。
+        h(
+          'div',
+          { className: 'wr-thought-meta' },
+          h('span', { className: 'wr-thought-book', title: thought.bookTitle }, thought.bookTitle || ''),
+          h('span', { className: 'wr-thought-time' }, fmtDate(thought.createTime)),
+        ),
         h(MarkedText, { className: showClamped ? 'wr-quote-text wr-clamp' : 'wr-quote-text', text: content, needle: props.needle }),
         clampable
           ? h(
@@ -3147,14 +3191,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           : null,
         h(
           'div',
-          { className: 'wr-quote-foot' },
-          h('span', { className: 'wr-quote-book', title: thought.bookTitle }, thought.bookTitle || ''),
-          thought.chapterName ? h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, `· ${thought.chapterName}`) : null,
+          { className: 'wr-quote-foot wr-thought-foot' },
           h(
             'div',
             { className: 'wr-quote-tail' },
-            thought.star >= 0 ? h('span', { className: 'wr-stars' }, '★'.repeat(Math.min(5, Math.max(0, thought.star)))) : null,
-            h('span', null, fmtDate(thought.createTime)),
             quote
               ? h(
                   'button',
@@ -3245,7 +3285,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     const QUOTE_W = 900
     const QUOTE_H = 1200
     const QUOTE_MAX_LINES = 11
-    const QUOTE_WATERMARK = '数字书房 · 书摘'
+    const QUOTE_WATERMARK = '数字书房'
     const QUOTE_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, Georgia, serif'
     const QUOTE_SANS = '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif'
     const QUOTE_STYLE_NAMES = { ancient: '古籍暗夜', ink: '墨底题签', moss: '纸感苔绿', plain: '极简留白' }
@@ -3601,7 +3641,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         thought,
         chapter,
         title,
-        watermark: { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom - 2, font: `18px ${QUOTE_SANS}`, color: style.watermark },
+        watermark: { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom - 2, font: `16px ${QUOTE_SANS}`, color: style.watermark },
       }
     }
 
@@ -3686,8 +3726,8 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         }
         const nameX = avatar !== null ? avatar.cx + avatar.r + 19 : identity.x
         const nameY = avatar !== null ? avatar.cy + 8 : identity.baseline
-        put(identity.name, nameX, nameY, `22px ${QUOTE_SANS}`, colors.ink)
-        if (identity.date !== '') put(identity.date, identity.right, nameY, `19px ${QUOTE_SANS}`, colors.sub, 'right')
+        put(identity.name, nameX, nameY, `20px ${QUOTE_SANS}`, colors.ink)
+        if (identity.date !== '') put(identity.date, identity.right, nameY, `17px ${QUOTE_SANS}`, colors.sub, 'right')
       }
 
       layout.body.lines.forEach((line, index) => {
@@ -3845,7 +3885,8 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const onClose = typeof props.onClose === 'function' ? props.onClose : null
       const canvasRef = useRef(null)
       const [styleId, setStyleId] = useState('ancient')
-      const [scale, setScale] = useState(2)
+      // 3x by default: the preview is meant to be judged at export quality.
+      const [scale, setScale] = useState(3)
       const [showIdentity, setShowIdentity] = useState(true)
       const [showChapter, setShowChapter] = useState(true)
       const [withThought, setWithThought] = useState(false)
@@ -3854,6 +3895,11 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       // The avatar arrives as a data URL from the host; it still has to be decoded
       // into an image before drawImage can clip it into the ring.
       const [avatarImage, setAvatarImage] = useState(null)
+      const thumbRef = useRef(null)
+      const zoomRef = useRef(null)
+      // The left column is a small copy of the same card; clicking it opens the
+      // card at viewport size for reading the fine print.
+      const [zoom, setZoom] = useState(false)
       const avatarSrc = model && model.identity && typeof model.identity.avatar === 'string' ? model.identity.avatar : ''
       const hasThought = String(model && model.attached ? model.attached : '') !== ''
       const layout = useMemo(
@@ -3888,6 +3934,14 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         drawQuoteCard(canvasRef.current, layout, { scale, avatarImage })
       }, [layout, scale, avatarImage])
 
+      useEffect(() => {
+        drawQuoteCard(thumbRef.current, layout, { scale: 2, avatarImage })
+      }, [layout, avatarImage])
+
+      useEffect(() => {
+        if (zoom) drawQuoteCard(zoomRef.current, layout, { scale, avatarImage })
+      }, [zoom, layout, scale, avatarImage])
+
       const exportImage = async () => {
         if (busy) return
         setBusy(true)
@@ -3919,6 +3973,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         })
 
       const body = layout.body
+      const caption = [model && model.bookTitle ? model.bookTitle : '', model && model.chapter ? `· ${model.chapter}` : ''].filter(Boolean).join(' ') || t('quote.unknownBook')
       return h(
         'div',
         {
@@ -3946,8 +4001,37 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           ),
           h(
             'div',
-            { className: 'wr-quote-stage' },
-            h('canvas', { className: 'wr-quote-preview', ref: canvasRef, 'data-style': layout.style, 'data-scale': String(scale), width: layout.width, height: layout.height }),
+            { className: 'wr-quote-panel-body' },
+            h(
+              'div',
+              { className: 'wr-quote-side' },
+              h(
+                'button',
+                { type: 'button', className: 'wr-quote-thumb', title: t('quote.zoom'), 'aria-label': t('quote.zoom'), onClick: () => setZoom(true) },
+                h('canvas', { className: 'wr-quote-thumb-canvas', ref: thumbRef, 'data-style': layout.style, 'data-scale': String(scale), width: layout.width, height: layout.height }),
+              ),
+              h(
+                'div',
+                { className: 'wr-quote-caption' },
+                h('span', { className: 'wr-quote-caption-src', title: caption }, caption),
+                h('span', { className: 'wr-quote-byline' }, t(model && model.identity && model.identity.fallback ? 'quote.bylineNote' : 'quote.bylineWeRead')),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'wr-quote-stage' },
+              h('canvas', {
+                className: 'wr-quote-preview',
+                ref: canvasRef,
+                'data-style': layout.style,
+                'data-scale': String(scale),
+                width: layout.width,
+                height: layout.height,
+                // 1:1 — the canvas keeps its logical size and the column scrolls,
+                // so a narrower dialog never shrinks the card being judged.
+                style: { width: `${layout.width}px`, height: `${layout.height}px` },
+              }),
+            ),
           ),
           h(
             'div',
@@ -3999,7 +4083,6 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             ),
             body.truncated ? h('div', { className: 'wr-quote-hint' }, t('quote.truncated', { count: String(body.dropped) })) : null,
             hasThought ? null : h('div', { className: 'wr-quote-hint' }, t('quote.opt.thoughtNone')),
-            h('div', { className: 'wr-quote-hint wr-quote-byline' }, t(model && model.identity && model.identity.fallback ? 'quote.bylineNote' : 'quote.bylineWeRead')),
           ),
           h(
             'div',
@@ -4018,6 +4101,15 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               ),
             ),
           ),
+          // Thumbnail zoom: same card, viewport-sized, dismissed by a click.
+          zoom
+            ? h(
+                'div',
+                { className: 'wr-quote-zoom', onClick: () => setZoom(false) },
+                h('canvas', { className: 'wr-quote-zoom-canvas', ref: zoomRef, 'data-style': layout.style, 'data-scale': String(scale), width: layout.width, height: layout.height }),
+                h('span', { className: 'wr-quote-zoom-tip' }, t('quote.zoomClose')),
+              )
+            : null,
         ),
       )
     }
@@ -5679,7 +5771,11 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       // Batch selection replaces the per-card actions: one card image at a time
       // is the whole point of the format, so the entry disappears here.
       const batch = selected.size > 0
-      const quoteRow = batch || typeof props.onQuote !== 'function' ? null : props.onQuote
+      // The panel takes (kind, record); StreamView knows its own kind, so it has
+      // to hand the row a single-argument callback instead of forwarding
+      // props.onQuote verbatim. Forwarding it dropped the kind and the panel
+      // never opened (see docs/repro-quote-click.md).
+      const quoteRow = batch || typeof props.onQuote !== 'function' ? null : (record) => props.onQuote(kind, record)
 
       const bookOptions = useMemo(() => {
         const seen = new Map()
@@ -8201,9 +8297,15 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         const hit = pool.find((entry) => String(entry.bookId) === String(record.bookId) && String(entry.chapterName || '') === chapter)
         return hit ? String(hit.content || '') : ''
       }
-      const openQuoteCard = useCallback((kind, record) => {
+      // Accepts (kind, record) and, defensively, a lone record: a caller that
+      // forwards a row's one-argument callback must not make the click a no-op
+      // again. The kind is recovered from the record's own shape.
+      const openQuoteCard = useCallback((kindOrRecord, maybeRecord) => {
+        const named = kindOrRecord === 'note' || kindOrRecord === 'thought' ? kindOrRecord : ''
+        const record = maybeRecord || (named === '' && kindOrRecord && typeof kindOrRecord === 'object' ? kindOrRecord : null)
         if (!record) return
-        setQuoteCard({ kind: kind === 'thought' ? 'thought' : 'note', record })
+        const kind = named !== '' ? named : record.content !== undefined && record.text === undefined ? 'thought' : 'note'
+        setQuoteCard({ kind, record })
       }, [])
       // A walk clue asks for an image by id, not by object: look the record up
       // in the same data the walk was built from.
