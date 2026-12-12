@@ -2055,10 +2055,17 @@ if (typeof smoke.QuoteImagePanel !== 'function') {
     if (boxes.length !== 3) quoteGuards.push(`quote-panel: 开关是 ${boxes.length} 个（应为 3）`)
     for (const text of ['quote.style.ancient', 'quote.style.ink', 'quote.style.moss', 'quote.style.plain', 'quote.export', 'quote.scale2', 'quote.scale3', 'quote.opt.identity', 'quote.opt.chapter', 'quote.opt.thought'])
       if (!panel.text.includes(text)) quoteGuards.push(`quote-panel: 缺「${text}」`)
-    if (!panel.text.includes('quote.bylineWeRead')) quoteGuards.push('quote-panel: 没说明署名来自微读账号')
     if (!panel.text.includes('quote.truncated')) quoteGuards.push('quote-panel: 长文没有截断提示')
+    // 三期：一栏竖版预览 + 一条窄栏控件，缩略图、放大层与说明文字全部退场。
+    for (const gone of ['quote.subtitle', 'quote.preview', 'quote.bylineNote', 'quote.bylineWeRead', 'quote.zoom', 'quote.zoomClose'])
+      if (panel.text.includes(gone)) quoteGuards.push(`quote-panel: 还带着说明文字 ${gone}`)
+    const panelNodes = panel.elements || []
+    const head = panelNodes.find((el) => el.props.className === 'wr-quote-head')
+    if (!head || typeof head.props.onPointerDown !== 'function') quoteGuards.push('quote-panel: 标题行不是拖动把手')
+    if (!head || !(panelNodes.some((el) => String(el.props.className || '').includes('wr-quote-close')))) quoteGuards.push('quote-panel: 标题行没有关闭按钮')
+    if (panelNodes.filter((el) => el.props.className === 'wr-quote-resize').length !== 1) quoteGuards.push('quote-panel: 右下角缩放手柄缺失')
   }
-  // 没昵称：弹窗里要看得见降级说明，不能静默换假名字。
+  // 没昵称：署名降级只印在卡片上，弹窗里不再多一行解释。
   renderStandalone(
     'quote-panel-fallback',
     smoke.QuoteImagePanel,
@@ -2068,10 +2075,11 @@ if (typeof smoke.QuoteImagePanel !== 'function') {
   const fallbackPanel = byLabel('quote-panel-fallback')
   if (!fallbackPanel) quoteGuards.push('quote-panel-fallback: 没渲染出来')
   else {
-    if (!fallbackPanel.text.includes('quote.bylineNote')) quoteGuards.push('quote-panel-fallback: 没写降级原因')
-    if (fallbackPanel.text.includes('quote.bylineWeRead')) quoteGuards.push('quote-panel-fallback: 降级却声称署名来自微读账号')
+    if (fallbackPanel.text.includes('quote.bylineNote') || fallbackPanel.text.includes('quote.bylineWeRead'))
+      quoteGuards.push('quote-panel-fallback: 又出现了署名说明文字')
     const canvas = (fallbackPanel.elements || []).find((el) => el.tag === 'canvas')
     if (!canvas || canvas.props['data-style'] !== 'plain') quoteGuards.push('quote-panel-fallback: 样式没跟着种子走')
+    if (canvas && canvas.props['data-scale'] !== '2') quoteGuards.push(`quote-panel-fallback: 倍率是 ${canvas && canvas.props['data-scale']}`)
   }
   // 回执：成功的路径给文件名。
   renderStandalone(
@@ -2205,49 +2213,72 @@ else {
   if (byClass(q17ThoughtDraw, 'wr-quote-img').length !== 1) cardGuards.push('quote-thought-card: 底部没有书摘入口')
   if (byClass(q17ThoughtDraw, 'wr-copy').length !== 1) cardGuards.push('quote-thought-card: 底部没有复制')
   const thoughtCss = ruleOf('.wr-thought')
+  const hasOrder = (rule) => /[;{\s]order:-?\d/.test(rule)
   if (thoughtCss.indexOf('border-left') >= 0) cardGuards.push('CSS: 想法卡还带左竖线（wall 应与笔记卡同皮肤）')
-  if (ruleOf('.wr-thought .wr-quote-foot').indexOf('order:4') < 0) cardGuards.push('CSS: 想法卡底部操作行没排到最后')
-  if (ruleOf('.wr-thought-meta').indexOf('order:0') < 0) cardGuards.push('CSS: 想法卡顶部行没排到最前')
+  if (thoughtCss.indexOf('display:flex') >= 0) cardGuards.push('CSS: 想法卡又变成 flex 容器（多列里会和 order 打架）')
+  if (hasOrder(thoughtCss)) cardGuards.push('CSS: 想法卡又在用 order 排位（DOM 顺序必须等于阅读顺序）')
+  if (hasOrder(ruleOf('.wr-thought .wr-quote-foot'))) cardGuards.push('CSS: 想法卡底部操作行又在用 order 排位')
+  if (hasOrder(ruleOf('.wr-thought-meta'))) cardGuards.push('CSS: 想法卡顶部行又在用 order 排位')
 }
 
-// F23：面板两栏、默认 3x、1:1 画布、不再出现「微信读书 / 摘录于 / 头像」。
+// G3：卡底的「同章划线」必须和书摘 / 复制在同一行，展开的面板接在这一行之后。
+const q25Context = [{ id: 'n-ctx-1', text: '同章的另一条划线', chapterTitle: '第一章 观火' }]
+renderStandalone('quote-thought-footer', smoke.ThoughtRow, { thought: q17Thought, wall: true, context: q25Context, onQuote() {} }, [false, false])
+const q25Footer = byLabel('quote-thought-footer')
+if (!q25Footer) cardGuards.push('quote-thought-footer: 没渲染出来')
+else {
+  const q25Nodes = q25Footer.elements || []
+  const at = (cls) => q25Nodes.findIndex((el) => String(el.props.className || '').split(' ').indexOf(cls) >= 0)
+  const footAt = at('wr-quote-foot')
+  const toggleAt = at('wr-thread-toggle')
+  const tailAt = at('wr-quote-tail')
+  if (toggleAt < 0) cardGuards.push('quote-thought-footer: 没有同章划线入口')
+  if (footAt < 0) cardGuards.push('quote-thought-footer: 没有底部操作行')
+  if (!(footAt >= 0 && footAt < toggleAt && toggleAt < tailAt))
+    cardGuards.push(`quote-thought-footer: 同章划线不在操作行里（foot=${footAt} toggle=${toggleAt} tail=${tailAt}）`)
+  if (footAt >= 0 && at('wr-quote-text') > footAt) cardGuards.push('quote-thought-footer: 正文排到操作行之后了')
+}
+renderStandalone('quote-thought-thread', smoke.ThoughtRow, { thought: q17Thought, wall: true, context: q25Context, onQuote() {} }, [false, true])
+const q25Thread = byLabel('quote-thought-thread')
+if (!q25Thread) cardGuards.push('quote-thought-thread: 没渲染出来')
+else {
+  const q25Nodes = q25Thread.elements || []
+  const at = (cls) => q25Nodes.findIndex((el) => String(el.props.className || '').split(' ').indexOf(cls) >= 0)
+  const popAt = at('wr-thread-pop')
+  const footAt = at('wr-quote-foot')
+  if (popAt < 0) cardGuards.push('quote-thought-thread: 展开后没有上下文面板')
+  else if (!(footAt >= 0 && popAt > footAt)) cardGuards.push('quote-thought-thread: 上下文面板压到操作行之前')
+}
+
+// G2：一栏竖版预览 + 右侧 ≤1/5 窄栏，可拖动、可缩放，去掉缩略图与全部说明文字。
 if (typeof smoke.QuoteImagePanel === 'function') {
-  const q17PanelModel = smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture, user: { nickname: '青果' } })
-  renderStandalone('quote-panel-columns', smoke.QuoteImagePanel, { model: q17PanelModel, onClose() {} }, [])
-  const q17Panel = byLabel('quote-panel-columns')
-  if (!q17Panel) cardGuards.push('quote-panel-columns: 没渲染出来')
+  const q25PanelModel = smoke.quoteCardModel({ kind: 'note', record: quoteNoteFixture, user: { nickname: '青果' } })
+  renderStandalone('quote-panel-single', smoke.QuoteImagePanel, { model: q25PanelModel, onClose() {} }, [])
+  const q25Panel = byLabel('quote-panel-single')
+  if (!q25Panel) cardGuards.push('quote-panel-single: 没渲染出来')
   else {
-    if (byClass(q17Panel, 'wr-quote-panel-body').length !== 1) cardGuards.push('quote-panel-columns: 没有两栏容器')
-    const q17Side = byClass(q17Panel, 'wr-quote-side')
-    const q17Stage = byClass(q17Panel, 'wr-quote-stage')
-    if (q17Side.length !== 1) cardGuards.push('quote-panel-columns: 没有左缩略栏')
-    if (q17Stage.length !== 1) cardGuards.push('quote-panel-columns: 没有右预览栏')
-    const q17Thumb = byClass(q17Panel, 'wr-quote-thumb')
-    if (q17Thumb.length !== 1 || q17Thumb[0].tag !== 'button' || typeof q17Thumb[0].props.onClick !== 'function')
-      cardGuards.push('quote-panel-columns: 缩略图不是可点的放大按钮')
-    else if (q17Thumb[0].props.title !== 'quote.zoom') cardGuards.push(`quote-panel-columns: 缩略图标题是 ${q17Thumb[0].props.title}`)
-    const q17Canvases = (q17Panel.elements || []).filter((el) => el.tag === 'canvas')
-    if (q17Canvases.length !== 2) cardGuards.push(`quote-panel-columns: 画布 ${q17Canvases.length} 块（应为缩略 + 预览两块）`)
-    for (const canvas of q17Canvases) {
-      if (canvas.props['data-scale'] !== '3') cardGuards.push(`quote-panel-columns: 默认倍率是 ${canvas.props['data-scale']}（应为 3）`)
-    }
-    const q17Preview = q17Canvases.find((el) => String(el.props.className || '') === 'wr-quote-preview')
-    if (!q17Preview) cardGuards.push('quote-panel-columns: 没有预览画布')
-    else if (!q17Preview.props.style || q17Preview.props.style.width !== '900px')
-      cardGuards.push(`quote-panel-columns: 预览不是 1:1（宽度 ${q17Preview.props.style && q17Preview.props.style.width}）`)
-    const q17Caption = byClass(q17Panel, 'wr-quote-caption')
-    if (q17Caption.length !== 1) cardGuards.push('quote-panel-columns: 没有书名+章节小字')
-    else {
-      const q17CaptionText = JSON.stringify(q17Panel.text)
-      if (q17CaptionText.indexOf(q17PanelModel.bookTitle) < 0 || q17CaptionText.indexOf(q17PanelModel.chapter) < 0)
-        cardGuards.push('quote-panel-columns: 小字缺书名或章节')
-    }
+    const q25Nodes = q25Panel.elements || []
+    const q25Canvases = q25Nodes.filter((el) => el.tag === 'canvas')
+    if (q25Canvases.length !== 1) cardGuards.push(`quote-panel-single: 画布 ${q25Canvases.length} 块（只留竖版预览一块）`)
+    const q25Preview = q25Canvases[0]
+    if (q25Preview && q25Preview.props['data-scale'] !== '3') cardGuards.push(`quote-panel-single: 默认倍率是 ${q25Preview.props['data-scale']}（应为 3）`)
+    if (q25Preview && q25Preview.props.style) cardGuards.push('quote-panel-single: 预览画布还被写死尺寸（应该由可用高度撑满）')
+    if (byClass(q25Panel, 'wr-quote-rail').length !== 1) cardGuards.push('quote-panel-single: 没有右侧窄栏')
+    if (byClass(q25Panel, 'wr-quote-stage').length !== 1) cardGuards.push('quote-panel-single: 没有预览区')
+    if (byClass(q25Panel, 'wr-quote-head').length !== 1) cardGuards.push('quote-panel-single: 没有标题行')
+    for (const gone of ['wr-quote-side', 'wr-quote-thumb', 'wr-quote-zoom', 'wr-quote-caption', 'wr-quote-controls'])
+      if (byClass(q25Panel, gone).length !== 0) cardGuards.push(`quote-panel-single: 还留着 ${gone}`)
     for (const banned of ['微信读书', '摘录于', '头像']) {
-      if (q17Panel.text.indexOf(banned) >= 0) cardGuards.push(`quote-panel-columns: 面板还写着「${banned}」`)
+      if (q25Panel.text.indexOf(banned) >= 0) cardGuards.push(`quote-panel-single: 面板还写着「${banned}」`)
     }
-    if (ruleOf('.wr-quote-panel').indexOf('min(1120px,96vw)') < 0) cardGuards.push('CSS: 面板宽度没放宽到两栏')
-    if (ruleOf('.wr-quote-preview').indexOf('flex:none') < 0) cardGuards.push('CSS: 预览画布会被压窄')
-    if (ruleOf('.wr-quote-zoom').indexOf('position:fixed') < 0) cardGuards.push('CSS: 放大层不是覆盖全屏')
+    if (ruleOf('.wr-quote-panel').indexOf('min(760px,92vw)') < 0) cardGuards.push('CSS: 面板默认宽度没改成窄版浮层')
+    if (ruleOf('.wr-quote-panel').indexOf('position:fixed') < 0) cardGuards.push('CSS: 浮层不是 fixed（拖动会失效）')
+    const railCss = ruleOf('.wr-quote-rail')
+    if (railCss.indexOf('clamp(132px,18%,196px)') < 0) cardGuards.push(`CSS: 右侧窄栏宽度没压到 1/5 以内（${railCss.slice(0, 60)}）`)
+    if (ruleOf('.wr-quote-preview').indexOf('aspect-ratio:900/1200') < 0) cardGuards.push('CSS: 预览没按 900/1200 等比撑满')
+    if (ruleOf('.wr-quote-preview').indexOf('height:100%') < 0) cardGuards.push('CSS: 预览没撑满可用高度')
+    if (ruleOf('.wr-quote-resize').indexOf('position:absolute') < 0) cardGuards.push('CSS: 缩放手柄没钉在右下角')
+    if (ruleOf('.wr-quote-head').indexOf('cursor:move') < 0) cardGuards.push('CSS: 标题行没有拖动手势')
   }
 }
 for (const item of cardGuards) guards.push(item)

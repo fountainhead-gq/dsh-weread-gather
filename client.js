@@ -551,7 +551,6 @@ window.__ModuleLoader__.load({
       // ------------------------------------------------ quote card (1.3.0)
       'quote.entry': '书摘',
       'quote.title': '书摘',
-      'quote.subtitle': '挑一种样式，把这一条摘录存成 PNG',
       'quote.style': '样式',
       'quote.style.ancient': '古籍暗夜',
       'quote.style.ink': '墨底题签',
@@ -560,26 +559,21 @@ window.__ModuleLoader__.load({
       'quote.scale': '清晰度',
       'quote.scale2': '2x 高清',
       'quote.scale3': '3x 超清',
-      'quote.opt.identity': '显示摘录者与日期',
+      'quote.opt.identity': '显示摘录者',
       'quote.opt.chapter': '显示章节',
-      'quote.opt.thought': '附带个人想法',
+      'quote.opt.thought': '附带想法',
       'quote.opt.thoughtHint': '把同一章的这条想法印在摘录下面',
       'quote.opt.thoughtNone': '这一章还没有你的想法，暂时没法附带',
-      'quote.preview': '右侧样式与开关会同步到预览',
       'quote.truncated': '原文较长，卡片上已截断 {count} 字',
       'quote.bylineFallback': '本地书友',
-      'quote.bylineNote': '没拿到微读资料，卡片用本地署名',
-      'quote.bylineWeRead': '署名取自微读账号',
       'quote.noCanvas': '这个环境没有可用的画布，生成不了图片',
       'quote.unknownBook': '未记录书名',
-      'quote.export': '导出 PNG',
+      'quote.export': '导出',
       'quote.exporting': '正在导出…',
       'quote.saved.browser': '已下载 {name}',
       'quote.saved.host': '浏览器下载不可用，已存到导出目录：{name}',
       'quote.saved.failed': '导出失败：{error}',
       'quote.batchBlocked': '批量模式暂不支持导出书摘',
-      'quote.zoom': '点击放大',
-      'quote.zoomClose': '点击任意处关闭',
       'quote.close': '关闭',
     }
     const en = {
@@ -1104,7 +1098,6 @@ window.__ModuleLoader__.load({
       'grow.annual.days': 'Days read',
       'quote.entry': 'Excerpt',
       'quote.title': 'Excerpt',
-      'quote.subtitle': 'Pick a look and save this excerpt as a PNG',
       'quote.style': 'Style',
       'quote.style.ancient': 'Ancient night',
       'quote.style.ink': 'Ink label',
@@ -1113,26 +1106,21 @@ window.__ModuleLoader__.load({
       'quote.scale': 'Resolution',
       'quote.scale2': '2x',
       'quote.scale3': '3x',
-      'quote.opt.identity': 'Show reader and date',
+      'quote.opt.identity': 'Show reader',
       'quote.opt.chapter': 'Show chapter',
-      'quote.opt.thought': 'Append my thought',
+      'quote.opt.thought': 'Append thought',
       'quote.opt.thoughtHint': 'Print this chapter’s thought under the excerpt',
       'quote.opt.thoughtNone': 'No thought in this chapter yet, so nothing to append',
-      'quote.preview': 'Style and switches update the preview immediately',
       'quote.truncated': 'Long excerpt: {count} characters trimmed on the card',
       'quote.bylineFallback': 'Local reader',
-      'quote.bylineNote': 'No WeRead profile, so the card signs locally',
-      'quote.bylineWeRead': 'Byline from your WeRead account',
       'quote.noCanvas': 'No canvas in this environment, so the image cannot be generated',
       'quote.unknownBook': 'Untitled book',
-      'quote.export': 'Export PNG',
+      'quote.export': 'Export',
       'quote.exporting': 'Exporting…',
       'quote.saved.browser': 'Downloaded {name}',
       'quote.saved.host': 'Download unavailable, saved to the export folder: {name}',
       'quote.saved.failed': 'Export failed: {error}',
       'quote.batchBlocked': 'Bulk mode does not export excerpts',
-      'quote.zoom': 'Click to enlarge',
-      'quote.zoomClose': 'Click anywhere to close',
       'quote.close': 'Close',
     }
 
@@ -1490,19 +1478,19 @@ window.__ModuleLoader__.load({
 .wr-quote-tail{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center}
 .wr-quote-date{color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 想法卡与笔记卡同一套皮肤：没有左竖线，靠间距和圆角区分，wall 与列表一致 */
-.wr-thought{position:relative;display:flex;flex-direction:column;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:15px 17px}
+.wr-thought{position:relative;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:15px 17px}
 .wr-cols .wr-thought{margin-bottom:20px;background:var(--wr-paper-soft);border:1px solid var(--wr-line);box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
 .wr-cols .wr-thought[data-clickable=true]:hover{background:var(--wr-paper-soft);border-color:var(--wr-sage);box-shadow:0 4px 12px color-mix(in srgb, var(--wr-ink) 9%, transparent)}
 .wr-cols .wr-thought[data-picked=true]{border-color:var(--dsw-alias-brand-primary)}
-.wr-thought .wr-quote-text{order:1;font-size:13.5px;line-height:1.75;text-wrap:pretty}
-/* 想法卡的阅读顺序：书名+时间 → 正文 → 展开 → 同章上下文 → 底部只有两个动作。
-   DOM 顺序保持不变，靠 order 把上下文挪到操作行之上。 */
-.wr-thought-meta{order:0;display:flex;align-items:baseline;gap:8px;margin-bottom:7px;min-width:0}
+.wr-thought .wr-quote-text{font-size:13.5px;line-height:1.75;text-wrap:pretty}
+/* 想法卡的阅读顺序＝DOM 顺序：书名+时间 → 正文 → 展开 → 卡底一行（同章划线 · 书摘 · 复制）→ 上下文面板。
+   卡是块级元素，不靠 flex order 挪位，wall 的多列分栏也就跟着回到块级排版。 */
+.wr-thought-meta{display:flex;align-items:baseline;gap:8px;margin-bottom:7px;min-width:0}
 .wr-thought-book{font-weight:600;font-size:12px;color:var(--wr-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-thought-time{margin-left:auto;flex:none;font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.wr-thought .wr-more{order:2;align-self:flex-start}
-.wr-thought .wr-thread-toggle,.wr-thought [class~=wr-thread-pop]{order:3}
-.wr-thought .wr-quote-foot{order:4;gap:8px;margin-top:12px;padding-top:9px;padding-left:0;border-top:1px solid var(--wr-divider)}
+.wr-thought .wr-more{padding-top:8px}
+.wr-thought .wr-thread-toggle{flex:none;padding:0;color:var(--wr-ink-mute)}
+.wr-thought .wr-quote-foot{gap:8px;margin-top:12px;padding-top:9px;padding-left:0;border-top:1px solid var(--wr-divider)}
 .wr-clamp{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
 .wr-more{appearance:none;border:0;background:transparent;color:var(--wr-moss);font:inherit;font-size:11.5px;line-height:1.5;padding:6px 0 0;cursor:pointer;text-align:left}
 .wr-more:hover{text-decoration:underline}
@@ -1942,31 +1930,30 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-quote-img:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
 @media (hover:none){.wr-quote-img{opacity:1}}
 .wr-quote-batch{color:var(--wr-ink-mute);border-style:dashed}
-.wr-quote-panel{width:min(1120px,96vw);max-height:92vh;display:flex;flex-direction:column}
-/* 两栏：左缩略（点击放大）/ 右 1:1 预览（不随弹窗变窄而缩小，窄了就滚动） */
-.wr-quote-panel-body{display:flex;gap:16px;align-items:stretch;min-height:0;padding:12px 18px 2px}
-.wr-quote-side{flex:0 0 168px;display:flex;flex-direction:column;gap:7px;min-height:0}
-.wr-quote-thumb{appearance:none;display:block;width:100%;padding:0;border:1px solid var(--wr-line);border-radius:8px;overflow:hidden;background:transparent;cursor:zoom-in}
-.wr-quote-thumb:hover{border-color:var(--wr-moss)}
-.wr-quote-thumb-canvas{display:block;width:100%;height:auto}
-.wr-quote-caption{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:10.5px;line-height:1.5;color:var(--wr-ink-mute)}
-.wr-quote-caption-src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wr-quote-caption .wr-quote-byline{margin-left:auto;flex:none;max-width:none;white-space:nowrap}
-.wr-quote-stage{flex:1 1 auto;display:flex;align-items:flex-start;justify-content:center;min-width:0;max-height:64vh;overflow:auto}
-.wr-quote-preview{display:block;flex:none;width:auto;max-width:none;height:auto;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);background:var(--wr-paper)}
+/* 书摘浮层：可拖动、可缩放。左栏只放一张竖版卡片（占满可用高度），
+   右栏是一条不超过面板 1/5 宽的窄栏，放样式 / 清晰度 / 开关。 */
+.wr-quote-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);height:92vh;padding:0;display:flex;flex-direction:column;border-radius:14px;overflow:hidden}
+.wr-quote-head{display:flex;align-items:center;gap:10px;flex:none;padding:11px 14px 10px 18px;border-bottom:1px solid var(--wr-divider);cursor:move;touch-action:none;user-select:none}
+.wr-quote-panel h3.wr-quote-head-title{margin:0;font-size:13px;font-weight:600;color:var(--wr-ink)}
+.wr-quote-panel .wr-modal-foot{justify-content:flex-start;align-items:center;gap:12px;margin-top:0;padding:10px 18px 12px;border-top:1px solid var(--wr-divider)}
+.wr-quote-close{margin-left:auto;flex:none;appearance:none;border:0;background:transparent;color:var(--wr-ink-mute);font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
+.wr-quote-close:hover{color:var(--wr-ink)}
+.wr-quote-main{display:flex;align-items:stretch;flex:1 1 auto;min-height:0}
+.wr-quote-stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:14px 16px;overflow:hidden}
+/* 竖版卡片按可用高度等比撑满：位图始终是 layout×2 或 ×3，缩小时浏览器下采样，
+   所以既不糊也不变形（弹窗拉大拉小都只改 CSS 尺寸）。 */
+.wr-quote-preview{display:block;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:900/1200;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);background:var(--wr-paper)}
 .wr-quote-preview[data-style=ancient],.wr-quote-preview[data-style=ink]{box-shadow:0 6px 18px rgba(0,0,0,.26)}
-.wr-quote-zoom{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--wr-scrim);cursor:zoom-out}
-.wr-quote-zoom-canvas{max-width:100%;max-height:calc(100vh - 56px);width:auto;height:auto;border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.42)}
-.wr-quote-zoom-tip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--wr-paper);opacity:.85}
-.wr-quote-controls{display:flex;flex-direction:column;gap:8px;padding:10px 18px 12px;overflow:auto}
-.wr-quote-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wr-quote-rail{flex:0 0 clamp(132px,18%,196px);display:flex;flex-direction:column;gap:12px;padding:14px 12px;border-left:1px solid var(--wr-divider);overflow:auto}
+.wr-quote-group{display:flex;flex-direction:column;gap:6px}
+.wr-quote-group .wr-chip{justify-content:flex-start;text-align:left}
+.wr-quote-resize{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 46%,var(--wr-line) 46%,var(--wr-line) 56%,transparent 56%,transparent 70%,var(--wr-line) 70%,var(--wr-line) 80%,transparent 80%)}
 .wr-quote-label{font-size:11px;color:var(--wr-ink-mute);min-width:52px}
-.wr-quote-switches{gap:14px}
+.wr-quote-switches{gap:8px}
 .wr-quote-opt{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--wr-ink-soft);cursor:pointer}
 .wr-quote-opt:has(.wr-quote-check:disabled){opacity:.55;cursor:not-allowed}
 .wr-quote-check{width:13px;height:13px;accent-color:var(--wr-moss);margin:0}
 .wr-quote-hint{font-size:10.5px;line-height:1.55;color:var(--wr-ink-mute)}
-.wr-quote-byline{max-width:62ch}
 .wr-quote-receipt{font-size:11px;line-height:1.5;min-width:0;overflow-wrap:anywhere;color:var(--wr-ink-soft)}
 .wr-quote-receipt[data-tone=ok]{color:var(--wr-moss)}
 .wr-quote-receipt[data-tone=error]{color:var(--wr-danger,#b3261e)}
@@ -3240,6 +3227,23 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         h(
           'div',
           { className: 'wr-quote-foot wr-thought-foot' },
+          // 同章划线是卡底的第二个动作：和「书摘 / 复制」同一行，
+          // 展开后的上下文面板接在这一行之后（DOM 顺序＝阅读顺序）。
+          slice.length === 0 || threadOpen
+            ? null
+            : h(
+                'button',
+                {
+                  className: 'wr-thread-toggle',
+                  type: 'button',
+                  'aria-expanded': threadOpen ? 'true' : 'false',
+                  onClick: (event) => {
+                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    setThreadOpen(!threadOpen)
+                  },
+                },
+                t('thought.contextToggle', { count: String(context.length) }),
+              ),
           h(
             'div',
             { className: 'wr-quote-tail' },
@@ -3263,10 +3267,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ),
         // WeRead does not link a thought to the exact highlight it answers, so
         // this is chapter-level context only, labelled as such.
-        slice.length === 0
-          ? null
-          : threadOpen
-            ? h(
+        threadOpen && slice.length !== 0
+          ? h(
                 'div',
                 { className: 'wr-thread-pop' },
                 h(
@@ -3299,18 +3301,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     )),
                 ),
               )
-            : h(
-                'button',
-                {
-                  className: 'wr-thread-toggle',
-                  type: 'button',
-                  onClick: (event) => {
-                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
-                    setThreadOpen(true)
-                  },
-                },
-                t('thought.contextToggle', { count: String(context.length) }),
-              ),
+          : null,
       )
     }
 
@@ -3943,11 +3934,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       // The avatar arrives as a data URL from the host; it still has to be decoded
       // into an image before drawImage can clip it into the ring.
       const [avatarImage, setAvatarImage] = useState(null)
-      const thumbRef = useRef(null)
-      const zoomRef = useRef(null)
-      // The left column is a small copy of the same card; clicking it opens the
-      // card at viewport size for reading the fine print.
-      const [zoom, setZoom] = useState(false)
+      // 浮层位置与尺寸：null 表示默认的居中尺寸，拖动或缩放后才固化。
+      const [pos, setPos] = useState(null)
+      const [size, setSize] = useState(null)
+      const dragRef = useRef(null)
+      const resizeRef = useRef(null)
       const avatarSrc = model && model.identity && typeof model.identity.avatar === 'string' ? model.identity.avatar : ''
       const hasThought = String(model && model.attached ? model.attached : '') !== ''
       const layout = useMemo(
@@ -3982,13 +3973,17 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         drawQuoteCard(canvasRef.current, layout, { scale, avatarImage })
       }, [layout, scale, avatarImage])
 
+      // Esc 挂在 window 上：弹窗里的按钮不一定有焦点，只靠 div 的 onKeyDown 会漏。
       useEffect(() => {
-        drawQuoteCard(thumbRef.current, layout, { scale: 2, avatarImage })
-      }, [layout, avatarImage])
-
-      useEffect(() => {
-        if (zoom) drawQuoteCard(zoomRef.current, layout, { scale, avatarImage })
-      }, [zoom, layout, scale, avatarImage])
+        if (!onClose || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined
+        const onKeyDown = (event) => {
+          if (event && event.key === 'Escape') onClose()
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => {
+          window.removeEventListener('keydown', onKeyDown)
+        }
+      }, [onClose])
 
       const exportImage = async () => {
         if (busy) return
@@ -4020,8 +4015,70 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           onChange: (event) => setter(Boolean(event && event.target ? event.target.checked : !checked)),
         })
 
+      // 拖动：按住标题行移动整个浮层。第一次按下时把当前尺寸固化，之后不再跳动。
+      const startDrag = (event) => {
+        if (!event || typeof window === 'undefined') return
+        const panel = event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('.wr-quote-panel') : null
+        const box = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null
+        if (!box) return
+        if (typeof event.preventDefault === 'function') event.preventDefault()
+        dragRef.current = { dx: event.clientX - box.left, dy: event.clientY - box.top, w: box.width, h: box.height }
+        setSize({ w: box.width, h: box.height })
+        setPos({ x: box.left, y: box.top })
+        const move = (moveEvent) => {
+          const start = dragRef.current
+          if (!start) return
+          const maxX = Math.max(8, (window.innerWidth || 0) - start.w - 8)
+          const maxY = Math.max(8, (window.innerHeight || 0) - 48)
+          setPos({
+            x: Math.min(Math.max(8, moveEvent.clientX - start.dx), maxX),
+            y: Math.min(Math.max(8, moveEvent.clientY - start.dy), maxY),
+          })
+        }
+        const stop = () => {
+          dragRef.current = null
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', stop)
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+      }
+
+      // 缩放：右下角手柄改宽高上限为 96vw × 92vh；画布不重绘，等比撑满所以不会变形。
+      const startResize = (event) => {
+        if (!event || typeof window === 'undefined') return
+        const panel = event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('.wr-quote-panel') : null
+        const box = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null
+        if (!box) return
+        if (typeof event.preventDefault === 'function') event.preventDefault()
+        if (typeof event.stopPropagation === 'function') event.stopPropagation()
+        const origin = { x: event.clientX, y: event.clientY, w: box.width, h: box.height }
+        resizeRef.current = origin
+        const limitW = Math.max(420, (window.innerWidth || 0) * 0.96)
+        const limitH = Math.max(420, (window.innerHeight || 0) * 0.92)
+        const move = (moveEvent) => {
+          setSize({
+            w: Math.min(Math.max(420, origin.w + (moveEvent.clientX - origin.x)), limitW),
+            h: Math.min(Math.max(420, origin.h + (moveEvent.clientY - origin.y)), limitH),
+          })
+        }
+        const stop = () => {
+          resizeRef.current = null
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', stop)
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+      }
+
       const body = layout.body
-      const caption = [model && model.bookTitle ? model.bookTitle : '', model && model.chapter ? `· ${model.chapter}` : ''].filter(Boolean).join(' ') || t('quote.unknownBook')
+      const panelStyle = {
+        width: size ? `${Math.round(size.w)}px` : undefined,
+        height: size ? `${Math.round(size.h)}px` : undefined,
+        left: pos ? `${Math.round(pos.x)}px` : undefined,
+        top: pos ? `${Math.round(pos.y)}px` : undefined,
+        transform: pos ? 'none' : undefined,
+      }
       return h(
         'div',
         {
@@ -4037,34 +4094,30 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             role: 'dialog',
             'aria-modal': 'true',
             'aria-label': t('quote.title'),
-            onKeyDown: (event) => {
-              if (onClose && event && event.key === 'Escape') onClose()
-            },
+            style: panelStyle,
           },
+          // 标题行兼作拖动把手：只有这一条能拖，免得拖画布时误触。
           h(
             'div',
-            { className: 'wr-export-head' },
-            h('h3', null, t('quote.title')),
-            h('span', { className: 'wr-muted' }, t('quote.subtitle')),
-          ),
-          h(
-            'div',
-            { className: 'wr-quote-panel-body' },
+            { className: 'wr-quote-head', onPointerDown: startDrag },
+            h('h3', { className: 'wr-quote-head-title' }, t('quote.title')),
             h(
-              'div',
-              { className: 'wr-quote-side' },
-              h(
-                'button',
-                { type: 'button', className: 'wr-quote-thumb', title: t('quote.zoom'), 'aria-label': t('quote.zoom'), onClick: () => setZoom(true) },
-                h('canvas', { className: 'wr-quote-thumb-canvas', ref: thumbRef, 'data-style': layout.style, 'data-scale': String(scale), width: layout.width, height: layout.height }),
-              ),
-              h(
-                'div',
-                { className: 'wr-quote-caption' },
-                h('span', { className: 'wr-quote-caption-src', title: caption }, caption),
-                h('span', { className: 'wr-quote-byline' }, t(model && model.identity && model.identity.fallback ? 'quote.bylineNote' : 'quote.bylineWeRead')),
-              ),
+              'button',
+              {
+                type: 'button',
+                className: 'wr-quote-close',
+                'aria-label': t('quote.close'),
+                title: t('quote.close'),
+                onClick: onClose || undefined,
+              },
+              '×',
             ),
+          ),
+          // 左：竖版卡片占满可用高度（等比撑满，位图仍是 2x/3x，所以放大也不糊）。
+          // 右：一条窄栏放样式 / 清晰度 / 开关，宽度压在面板的 1/5 以内。
+          h(
+            'div',
+            { className: 'wr-quote-main' },
             h(
               'div',
               { className: 'wr-quote-stage' },
@@ -4075,69 +4128,63 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 'data-scale': String(scale),
                 width: layout.width,
                 height: layout.height,
-                // 1:1 — the canvas keeps its logical size and the column scrolls,
-                // so a narrower dialog never shrinks the card being judged.
-                style: { width: `${layout.width}px`, height: `${layout.height}px` },
               }),
             ),
-          ),
-          h(
-            'div',
-            { className: 'wr-quote-controls' },
             h(
               'div',
-              { className: 'wr-quote-row' },
-              h('span', { className: 'wr-quote-label' }, t('quote.style')),
-              QUOTE_STYLES.map((style) =>
-                h(
-                  'button',
-                  {
-                    key: style.id,
-                    type: 'button',
-                    className: 'wr-chip',
-                    'data-active': style.id === styleId ? 'true' : 'false',
-                    onClick: () => setStyleId(style.id),
-                  },
-                  t(style.labelKey),
+              { className: 'wr-quote-rail' },
+              h(
+                'div',
+                { className: 'wr-quote-group' },
+                h('span', { className: 'wr-quote-label' }, t('quote.style')),
+                QUOTE_STYLES.map((style) =>
+                  h(
+                    'button',
+                    {
+                      key: style.id,
+                      type: 'button',
+                      className: 'wr-chip',
+                      'data-active': style.id === styleId ? 'true' : 'false',
+                      onClick: () => setStyleId(style.id),
+                    },
+                    t(style.labelKey),
+                  ),
                 ),
               ),
-            ),
-            h(
-              'div',
-              { className: 'wr-quote-row' },
-              h('span', { className: 'wr-quote-label' }, t('quote.scale')),
               h(
-                'button',
-                { type: 'button', className: 'wr-chip', 'data-active': scale === 2 ? 'true' : 'false', onClick: () => setScale(2) },
-                t('quote.scale2'),
+                'div',
+                { className: 'wr-quote-group' },
+                h('span', { className: 'wr-quote-label' }, t('quote.scale')),
+                h(
+                  'button',
+                  { type: 'button', className: 'wr-chip', 'data-active': scale === 2 ? 'true' : 'false', onClick: () => setScale(2) },
+                  t('quote.scale2'),
+                ),
+                h(
+                  'button',
+                  { type: 'button', className: 'wr-chip', 'data-active': scale === 3 ? 'true' : 'false', onClick: () => setScale(3) },
+                  t('quote.scale3'),
+                ),
               ),
               h(
-                'button',
-                { type: 'button', className: 'wr-chip', 'data-active': scale === 3 ? 'true' : 'false', onClick: () => setScale(3) },
-                t('quote.scale3'),
+                'div',
+                { className: 'wr-quote-group wr-quote-switches' },
+                h('label', { className: 'wr-quote-opt' }, toggle(showIdentity, setShowIdentity, false), t('quote.opt.identity')),
+                h('label', { className: 'wr-quote-opt' }, toggle(showChapter, setShowChapter, false), t('quote.opt.chapter')),
+                h(
+                  'label',
+                  { className: 'wr-quote-opt', title: hasThought ? t('quote.opt.thoughtHint') : t('quote.opt.thoughtNone') },
+                  toggle(withThought && hasThought, setWithThought, !hasThought),
+                  t('quote.opt.thought'),
+                ),
+                body.truncated ? h('div', { className: 'wr-quote-hint' }, t('quote.truncated', { count: String(body.dropped) })) : null,
               ),
             ),
-            h(
-              'div',
-              { className: 'wr-quote-row wr-quote-switches' },
-              h('label', { className: 'wr-quote-opt' }, toggle(showIdentity, setShowIdentity, false), t('quote.opt.identity')),
-              h('label', { className: 'wr-quote-opt' }, toggle(showChapter, setShowChapter, false), t('quote.opt.chapter')),
-              h(
-                'label',
-                { className: 'wr-quote-opt', title: hasThought ? t('quote.opt.thoughtHint') : t('quote.opt.thoughtNone') },
-                toggle(withThought && hasThought, setWithThought, !hasThought),
-                t('quote.opt.thought'),
-              ),
-            ),
-            body.truncated ? h('div', { className: 'wr-quote-hint' }, t('quote.truncated', { count: String(body.dropped) })) : null,
-            hasThought ? null : h('div', { className: 'wr-quote-hint' }, t('quote.opt.thoughtNone')),
           ),
           h(
             'div',
             { className: 'wr-modal-foot' },
-            receipt
-              ? h('span', { className: 'wr-quote-receipt', 'data-tone': receipt.tone, role: 'status' }, receipt.text)
-              : h('span', { className: 'wr-muted' }, t('quote.preview')),
+            receipt ? h('span', { className: 'wr-quote-receipt', 'data-tone': receipt.tone, role: 'status' }, receipt.text) : null,
             h(
               'div',
               { className: 'wr-quote-actions' },
@@ -4149,15 +4196,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               ),
             ),
           ),
-          // Thumbnail zoom: same card, viewport-sized, dismissed by a click.
-          zoom
-            ? h(
-                'div',
-                { className: 'wr-quote-zoom', onClick: () => setZoom(false) },
-                h('canvas', { className: 'wr-quote-zoom-canvas', ref: zoomRef, 'data-style': layout.style, 'data-scale': String(scale), width: layout.width, height: layout.height }),
-                h('span', { className: 'wr-quote-zoom-tip' }, t('quote.zoomClose')),
-              )
-            : null,
+          // 右下角缩放把手：只改浮层尺寸，画布等比撑满所以不变形。
+          h('div', { className: 'wr-quote-resize', onPointerDown: startResize, 'aria-hidden': 'true' }),
         ),
       )
     }
