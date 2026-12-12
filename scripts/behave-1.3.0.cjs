@@ -629,7 +629,8 @@ function auditSource() {
 
 // --- 2. locale 成对 ----------------------------------------------------------
 const NAV_KEYS = ['nav.overview', 'nav.shelf', 'nav.notes', 'nav.thoughts', 'nav.insights', 'nav.walk']
-const OVERVIEW_KEYS = ['overview.goInsights', 'overview.goWalk']
+// 1.3.1：年度卡底部的两个出口已删，对应的两个 locale 键也一起退场。
+const OVERVIEW_GONE = ['overview.goInsights', 'overview.goWalk']
 const INSIGHT_KEYS = ['insights.hint', 'insights.empty.title', 'insights.empty.next']
 const WALK_KEYS = ['walk.hint', 'walk.empty.title', 'walk.empty.next']
 const ARCHIVE_KEYS = [
@@ -672,7 +673,7 @@ function auditLocale() {
   group('locale：1.3.0 键成对、1.2.x 键不回流')
   const zh = dictionaries.zh || {}
   const en = dictionaries.en || {}
-  const all = [].concat(NAV_KEYS, OVERVIEW_KEYS, INSIGHT_KEYS, WALK_KEYS, ARCHIVE_KEYS, SHELF_KEYS)
+  const all = [].concat(NAV_KEYS, INSIGHT_KEYS, WALK_KEYS, ARCHIVE_KEYS, SHELF_KEYS)
   for (const key of all) {
     const zhValue = zh[key]
     const enValue = en[key]
@@ -688,6 +689,12 @@ function auditLocale() {
   for (const key of ['nav.read', 'nav.think', 'nav.create', 'nav.grow']) {
     check(`locale 无 ${key}`, !zh[key] && !en[key])
   }
+  for (const key of OVERVIEW_GONE) {
+    check(`locale 无 ${key}`, !zh[key] && !en[key])
+  }
+  const stashKeys = Object.keys(zh).filter((key) => key.indexOf('overview.stash.') === 0)
+  check('zh 无 overview.stash.* 键', stashKeys.length === 0, stashKeys.join(','))
+  check('locale 无 synced.craftAt', !zh['synced.craftAt'] && !en['synced.craftAt'])
 }
 
 // --- 3. 六项一级导航 --------------------------------------------------------
@@ -700,7 +707,7 @@ async function auditNavigation() {
   eq('默认选中总览', tabs.filter((node) => node.props['data-active'] === 'true').map((node) => node.props['data-view']).join(','), 'overview')
 
   const markers = {
-    overview: [{ text: 'overview.goInsights' }, { text: 'overview.goWalk' }],
+    overview: [{ text: 'dash.yearTitle' }],
     shelf: [{ text: 'shelf.view.card' }, { text: 'shelf.view.list' }],
     notes: [{ attr: 'placeholder', value: 'note.search' }],
     thoughts: [{ attr: 'placeholder', value: 'thought.search' }],
@@ -813,14 +820,14 @@ async function auditArchive() {
 }
 
 // --- 6. 洞察/漫步入口与空态 --------------------------------------------------
+// 1.3.1：年度卡底部的两个出口按钮已删，入口改为顶栏的「AI 洞察」「随机漫步」。
 async function auditInsightWalk() {
-  group('总览 → 洞察/漫步：入口可跳、空态三键齐')
+  group('总览 → 洞察/漫步：导航可跳、空态三键齐、年度卡出口已删')
   await mountPanel()
-  const goInsights = findEls((node) => node.props && node.props['data-go'] === 'insights')[0]
-  const goWalk = findEls((node) => node.props && node.props['data-go'] === 'walk')[0]
-  check('总览有 AI 洞察快捷入口', Boolean(goInsights))
-  check('总览有随机漫步快捷入口', Boolean(goWalk))
-  await click(goInsights, '总览 → AI 洞察')
+  const doors = findEls((node) => node.props && (node.props['data-go'] === 'insights' || node.props['data-go'] === 'walk'))
+  eq('总览不再有年度卡出口按钮', doors.length, 0)
+  eq('卡底出口栏已删', elsByClass('wr-card-foot').length, 0)
+  await clickById('insights')
   let text = textOf(tree)
   has('跳转到洞察视图', text, 'insights.hint')
   has('洞察空态标题', text, 'insights.empty.title')
@@ -829,7 +836,7 @@ async function auditInsightWalk() {
   eq('洞察页高亮正确', activeInsights.map((node) => node.props['data-view']).join(','), 'insights')
 
   await clickById('overview')
-  await click(findEls((node) => node.props && node.props['data-go'] === 'walk')[0], '总览 → 随机漫步')
+  await clickById('walk')
   text = textOf(tree)
   has('跳转到漫步视图', text, 'walk.hint')
   has('漫步空态标题', text, 'walk.empty.title')

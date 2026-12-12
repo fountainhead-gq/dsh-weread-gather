@@ -32,15 +32,6 @@ window.__ModuleLoader__.load({
       'nav.thoughts': '想法',
       'nav.insights': 'AI 洞察',
       'nav.walk': '随机漫步',
-      'overview.goInsights': '✨ AI 洞察',
-      'overview.goWalk': '🧭 随机漫步',
-      'overview.stash.title': '洞察沉淀',
-      'overview.stash.hint': '你已经收下的那些判断',
-      'overview.stash.count': '{count} 条已收藏',
-      'overview.stash.empty': '还没有收藏的洞察',
-      'overview.stash.go': '去「我的」看看',
-      'overview.stash.notes': '做一张书摘',
-      'overview.stash.notesEmpty': '先摘几条划线，再来做图',
       'insights.hint': '从你的划线与想法里，找出反复出现的几件事。',
       'insights.degradedLocal.label': '本地整理，未经模型',
       'insights.degradedLocal.next': '配置可用的模型后，这里会给出带原文引用的洞察。',
@@ -209,9 +200,9 @@ window.__ModuleLoader__.load({
       'walk.state.refining': '正在让模型补关系…',
       'walk.clue.local': '本地关联，未经模型',
       'craftArchive.title': '历史创作数据',
-      'craftArchive.hint': '1.2 及更早版本的 craft.json，只读保留，不再出现在主界面。',
+      'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
-      'craftArchive.settingsHint': '查看此前保存的回应、素材与初稿，可导出为 Markdown 或 JSON。',
+      'craftArchive.settingsHint': '查看并导出 1.2 及更早的创作数据。',
       'craftArchive.works': '初稿',
       'craftArchive.responses': '回应',
       'craftArchive.materials': '素材',
@@ -219,7 +210,7 @@ window.__ModuleLoader__.load({
       'craftArchive.untitled': '（无标题）',
       'craftArchive.emptyGroup': '这一组是空的。',
       'craftArchive.exportedAt': '导出时间：',
-      'craftArchive.readonly': '这里只能查看与导出，不能新建或修改。',
+      'craftArchive.readonly': '只读，不可新建或修改。',
       'craftArchive.failed': '这次没读到 craft.json，稍后再打开试试。',
       'craftArchive.exportMd': '导出 Markdown',
       'craftArchive.exportJson': '导出 JSON',
@@ -251,7 +242,7 @@ window.__ModuleLoader__.load({
       'setup.desc': '数字书房通过微信读书 Agent 网关读取你的书架、笔记与阅读统计。填写一次 API Key，之后可以随时自行同步。',
       'setup.keyLabel': 'API Key',
       'setup.keyPlaceholder': 'wrk-…',
-      'setup.hint': 'Key 只保存在本机 DSH 数据目录，不会出现在页面里。',
+      'setup.hint': 'Key 只存本机，不会出现在页面里。',
       'setup.onEnv': '当前使用环境变量 WEREAD_API_KEY。',
       'setup.save': '连接并同步',
       'setup.saving': '正在连接…',
@@ -369,7 +360,7 @@ window.__ModuleLoader__.load({
       'settings.keyMasked': '当前 Key：{key}',
       'settings.keyNone': '当前未配置 Key',
       'settings.maxBooks': '同步书籍上限',
-      'settings.maxBooksHint': '每次只抓取笔记最多的这些书，数值越大越慢。',
+      'settings.maxBooksHint': '只同步笔记最多的这些书，越大越慢。',
       'settings.notesPerBook': '每本书划线上限',
       'settings.saved': '已保存',
       'settings.dir': '数据目录：{dir}',
@@ -403,23 +394,23 @@ window.__ModuleLoader__.load({
       'export.emptySelection': '没有可导出的内容',
       'settings.dataTitle': '数据与导出',
       'settings.exportDir': 'Markdown 导出目录',
-      'settings.exportDirHint': '默认保存到这里；也可以只改这一次的目标目录。',
+      'settings.exportDirHint': '默认导出到这里，可临时改一次。',
       'settings.dirSave': '保存目录',
       'settings.dirSaved': '已更新导出目录',
       'settings.backup': '下载备份',
-      'settings.backupHint': '包含书架、划线、想法、统计缓存与本机设置，不含 API Key。',
+      'settings.backupHint': '含书架、划线、想法与设置，不含 API Key。',
       'settings.fullSync': '强制全量重建',
-      'settings.fullSyncHint': '平时只同步有变化的书；重建会重新拉取全部笔记与想法，比较慢。',
+      'settings.fullSyncHint': '重建会重新抓取全部笔记与想法，比较慢。',
       'settings.fullSyncStarted': '已开始全量重建，完成后会刷新数据',
       'settings.restore': '导入备份',
       'settings.restorePick': '选择备份文件',
-      'settings.restoreConfirm': '将用备份覆盖本机数据，会先把当前数据另存一份。确定恢复吗？',
+      'settings.restoreConfirm': '会先备份当前数据，再用备份覆盖。确定恢复吗？',
       'settings.restoreYes': '确定恢复',
       'settings.restored': '已恢复 {files} 个文件',
       'settings.version': '版本 {version}',
       'appearance.title': '外观',
-      'appearance.hint': '只在书房面板生效，改完立刻应用；默认是冰川。',
-      'appearance.sessionOnly': '这次已经换上了，但没能写进配置文件，下次打开会还原。',
+      'appearance.hint': '只对书房生效，立即应用。',
+      'appearance.sessionOnly': '已应用，但没能写入配置，下次打开会还原。',
       'appearance.mint': '苔纸（mint）',
       'appearance.night': '夜读（night）',
       'appearance.mist': '雾青（mist）',
@@ -557,7 +548,6 @@ window.__ModuleLoader__.load({
       'grow.annual.export': '导出这一年',
       'grow.annual.total': '全年阅读',
       'grow.annual.days': '有阅读的天',
-      'synced.craftAt': '创作更新于 {time}',
       // ------------------------------------------------ quote card (1.3.0)
       'quote.entry': '书摘',
       'quote.title': '书摘',
@@ -602,15 +592,6 @@ window.__ModuleLoader__.load({
       'nav.thoughts': 'Thoughts',
       'nav.insights': 'AI insights',
       'nav.walk': 'Random walk',
-      'overview.goInsights': '✨ AI insights',
-      'overview.goWalk': '🧭 Random walk',
-      'overview.stash.title': 'Saved insights',
-      'overview.stash.hint': 'The calls you decided to keep',
-      'overview.stash.count': '{count} saved',
-      'overview.stash.empty': 'No saved insight yet',
-      'overview.stash.go': 'Open saved',
-      'overview.stash.notes': 'Make an excerpt',
-      'overview.stash.notesEmpty': 'Highlight something first',
       'insights.hint': 'What keeps coming back, found in your own highlights and thoughts.',
       'insights.degradedLocal.label': 'Built locally, no model',
       'insights.degradedLocal.next': 'Configure a usable model to get insights with source citations.',
@@ -779,9 +760,9 @@ window.__ModuleLoader__.load({
       'walk.state.refining': 'Refining relations with the model…',
       'walk.clue.local': 'Local link, no model',
       'craftArchive.title': 'Earlier creative work',
-      'craftArchive.hint': 'craft.json from 1.2 and earlier, kept read-only — it is no longer part of the interface.',
+      'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
-      'craftArchive.settingsHint': 'See the replies, materials and drafts saved before 1.3, and export them as Markdown or JSON.',
+      'craftArchive.settingsHint': 'Review and export creative data from 1.2 and earlier.',
       'craftArchive.works': 'Drafts',
       'craftArchive.responses': 'Replies',
       'craftArchive.materials': 'Materials',
@@ -789,7 +770,7 @@ window.__ModuleLoader__.load({
       'craftArchive.untitled': '(untitled)',
       'craftArchive.emptyGroup': 'Nothing in this group.',
       'craftArchive.exportedAt': 'Exported:',
-      'craftArchive.readonly': 'Read and export only — nothing can be created or edited here.',
+      'craftArchive.readonly': 'Read and export only.',
       'craftArchive.failed': 'craft.json could not be read this time; open it again later.',
       'craftArchive.exportMd': 'Export Markdown',
       'craftArchive.exportJson': 'Export JSON',
@@ -939,7 +920,7 @@ window.__ModuleLoader__.load({
       'settings.keyMasked': 'Current key: {key}',
       'settings.keyNone': 'No key configured',
       'settings.maxBooks': 'Books per sync',
-      'settings.maxBooksHint': 'Only the books with the most notes are fetched; higher is slower.',
+      'settings.maxBooksHint': 'Sync only the books with the most notes; higher is slower.',
       'settings.notesPerBook': 'Highlights per book',
       'settings.saved': 'Saved',
       'settings.dir': 'Data directory: {dir}',
@@ -973,23 +954,23 @@ window.__ModuleLoader__.load({
       'export.emptySelection': 'Nothing to export',
       'settings.dataTitle': 'Data & export',
       'settings.exportDir': 'Markdown export folder',
-      'settings.exportDirHint': 'Markdown goes here by default; you can change it for one export.',
+      'settings.exportDirHint': 'Markdown exports here by default.',
       'settings.dirSave': 'Save folder',
       'settings.dirSaved': 'Export folder updated',
       'settings.backup': 'Download backup',
-      'settings.backupHint': 'Shelf, highlights, thoughts, statistics cache and local settings — API key excluded.',
+      'settings.backupHint': 'Shelf, highlights, thoughts and settings — no API key.',
       'settings.fullSync': 'Full rebuild',
-      'settings.fullSyncHint': 'Normal syncs only read books that changed; a rebuild re-reads every highlight and is slower.',
+      'settings.fullSyncHint': 'A rebuild re-reads every highlight and thought; slower.',
       'settings.fullSyncStarted': 'Full rebuild started — data refreshes when it finishes',
       'settings.restore': 'Import backup',
       'settings.restorePick': 'Choose a backup file',
-      'settings.restoreConfirm': 'This overwrites local data (the current copy is saved first). Restore now?',
+      'settings.restoreConfirm': 'This backs up current data, then overwrites it. Restore now?',
       'settings.restoreYes': 'Restore',
       'settings.restored': 'Restored {files} files',
       'settings.version': 'Version {version}',
       'appearance.title': 'Appearance',
-      'appearance.hint': 'Applies to this panel only and takes effect immediately. Glacier is the default.',
-      'appearance.sessionOnly': 'Applied for now, but it could not be written to the config file, so it will revert next time.',
+      'appearance.hint': 'Applies to the study only, immediately.',
+      'appearance.sessionOnly': 'Applied, but not saved to config — it will revert next time.',
       'appearance.mint': 'Mint paper',
       'appearance.night': 'Night',
       'appearance.mist': 'Mist',
@@ -1121,7 +1102,6 @@ window.__ModuleLoader__.load({
       'grow.annual.export': 'Export this year',
       'grow.annual.total': 'Total reading',
       'grow.annual.days': 'Days read',
-      'synced.craftAt': 'Writing updated {time}',
       'quote.entry': 'Excerpt',
       'quote.title': 'Excerpt',
       'quote.subtitle': 'Pick a look and save this excerpt as a PNG',
@@ -1349,15 +1329,15 @@ window.__ModuleLoader__.load({
 .wr-head{flex:none;display:flex;align-items:center;gap:12px;padding:12px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:nowrap}
 .wr-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-brand-title{font-size:15.5px;font-weight:700;letter-spacing:.07em;color:var(--wr-ink)}
-.wr-brand-sub{font-size:11px;color:var(--wr-ink-mute);letter-spacing:.05em}
 .wr-tabs{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--wr-wash);border:1px solid transparent}
 .wr-tab{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;padding:6px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
 .wr-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1)}
 .wr-tab[data-active=true]{color:var(--wr-ink);background:var(--wr-paper-soft);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 8%, transparent)}
-.wr-head-right{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;flex:none;flex-wrap:nowrap}
-/* 1.3.1 head：品牌 / 搜索（弹性中段）/ 导航与动作，≤1080 搜索折行且贴左 */
-.wr-head-search{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:220px;max-width:420px}
-@media (max-width:1080px){.wr-head{flex-wrap:wrap;row-gap:10px}.wr-head-search{order:3;flex:1 0 100%;max-width:none;min-width:0}.wr-head-right{margin-left:auto}}
+.wr-head-right{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-end}
+/* 1.3.1 head：品牌 / 导航 + 搜索 + 动作同一行；搜索跟随机漫步，flex 自适应，≤760 折行贴左 */
+.wr-head-search{display:flex;align-items:center;gap:8px;flex:1 1 190px;min-width:150px;max-width:340px}
+@media (max-width:1080px){.wr-head{flex-wrap:wrap;row-gap:10px}.wr-head-right{order:2;flex:1 0 100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start}}
+@media (max-width:760px){.wr-head-search{order:3;flex:1 0 100%;max-width:none;min-width:0}}
 .wr-search{position:relative;display:flex;align-items:center;flex:1;min-width:0}
 .wr-search input{box-sizing:border-box;height:32px;width:100%;max-width:none;border-radius:999px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 28px 0 13px;outline:none;transition:border-color .16s ease}
 .wr-search input:focus{border-color:var(--wr-moss);box-shadow:none}
@@ -1371,8 +1351,8 @@ window.__ModuleLoader__.load({
 .wr-btn-primary:hover{background:var(--dsw-alias-brand-primary);filter:brightness(1.06)}
 .wr-btn-ghost{border-color:var(--wr-line);background:var(--wr-paper-soft)}
 .wr-btn-ghost:hover{background:var(--wr-wash);border-color:var(--wr-sage)}
-.wr-body{flex:1;min-height:0;overflow:auto;padding:26px 30px 64px;scrollbar-width:thin;scrollbar-color:var(--wr-line-2) transparent}
-.wr-body-inner{max-width:1240px;margin:0 auto}
+.wr-body{flex:1;min-height:0;overflow:auto;padding:26px 32px 64px;scrollbar-width:thin;scrollbar-color:var(--wr-line-2) transparent}
+.wr-body-inner{width:100%;max-width:1180px;margin:0 auto}
 .wr-card{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:20px 22px}
 .wr-section{margin-top:22px}
 .wr-section:first-child{margin-top:0}
@@ -1392,8 +1372,9 @@ window.__ModuleLoader__.load({
 .wr-kpi-label{font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-kpi-hint{font-size:10px;color:var(--dsw-alias-label-secondary);opacity:.75;margin-top:2px}
 /* 1.3.1 总览：卡片皮肤与 kpi 数字档位（与「阅读分布 / 偏好分类」同套） */
-.wr-card-dash{background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:14px;padding:18px 20px}
-.wr-card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.wr-card-dash{background:var(--wr-paper-soft);border:0;border-radius:14px;padding:18px 20px}
+/* 1.3.1 总览：全部卡片无边框，用底色/留白/圆角分层；night 下纸色与卡色同值，改用 wash 托起 */
+.wr-root[data-view=overview][data-palette=night] .wr-card-dash{background:var(--wr-wash)}
 .wr-kpi{padding:10px 12px}
 .wr-kpi-value{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.25}
 .wr-kpi-hint{margin-top:2px}
@@ -1665,8 +1646,8 @@ window.__ModuleLoader__.load({
 .wr-topnav-tab{appearance:none;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
 .wr-topnav-tab:hover{color:var(--wr-ink);background:var(--wr-paper-soft)}
 .wr-topnav-tab[data-active=true],.wr-topnav-tab[data-active=true]:hover{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent)}
-.wr-topnav-count{font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.72;background:color-mix(in srgb, var(--wr-ink) 8%, transparent);border-radius:999px;padding:1px 5px}
-.wr-topnav-tab[data-active=true] .wr-topnav-count{background:color-mix(in srgb, var(--wr-on-accent) 24%, transparent);opacity:.92}
+.wr-topnav-count{font-size:10px;font-weight:500;font-variant-numeric:tabular-nums;opacity:.68;background:none;border-radius:0;padding:0;margin-left:1px;letter-spacing:0}
+.wr-topnav-tab[data-active=true] .wr-topnav-count{background:none;opacity:.78}
 .wr-subnav{flex:none;display:flex;align-items:center;gap:12px;padding:9px 26px;border-bottom:1px solid var(--wr-line);background:color-mix(in srgb, var(--wr-paper) 72%, transparent);flex-wrap:wrap}
 .wr-subnav-hint{font-size:11.5px;color:var(--wr-ink-mute);margin-left:auto;letter-spacing:.02em}
 .wr-page-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 16px;min-width:0}
@@ -2516,12 +2497,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         stats.preferTimeWord || stats.rank
           ? h('div', { className: 'wr-muted', style: { marginTop: '10px' } }, [stats.preferTimeWord, stats.rank].filter(Boolean).join(' · '))
           : null,
-        h(
-          'div',
-          { className: 'wr-card-foot' },
-          h('button', { className: 'wr-btn', type: 'button', 'data-go': 'insights', onClick: () => props.onGoInsights && props.onGoInsights() }, t('overview.goInsights')),
-          h('button', { className: 'wr-btn', type: 'button', 'data-go': 'walk', onClick: () => props.onGoWalk && props.onGoWalk() }, t('overview.goWalk')),
-        ),
       )
 
       const heatCard = h(
@@ -8951,29 +8926,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       // 1.3.0: the four craft pages left the interface. The data stays on disk and
       // is readable through 设置 → 历史创作数据（只读）; nothing here can edit it.
 
+      // 1.3.1: 标题下不再写统计副标题；搜索框并入导航行，站在「随机漫步」右侧。
       const head = h(
         'div',
         { className: 'wr-head' },
         h('div', { className: 'wr-brand' },
           h('div', { className: 'wr-brand-title' }, t('page.title')),
-          h('div', { className: 'wr-brand-sub' },
-            synced
-              ? t('synced.counts', { books: fmtCount(counts.books || 0), notes: fmtCount(counts.notes || 0), thoughts: fmtCount(counts.thoughts || 0) })
-              : t('synced.never'),
-          ),
-        ),
-        h(
-          'div',
-          { className: 'wr-head-search' },
-          h('div', { className: 'wr-search' },
-            h('input', {
-              placeholder: t('action.searchGlobal'),
-              value: query,
-              'aria-label': t('action.search'),
-              onChange: (event) => setQuery(event.target.value),
-            }),
-            query === '' ? null : h('button', { className: 'wr-search-clear', type: 'button', 'aria-label': t('action.cancel'), onClick: () => setQuery('') }, '×'),
-          ),
         ),
         h(
           'div',
@@ -8989,6 +8947,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               setView(id)
             },
           }),
+          h(
+            'div',
+            { className: 'wr-head-search' },
+            h('div', { className: 'wr-search' },
+              h('input', {
+                placeholder: t('action.searchGlobal'),
+                value: query,
+                'aria-label': t('action.search'),
+                onChange: (event) => setQuery(event.target.value),
+              }),
+              query === '' ? null : h('button', { className: 'wr-search-clear', type: 'button', 'aria-label': t('action.cancel'), onClick: () => setQuery('') }, '×'),
+            ),
+          ),
           h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: running || !state || !state.configured, onClick: () => void startSync() },
             running ? h('span', { className: 'wr-spinner' }) : null,
             running ? t('action.syncing') : t('action.sync'),

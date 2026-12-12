@@ -599,8 +599,11 @@ renderPanel('overview', seedBase('overview'))
 renderPanel('shelf', seedBase('shelf'))
 // 1.3.0：书架双视图。列表态由宿主 config 里的 shelfView 决定，缺省/非法一律卡片。
 renderPanel('shelf-list', seeds({ view: 'shelf', state: Object.assign({}, statePayload, { shelfView: 'list' }) }))
+renderPanel('shelf-card', seeds({ view: 'shelf', state: Object.assign({}, statePayload, { shelfView: 'card' }) }))
 renderPanel('notes', seedBase('notes'))
+renderPanel('notes-scoped', seeds({ view: 'notes', scopeBookId: anyBook.bookId }))
 renderPanel('thoughts', seedBase('thoughts'))
+renderPanel('thoughts-scoped', seeds({ view: 'thoughts', scopeBookId: anyBook.bookId }))
 renderPanel('book', seedBase('book', { bookId: anyBook.bookId }))
 renderPanel('search', seedBase('shelf', { query: '中国' }))
 renderPanel('setup(no key)', seeds({ state: Object.assign({}, statePayload, { configured: false }), data: null }))
@@ -632,6 +635,7 @@ craftPage('works-single', 'nav.works', smoke.WorkBoard, { craft: Object.assign(s
 // F-28 外观：没有「跟随 DSH」这一档了 —— 没设置（或写了不认识的名字）就渲染默认的 glacier。
 const paletteState = (palette) => Object.assign({}, statePayload, { palette })
 renderPanel('palette-default', seeds({ view: 'overview', state: paletteState('') }))
+renderPanel('overview-mint', seeds({ view: 'overview', state: paletteState('mint') }))
 renderPanel('palette-night', seeds({ view: 'overview', state: paletteState('night') }))
 renderPanel('palette-unknown', seeds({ view: 'overview', state: paletteState('neon-bogus') }))
 
@@ -1478,6 +1482,8 @@ for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk'])
   renderStandalone(`topnav-${id}`, smoke.TopNav, { view: id, counts: navCounts, onPick() {} }, [])
 }
 renderStandalone('topnav-counts', smoke.TopNav, { view: 'shelf', counts: navCounts, onPick() {} }, [])
+renderStandalone('topnav-selected-count', smoke.TopNav, { view: 'notes', counts: navCounts, onPick() {} }, [])
+renderStandalone('topnav-zero-counts', smoke.TopNav, { view: 'overview', counts: {}, onPick() {} }, [])
 const bookOne = (payload.books && payload.books[0]) || { bookId: 'weread:book/1', title: '书名', author: '作者' }
 renderStandalone('book-card-plain', smoke.BookCard, { book: bookOne, onOpen() {} }, [])
 renderStandalone('book-card-stats', smoke.BookCard, { book: Object.assign({}, bookOne, { noteCount: 12, thoughtCount: 3 }) }, [])
@@ -1653,16 +1659,15 @@ if (!insightsOn) versionGuards.push('insights-model-on: 未渲染')
 else if (insightsOn.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-on: 有模型时误报降级')
 if (!insightsUnknown) versionGuards.push('insights-model-unknown: 未渲染')
 else if (insightsUnknown.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-unknown: 字段缺失时误报降级')
-// 1.3.1：洞察沉淀卡已删；两个出口挪到年度卡底栏，热力图自己带年份条。
+// 1.3.1：洞察沉淀卡已删；年度卡底部的两个出口也删了，热力图自己带年份条。
 if (!topDraw) versionGuards.push('overview: 未渲染')
 else {
   if (topDraw.text.includes('overview.stash.title')) versionGuards.push('overview: 洞察沉淀卡还留着')
   if (topDraw.text.includes('dash.heatHint')) versionGuards.push('overview: 热力图还留着旧副标题')
   const doors = (topDraw.elements || []).filter((el) => ['insights', 'walk'].includes(String(el.props['data-go'] || '')))
-  if (doors.length !== 2) versionGuards.push(`overview: 出口按钮有 ${doors.length} 个（应为 2）`)
+  if (doors.length !== 0) versionGuards.push(`overview: 年度卡出口按钮还有 ${doors.length} 个（应为 0）`)
   const foot = (topDraw.elements || []).filter((el) => String(el.props.className || '').includes('wr-card-foot'))
-  if (foot.length === 0) versionGuards.push('overview: 出口按钮不在卡片底栏里')
-  else if (!foot.every((el) => !el.props.style || String(el.props.style.overflow || '') !== 'hidden')) versionGuards.push('overview: 底栏把按钮裁掉了')
+  if (foot.length !== 0) versionGuards.push(`overview: 还留着卡底出口栏 ${foot.length} 个`)
   const heatBar = (topDraw.elements || []).filter((el) => el.props['data-heat-year'] !== undefined)
   if (heatBar.length !== 1) versionGuards.push(`overview: 热力图年份条有 ${heatBar.length} 个`)
 }
@@ -1687,11 +1692,58 @@ else if (!archiveFailed.text.includes('craftArchive.failed')) versionGuards.push
 const archiveEmpty = byLabel('archive-empty')
 if (!archiveEmpty) versionGuards.push('archive-empty: 未渲染')
 else if (!archiveEmpty.text.includes('craftArchive.emptyGroup')) versionGuards.push('archive-empty: 空分组没有说明')
-// 总览上的两个新入口：点下去能切页（渲染桩会记录 setter 调用）。
+// 1.3.1 G1：标题下不再写统计副标题；搜索框并入导航行，站在「随机漫步」右侧。
+const ruleText = (selector) => {
+  const at = code.indexOf(selector + '{')
+  if (at < 0) return ''
+  const end = code.indexOf('}', at)
+  return code.slice(at, end)
+}
 if (topDraw) {
-  const jumps = (topDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-btn' && (el.props['data-go'] === 'insights' || el.props['data-go'] === 'walk'))
-  if (jumps.length !== 2) versionGuards.push(`总览快捷入口有 ${jumps.length} 个（应为 2）`)
-  if (!jumps.every((el) => typeof el.props.onClick === 'function')) versionGuards.push('总览快捷入口点不动')
+  const els = topDraw.elements || []
+  const at = (test) => els.findIndex(test)
+  const headAt = at((el) => String(el.props.className || '') === 'wr-head')
+  const rightAt = at((el) => String(el.props.className || '') === 'wr-head-right')
+  const navAt = at((el) => String(el.props.className || '') === 'wr-topnav')
+  const searchAt = at((el) => String(el.props.className || '') === 'wr-head-search')
+  const bodyAt = at((el) => String(el.props.className || '').split(' ').includes('wr-body'))
+  if (els.some((el) => String(el.props.className || '') === 'wr-brand-sub')) versionGuards.push('顶栏: 还留着统计副标题')
+  if (headAt < 0 || rightAt < 0) versionGuards.push('顶栏: 结构不完整')
+  else if (!(rightAt > headAt)) versionGuards.push('顶栏: 右侧动作区不在顶栏里')
+  if (navAt < 0 || searchAt < 0) versionGuards.push('顶栏: 导航或搜索没渲染')
+  else {
+    if (!(navAt > rightAt)) versionGuards.push('顶栏: 导航不在右侧动作区')
+    if (!(searchAt > navAt)) versionGuards.push('顶栏: 搜索框不在导航右侧')
+    if (bodyAt > 0 && !(searchAt < bodyAt)) versionGuards.push('顶栏: 搜索框跑到内容区去了')
+  }
+}
+if (ruleText('.wr-brand-sub') !== '') versionGuards.push('CSS: .wr-brand-sub 规则还在')
+const searchRule = ruleText('.wr-head-search')
+if (!searchRule.includes('flex:1 1 190px') || !searchRule.includes('max-width:340px')) versionGuards.push('CSS: 搜索框宽度不再随导航行自适应')
+if (!ruleText('.wr-search input:focus').includes('box-shadow:none')) versionGuards.push('CSS: 搜索聚焦又加回阴影')
+// 1.3.1 G1c：总览卡片去边框，night 下用 wash 托起层次。
+const dashRule = ruleText('.wr-card-dash')
+if (!dashRule.includes('border:0')) versionGuards.push('CSS: 总览卡片还带边框')
+if (dashRule.includes('border:1px solid')) versionGuards.push('CSS: 总览卡片还有 1px 边框线')
+const nightDash = ruleText('.wr-root[data-view=overview][data-palette=night] .wr-card-dash')
+if (!nightDash.includes('background:var(--wr-wash)')) versionGuards.push('CSS: night 下卡片与纸色糊成一片')
+// 1.3.1 G1d：六页共用同一个内容容器与页宽。
+const innerRule = ruleText('.wr-body-inner')
+if (!innerRule.includes('max-width:1180px') || !innerRule.includes('width:100%')) versionGuards.push('CSS: 内容区页宽不统一')
+for (const label of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+  const draw = byLabel(label)
+  if (!draw) { versionGuards.push(`${label}: 未渲染`); continue }
+  const inners = (draw.elements || []).filter((el) => String(el.props.className || '') === 'wr-body-inner')
+  if (inners.length !== 1) versionGuards.push(`${label}: 内容区容器有 ${inners.length} 个（应为 1）`)
+}
+// 1.3.1 G1e：导航计数退成轻量小字，不再当胶囊。
+const countRule = ruleText('.wr-topnav-count')
+if (!countRule.includes('background:none') || !countRule.includes('opacity:.68')) versionGuards.push('CSS: 导航计数没有弱化')
+if (countRule.includes('border-radius:999px')) versionGuards.push('CSS: 导航计数还是胶囊底')
+// 1.3.1 G1f：年度卡出口按钮整块删除，locale 也清干净。
+if (ruleText('.wr-card-foot') !== '') versionGuards.push('CSS: .wr-card-foot 规则还在')
+for (const key of ["'overview.goInsights'", "'overview.goWalk'", "'overview.stash.", "'synced.craftAt'"]) {
+  if (code.includes(key)) versionGuards.push('locale: 还留着已删的键 ' + key)
 }
 // 设置里的只读归档入口：文案在、点得动，且不会顺带把写接口露出来。
 const settingsDraw = byLabel('settings-palette') || byLabel('settings-panel')
