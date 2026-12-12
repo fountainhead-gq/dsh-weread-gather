@@ -859,6 +859,78 @@ async function auditShelfViews() {
   eq('卡片态无表格（切回后）', findEls((node) => node.type === 'table').length, 0)
 }
 
+// --- 9. 1.3.1 t18：洞察图标/结果面板、漫步缓存与两段式、保存 -----------------
+function cssRuleOf(selector) {
+  const start = code.indexOf(selector + '{')
+  if (start < 0) return ''
+  const end = code.indexOf('}', start)
+  return code.slice(start, end + 1)
+}
+
+function auditInsightWalkPolish() {
+  group('洞察/漫步收口：16 图标、引用面板、缓存先渲染、两段式、保存')
+  const metaBlock = code.slice(code.indexOf('const INSIGHT_TEMPLATE_META = ['), code.indexOf('const INSIGHT_EMPTY_DATA'))
+  const icons = [...metaBlock.matchAll(/icon: '([a-z-]+)'/g)].map((hit) => hit[1])
+  eq('模板图标 16 个', icons.length, 16)
+  eq('模板图标互不重复', new Set(icons).size, 16)
+  const pathBlock = code.slice(code.indexOf('const INSIGHT_ICON_PATHS = {'), code.indexOf('\n    }', code.indexOf('const INSIGHT_ICON_PATHS = {')))
+  eq('16 个图标都有 path', icons.filter((name) => !pathBlock.includes(`      ${name}: [`)).join(','), '')
+  const iconBody = code.slice(code.indexOf('function InsightIcon'), code.indexOf('function InsightNote'))
+  has('图标线宽 1.5', iconBody, 'strokeWidth: 1.5')
+  has('图标端点圆角', iconBody, "strokeLinecap: 'round'")
+  has('图标转角圆角', iconBody, "strokeLinejoin: 'round'")
+  has('图标底 28px', cssRuleOf('.wr-ins-icon'), 'width:28px')
+  has('图标底圆角 8px', cssRuleOf('.wr-ins-icon'), 'border-radius:8px')
+  has('图标底用 tone 12% 透明填充', cssRuleOf('.wr-ins-icon'), '12%')
+  has('图标 16px', cssRuleOf('.wr-ins-icon svg'), 'width:16px')
+  has('卡片标题 14px', cssRuleOf('.wr-ins-title'), 'font-size:14px')
+  has('卡片标题 600', cssRuleOf('.wr-ins-title'), 'font-weight:600')
+  has('卡片副标题 12.5px', cssRuleOf('.wr-ins-desc'), 'font-size:12.5px')
+  has('「···」按钮收小', cssRuleOf('.wr-ins-more'), 'font-size:12px')
+  has('页签收小', cssRuleOf('.wr-ins-tab'), 'font-size:12px')
+
+  const panel = code.slice(code.indexOf('function InsightPanel'), code.indexOf('function InsightsView'))
+  has('结果区有「引用」列表', panel, 'insight.cite.title')
+  has('引用条目可点回原文', panel, 'onOpenRecord')
+  has('结果区有复制按钮', panel, 'insight.panel.copy')
+  has('结果区有导出 Markdown', panel, 'insightMarkdown')
+  has('无模型时禁用生成', panel, 'modelBlocked')
+  has('无模型时给出原因', panel, 'insight.state.modelBlocked')
+  has('保留范围选择', panel, 'insight.scope.all')
+
+  const walk = code.slice(code.indexOf('function WalkView'), code.indexOf('// craft.json is not a place'))
+  has('启动先读缓存', walk, 'apiWalkCached')
+  has('缓存先出图', walk, "phase: 'cached'")
+  has('本地刷新走 mode=local', code, "mode: 'local'")
+  has('本地刷新不查模型', walk, 'apiWalkLocal')
+  has('两段式走 mode=refine', code, "mode: 'refine'")
+  has('refine 由 SSE 推', walk, 'streamWalkRefine')
+  has('逐条替换关联', walk, "frame.type === 'link'")
+  has('模型失败保住本地图', walk, "degradedReason: 'model-error'")
+  has('刷新中只转按钮', walk, 'refreshing')
+  has('刷新关联按钮', walk, 'walk.action.refresh')
+  has('线索保存走 POST /insights kind=walk', walk, "kind: 'walk'")
+  has('整图保存走 /walk/saved', walk, "walkSavedCall('save'")
+  has('整图删除走 /walk/saved', code, "walkSavedCall('delete'")
+  has('保存回执 role=status', walk, 'wr-walk-receipt')
+  has('我的页签列出已保存线索', code, 'insights.mine.group.clue')
+  has('我的页签列出整图', code, 'walk.saved.title')
+
+  const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
+  has('周边节点是圆', graph, 'wr-walk-node-dot')
+  has('节点直径 ≤56px', graph, 'r: 26')
+  has('节点内有图标', graph, 'wr-walk-node-icon')
+  has('节点图标 14px', graph, 'width: 14')
+  has('节点写关系标签', graph, 'walkRelationText')
+  const clue = code.slice(code.indexOf('function ClueCard'), code.indexOf('function WalkView'))
+  has('线索卡头部图标', clue, 'wr-clue-icon')
+  has('本地关联有标记', code, 'walk.clue.local')
+
+  const insightsRegion = code.slice(code.indexOf('function InsightsView'), code.indexOf('function walkNodeSlots'))
+  hasNot('洞察界面没有提示词输入框', insightsRegion, '<textarea')
+  eq('locale 里没有提示词键', Object.keys(dictionaries.zh || {}).filter((key) => /^insight.*prompt/i.test(key)).join(','), '')
+}
+
 // --- 8. 脚手架卫生 ----------------------------------------------------------
 function auditHygiene() {
   group('脚手架：test:behave 与旧脚本退役说明')
@@ -879,6 +951,7 @@ async function main() {
   await auditArchive()
   await auditInsightWalk()
   await auditShelfViews()
+  auditInsightWalkPolish()
   auditHygiene()
 
   console.log('\n--- 分组统计 ---')

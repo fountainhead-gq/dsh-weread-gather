@@ -149,6 +149,7 @@ window.__ModuleLoader__.load({
       'walk.action.more': '展开',
       'walk.action.openBook': '打开这本书',
       'walk.action.shuffle': '换一批',
+      'walk.action.refresh': '刷新关联',
       'walk.candidates': '本地召回 {count} 条',
       'walk.clue.thought': '我的想法',
       'walk.clue.why': '关联理由',
@@ -184,6 +185,29 @@ window.__ModuleLoader__.load({
       'walk.degraded.noModel.next': '配置模型后，漫步会先本地召回，再让模型挑关系。',
       'walk.degraded.unparsable.label': '模型输出没读懂，已退回本地关联',
       'walk.degraded.unparsable.next': '这一轮的连线全部来自本地规则。',
+      'insight.cite.title': '引用',
+      'insight.panel.copy': '复制',
+      'insight.panel.copied': '已复制到剪贴板',
+      'insight.panel.copyFailed': '复制没成功，可以手动选中正文',
+      'insight.state.modelBlocked': '还没有配置模型',
+      'insight.state.modelBlockedNext': '先在宿主里配置 DSH 模型；现在可以看本地整理的版本，或先读几条划线再回来。',
+      'insight.mine.delete': '删除',
+      'insight.mine.deleted': '已从「我的」移除',
+      'insights.mine.group.insight': '收藏的洞察',
+      'insights.mine.group.clue': '收藏的线索',
+      'walk.action.save': '保存',
+      'walk.action.saved': '已保存到「我的」',
+      'walk.action.saveFailed': '没保存成功，再试一次',
+      'walk.action.saveWalk': '保存整张图',
+      'walk.action.savedWalk': '整张图已保存',
+      'walk.saved.title': '保存的漫步',
+      'walk.saved.clue': '漫步线索',
+      'walk.saved.links': '条线索',
+      'walk.saved.seed': '从《{book}》出发',
+      'walk.saved.untitled': '未命名的漫步',
+      'walk.saved.deleted': '已删除这张漫步图',
+      'walk.state.refining': '正在让模型补关系…',
+      'walk.clue.local': '本地关联，未经模型',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早版本的 craft.json，只读保留，不再出现在主界面。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
@@ -695,6 +719,7 @@ window.__ModuleLoader__.load({
       'walk.action.more': 'Expand',
       'walk.action.openBook': 'Open this book',
       'walk.action.shuffle': 'Shuffle',
+      'walk.action.refresh': 'Refresh links',
       'walk.candidates': '{count} candidates recalled locally',
       'walk.clue.thought': 'My thought',
       'walk.clue.why': 'Why',
@@ -730,6 +755,29 @@ window.__ModuleLoader__.load({
       'walk.degraded.noModel.next': 'With a model, the walk recalls locally then lets the model pick relations.',
       'walk.degraded.unparsable.label': 'Model output unreadable, fell back to local links',
       'walk.degraded.unparsable.next': 'Every link this round comes from local rules.',
+      'insight.cite.title': 'Citations',
+      'insight.panel.copy': 'Copy',
+      'insight.panel.copied': 'Copied to clipboard',
+      'insight.panel.copyFailed': 'Copy failed — select the text manually',
+      'insight.state.modelBlocked': 'No model configured',
+      'insight.state.modelBlockedNext': 'Configure a DSH model in the host; for now you can read the locally assembled version, or add a few highlights first.',
+      'insight.mine.delete': 'Delete',
+      'insight.mine.deleted': 'Removed from Mine',
+      'insights.mine.group.insight': 'Saved insights',
+      'insights.mine.group.clue': 'Saved clues',
+      'walk.action.save': 'Save',
+      'walk.action.saved': 'Saved to Mine',
+      'walk.action.saveFailed': 'Save failed — try again',
+      'walk.action.saveWalk': 'Save this map',
+      'walk.action.savedWalk': 'Saved the whole map',
+      'walk.saved.title': 'Saved walks',
+      'walk.saved.clue': 'Walk clue',
+      'walk.saved.links': 'links',
+      'walk.saved.seed': 'Starting from “{book}”',
+      'walk.saved.untitled': 'Untitled walk',
+      'walk.saved.deleted': 'Walk deleted',
+      'walk.state.refining': 'Refining relations with the model…',
+      'walk.clue.local': 'Local link, no model',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, kept read-only — it is no longer part of the interface.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
@@ -1753,7 +1801,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 /* 1.3.0 insights-walk — AI 洞察：六分类页签 + 三列卡片 ---- */
 .wr-ins-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .wr-ins-tabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1 1 auto;min-width:0;border-bottom:1px solid var(--wr-line)}
-.wr-ins-tab{position:relative;appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;font-weight:500;padding:7px 11px 10px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;transition:color .14s ease,background .14s ease}
+.wr-ins-tab{position:relative;appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12px;font-weight:500;padding:6px 10px 9px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;transition:color .14s ease,background .14s ease}
 .wr-ins-tab:hover{color:var(--wr-ink);background:var(--wr-wash)}
 .wr-ins-tab:focus-visible{outline:2px solid var(--wr-moss);outline-offset:-2px}
 .wr-ins-tab[data-active=true]{color:var(--wr-ink);font-weight:700}
@@ -1770,16 +1818,23 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-card[data-theme=mine]{--wr-tone:var(--wr-moss)}
 .wr-ins-card[data-theme=featured]{--wr-tone:var(--wr-moss)}
 .wr-ins-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.wr-ins-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--wr-tone) 14%,transparent);color:var(--wr-tone)}
-.wr-ins-icon svg{width:17px;height:17px;display:block}
-.wr-ins-more{appearance:none;border:0;background:transparent;color:var(--wr-ink-mute);font:inherit;font-size:13px;line-height:1;letter-spacing:1px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.wr-ins-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--wr-tone) 12%,transparent);color:var(--wr-tone)}
+.wr-ins-icon svg{width:16px;height:16px;display:block}
+.wr-ins-more{appearance:none;border:0;background:transparent;color:var(--wr-ink-mute);font:inherit;font-size:12px;line-height:1;letter-spacing:.5px;padding:2px 5px;border-radius:6px;cursor:pointer}
 .wr-ins-more:hover{background:var(--wr-wash);color:var(--wr-ink)}
 .wr-ins-more:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
-.wr-ins-title{display:flex;align-items:center;gap:6px;margin:0;font-size:14.5px;line-height:1.35;font-weight:700;color:var(--wr-ink);min-width:0}
+.wr-ins-title{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;line-height:1.35;font-weight:600;color:var(--wr-ink);min-width:0}
 .wr-ins-title > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-ins-new{flex:none;font-size:9px;font-weight:700;letter-spacing:.06em;line-height:1.6;padding:0 5px;border-radius:999px;background:var(--dsw-alias-state-error-primary);color:var(--wr-paper-soft)}
-.wr-ins-desc{margin:0;font-size:12px;line-height:1.6;color:var(--wr-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-ins-desc{margin:0;font-size:12.5px;line-height:1.6;color:var(--wr-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-ins-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:2px;font-size:10.5px;color:var(--wr-ink-mute)}
+.wr-ins-del{appearance:none;flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--wr-line);background:transparent;color:var(--wr-ink-mute);font:inherit;font-size:10px;line-height:1.5;padding:1px 6px;border-radius:6px;cursor:pointer}
+.wr-ins-del svg{width:11px;height:11px;display:block}
+.wr-ins-del:hover{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 40%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent)}
+.wr-ins-del:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
+.wr-ins-groups{display:flex;flex-direction:column;gap:18px}
+.wr-ins-group{min-width:0}
+.wr-ins-group-title{margin:0 0 9px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--wr-ink-soft)}
 .wr-ins-skel{border:1px dashed var(--wr-line-2);border-radius:16px;padding:15px 17px 16px;min-height:104px;background:var(--wr-surface)}
 .wr-ins-skel i{display:block;height:9px;border-radius:999px;background:var(--wr-wash);margin:0 0 9px}
 .wr-ins-skel i:nth-child(1){width:52%}
@@ -1798,7 +1853,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-panel{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--wr-ink) 32%,transparent);backdrop-filter:blur(3px)}
 .wr-ins-sheet{display:flex;flex-direction:column;width:min(780px,calc(100vw - 32px));max-height:min(780px,86vh);background:var(--wr-paper);border:1px solid var(--wr-line);border-radius:16px;box-shadow:0 22px 54px color-mix(in srgb,var(--wr-ink) 24%,transparent);overflow:hidden}
 .wr-ins-sheet-head{display:flex;align-items:flex-start;gap:10px;padding:14px 18px 11px;border-bottom:1px solid var(--wr-line)}
-.wr-ins-sheet-head .wr-ins-icon{width:34px;height:34px;border-radius:11px}
+.wr-ins-sheet-head .wr-ins-icon{width:30px;height:30px;border-radius:9px}
 .wr-ins-sheet-titles{flex:1 1 auto;min-width:0}
 .wr-ins-sheet-titles h3{margin:0;font-size:15px;line-height:1.35}
 .wr-ins-sheet-sub{margin-top:2px;font-size:11.5px;line-height:1.5;color:var(--wr-ink-soft)}
@@ -1826,6 +1881,16 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-ref[data-unknown=true]{cursor:help;color:var(--wr-ink-mute);background:var(--wr-wash);border-bottom-style:dotted;text-decoration:none}
 .wr-ins-caret{display:inline-block;width:6px;height:12px;margin-left:2px;vertical-align:-1px;border-radius:1px;background:var(--wr-moss);animation:wrcaret 1.05s steps(2,start) infinite}
 @keyframes wrcaret{50%{opacity:0}}
+/* 结果面板的「引用」清单：每条都能点回原文 */
+.wr-ins-cites{margin:14px 0 0;padding-top:11px;border-top:1px solid var(--wr-divider)}
+.wr-ins-cites h4{margin:0 0 7px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--wr-ink-soft)}
+.wr-ins-cites ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.wr-ins-cite{display:flex;align-items:center;gap:6px;max-width:100%;appearance:none;border:1px solid var(--wr-line);background:var(--wr-paper-soft);color:var(--wr-ink-soft);font:inherit;font-size:11px;line-height:1.5;padding:3px 8px;border-radius:7px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-ins-cite svg{width:11px;height:11px;flex:none;transform:rotate(180deg)}
+button.wr-ins-cite{cursor:pointer}
+button.wr-ins-cite:hover{border-color:var(--wr-line-2);background:var(--wr-wash);color:var(--wr-ink)}
+button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
+.wr-ins-cite[data-invalid=true]{color:var(--wr-ink-mute);border-style:dashed}
 .wr-ins-sheet-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px 13px;border-top:1px solid var(--wr-line);background:var(--wr-paper-soft)}
 .wr-ins-foot-sp{flex:1 1 auto}
 .wr-ins-foot-note{font-size:10.5px;color:var(--wr-ink-mute);min-width:0}
@@ -1842,13 +1907,15 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-walk-svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--wr-surface)}
 .wr-walk-edge{stroke:var(--wr-sage);stroke-width:1.4;stroke-dasharray:4 4;fill:none;opacity:.85}
 .wr-walk-node{cursor:pointer}
-.wr-walk-node rect{fill:var(--wr-paper-soft);stroke:var(--wr-line-2);stroke-width:1.2;transition:stroke .14s ease}
-.wr-walk-node:hover rect{stroke:var(--wr-moss)}
+.wr-walk-node-dot{fill:var(--wr-paper-soft);stroke:var(--wr-line-2);stroke-width:1.2;transition:stroke .14s ease}
+.wr-walk-node:hover .wr-walk-node-dot{stroke:var(--wr-moss)}
 .wr-walk-node:focus{outline:none}
-.wr-walk-node:focus-visible rect{stroke:var(--wr-moss);stroke-width:2}
-.wr-walk-node-title{font-size:11.5px;font-weight:700;fill:var(--wr-ink)}
+.wr-walk-node:focus-visible .wr-walk-node-dot{stroke:var(--wr-moss);stroke-width:2}
+.wr-walk-node-icon{color:var(--wr-moss)}
+.wr-walk-node-title{font-size:11px;font-weight:600;fill:var(--wr-ink)}
 .wr-walk-node-rel{font-size:9.5px;font-weight:600;fill:var(--wr-tone-decision)}
 .wr-walk-hub{fill:var(--wr-moss)}
+.wr-walk-hub-icon{color:color-mix(in srgb,var(--wr-on-accent) 82%,transparent)}
 .wr-walk-hub-title{font-size:12px;font-weight:700;fill:var(--wr-on-accent)}
 .wr-walk-hub-sub{font-size:9.5px;fill:color-mix(in srgb,var(--wr-on-accent) 84%,transparent)}
 .wr-walk-hint{font-size:9.5px;fill:var(--wr-ink-mute)}
@@ -1856,6 +1923,8 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-clue{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:12px 15px 13px;min-width:0}
 .wr-clue[data-seed=true]{border-color:color-mix(in srgb,var(--wr-moss) 48%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 12%,transparent)}
 .wr-clue-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.wr-clue-icon{width:14px;height:14px;flex:none;color:var(--wr-moss)}
+.wr-clue-local{font-size:9.5px;line-height:1.5;padding:1px 6px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--wr-gold) 46%,transparent);color:color-mix(in srgb,var(--wr-gold) 62%,var(--wr-ink));white-space:nowrap}
 .wr-clue-rel{font-size:10px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--wr-moss) 12%,transparent);color:var(--wr-moss);border:1px solid color-mix(in srgb,var(--wr-moss) 28%,transparent);white-space:nowrap}
 .wr-clue-kind{font-size:10px;color:var(--wr-ink-mute);white-space:nowrap}
 .wr-clue-text{margin:0;font-size:12.8px;line-height:1.72;color:var(--wr-ink);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
@@ -1868,6 +1937,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-clue-foot .wr-btn{height:24px;font-size:10.5px;padding:0 9px;gap:4px}
 .wr-clue-foot .wr-btn svg{width:12px;height:12px}
 .wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
+.wr-walk-refining{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--wr-ink-soft)}
+.wr-walk-refining .wr-spinner{width:11px;height:11px;border-width:1.5px}
+.wr-walk-receipt{margin:-4px 0 10px;font-size:11px;line-height:1.6;color:var(--wr-ink-soft)}
+.wr-walk-receipt[role=status]:not([hidden]){padding:6px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--wr-moss) 26%,transparent);background:color-mix(in srgb,var(--wr-moss) 7%,var(--wr-paper-soft))}
 
 @media (max-width:1180px){.wr-ins-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1080px){.wr-walk-layout{grid-template-columns:minmax(0,1fr)}}
@@ -6153,6 +6226,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       spark: ['M12 3.4l1.8 4.8 4.8 1.8-4.8 1.8L12 16.6l-1.8-4.8L5.4 10l4.8-1.8z'],
       calendar: ['M4.6 7.6h14.8v11.6H4.6z', 'M4.6 10.9h14.8', 'M8.6 4.6v3.2', 'M15.4 4.6v3.2'],
       clock: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 8.3V12l2.7 1.7'],
+      revisit: ['M4.8 12a7.2 7.2 0 111.7 4.7', 'M4.8 12V7.4', 'M4.8 12h4.6'],
       route: ['M6.6 5.8a2 2 0 104 0 2 2 0 00-4 0z', 'M13.4 18.2a2 2 0 104 0 2 2 0 00-4 0z', 'M8.8 7.8c0 3.4 3.4 3.4 3.4 6.8s2.4 3.6 3.2 3.6'],
       people: ['M8.6 11.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z', 'M3.8 19c0-2.6 2.2-4.6 4.8-4.6s4.8 2 4.8 4.6', 'M15.2 6.6a2.4 2.4 0 010 4.6', 'M16.4 14.8c2 .4 3.4 2.1 3.4 4.2'],
       grid: ['M4.6 4.6h6v6h-6z', 'M13.4 4.6h6v6h-6z', 'M4.6 13.4h6v6h-6z', 'M13.4 13.4h6v6h-6z'],
@@ -6164,6 +6238,11 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       eye: ['M2.9 12s3.3-5.1 9.1-5.1S21.1 12 21.1 12s-3.3 5.1-9.1 5.1S2.9 12 2.9 12z', 'M12 14.3a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6z'],
       compass: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M14.9 9.1l-1.6 4.2-4.2 1.6 1.6-4.2z'],
       split: ['M12 4.6v6.6', 'M12 11.2L7.2 16.2', 'M12 11.2l4.8 5', 'M5.2 18.2h4', 'M14.8 18.2h4'],
+      panes: ['M4.6 5.4h6.4v6.4H4.6z', 'M13 5.4h6.4v13.2H13z', 'M4.6 13.6h6.4v5H4.6z'],
+      portrait: ['M6.4 4.8h11.2v14.4H6.4z', 'M12 10.9a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4z', 'M8.4 16.8c0-2 1.6-3.2 3.6-3.2s3.6 1.2 3.6 3.2'],
+      expand: ['M14 4.6h5.4V10', 'M19.4 4.6l-5.6 5.6', 'M10 19.4H4.6V14', 'M4.6 19.4l5.6-5.6'],
+      copy: ['M9.4 9.4h9.6v9.6H9.4z', 'M14.6 9.4V5H5v9.6h4.4'],
+      check: ['M5.4 12.6l4.2 4.2 9-9'],
       bolt: ['M13.4 3.8L6.6 13h4.2l-1 7.2L17.4 11H13z'],
       globe: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M4.9 12h14.2', 'M12 4.6c2.2 2 3.4 4.5 3.4 7.4s-1.2 5.4-3.4 7.4c-2.2-2-3.4-4.5-3.4-7.4S9.8 6.6 12 4.6z'],
       leaf: ['M5.2 18.8c8 .2 13.2-4.8 13.2-13.6-8.4 0-13.2 4.8-13.2 13.6z', 'M5.2 18.8c1.5-4.4 4.2-7.6 8.4-9.8'],
@@ -6189,20 +6268,20 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     const INSIGHT_TEMPLATE_META = [
       { id: 'review.track', category: 'review', titleKey: 'insight.t.review.track.title', descKey: 'insight.t.review.track.desc', icon: 'route' },
       { id: 'review.weekly', category: 'review', titleKey: 'insight.t.review.weekly.title', descKey: 'insight.t.review.weekly.desc', icon: 'calendar' },
-      { id: 'review.revisit', category: 'review', titleKey: 'insight.t.review.revisit.title', descKey: 'insight.t.review.revisit.desc', icon: 'clock' },
+      { id: 'review.revisit', category: 'review', titleKey: 'insight.t.review.revisit.title', descKey: 'insight.t.review.revisit.desc', icon: 'revisit' },
       { id: 'review.authors', category: 'review', titleKey: 'insight.t.review.authors.title', descKey: 'insight.t.review.authors.desc', icon: 'people' },
-      { id: 'decision.multiview', category: 'decision', titleKey: 'insight.t.decision.multiview.title', descKey: 'insight.t.decision.multiview.desc', icon: 'grid' },
+      { id: 'decision.multiview', category: 'decision', titleKey: 'insight.t.decision.multiview.title', descKey: 'insight.t.decision.multiview.desc', icon: 'panes' },
       { id: 'decision.first', category: 'decision', titleKey: 'insight.t.decision.first.title', descKey: 'insight.t.decision.first.desc', icon: 'target' },
       { id: 'decision.reverse', category: 'decision', titleKey: 'insight.t.decision.reverse.title', descKey: 'insight.t.decision.reverse.desc', icon: 'reverse' },
       { id: 'decision.action', category: 'decision', titleKey: 'insight.t.decision.action.title', descKey: 'insight.t.decision.action.desc', icon: 'step' },
       { id: 'awareness.question', category: 'awareness', titleKey: 'insight.t.awareness.question.title', descKey: 'insight.t.awareness.question.desc', icon: 'question' },
-      { id: 'awareness.portrait', category: 'awareness', titleKey: 'insight.t.awareness.portrait.title', descKey: 'insight.t.awareness.portrait.desc', icon: 'eye' },
+      { id: 'awareness.portrait', category: 'awareness', titleKey: 'insight.t.awareness.portrait.title', descKey: 'insight.t.awareness.portrait.desc', icon: 'portrait' },
       { id: 'awareness.core', category: 'awareness', titleKey: 'insight.t.awareness.core.title', descKey: 'insight.t.awareness.core.desc', icon: 'compass' },
       { id: 'awareness.control', category: 'awareness', titleKey: 'insight.t.awareness.control.title', descKey: 'insight.t.awareness.control.desc', icon: 'split' },
       { id: 'inspiration.daily', category: 'inspiration', titleKey: 'insight.t.inspiration.daily.title', descKey: 'insight.t.inspiration.daily.desc', icon: 'spark' },
       { id: 'inspiration.counter', category: 'inspiration', titleKey: 'insight.t.inspiration.counter.title', descKey: 'insight.t.inspiration.counter.desc', icon: 'bolt' },
       { id: 'inspiration.godview', category: 'inspiration', titleKey: 'insight.t.inspiration.godview.title', descKey: 'insight.t.inspiration.godview.desc', icon: 'globe' },
-      { id: 'inspiration.expand', category: 'inspiration', titleKey: 'insight.t.inspiration.expand.title', descKey: 'insight.t.inspiration.expand.desc', icon: 'leaf' },
+      { id: 'inspiration.expand', category: 'inspiration', titleKey: 'insight.t.inspiration.expand.title', descKey: 'insight.t.inspiration.expand.desc', icon: 'expand' },
     ]
 
     const INSIGHT_TEMPLATE_BY_ID = new Map(INSIGHT_TEMPLATE_META.map((item) => [item.id, item]))
@@ -6217,6 +6296,17 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       '同域参照': 'walk.rel.domain',
       '时间回声': 'walk.rel.time',
       '强制对照': 'walk.rel.force',
+    }
+
+    /** 图谱节点圆里的图标：按关系类型各给一个，别让五个节点长得一模一样。 */
+    const WALK_NODE_ICONS = {
+      '概念共振': 'spark',
+      '反例对照': 'reverse',
+      '跨界隐喻': 'globe',
+      '前后呼应': 'refresh',
+      '同域参照': 'grid',
+      '时间回声': 'clock',
+      '强制对照': 'split',
     }
 
     function insightCategoryOf(id) {
@@ -6338,6 +6428,66 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     const apiInsightCatalog = () => request('/insight/templates')
     const apiInsightSaved = () => request('/insights')
     const apiWalkRound = (startId, limit) => jsonPost('/walk', startId ? { startId, limit: limit || 5 } : { limit: limit || 5 })
+    // F20/F21：漫步改成"先缓存、再本地、最后模型补关系"三段，接口也拆开了。
+    const apiWalkCached = () => request('/walk/cached')
+    const apiWalkSaved = () => request('/walk/saved')
+    const apiWalkLocal = (startId, limit) =>
+      jsonPost('/walk', Object.assign({ mode: 'local', limit: limit || 5 }, startId ? { startId } : {}))
+
+    /** POST /walk/saved 的裸调用：409 的 body 里带着最新收藏列表，必须自己读 status。 */
+    async function walkSavedCall(op, payload, revision) {
+      const body = revision === undefined || revision === null ? { op, payload } : { op, payload, revision }
+      const response = await fetch(`${API}/walk/saved`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      let parsed = null
+      try {
+        parsed = await response.json()
+      } catch {
+        parsed = null
+      }
+      return { status: response.status, ok: response.ok, body: parsed || {} }
+    }
+
+    /** 把响应体里的 SSE 帧一路喂给 onFrame；运行时不支持流时退化成整包。 */
+    async function pumpFrames(response, onFrame) {
+      if (!response.body || typeof response.body.getReader !== 'function') {
+        insightTakeFrames(await response.text(), onFrame)
+        return
+      }
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      for (;;) {
+        const chunk = await reader.read()
+        if (chunk.done) break
+        buffer += decoder.decode(chunk.value, { stream: true })
+        buffer = insightTakeFrames(buffer, onFrame)
+      }
+      buffer += decoder.decode()
+      if (buffer.indexOf('data:') >= 0) insightTakeFrames(buffer + '\n\n', onFrame)
+    }
+
+    /**
+     * POST /walk mode=refine 的流。帧序：open → local → link* → links → done。
+     * 模型 8s 超时或异常时宿主仍然把本地 links 发回来，所以失败只影响关系标签。
+     */
+    async function streamWalkRefine(startId, limit, onFrame, signal) {
+      const response = await fetch(`${API}/walk`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+        body: JSON.stringify(Object.assign({ mode: 'refine', limit: limit || 5 }, startId ? { startId } : {})),
+        signal,
+      })
+      if (!response.ok) {
+        let detail = null
+        try {
+          detail = await response.json()
+        } catch {
+          detail = null
+        }
+        throw new Error(detail && detail.error ? String(detail.error) : `HTTP ${response.status}`)
+      }
+      await pumpFrames(response, onFrame)
+    }
 
     /**
      * POST /insights 的裸调用：409 时响应体里带着最新列表，request() 会把 body 丢掉，
@@ -6420,21 +6570,29 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
      * AI 洞察视图：六分类页签 × 三列卡片 × 结果面板（流式 / 引用回跳 / 收藏 / 导出）
      * ----------------------------------------------------------------------- */
 
-    /** 线性图标：只用 currentColor 描边，颜色全部来自父级的 --wr-tone。 */
+    /**
+     * 线性图标：只用 currentColor 描边（1.5，圆角端点），颜色全部来自父级的 --wr-tone。
+     * 传了 x/y/width/height 时按 24 网格等比缩放，用于 SVG 图谱节点内嵌（14px）。
+     */
     function InsightIcon(props) {
       const paths = INSIGHT_ICON_PATHS[String(props.name || '')] || INSIGHT_ICON_PATHS.spark
+      const box = { viewBox: '0 0 24 24' }
+      if (props.className) box.className = String(props.className)
+      if (props.x !== undefined) box.x = props.x
+      if (props.y !== undefined) box.y = props.y
+      if (props.width !== undefined) box.width = props.width
+      if (props.height !== undefined) box.height = props.height
       return h(
         'svg',
-        {
-          viewBox: '0 0 24 24',
+        Object.assign(box, {
           fill: 'none',
           stroke: 'currentColor',
-          strokeWidth: 1.6,
+          strokeWidth: 1.5,
           strokeLinecap: 'round',
           strokeLinejoin: 'round',
           'aria-hidden': 'true',
           focusable: 'false',
-        },
+        }),
         paths.map((d, index) => h('path', { key: `i${index}`, d })),
       )
     }
@@ -6611,51 +6769,59 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     /**
      * 一张洞察卡。整张卡可点开结果面板，右上「···」直接进指定范围
      * （跳过一次 all → book 的来回）。两者都是键盘可达的。
+     * 删除只出现在「我的」里的已保存项上：按钮嵌在卡内，点它不触发整卡。
      */
     function InsightCard(props) {
-      const open = () => props.onOpen()
+      const interactive = typeof props.onOpen === 'function'
+      const open = () => {
+        if (interactive) props.onOpen()
+      }
       return h(
         'div',
         {
           className: 'wr-ins-card',
           'data-theme': String(props.theme || 'featured'),
-          role: 'button',
-          tabIndex: 0,
+          role: interactive ? 'button' : undefined,
+          tabIndex: interactive ? 0 : undefined,
           'aria-label': props.title,
-          onClick: open,
-          onKeyDown: (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              open()
-            }
-          },
+          onClick: interactive ? open : undefined,
+          onKeyDown: interactive
+            ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  open()
+                }
+              }
+            : undefined,
         },
         h(
           'div',
           { className: 'wr-ins-card-top' },
           h('span', { className: 'wr-ins-icon' }, h(InsightIcon, { name: props.icon })),
-          h(
-            'span',
-            {
-              className: 'wr-ins-more',
-              role: 'button',
-              tabIndex: 0,
-              'aria-label': t('insight.action.more'),
-              title: t('insight.action.more'),
-              onClick: (event) => {
-                event.stopPropagation()
-                if (props.onMore) props.onMore()
-              },
-              onKeyDown: (event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  if (props.onMore) props.onMore()
-                }
-              },
-            },
-            '···',
-          ),
+          props.onMore
+            ? h(
+                'span',
+                {
+                  className: 'wr-ins-more',
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-label': t('insight.action.more'),
+                  title: t('insight.action.more'),
+                  onClick: (event) => {
+                    event.stopPropagation()
+                    if (props.onMore) props.onMore()
+                  },
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      if (props.onMore) props.onMore()
+                    }
+                  },
+                },
+                '···',
+              )
+            : null,
         ),
         h(
           'h3',
@@ -6664,7 +6830,30 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           props.fresh ? h('span', { className: 'wr-ins-new' }, t('insight.card.new')) : null,
         ),
         h('p', { className: 'wr-ins-desc', title: props.desc }, props.desc),
-        props.metaText ? h('div', { className: 'wr-ins-meta' }, h('span', null, props.metaText)) : null,
+        props.metaText || props.onDelete
+          ? h(
+              'div',
+              { className: 'wr-ins-meta' },
+              props.metaText ? h('span', null, props.metaText) : null,
+              props.onDelete
+                ? h(
+                    'button',
+                    {
+                      className: 'wr-ins-del',
+                      type: 'button',
+                      'aria-label': t('insight.mine.delete'),
+                      title: t('insight.mine.delete'),
+                      onClick: (event) => {
+                        event.stopPropagation()
+                        props.onDelete()
+                      },
+                    },
+                    h(InsightIcon, { name: 'trash' }),
+                    t('insight.mine.delete'),
+                  )
+                : null,
+            )
+          : null,
       )
     }
 
@@ -6680,6 +6869,8 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
      */
     function InsightPanel(props) {
       const isSaved = props.mode === 'saved'
+      // F18：没配模型时生成按钮停用，并在面板里写清"为什么点了没反应"。
+      const modelBlocked = props.modelAvailable === false
       const data = props.data || INSIGHT_EMPTY_DATA
       const stored = isSaved && props.insight ? props.insight : null
       const template =
@@ -6890,6 +7081,51 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       }
 
       const invalidCount = insightCitationInvalid(citations)
+      const invalidRefs = new Set(citations && Array.isArray(citations.invalid) ? citations.invalid.map(String) : [])
+      // F18：引用清单——答案里出现过、并能对上原文的条目，点一条直接回原文。
+      const citeItems = (() => {
+        const seen = new Set()
+        const out = []
+        const push = (ref, label, record) => {
+          const key = String(ref || '')
+          if (key === '' || seen.has(key)) return
+          seen.add(key)
+          out.push({ ref: key, label: label || key, record: record || null, invalid: invalidRefs.has(key) })
+        }
+        for (const item of Array.isArray(citations) ? citations : []) {
+          const ref = String((item && item.ref) || '')
+          const record = props.index ? props.index.get(ref) : null
+          push(ref, item && item.label ? String(item.label) : record ? insightRefLabel(record) : ref, record)
+        }
+        for (const item of answerRefs()) push(item.ref, item.label, props.index ? props.index.get(item.ref) : null)
+        return out
+      })()
+
+      const copyAnswer = async () => {
+        const text = String(answer || '').trim()
+        if (text === '') return
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text)
+          } else if (typeof document !== 'undefined' && document.body) {
+            const area = document.createElement('textarea')
+            area.value = text
+            area.setAttribute('readonly', 'readonly')
+            area.style.position = 'fixed'
+            area.style.opacity = '0'
+            document.body.appendChild(area)
+            area.select()
+            document.execCommand('copy')
+            document.body.removeChild(area)
+          } else {
+            throw new Error(t('insight.panel.copyFailed'))
+          }
+          setNotice(t('insight.panel.copied'))
+        } catch (err) {
+          setNotice(String(err && err.message ? err.message : err))
+        }
+      }
+
       const countText =
         counts && typeof counts === 'object'
           ? t('insight.scope.count', { records: Number(counts.records) || 0, books: Number(counts.books) || 0 })
@@ -6973,6 +7209,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                   nextKey: degradedKeys[1],
                 })
               : null,
+            modelBlocked
+              ? h(InsightNote, { tone: 'warn', titleKey: 'insight.state.modelBlocked', nextKey: 'insight.state.modelBlockedNext' })
+              : null,
             error !== ''
               ? h(InsightNote, {
                   tone: 'error',
@@ -6991,6 +7230,36 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                 ? h(InsightNote, { tone: 'warn', titleKey: 'insight.state.emptyAnswer', nextKey: 'insight.state.emptyAnswerNext' })
                 : null,
             status === 'streaming' && answer !== '' ? h('span', { className: 'wr-ins-caret', 'aria-hidden': 'true' }) : null,
+            citeItems.length > 0
+              ? h(
+                  'div',
+                  { className: 'wr-ins-cites' },
+                  h('h4', null, t('insight.cite.title')),
+                  h(
+                    'ul',
+                    null,
+                    citeItems.map((item) =>
+                      h(
+                        'li',
+                        { key: item.ref },
+                        item.record
+                          ? h(
+                              'button',
+                              {
+                                className: 'wr-ins-cite',
+                                type: 'button',
+                                'data-invalid': item.invalid ? 'true' : 'false',
+                                onClick: () => props.onOpenRecord(item.record),
+                              },
+                              h(InsightIcon, { name: 'arrow' }),
+                              item.label,
+                            )
+                          : h('span', { className: 'wr-ins-cite', 'data-invalid': 'true' }, item.label),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
             invalidCount > 0
               ? h('p', { className: 'wr-ins-foot-note', style: { marginTop: '10px' } }, t('insight.cite.invalid', { count: invalidCount }))
               : null,
@@ -7009,7 +7278,14 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                 )
               : h(
                   'button',
-                  { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: busy !== '' || status === 'streaming', onClick: () => setRound((prev) => prev + 1) },
+                  {
+                    className: 'wr-btn wr-btn-ghost',
+                    type: 'button',
+                    disabled: busy !== '' || status === 'streaming' || modelBlocked,
+                    title: modelBlocked ? t('insight.state.modelBlocked') : undefined,
+                    'aria-disabled': modelBlocked ? 'true' : undefined,
+                    onClick: () => setRound((prev) => prev + 1),
+                  },
                   h(InsightIcon, { name: 'refresh' }),
                   t('insight.panel.regenerate'),
                 ),
@@ -7032,6 +7308,12 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               h(InsightIcon, { name: 'arrow' }),
               t('insight.panel.export'),
             ),
+            h(
+              'button',
+              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: String(answer).trim() === '', onClick: () => void copyAnswer() },
+              h(InsightIcon, { name: 'copy' }),
+              t('insight.panel.copy'),
+            ),
           ),
         ),
       )
@@ -7051,6 +7333,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [saved, setSaved] = useState(null)
       const [savedState, setSavedState] = useState('idle')
       const [savedError, setSavedError] = useState('')
+      const [walks, setWalks] = useState(null)
+      const [walksState, setWalksState] = useState('idle')
+      const [walksError, setWalksError] = useState('')
       const [known, setKnown] = useState(null)
       const [panel, setPanel] = useState(null)
       const [notice, setNotice] = useState('')
@@ -7061,6 +7346,11 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const recordCount =
         (Array.isArray(data.notes) ? data.notes.length : 0) + (Array.isArray(data.thoughts) ? data.thoughts.length : 0)
       const savedList = saved && Array.isArray(saved.insights) ? saved.insights : []
+      // 「我的」分成三类：收藏的洞察、收藏的单条线索（kind=walk）、整张漫步图。
+      const clueList = savedList.filter((item) => String(item.kind || '') === 'walk')
+      const insightList = savedList.filter((item) => String(item.kind || '') !== 'walk')
+      const walkList = walks && Array.isArray(walks.saved) ? walks.saved : []
+      const walkRevision = walks ? Number(walks.revision) || 0 : 0
       const savedTemplates = useMemo(() => {
         const set = new Set()
         for (const item of savedList) set.add(String(item.templateId || ''))
@@ -7110,6 +7400,28 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         }
       }, [])
 
+      // 漫步的收藏与洞察分开存（walk.json），只在需要看「我的」时拉一次。
+      useEffect(() => {
+        if (tab !== 'mine') return undefined
+        let live = true
+        setWalksState('loading')
+        setWalksError('')
+        apiWalkSaved()
+          .then((body) => {
+            if (!live) return
+            setWalks({ revision: Number(body && body.revision) || 0, saved: body && Array.isArray(body.saved) ? body.saved : [] })
+            setWalksState('ready')
+          })
+          .catch((err) => {
+            if (!live) return
+            setWalksState('failed')
+            setWalksError(String(err && err.message ? err.message : err))
+          })
+        return () => {
+          live = false
+        }
+      }, [tab, reloads])
+
       const templates = useMemo(() => {
         if (!known || known.size === 0) return INSIGHT_TEMPLATE_META
         const hit = INSIGHT_TEMPLATE_META.filter((item) => known.has(item.id))
@@ -7148,9 +7460,47 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         }
       }
 
+      // 「我的」里的删除：洞察走 /insights，整张漫步图走 /walk/saved，冲突都以最新列表为准。
+      const removeSaved = async (kind, id) => {
+        try {
+          if (kind === 'walk') {
+            const result = await walkSavedCall('delete', { id }, walkRevision)
+            if (!result.ok && result.body && Array.isArray(result.body.saved)) {
+              setWalks({ revision: Number(result.body.revision) || 0, saved: result.body.saved })
+              setWalksState('ready')
+            }
+            if (!result.ok) {
+              setNotice(String((result.body && (result.body.error || result.body.code)) || t('insight.panel.copyFailed')))
+              return
+            }
+            setWalks({ revision: Number(result.body.revision) || 0, saved: Array.isArray(result.body.saved) ? result.body.saved : [] })
+            setWalksState('ready')
+            setNotice(t('walk.saved.deleted'))
+            return
+          }
+          const result = await insightOpCall('delete', { id }, revision)
+          if (result.body && Array.isArray(result.body.insights)) applySaved(result.body)
+          if (!result.ok) {
+            setNotice(String((result.body && (result.body.error || result.body.code)) || t('insight.panel.copyFailed')))
+            return
+          }
+          setNotice(t('insight.mine.deleted'))
+        } catch (err) {
+          setNotice(String(err && err.message ? err.message : err))
+        }
+      }
+
       const panelNode = (() => {
         if (!panel) return null
-        const shared = { data, index, revision, onClose: () => setPanel(null), onChanged: applySaved, onOpenRecord: openRecord }
+        const shared = {
+          data,
+          index,
+          revision,
+          modelAvailable: props.modelAvailable,
+          onClose: () => setPanel(null),
+          onChanged: applySaved,
+          onOpenRecord: openRecord,
+        }
         if (panel.mode === 'saved') {
           const item = savedList.find((entry) => String(entry.id) === String(panel.insightId))
           return item ? h(InsightPanel, Object.assign({ key: `s${panel.insightId}`, mode: 'saved', insight: item }, shared)) : null
@@ -7179,7 +7529,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: () => setReloads((prev) => prev + 1) }, t('insights.retry')),
             savedError !== '' ? h('p', { className: 'wr-muted', style: { marginTop: '8px' } }, savedError) : null,
           )
-        } else if (savedList.length === 0) {
+        } else if (savedList.length === 0 && walkList.length === 0) {
           content = h(
             'div',
             { className: 'wr-empty' },
@@ -7188,33 +7538,86 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: () => setTab('featured') }, t('insights.mine.empty.action')),
           )
         } else {
-          content = h(
-            'div',
-            { className: 'wr-ins-grid' },
-            savedList.map((item) => {
-              const template = INSIGHT_TEMPLATE_BY_ID.get(String(item.templateId || '')) || null
-              const category = insightCategoryOf(String(item.category || (template ? template.category : 'mine')))
-              const book = item.scope && item.scope.kind === 'book' ? bookIndex.get(String(item.scope.bookId || '')) : null
-              const meta = [
-                item.pinned ? t('insight.mine.pinned') : '',
-                insightScopeText(item.scope, book ? book.title : ''),
-                item.updatedAt ? fmtDateTime(item.updatedAt) : '',
-              ]
-                .filter((piece) => piece !== '')
-                .join(' · ')
-              return h(InsightCard, {
-                key: String(item.id),
-                theme: category.id,
-                icon: template ? template.icon : category.icon,
-                title: String(item.title || t('insight.mine.untitled')),
-                desc: template ? t(template.descKey) : t(category.descKey),
-                fresh: false,
-                metaText: meta,
-                onOpen: () => setPanel({ mode: 'saved', insightId: String(item.id) }),
-                onMore: () => setPanel({ mode: 'saved', insightId: String(item.id) }),
-              })
-            }),
-          )
+          const cardOf = (item) => {
+            const template = INSIGHT_TEMPLATE_BY_ID.get(String(item.templateId || '')) || null
+            const category = insightCategoryOf(String(item.category || (template ? template.category : 'mine')))
+            const walkClue = String(item.kind || '') === 'walk'
+            const book = item.scope && item.scope.kind === 'book' ? bookIndex.get(String(item.scope.bookId || '')) : null
+            const meta = [
+              item.pinned ? t('insight.mine.pinned') : '',
+              walkClue ? t('walk.saved.clue') : insightScopeText(item.scope, book ? book.title : ''),
+              item.updatedAt ? fmtDateTime(item.updatedAt) : '',
+            ]
+              .filter((piece) => piece !== '')
+              .join(' · ')
+            return h(InsightCard, {
+              key: String(item.id),
+              theme: walkClue ? 'mine' : category.id,
+              icon: walkClue ? 'route' : template ? template.icon : category.icon,
+              title: String(item.title || t('insight.mine.untitled')),
+              desc: walkClue ? clip(String(item.answer || ''), 64) : template ? t(template.descKey) : t(category.descKey),
+              fresh: false,
+              metaText: meta,
+              onOpen: () => setPanel({ mode: 'saved', insightId: String(item.id) }),
+              onMore: () => setPanel({ mode: 'saved', insightId: String(item.id) }),
+              onDelete: () => void removeSaved('insight', String(item.id)),
+            })
+          }
+          const sections = []
+          if (insightList.length > 0) {
+            sections.push(
+              h(
+                'section',
+                { className: 'wr-ins-group', key: 'g-insight' },
+                h('h3', { className: 'wr-ins-group-title' }, t('insights.mine.group.insight')),
+                h('div', { className: 'wr-ins-grid' }, insightList.map(cardOf)),
+              ),
+            )
+          }
+          if (clueList.length > 0) {
+            sections.push(
+              h(
+                'section',
+                { className: 'wr-ins-group', key: 'g-clue' },
+                h('h3', { className: 'wr-ins-group-title' }, t('insights.mine.group.clue')),
+                h('div', { className: 'wr-ins-grid' }, clueList.map(cardOf)),
+              ),
+            )
+          }
+          if (walkList.length > 0) {
+            sections.push(
+              h(
+                'section',
+                { className: 'wr-ins-group', key: 'g-walk' },
+                h('h3', { className: 'wr-ins-group-title' }, t('walk.saved.title')),
+                h(
+                  'div',
+                  { className: 'wr-ins-grid' },
+                  walkList.map((item) => {
+                    const seed = item.seed || {}
+                    const count = Array.isArray(item.links) ? item.links.length : 0
+                    const meta = [
+                      fmtCount(count) + ' ' + t('walk.saved.links'),
+                      item.createdAt ? fmtDateTime(item.createdAt) : '',
+                    ]
+                      .filter((piece) => piece !== '')
+                      .join(' · ')
+                    return h(InsightCard, {
+                      key: String(item.id),
+                      theme: 'mine',
+                      icon: 'globe',
+                      title: String(item.title || t('walk.saved.untitled')),
+                      desc: t('walk.saved.seed').replace('{book}', String(seed.bookTitle || '—')),
+                      fresh: false,
+                      metaText: meta,
+                      onDelete: () => void removeSaved('walk', String(item.id)),
+                    })
+                  }),
+                ),
+              ),
+            )
+          }
+          content = h('div', { className: 'wr-ins-groups' }, sections)
         }
       } else if (recordCount === 0) {
         // 空态交给下面的常驻 live region 渲染，这里不再重复一份
@@ -7308,28 +7711,35 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
     }
 
     /**
-     * 左栏图谱。中心是当前起点，右边是这次抽到的跨书记录，虚线连着中心，
-     * 节点第二行写关系类型。点任一周边节点 = 把它设成新起点接着走。
+     * 左栏图谱。中心是当前起点的圆，右边是这次抽到的跨书记录：圆里一个 14px
+     * 线性图标，关系类型写在圆上方。点任一周边节点 = 把它设成新起点接着走。
      */
     function WalkGraph(props) {
       const seed = props.seed
       if (!seed) return null
       const links = Array.isArray(props.links) ? props.links.slice(0, 5) : []
       const slots = walkNodeSlots(links.length)
+      const hubX = 118
+      const hubY = 180
+      const hubR = 46
       return h(
         'svg',
         { className: 'wr-walk-svg', viewBox: '0 0 520 360', role: 'group', 'aria-label': t('walk.graph.title') },
         links.map((link, index) =>
-          h('line', { key: `e${index}`, className: 'wr-walk-edge', x1: 218, y1: 181, x2: slots[index].x - 84, y2: slots[index].y }),
+          h('line', {
+            key: `e${index}`,
+            className: 'wr-walk-edge',
+            x1: hubX + hubR + 4,
+            y1: hubY,
+            x2: slots[index].x - 26,
+            y2: slots[index].y,
+          }),
         ),
-        h('rect', { className: 'wr-walk-hub', x: 20, y: 150, width: 198, height: 62, rx: 12 }),
-        h(
-          'text',
-          { className: 'wr-walk-hub-title', x: 119, y: 175, textAnchor: 'middle' },
-          `《${clip(String(seed.bookTitle || ''), 9)}》`,
-        ),
-        h('text', { className: 'wr-walk-hub-sub', x: 119, y: 193, textAnchor: 'middle' }, clip(String(seed.text || ''), 14)),
-        h('text', { className: 'wr-walk-hint', x: 119, y: 236, textAnchor: 'middle' }, t('walk.graph.hint')),
+        h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
+        h(InsightIcon, { name: 'compass', className: 'wr-walk-hub-icon', x: hubX - 14, y: hubY - 34, width: 28, height: 28 }),
+        h('text', { className: 'wr-walk-hub-title', x: hubX, y: hubY + 8, textAnchor: 'middle' }, `《${clip(String(seed.bookTitle || ''), 6)}》`),
+        h('text', { className: 'wr-walk-hub-sub', x: hubX, y: hubY + 26, textAnchor: 'middle' }, clip(String(seed.text || ''), 9)),
+        h('text', { className: 'wr-walk-hint', x: hubX, y: hubY + hubR + 24, textAnchor: 'middle' }, t('walk.graph.hint')),
         links.map((link, index) => {
           const slot = slots[index]
           const title = `${link.bookTitle || ''}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
@@ -7352,9 +7762,17 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                 }
               },
             },
-            h('rect', { x: slot.x - 84, y: slot.y - 27, width: 168, height: 54, rx: 10 }),
-            h('text', { className: 'wr-walk-node-title', x: slot.x, y: slot.y - 4, textAnchor: 'middle' }, `《${clip(String(link.bookTitle || ''), 9)}》`),
-            h('text', { className: 'wr-walk-node-rel', x: slot.x, y: slot.y + 13, textAnchor: 'middle' }, walkRelationText(link.relation)),
+            h('circle', { className: 'wr-walk-node-dot', cx: slot.x, cy: slot.y, r: 26 }),
+            h(InsightIcon, {
+              name: WALK_NODE_ICONS[String(link.relation || '')] || 'route',
+              className: 'wr-walk-node-icon',
+              x: slot.x - 7,
+              y: slot.y - 7,
+              width: 14,
+              height: 14,
+            }),
+            h('text', { className: 'wr-walk-node-title', x: slot.x, y: slot.y - 34, textAnchor: 'middle' }, `《${clip(String(link.bookTitle || ''), 9)}》`),
+            h('text', { className: 'wr-walk-node-rel', x: slot.x, y: slot.y + 42, textAnchor: 'middle' }, walkRelationText(link.relation)),
           )
         }),
       )
@@ -7379,7 +7797,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         h(
           'div',
           { className: 'wr-clue-head' },
+          h(InsightIcon, { name: seed ? 'compass' : WALK_NODE_ICONS[String(item.relation || '')] || 'route', className: 'wr-clue-icon' }),
           h('span', { className: 'wr-clue-rel' }, seed ? t('walk.kind.seed') : walkRelationText(item.relation)),
+          props.local && !seed ? h('span', { className: 'wr-clue-local' }, t('walk.clue.local')) : null,
           h('span', { className: 'wr-clue-kind' }, seed ? t('walk.kind.start') : kindLabel),
         ),
         h('p', { className: 'wr-clue-text', 'data-open': open ? 'true' : 'false' }, text),
@@ -7412,6 +7832,21 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             h(InsightIcon, { name: 'arrow' }),
             t('walk.action.openBook'),
           ),
+          props.onSave
+            ? h(
+                'button',
+                {
+                  className: 'wr-btn wr-btn-ghost',
+                  type: 'button',
+                  disabled: props.saving === true,
+                  onClick: () => {
+                    props.onSave()
+                  },
+                },
+                h(InsightIcon, { name: 'save' }),
+                t('walk.action.save'),
+              )
+            : null,
           props.onExportCard
             ? h(
                 'button',
@@ -7434,6 +7869,13 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
      * startId 以它为起点重抽。宿主对空数据也回 200 + 降级标签，所以这里没有
      * "请求失败"以外的白屏路径。
      */
+    /**
+     * 随机漫步页：左边图谱、右边线索。
+     * 三段取数：① 挂载先读 /walk/cached（有就立刻画，不转圈）②「刷新关联」POST
+     * mode=local 毫秒级出本地结果 ③ 紧接着 mode=refine 的流增量替换关系，模型失败
+     * 时保留本地并把关系标签标成「本地关联，未经模型」。
+     * 换一批 = 不带 startId 重抽；点节点 = 以它为起点重抽。
+     */
     function WalkView(props) {
       const data = props.data || INSIGHT_EMPTY_DATA
       const [walk, setWalk] = useState(null)
@@ -7441,31 +7883,136 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [walkError, setWalkError] = useState('')
       const [round, setRound] = useState(0)
       const [startRef, setStartRef] = useState('')
+      const [refreshing, setRefreshing] = useState(false)
+      const [receipt, setReceipt] = useState('')
+      const [saving, setSaving] = useState('')
+      const [booted, setBooted] = useState(false)
+      const walkRef = useRef(null)
       const index = useMemo(() => insightRecordIndex(data), [data])
       const thoughts = useMemo(() => insightThoughtIndex(data), [data])
       const seed = walk && walk.seed ? walk.seed : null
       const links = walk && Array.isArray(walk.links) ? walk.links : []
+      const localOnly = Boolean(walk && walk.degraded === true && walk.empty !== true) || (walk && walk.phase === 'cached')
       const degradedKeys = walk && walk.degraded === true && walk.empty !== true ? walkDegradedKeys(String(walk.degradedReason || '')) : null
 
+      walkRef.current = walk
+
+      // ① 先看上次留在 walk.json 里的那张图：没有网络也要有内容。
       useEffect(() => {
         let live = true
-        setWalkState('loading')
-        setWalkError('')
-        apiWalkRound(startRef === '' ? undefined : startRef, 5)
+        apiWalkCached()
           .then((body) => {
             if (!live) return
-            setWalk(body && typeof body === 'object' ? body : null)
+            const cached = body && body.cached
+            if (cached && cached.seed) {
+              setWalk({
+                ok: true,
+                seed: cached.seed,
+                links: Array.isArray(cached.links) ? cached.links : [],
+                degraded: true,
+                degradedReason: 'cached',
+                generatedAt: cached.generatedAt,
+                phase: 'cached',
+              })
+              setWalkState('ready')
+              setBooted(true)
+              return
+            }
+            setBooted(true)
+            setRound((prev) => prev + 1)
+          })
+          .catch(() => {
+            if (!live) return
+            setBooted(true)
+            setRound((prev) => prev + 1)
+          })
+        return () => {
+          live = false
+        }
+      }, [])
+
+      // ②③ 本地先出图，再让模型补关系；切换起点/换一批都走这里。
+      useEffect(() => {
+        if (!booted) return undefined
+        // 缓存先到位时就停在这里：不自动联网、不转圈，等用户点「刷新关联」或「换一批」。
+        if (round === 0 && startRef === '') return undefined
+        let live = true
+        const controller = typeof AbortController === 'function' ? new AbortController() : null
+        const had = Boolean(walkRef.current && walkRef.current.seed)
+        setReceipt('')
+        if (had) setRefreshing(true)
+        else {
+          setWalkState('loading')
+          setWalkError('')
+        }
+        const start = startRef === '' ? undefined : startRef
+        apiWalkLocal(start, 5)
+          .then((body) => {
+            if (!live) return
+            setWalk(body && typeof body === 'object' ? Object.assign({}, body, { phase: 'local' }) : null)
             setWalkState('ready')
+            setRefreshing(false)
+            return streamWalkRefine(
+              start,
+              5,
+              (frame) => {
+                if (!live || !frame || !frame.type) return
+                if (frame.type === 'local') {
+                  setWalk((prev) =>
+                    Object.assign({}, prev || {}, {
+                      seed: frame.seed || (prev && prev.seed) || null,
+                      links: Array.isArray(frame.links) ? frame.links : (prev && prev.links) || [],
+                      candidates: frame.candidates,
+                      phase: 'local',
+                    }),
+                  )
+                  return
+                }
+                if (frame.type === 'link') {
+                  setWalk((prev) => {
+                    const base = prev || {}
+                    const list = Array.isArray(base.links) ? base.links.slice() : []
+                    const at = Number(frame.index)
+                    if (Number.isInteger(at) && at >= 0) list[at] = frame.link
+                    return Object.assign({}, base, { links: list })
+                  })
+                  return
+                }
+                if (frame.type === 'links' || frame.type === 'done') {
+                  setWalk((prev) =>
+                    Object.assign({}, prev || {}, {
+                      seed: frame.seed || (prev && prev.seed) || null,
+                      links: Array.isArray(frame.links) ? frame.links : (prev && prev.links) || [],
+                      degraded: frame.degraded === true,
+                      degradedReason: String(frame.degradedReason || ''),
+                      model: frame.model || null,
+                      phase: 'refine',
+                    }),
+                  )
+                }
+              },
+              controller ? controller.signal : undefined,
+            )
           })
           .catch((err) => {
             if (!live) return
+            const name = String((err && err.name) || '')
+            if (name === 'AbortError') return
+            setRefreshing(false)
+            // 本地结果已经在屏幕上了：只把关系标签退回本地口径，不清空图谱。
+            if (walkRef.current && walkRef.current.seed) {
+              setWalk((prev) => Object.assign({}, prev || {}, { degraded: true, degradedReason: 'model-error' }))
+              setWalkState('ready')
+              return
+            }
             setWalkState('failed')
             setWalkError(String(err && err.message ? err.message : err))
           })
         return () => {
           live = false
+          if (controller) controller.abort()
         }
-      }, [round, startRef])
+      }, [booted, round, startRef])
 
       const thoughtOf = (item) => {
         if (!item || item.kind === 'thought') return ''
@@ -7484,6 +8031,52 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         setRound((prev) => prev + 1)
       }
 
+      // F22：单条线索存进「我的」；整张图存进 walk.json。都不弹窗，只用页内回执。
+      const saveClue = async (item) => {
+        if (!item || saving !== '') return
+        setSaving('clue')
+        try {
+          const result = await insightOpCall(
+            'save',
+            {
+              kind: 'walk',
+              link: {
+                ref: String(item.ref || ''),
+                bookId: String(item.bookId || ''),
+                recordId: String(item.recordId || ''),
+                kind: item.kind === 'thought' ? 'thought' : 'note',
+                bookTitle: String(item.bookTitle || ''),
+                author: String(item.author || ''),
+                chapter: String(item.chapter || ''),
+                text: String(item.text || ''),
+                createTime: Number(item.createTime) || 0,
+                relation: String(item.relation || ''),
+                reason: String(item.reason || ''),
+              },
+            },
+            undefined,
+          )
+          setReceipt(result.ok ? t('walk.action.saved') : String((result.body && (result.body.error || result.body.code)) || t('walk.action.saveFailed')))
+        } catch (err) {
+          setReceipt(String(err && err.message ? err.message : err))
+        }
+        setSaving('')
+      }
+
+      const saveWalk = async () => {
+        if (saving !== '' || !seed) return
+        setSaving('walk')
+        try {
+          const cached = await apiWalkCached()
+          const revision = Number(cached && cached.revision) || 0
+          const result = await walkSavedCall('save', { links, seed, generatedAt: walk && walk.generatedAt ? walk.generatedAt : undefined }, revision)
+          setReceipt(result.ok ? t('walk.action.savedWalk') : String((result.body && (result.body.error || result.body.code)) || t('walk.action.saveFailed')))
+        } catch (err) {
+          setReceipt(String(err && err.message ? err.message : err))
+        }
+        setSaving('')
+      }
+
       const loading =
         walkState === 'idle' || walkState === 'loading'
           ? h(
@@ -7495,11 +8088,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                 h('div', { className: 'wr-walk-graph-head' }, h('strong', null, t('walk.graph.title')), h('span', null, t('walk.state.walking'))),
                 h('div', { className: 'wr-ins-skel', style: { minHeight: '300px' } }, h('i', null), h('i', null), h('i', null), h('i', null)),
               ),
-              h(
-                'div',
-                { className: 'wr-walk-clues' },
-                [0, 1, 2].map((slot) => h(InsightSkeleton, { key: `wl${slot}` })),
-              ),
+              h('div', { className: 'wr-walk-clues' }, [0, 1, 2].map((slot) => h(InsightSkeleton, { key: `wl${slot}` }))),
             )
           : null
 
@@ -7517,7 +8106,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
       // 空态块常驻 DOM（role=status）：真的没有可走的线索时露出来，有时以 hidden 收起。
       // 常驻而不是条件挂载，读屏软件才能在"有 → 无"时播报，静态渲染也始终能读到这段说明。
-      const emptyShown = walkState === 'ready' && walk && walk.empty === true
+      const emptyShown = walkState === 'ready' && Boolean(walk) && walk.empty === true
       const candidateGap = emptyShown && walk.reason === 'no-candidate'
       const empty = h(
         'div',
@@ -7539,7 +8128,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                   'div',
                   { className: 'wr-walk-graph-head' },
                   h('strong', null, t('walk.graph.title')),
-                  h('span', null, t('walk.graph.sub')),
+                  h('span', null, refreshing ? t('walk.state.refining') : t('walk.graph.sub')),
                 ),
                 h(WalkGraph, { seed, links, onPick: pick }),
               ),
@@ -7551,6 +8140,8 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                   item: seed,
                   thought: thoughtOf(seed),
                   seed: true,
+                  local: localOnly,
+                  saving: saving === 'clue',
                   onOpenBook: props.onOpenBook,
                   onExportCard: props.onExportCard,
                 }),
@@ -7559,12 +8150,20 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                     key: `${String(link.ref || position)}`,
                     item: link,
                     thought: thoughtOf(link),
+                    local: localOnly,
+                    saving: saving === 'clue',
                     onOpenBook: props.onOpenBook,
                     onExportCard: props.onExportCard,
+                    onSave: () => void saveClue(link),
                   }),
                 ),
                 links.length === 0
-                  ? h('div', { className: 'wr-ins-note' }, h(InsightIcon, { name: 'info' }), h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))))
+                  ? h(
+                      'div',
+                      { className: 'wr-ins-note' },
+                      h(InsightIcon, { name: 'info' }),
+                      h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))),
+                    )
                   : null,
               ),
             )
@@ -7572,7 +8171,11 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
       const stamp =
         walk && walk.generatedAt
-          ? [t('walk.stamp', { time: fmtDateTime(walk.generatedAt) }), walk.candidates ? t('walk.candidates', { count: Number(walk.candidates) || 0 }) : '']
+          ? [
+              localOnly ? t('walk.clue.local') : '',
+              t('walk.stamp', { time: fmtDateTime(walk.generatedAt) }),
+              walk.candidates ? t('walk.candidates', { count: Number(walk.candidates) || 0 }) : '',
+            ]
               .filter((piece) => piece !== '')
               .join(' · ')
           : ''
@@ -7586,13 +8189,23 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           { className: 'wr-walk-bar' },
           h(
             'button',
-            { className: 'wr-btn wr-btn-primary', type: 'button', disabled: walkState === 'loading', onClick: shuffle },
+            { className: 'wr-btn wr-btn-primary', type: 'button', disabled: refreshing || saving !== '', onClick: shuffle },
             h(InsightIcon, { name: 'refresh' }),
-            t('walk.action.shuffle'),
+            t(walk && walk.phase === 'cached' ? 'walk.action.refresh' : 'walk.action.shuffle'),
+          ),
+          h(
+            'button',
+            { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: refreshing || saving !== '' || !seed, onClick: () => void saveWalk() },
+            h(InsightIcon, { name: 'save' }),
+            t('walk.action.saveWalk'),
           ),
           h('span', { className: 'wr-walk-bar-sp' }),
+          refreshing ? h('span', { className: 'wr-walk-refining' }, h('span', { className: 'wr-spinner', 'aria-hidden': 'true' }), t('walk.state.refining')) : null,
           stamp !== '' ? h('span', { className: 'wr-walk-stamp' }, stamp) : null,
         ),
+        receipt !== ''
+          ? h('div', { className: 'wr-walk-receipt', role: 'status', 'aria-live': 'polite' }, receipt)
+          : h('div', { className: 'wr-walk-receipt', role: 'status', 'aria-live': 'polite', hidden: true }),
         degradedKeys
           ? h(InsightNote, { tone: 'warn', titleKey: degradedKeys[0], nextKey: degradedKeys[1] })
           : null,
@@ -8588,6 +9201,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       // the export panel normally only appears after a click. Nothing else reads it.
       __smoke: {
         PageHead,
+        InsightPanel,
+        InsightCard,
+        WalkGraph,
+        ClueCard,
         BookCard,
         Cover,
         ShelfView,

@@ -1509,6 +1509,129 @@ renderStandalone('insights-model-off', smoke.InsightsView, { data: payload, mode
 renderStandalone('insights-model-on', smoke.InsightsView, { data: payload, modelAvailable: true, onOpenBook() {} }, [])
 renderStandalone('insights-model-unknown', smoke.InsightsView, { data: payload, onOpenBook() {} }, [])
 renderStandalone('walk-data', smoke.WalkView, { data: payload, onOpenBook() {} }, [])
+// ---- t18：洞察结果面板（引用 / 复制 / 无模型停用）与漫步 ready 态（图谱 / 保存 / 换中心） ----
+const t18Index = new Map()
+for (const note of payload.notes || []) {
+  const ref = `${note.bookId}:${note.id}`
+  t18Index.set(ref, { ref, kind: 'note', bookId: note.bookId, recordId: note.id, bookTitle: note.bookTitle, chapter: note.chapterTitle, text: note.text, createTime: note.createTime })
+}
+for (const thought of payload.thoughts || []) {
+  const ref = `${thought.bookId}:${thought.id}`
+  t18Index.set(ref, { ref, kind: 'thought', bookId: thought.bookId, recordId: thought.id, bookTitle: thought.bookTitle, chapter: thought.chapterName, text: thought.content, createTime: thought.createTime })
+}
+const t18Refs = [...t18Index.keys()].slice(0, 5)
+const t18Template = { id: 'review.track', category: 'review', titleKey: 'insight.t.review.track.title', descKey: 'insight.t.review.track.desc', icon: 'calendar' }
+const t18Answer = `## 最近反复出现的两件事\n\n- 第一条：[${t18Refs[0] || ''}] 里提到的那件事\n- 第二条：[${t18Refs[1] || ''}] 的对照\n`
+// InsightPanel 的 useState 顺序：scope, answer, status, stage, degradedReason, citations, counts, error, notice, savedId, pinned, busy, confirming, round
+const t18PanelSeeds = [
+  { kind: 'all' },
+  t18Answer,
+  'done',
+  'done',
+  '',
+  { type: 'citations', total: 2, valid: 2, invalid: [] },
+  { records: 120, notes: 100, thoughts: 20, books: 8 },
+  '',
+  '',
+  '',
+  false,
+  '',
+  false,
+  0,
+]
+const t18PanelProps = {
+  mode: 'new',
+  template: t18Template,
+  data: payload,
+  index: t18Index,
+  revision: 1,
+  onClose() {},
+  onChanged() {},
+  onOpenRecord() {},
+}
+renderStandalone('insight-panel-cites', smoke.InsightPanel, Object.assign({ modelAvailable: true }, t18PanelProps), t18PanelSeeds)
+renderStandalone('insight-panel-nomodel', smoke.InsightPanel, Object.assign({ modelAvailable: false }, t18PanelProps), t18PanelSeeds)
+
+// WalkView 的 useState 顺序：walk, walkState, walkError, round, startRef, refreshing, receipt, saving, booted
+const t18WalkSeed = t18Index.get(t18Refs[0]) || { ref: 'b:1', kind: 'note', bookId: 'b', recordId: '1', bookTitle: '书名', chapter: '章', text: '起点原文' }
+const t18Relations = ['概念共振', '反例对照', '前后呼应', '同域参照']
+const t18WalkLinks = t18Refs.slice(1, 5).map((ref, position) =>
+  Object.assign({}, t18Index.get(ref), {
+    relation: t18Relations[position % t18Relations.length],
+    reason: '两条划线共享同一个词，而且时间挨得近。',
+    evidence: [],
+    score: 0.7 - position * 0.05,
+    source: 'local',
+  }),
+)
+const t18WalkReady = {
+  ok: true,
+  mode: 'walk',
+  phase: 'refine',
+  empty: false,
+  reason: '',
+  seed: t18WalkSeed,
+  links: t18WalkLinks,
+  candidates: 12,
+  degraded: true,
+  degradedReason: 'no-model',
+  degradedLabel: '本地关联，未经模型',
+  model: null,
+  generatedAt: 1794193279,
+}
+renderStandalone('walk-ready', smoke.WalkView, { data: payload, onOpenBook() {}, onExportCard() {} }, [
+  t18WalkReady,
+  'ready',
+  '',
+  0,
+  '',
+  false,
+  '',
+  '',
+  true,
+])
+
+const t18Guards = []
+const t18PanelDraw = byLabel0('insight-panel-cites')
+if (!t18PanelDraw) t18Guards.push('insight-panel-cites: 未渲染')
+else {
+  if (!t18PanelDraw.text.includes('insight.cite.title')) t18Guards.push('insight-panel-cites: 结果区没有「引用」列表')
+  if (byClass(t18PanelDraw, 'wr-ins-cite').length < 2) t18Guards.push(`insight-panel-cites: 引用条目只有 ${byClass(t18PanelDraw, 'wr-ins-cite').length} 条`)
+  if (!t18PanelDraw.text.includes('insight.panel.copy')) t18Guards.push('insight-panel-cites: 缺「复制」按钮')
+  if (!t18PanelDraw.text.includes('insight.panel.export')) t18Guards.push('insight-panel-cites: 缺「导出 Markdown」按钮')
+  if (!t18PanelDraw.text.includes('insight.scope.all')) t18Guards.push('insight-panel-cites: 范围选择没了')
+}
+const t18NoModelDraw = byLabel0('insight-panel-nomodel')
+if (!t18NoModelDraw) t18Guards.push('insight-panel-nomodel: 未渲染')
+else {
+  if (!t18NoModelDraw.text.includes('insight.state.modelBlocked')) t18Guards.push('insight-panel-nomodel: 没说明为什么不能生成')
+  if (!t18NoModelDraw.text.includes('insight.state.modelBlockedNext')) t18Guards.push('insight-panel-nomodel: 缺失原因的下文')
+}
+const t18WalkDraw = byLabel0('walk-ready')
+if (!t18WalkDraw) t18Guards.push('walk-ready: 未渲染')
+else {
+  if (!t18WalkDraw.text.includes('walk.graph.title')) t18Guards.push('walk-ready: 缺图谱标题')
+  if (byClass(t18WalkDraw, 'wr-walk-svg').length !== 1) t18Guards.push('walk-ready: 没有 SVG 图谱')
+  const dots = byClass(t18WalkDraw, 'wr-walk-node-dot')
+  if (dots.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 周边节点 ${dots.length} 个（应为 ${t18WalkLinks.length}）`)
+  if (byClass(t18WalkDraw, 'wr-walk-node-icon').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有图标')
+  if (byClass(t18WalkDraw, 'wr-clue-icon').length !== t18WalkLinks.length + 1) t18Guards.push('walk-ready: 线索卡缺头部图标')
+  if (!t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 线索卡没有保存入口')
+  if (!t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图没有保存入口')
+  if (!t18WalkDraw.text.includes('walk.clue.local')) t18Guards.push('walk-ready: 本地降级的关系没标出来')
+  if (!t18WalkDraw.text.includes('walk.rel.concept')) t18Guards.push('walk-ready: 关系类型没走 locale')
+  // 点周边节点 = 换中心：必须落到 startRef（第 5 个 state）并让 round +1。
+  const walkNodes = byClass(t18WalkDraw, 'wr-walk-node')
+  if (walkNodes.length === 0) t18Guards.push('walk-ready: 节点不可点')
+  else {
+    const target = t18WalkLinks[0]
+    walkNodes[0].props.onClick()
+    const startHit = smokeSetters.find((item) => item.at === 4)
+    const roundHit = smokeSetters.find((item) => item.at === 3)
+    if (!startHit || String(startHit.updater) !== String(target.ref)) t18Guards.push('walk-ready: 点节点没有把起点换成它')
+    if (!roundHit || (typeof roundHit.updater === 'function' ? roundHit.updater(0) : roundHit.updater) !== 1) t18Guards.push('walk-ready: 点节点没有触发重抽')
+  }
+}
 // 1.3.0：一级导航只有六项；四段旅程、关系卡与脉络块必须真的下线。
 const versionGuards = []
 const topDraw = byLabel('overview')
@@ -2079,6 +2202,7 @@ for (const item of cardGuards) guards.push(item)
 for (const item of quoteGuards) guards.push(item)
 for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)
+for (const item of t18Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)
