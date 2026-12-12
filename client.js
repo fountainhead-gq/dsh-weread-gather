@@ -249,7 +249,6 @@ window.__ModuleLoader__.load({
       'dash.hour': '阅读时段',
       'dash.hourHint': '从 6 点开始，按小时统计阅读时长',
       'dash.heat': '阅读热力图',
-      'dash.heatHint': '那一年的每日阅读时长',
       'dash.heat.active': '活跃 {days} 天',
       'dash.heat.streak': '最长连续 {days} 天',
       'dash.heat.total': '全年 {time}',
@@ -259,6 +258,7 @@ window.__ModuleLoader__.load({
       'dash.heat.year': '年份',
       'dash.yearTitle': '{year} 年度',
       'dash.yearDelta': '较上年',
+      'dash.yearDeltaVs': '较 {year} 年',
       'dash.yearEmpty': '{year} 年还没有阅读记录，换一个年份看看',
       'dash.month': '月度分布',
       'dash.hourAll': '累计，不随年份变化',
@@ -404,6 +404,7 @@ window.__ModuleLoader__.load({
       'search.typeAll': '全部',
       'search.typeBooks': '书籍',
       'count.notes': '{count} 条',
+      'count.thoughts': '{count} 想法',
       'error.prefix': '出错了：',
       'think.packHead': '【书房来源包】',
       'think.packBook': '书名：',
@@ -792,7 +793,6 @@ window.__ModuleLoader__.load({
       'dash.hour': 'Time of day',
       'dash.hourHint': 'From 6am, reading time per hour',
       'dash.heat': 'Reading heatmap',
-      'dash.heatHint': 'Daily reading time; darker means more',
       'dash.heat.active': '{days} active days',
       'dash.heat.streak': 'Longest streak {days} days',
       'dash.heat.total': '{time} this year',
@@ -802,6 +802,7 @@ window.__ModuleLoader__.load({
       'dash.heat.year': 'Year',
       'dash.yearTitle': '{year} in reading',
       'dash.yearDelta': 'vs last year',
+      'dash.yearDeltaVs': 'vs {year}',
       'dash.yearEmpty': 'No reading recorded in {year}; try another year',
       'dash.month': 'Monthly distribution',
       'dash.hourAll': 'All-time, not year-scoped',
@@ -947,6 +948,7 @@ window.__ModuleLoader__.load({
       'search.typeAll': 'All',
       'search.typeBooks': 'Books',
       'count.notes': '{count}',
+      'count.thoughts': '{count} thoughts',
       'error.prefix': 'Something went wrong: ',
       'think.packHead': '[Digital Study source pack]',
       'think.packBook': 'Book: ',
@@ -1292,7 +1294,7 @@ window.__ModuleLoader__.load({
 .wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#217761;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8A7148;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#7E8F88;--wr-line-2:#7E8F88;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
 .wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#436d9c;--wr-clay:#5A7893;--wr-clay-soft:#eaf1f8;--wr-info:#53769B;--wr-info-soft:#eaf1f9;--wr-gold:#8B714E;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#7C8B9E;--wr-line-2:#7C8B9E;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
 .wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#75609d;--wr-clay:#7E6E98;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#8A7148;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#918AA5;--wr-line-2:#918AA5;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#5A6F96;--wr-tone-awareness:#3C7A6A;--wr-tone-inspiration:#6F5B96;}
-.wr-head{flex:none;display:flex;align-items:center;gap:16px;padding:14px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:wrap}
+.wr-head{flex:none;display:flex;align-items:center;gap:12px;padding:12px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:nowrap}
 .wr-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-brand-title{font-size:15.5px;font-weight:700;letter-spacing:.07em;color:var(--wr-ink)}
 .wr-brand-sub{font-size:11px;color:var(--wr-ink-mute);letter-spacing:.05em}
@@ -1300,10 +1302,13 @@ window.__ModuleLoader__.load({
 .wr-tab{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;padding:6px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease}
 .wr-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-1)}
 .wr-tab[data-active=true]{color:var(--wr-ink);background:var(--wr-paper-soft);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 8%, transparent)}
-.wr-head-right{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-.wr-search{position:relative;display:flex;align-items:center}
-.wr-search input{box-sizing:border-box;height:32px;width:232px;max-width:44vw;border-radius:999px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 28px 0 13px;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
-.wr-search input:focus{border-color:var(--wr-moss);box-shadow:0 0 0 3px color-mix(in srgb, var(--wr-moss) 14%, transparent)}
+.wr-head-right{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0;flex:none;flex-wrap:nowrap}
+/* 1.3.1 head：品牌 / 搜索（弹性中段）/ 导航与动作，≤1080 搜索折行且贴左 */
+.wr-head-search{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:220px;max-width:420px}
+@media (max-width:1080px){.wr-head{flex-wrap:wrap;row-gap:10px}.wr-head-search{order:3;flex:1 0 100%;max-width:none;min-width:0}.wr-head-right{margin-left:auto}}
+.wr-search{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+.wr-search input{box-sizing:border-box;height:32px;width:100%;max-width:none;border-radius:999px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 28px 0 13px;outline:none;transition:border-color .16s ease}
+.wr-search input:focus{border-color:var(--wr-moss);box-shadow:none}
 .wr-search input::placeholder{color:var(--dsw-alias-label-secondary)}
 .wr-search-clear{position:absolute;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
 .wr-search-clear:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
@@ -1334,6 +1339,15 @@ window.__ModuleLoader__.load({
 .wr-kpi-value{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-kpi-label{font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-kpi-hint{font-size:10px;color:var(--dsw-alias-label-secondary);opacity:.75;margin-top:2px}
+/* 1.3.1 总览：卡片皮肤与 kpi 数字档位（与「阅读分布 / 偏好分类」同套） */
+.wr-card-dash{background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:14px;padding:18px 20px}
+.wr-card-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.wr-kpi{padding:10px 12px}
+.wr-kpi-value{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.25}
+.wr-kpi-hint{margin-top:2px}
+/* 1.3.1 书架列表：书名回到纯文字，hover 只变色 */
+.wr-shelf-table .wr-link{appearance:none;border:0;background:transparent;padding:0;margin:0;color:var(--wr-ink);font:inherit;font-size:12.5px;font-weight:600;line-height:1.4;text-align:left;text-decoration:none;cursor:pointer}
+.wr-shelf-table .wr-link:hover{color:var(--wr-moss);text-decoration:none}
 .wr-chip-stat{font-size:11.5px;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .wr-chips{display:flex;gap:6px;flex-wrap:wrap}
 .wr-chip{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:all .12s}
@@ -1893,7 +1907,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
     function BookCard(props) {
       const book = props.book
-      const noteTotal = (book.noteCount || 0) + (book.reviewCount || 0)
+      // 书架、列表、分类 chip 共用同一份统计：父级传入按 bookId 聚合好的数，
+      // 书对象上的 noteCount/thoughtCount 只在没有明细时兜底。
+      const noteTotal = typeof props.noteCount === 'number' ? props.noteCount : book.noteCount || 0
+      const thoughtTotal = typeof props.thoughtCount === 'number' ? props.thoughtCount : Number(book.thoughtCount) || 0
       return h(
         'button',
         { className: 'wr-book', type: 'button', onClick: () => props.onOpen(book), title: `${book.title || ''}${book.author ? ` · ${book.author}` : ''}` },
@@ -1915,6 +1932,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           'div',
           { className: 'wr-book-meta' },
           h('span', null, t('count.notes', { count: fmtCount(noteTotal) })),
+          thoughtTotal > 0 ? h('span', null, t('count.thoughts', { count: fmtCount(thoughtTotal) })) : null,
           book.readingProgress > 0 ? h('span', null, `${Math.round(book.readingProgress)}%`) : null,
         ),
         book.readingProgress > 0
@@ -2272,7 +2290,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
       const [days, setDays] = useState(null)
       const [annual, setAnnual] = useState(null)
       const [loading, setLoading] = useState(false)
-      const [error, setError] = useState('')
+      // The card never shows the API message: an error is simply "this year has
+      // no reading record", same sentence as an empty year.
+      const [failed, setFailed] = useState(false)
 
       useEffect(() => {
         if (year === 0) setYear(years[0])
@@ -2282,18 +2302,18 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         if (!year) return undefined
         let cancelled = false
         setLoading(true)
-        setError('')
+        setFailed(false)
         apiHeat(year)
           .then((payload) => {
             if (cancelled) return
             setDays((payload && payload.days) || {})
             setAnnual((payload && payload.annual) || null)
           })
-          .catch((issue) => {
+          .catch(() => {
             if (cancelled) return
             setDays({})
             setAnnual(null)
-            setError(String(issue.message || issue))
+            setFailed(true)
           })
           .finally(() => {
             if (!cancelled) setLoading(false)
@@ -2341,7 +2361,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         return { notes: count(data.notes), thoughts: count(data.thoughts) }
       }, [data.notes, data.thoughts, activeYear])
 
-      const statChips = (Array.isArray(stats.readStat) ? stats.readStat : []).slice(0, 6)
+      
       const categories = (Array.isArray(stats.preferCategory) ? stats.preferCategory : []).map((item) => ({
         label: item.parent && item.title !== item.parent ? `${item.parent} · ${item.title}` : item.title,
         value: Number(item.readingTime) || Number(item.val) || 0,
@@ -2357,30 +2377,23 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             ? (Number(stats.wrReadTime) / listenTotal) * 100
             : null
 
-      const kpi = (label, value, hint) =>
+      const kpi = (label, value, hint, hintFirst) =>
         h(
           'div',
           { className: 'wr-kpi', key: label },
           h('div', { className: 'wr-kpi-value' }, value),
+          hint && hintFirst ? h('div', { className: 'wr-kpi-hint' }, hint) : null,
           h('div', { className: 'wr-kpi-label' }, label),
-          hint ? h('div', { className: 'wr-kpi-hint' }, hint) : null,
+          hint && !hintFirst ? h('div', { className: 'wr-kpi-hint' }, hint) : null,
         )
 
       const yearCard = h(
         'div',
-        { className: 'wr-card wr-section', style: { marginTop: '0' } },
+        { className: 'wr-card wr-card-dash wr-section', style: { marginTop: '0' } },
         h(
           'div',
           { className: 'wr-heat-top' },
           h('h3', { className: 'wr-section-title', style: { margin: 0 } }, t('dash.yearTitle', { year: activeYear })),
-          h('div', { style: { flex: 1 } }),
-          h(
-            'div',
-            { className: 'wr-yearbar', role: 'group', 'aria-label': t('dash.heat.year') },
-            h('button', { type: 'button', 'aria-label': t('dash.heat.year'), disabled: yearIndex >= years.length - 1, onClick: () => setYear(years[Math.min(years.length - 1, yearIndex + 1)]) }, '‹'),
-            h('strong', null, String(activeYear)),
-            h('button', { type: 'button', 'aria-label': t('dash.heat.year'), disabled: yearIndex <= 0, onClick: () => setYear(years[Math.max(0, yearIndex - 1)]) }, '›'),
-          ),
         ),
         h(
           'div',
@@ -2391,105 +2404,64 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           kpi(
             t('dash.yearDelta'),
             delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`,
-            String(activeYear - 1),
+            delta === null ? '' : t('dash.yearDeltaVs', { year: activeYear - 1 }),
+            true,
           ),
           kpi(t('dash.notesCount'), `${yearCounts.notes}`),
           kpi(t('dash.thoughtsCount'), `${yearCounts.thoughts}`),
         ),
-        statChips.length > 0
-          ? h(
-              'div',
-              { className: 'wr-flex', style: { marginTop: '12px' } },
-              statChips.map((item, index) => {
-                const key = `dash.stat.${item.stat}`
-                const label = t(key)
-                return h('span', { key: index, className: 'wr-chip-stat' }, `${label === key ? item.stat : label} ${item.counts || ''}`)
-              }),
-              stats.preferTimeWord ? h('span', { className: 'wr-muted' }, stats.preferTimeWord) : null,
-              stats.rank ? h('span', { className: 'wr-muted' }, stats.rank) : null,
-            )
+        stats.preferTimeWord || stats.rank
+          ? h('div', { className: 'wr-muted', style: { marginTop: '10px' } }, [stats.preferTimeWord, stats.rank].filter(Boolean).join(' · '))
           : null,
+        h(
+          'div',
+          { className: 'wr-card-foot' },
+          h('button', { className: 'wr-btn', type: 'button', 'data-go': 'insights', onClick: () => props.onGoInsights && props.onGoInsights() }, t('overview.goInsights')),
+          h('button', { className: 'wr-btn', type: 'button', 'data-go': 'walk', onClick: () => props.onGoWalk && props.onGoWalk() }, t('overview.goWalk')),
+        ),
       )
 
       const heatCard = h(
         'div',
-        { className: 'wr-card wr-section' },
+        { className: 'wr-card wr-card-dash wr-section' },
         h(
           'div',
           { className: 'wr-heat-top' },
-          h('h3', { className: 'wr-section-title', style: { margin: 0 } }, t('dash.heat'), h('span', { className: 'wr-section-hint' }, t('dash.heatHint'))),
-        ),
-        error !== ''
-          ? h('div', { className: 'wr-muted' }, error)
-          : loading
-            ? h('div', { className: 'wr-muted' }, t('dash.heat.loading', { year: activeYear }))
-            : days !== null && Object.keys(days).length === 0
-              ? h('div', { className: 'wr-muted' }, t('dash.heat.empty'))
-              : h(Heatmap, { year: activeYear, days: days || {} }),
-      )
-
-      // Two doors out of the overview: the reader's own numbers are the floor,
-      // the thinking they lead to is where the page is going.
-      const shortcutRow = h(
-        'div',
-        { className: 'wr-flex wr-section', style: { marginTop: '0' } },
-        h('button', { className: 'wr-btn', type: 'button', 'data-go': 'insights', onClick: () => props.onGoInsights && props.onGoInsights() }, t('overview.goInsights')),
-        h('button', { className: 'wr-btn', type: 'button', 'data-go': 'walk', onClick: () => props.onGoWalk && props.onGoWalk() }, t('overview.goWalk')),
-      )
-
-      // What the reader already kept: a count they can trust, and one shortcut into
-      // the quote-image flow that only lights up when there is something to quote.
-      const savedCount = Math.max(0, Number(props.insightCount) || 0)
-      const notePool = Array.isArray(data.notes) ? data.notes.length : 0
-      const stashCard = h(
-        'div',
-        { className: 'wr-card wr-section', 'data-stash': 'insights' },
-        h('h3', { className: 'wr-section-title' }, t('overview.stash.title'), h('span', { className: 'wr-section-hint' }, t('overview.stash.hint'))),
-        h(
-          'div',
-          { className: 'wr-flex', style: { alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
-          h('div', { className: 'wr-kpi-value' }, fmtCount(savedCount)),
-          h('div', { className: 'wr-muted' }, savedCount > 0 ? t('overview.stash.count', { count: fmtCount(savedCount) }) : t('overview.stash.empty')),
-          h('button', { className: 'wr-btn', type: 'button', 'data-go': 'insights-mine', onClick: () => props.onGoInsights && props.onGoInsights('mine') }, t('overview.stash.go')),
+          h('h3', { className: 'wr-section-title', style: { margin: 0 } }, t('dash.heat')),
+          h('div', { style: { flex: 1 } }),
           h(
-            'button',
-            {
-              className: 'wr-btn',
-              type: 'button',
-              'data-go': 'quote-image',
-              disabled: notePool === 0,
-              title: notePool === 0 ? t('overview.stash.notesEmpty') : '',
-              onClick: () => {
-                if (notePool > 0 && props.onGoNotes) props.onGoNotes()
-              },
-            },
-            t('overview.stash.notes'),
+            'div',
+            { className: 'wr-yearbar', role: 'group', 'aria-label': t('dash.heat.year'), 'data-heat-year': String(activeYear) },
+            h('button', { type: 'button', 'aria-label': t('dash.heat.year'), disabled: yearIndex >= years.length - 1, onClick: () => setYear(years[Math.min(years.length - 1, yearIndex + 1)]) }, '‹'),
+            h('strong', null, String(activeYear)),
+            h('button', { type: 'button', 'aria-label': t('dash.heat.year'), disabled: yearIndex <= 0, onClick: () => setYear(years[Math.max(0, yearIndex - 1)]) }, '›'),
           ),
         ),
+        failed || (days !== null && Object.keys(days).length === 0)
+          ? h('div', { className: 'wr-muted' }, t('dash.heat.empty'))
+          : loading
+            ? h('div', { className: 'wr-muted' }, t('dash.heat.loading', { year: activeYear }))
+            : h(Heatmap, { year: activeYear, days: days || {} }),
       )
+
 
       return h(
         'div',
         null,
         yearCard,
-        shortcutRow,
-        stashCard,
         heatCard,
-        Number(stats.totalReadTime) > 0
-          ? null
-          : h('div', { className: 'wr-banner', style: { marginTop: '14px' } }, t('dash.yearEmpty', { year: activeYear })),
         h(
           'div',
           { className: 'wr-split wr-section' },
-          h('div', { className: 'wr-card' }, h('h3', { className: 'wr-section-title' }, t('dash.month')), h(MonthChart, { values: monthly, year, activeIndex: isCurrent ? new Date().getMonth() : -1 })),
-          h('div', { className: 'wr-card' }, h('h3', { className: 'wr-section-title' }, t('dash.category')), h(BarList, { items: categories })),
+          h('div', { className: 'wr-card wr-card-dash' }, h('h3', { className: 'wr-section-title' }, t('dash.month')), h(MonthChart, { values: monthly, year, activeIndex: isCurrent ? new Date().getMonth() : -1 })),
+          h('div', { className: 'wr-card wr-card-dash' }, h('h3', { className: 'wr-section-title' }, t('dash.category')), h(BarList, { items: categories })),
         ),
         h(
           'div',
           { className: 'wr-split wr-section' },
           h(
             'div',
-            { className: 'wr-card' },
+            { className: 'wr-card wr-card-dash' },
             h('h3', { className: 'wr-section-title' }, t('dash.top')),
             top.length === 0
               ? h('div', { className: 'wr-muted' }, '—')
@@ -2510,7 +2482,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           ),
           h(
             'div',
-            { className: 'wr-card' },
+            { className: 'wr-card wr-card-dash' },
             h('h3', { className: 'wr-section-title' }, t('dash.author')),
             authors.length === 0
               ? h('div', { className: 'wr-muted' }, '—')
@@ -2534,7 +2506,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           { className: 'wr-split wr-section' },
           h(
             'div',
-            { className: 'wr-card' },
+            { className: 'wr-card wr-card-dash' },
             h('h3', { className: 'wr-section-title' }, t('dash.readRate')),
             readRate === null
               ? h('div', { className: 'wr-muted' }, '—')
@@ -2552,7 +2524,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
           ),
           h(
             'div',
-            { className: 'wr-card' },
+            { className: 'wr-card wr-card-dash' },
             h('h3', { className: 'wr-section-title' }, t('dash.hour'), h('span', { className: 'wr-section-hint' }, t('dash.hourAll'))),
             h(HourChart, { values: overall.preferTime || [] }),
           ),
@@ -2588,8 +2560,31 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         if (props.onShelfView) props.onShelfView(name)
       }
 
-      const notesOf = (book) => (book.noteCount || 0) + (book.reviewCount || 0)
-      const thoughtsOf = (book) => book.thoughtCount || 0
+      // 明细优先：data.notes 里 kind==='note' 的条目、data.thoughts 按 bookId 聚合。
+      // 书对象上的计数只在这些明细整块缺席时兜底 —— 列表列、卡片角标、筛选与
+      // 分类 chip 因此共用同一个数，不会一处 5 一处 3。
+      const noteIndex = useMemo(() => {
+        const index = new Map()
+        const list = Array.isArray(data.notes) ? data.notes : []
+        for (const item of list) {
+          if (!item || item.kind !== 'note' || !item.bookId) continue
+          index.set(item.bookId, (index.get(item.bookId) || 0) + 1)
+        }
+        return index
+      }, [data.notes])
+      const thoughtIndex = useMemo(() => {
+        const index = new Map()
+        const list = Array.isArray(data.thoughts) ? data.thoughts : []
+        for (const item of list) {
+          if (!item || !item.bookId) continue
+          index.set(item.bookId, (index.get(item.bookId) || 0) + 1)
+        }
+        return index
+      }, [data.thoughts])
+      const hasNoteDetail = Array.isArray(data.notes)
+      const hasThoughtDetail = Array.isArray(data.thoughts)
+      const notesOf = (book) => (hasNoteDetail ? noteIndex.get(book.bookId) || 0 : book.noteCount || 0)
+      const thoughtsOf = (book) => (hasThoughtDetail ? thoughtIndex.get(book.bookId) || 0 : Number(book.thoughtCount) || 0)
       const recentOf = (book) => Number(book.readUpdateTime || book.lastNoteTime) || 0
 
       // Every book is filed under the year it was last read, so the shelf can be
@@ -2683,13 +2678,15 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
         h('span', { className: 'wr-muted' }, t('shelf.count', { count: filtered.length })),
       )
 
+      const noteHits = yearScope.filter((book) => notesOf(book) > 0).length
+      const thoughtHits = yearScope.filter((book) => thoughtsOf(book) > 0).length
       const quickFilters =
         mode === 'list'
           ? h(
               'div',
               { className: 'wr-chips', style: { marginBottom: '12px' } },
-              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyNotes, onClick: () => setOnlyNotes(!onlyNotes) }, t('shelf.filter.notes')),
-              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyThoughts, onClick: () => setOnlyThoughts(!onlyThoughts) }, t('shelf.filter.thoughts')),
+              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyNotes, onClick: () => setOnlyNotes(!onlyNotes) }, t('shelf.filter.notes') + ' ' + fmtCount(noteHits)),
+              h('button', { className: 'wr-chip', type: 'button', 'data-active': onlyThoughts, onClick: () => setOnlyThoughts(!onlyThoughts) }, t('shelf.filter.thoughts') + ' ' + fmtCount(thoughtHits)),
             )
           : null
 
@@ -2737,7 +2734,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
                 ),
               ),
             )
-          : h('div', { className: 'wr-grid' }, filtered.map((book) => h(BookCard, { key: book.bookId, book, onOpen: props.onOpenBook })))
+          : h('div', { className: 'wr-grid' }, filtered.map((book) => h(BookCard, { key: book.bookId, book, noteCount: notesOf(book), thoughtCount: thoughtsOf(book), onOpen: props.onOpenBook })))
 
       return h(
         'div',
@@ -8250,20 +8247,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               : t('synced.never'),
           ),
         ),
-        h(TopNav, {
-          view: query.trim() !== '' ? 'overview' : view === 'book' ? 'shelf' : view,
-          counts: navCounts,
-          onPick: (id) => {
-            setQuery('')
-            setActiveBookId('')
-            setScopeBookId('')
-            setInsightsTab('')
-            setView(id)
-          },
-        }),
         h(
           'div',
-          { className: 'wr-head-right' },
+          { className: 'wr-head-search' },
           h('div', { className: 'wr-search' },
             h('input', {
               placeholder: t('action.searchGlobal'),
@@ -8273,6 +8259,21 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
             }),
             query === '' ? null : h('button', { className: 'wr-search-clear', type: 'button', 'aria-label': t('action.cancel'), onClick: () => setQuery('') }, '×'),
           ),
+        ),
+        h(
+          'div',
+          { className: 'wr-head-right' },
+          h(TopNav, {
+            view: query.trim() !== '' ? 'overview' : view === 'book' ? 'shelf' : view,
+            counts: navCounts,
+            onPick: (id) => {
+              setQuery('')
+              setActiveBookId('')
+              setScopeBookId('')
+              setInsightsTab('')
+              setView(id)
+            },
+          }),
           h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: running || !state || !state.configured, onClick: () => void startSync() },
             running ? h('span', { className: 'wr-spinner' }) : null,
             running ? t('action.syncing') : t('action.sync'),
@@ -8371,13 +8372,10 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
               ? h('div', { className: 'wr-banner' }, h('span', null, `部分数据同步失败：${data.warnings.slice(0, 2).join('；')}`))
               : null,
             body,
-            // Two clocks, kept apart on purpose: reading data and writing data
-            // are refreshed by different actions and can be stale independently.
+            // One clock only: what the page shows is the reading data, so the
+            // footer stamps that refresh and nothing else.
             synced
               ? h('p', { className: 'wr-notice', style: { marginTop: '22px' } }, t('synced.at', { time: fmtDateTime(data.updatedAt) }))
-              : null,
-            craftState === 'ready' && craft.updatedAt
-              ? h('p', { className: 'wr-notice', style: { marginTop: synced ? '2px' : '22px' } }, t('synced.craftAt', { time: fmtDateTime(craft.updatedAt) }))
               : null,
           ),
         ),

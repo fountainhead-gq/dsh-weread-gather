@@ -1530,17 +1530,18 @@ if (!insightsOn) versionGuards.push('insights-model-on: 未渲染')
 else if (insightsOn.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-on: 有模型时误报降级')
 if (!insightsUnknown) versionGuards.push('insights-model-unknown: 未渲染')
 else if (insightsUnknown.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-unknown: 字段缺失时误报降级')
-// 总览的「洞察沉淀」小卡：条数、进「我的」、书摘图入口（有笔记才可用）。
+// 1.3.1：洞察沉淀卡已删；两个出口挪到年度卡底栏，热力图自己带年份条。
 if (!topDraw) versionGuards.push('overview: 未渲染')
 else {
-  if (!topDraw.text.includes('overview.stash.title')) versionGuards.push('overview: 缺洞察沉淀卡')
-  const stashButtons = (topDraw.elements || []).filter((el) => ['insights-mine', 'quote-image'].includes(String(el.props['data-go'] || '')))
-  if (stashButtons.length !== 2) versionGuards.push(`overview: 洞察卡入口有 ${stashButtons.length} 个（应为 2）`)
-  else {
-    const quote = stashButtons.find((el) => el.props['data-go'] === 'quote-image')
-    if (quote.props.disabled === true) versionGuards.push('overview: 有笔记时书摘图入口却是禁用态')
-    if (stashButtons[0].props.disabled === true) versionGuards.push('overview: 「去我的」不该禁用')
-  }
+  if (topDraw.text.includes('overview.stash.title')) versionGuards.push('overview: 洞察沉淀卡还留着')
+  if (topDraw.text.includes('dash.heatHint')) versionGuards.push('overview: 热力图还留着旧副标题')
+  const doors = (topDraw.elements || []).filter((el) => ['insights', 'walk'].includes(String(el.props['data-go'] || '')))
+  if (doors.length !== 2) versionGuards.push(`overview: 出口按钮有 ${doors.length} 个（应为 2）`)
+  const foot = (topDraw.elements || []).filter((el) => String(el.props.className || '').includes('wr-card-foot'))
+  if (foot.length === 0) versionGuards.push('overview: 出口按钮不在卡片底栏里')
+  else if (!foot.every((el) => !el.props.style || String(el.props.style.overflow || '') !== 'hidden')) versionGuards.push('overview: 底栏把按钮裁掉了')
+  const heatBar = (topDraw.elements || []).filter((el) => el.props['data-heat-year'] !== undefined)
+  if (heatBar.length !== 1) versionGuards.push(`overview: 热力图年份条有 ${heatBar.length} 个`)
 }
 const walkDraw = byLabel('walk')
 if (!walkDraw) versionGuards.push('walk: 未渲染')
@@ -1597,8 +1598,20 @@ if (primaryCss.indexOf('var(--dsw-alias-brand-primary)') < 0) versionGuards.push
 if (titleCss.indexOf('color:var(--wr-ink)') < 0) versionGuards.push('CSS: 稿子标题没有用正文墨色')
 // 1.3.0：书架双视图。列表与卡片吃同一份 filtered：成员一致，只是呈现与排序不同。
 const shelfGuards = []
-const noteTotalOf = (book) => (book.noteCount || 0) + (book.reviewCount || 0)
-const thoughtTotalOf = (book) => book.thoughtCount || 0
+// 与 ShelfView 同一口径：明细（data.notes 里 kind==='note'、data.thoughts 按 bookId）
+// 优先，书对象上的计数只在该类明细整块缺席时兜底。
+const noteIndex = new Map()
+for (const item of Array.isArray(payload.notes) ? payload.notes : []) {
+  if (!item || item.kind !== 'note' || !item.bookId) continue
+  noteIndex.set(item.bookId, (noteIndex.get(item.bookId) || 0) + 1)
+}
+const thoughtIndex = new Map()
+for (const item of Array.isArray(payload.thoughts) ? payload.thoughts : []) {
+  if (!item || !item.bookId) continue
+  thoughtIndex.set(item.bookId, (thoughtIndex.get(item.bookId) || 0) + 1)
+}
+const noteTotalOf = (book) => (Array.isArray(payload.notes) ? noteIndex.get(book.bookId) || 0 : book.noteCount || 0)
+const thoughtTotalOf = (book) => (Array.isArray(payload.thoughts) ? thoughtIndex.get(book.bookId) || 0 : Number(book.thoughtCount) || 0)
 const recentOf = (book) => Number(book.readUpdateTime || book.lastNoteTime) || 0
 const shelfBooks = payload.books || []
 const rowsOf = (draw) => ((draw && draw.elements) || []).filter((el) => el.tag === 'tr' && el.props['data-book'])
