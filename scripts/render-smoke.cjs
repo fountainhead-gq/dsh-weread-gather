@@ -1557,6 +1557,23 @@ const t18PanelProps = {
 }
 renderStandalone('insight-panel-cites', smoke.InsightPanel, Object.assign({ modelAvailable: true }, t18PanelProps), t18PanelSeeds)
 renderStandalone('insight-panel-nomodel', smoke.InsightPanel, Object.assign({ modelAvailable: false }, t18PanelProps), t18PanelSeeds)
+// 面板处于流式生成中：没有骨架条、没有转圈，只有一行「生成中…」
+renderStandalone('insight-panel-streaming', smoke.InsightPanel, Object.assign({ modelAvailable: true }, t18PanelProps), [
+  { kind: 'all' },
+  '',
+  'streaming',
+  'streaming',
+  '',
+  { type: 'citations', total: 0, valid: 0, invalid: [] },
+  null,
+  '',
+  '',
+  '',
+  false,
+  '',
+  false,
+  0,
+])
 
 // WalkView 的 useState 顺序：walk, walkState, walkError, round, startRef, refreshing, receipt, saving, booted
 const t18WalkSeed = t18Index.get(t18Refs[0]) || { ref: 'b:1', kind: 'note', bookId: 'b', recordId: '1', bookTitle: '书名', chapter: '章', text: '起点原文' }
@@ -1610,8 +1627,8 @@ else {
 const t18NoModelDraw = byLabel0('insight-panel-nomodel')
 if (!t18NoModelDraw) t18Guards.push('insight-panel-nomodel: 未渲染')
 else {
-  if (!t18NoModelDraw.text.includes('insight.state.modelBlocked')) t18Guards.push('insight-panel-nomodel: 没说明为什么不能生成')
-  if (!t18NoModelDraw.text.includes('insight.state.modelBlockedNext')) t18Guards.push('insight-panel-nomodel: 缺失原因的下文')
+  if (!t18NoModelDraw.text.includes('insight.noModel')) t18Guards.push('insight-panel-nomodel: 没说明为什么不能生成')
+  if (byClass(t18NoModelDraw, 'wr-spinner').length !== 0) t18Guards.push('insight-panel-nomodel: 说明旁还挂着转圈图标')
 }
 const t18WalkDraw = byLabel0('walk-ready')
 if (!t18WalkDraw) t18Guards.push('walk-ready: 未渲染')
@@ -1620,11 +1637,13 @@ else {
   if (byClass(t18WalkDraw, 'wr-walk-svg').length !== 1) t18Guards.push('walk-ready: 没有 SVG 图谱')
   const dots = byClass(t18WalkDraw, 'wr-walk-node-dot')
   if (dots.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 周边节点 ${dots.length} 个（应为 ${t18WalkLinks.length}）`)
-  if (byClass(t18WalkDraw, 'wr-walk-node-icon').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有图标')
-  if (byClass(t18WalkDraw, 'wr-clue-icon').length !== t18WalkLinks.length + 1) t18Guards.push('walk-ready: 线索卡缺头部图标')
+  if (byClass(t18WalkDraw, 'wr-walk-node-icon').length !== 0) t18Guards.push('walk-ready: 节点里还画着图标')
+  if (byClass(t18WalkDraw, 'wr-clue-icon').length !== 0) t18Guards.push('walk-ready: 线索卡还画着图标')
+  if (byClass(t18WalkDraw, 'wr-walk-node-char').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有书名首字')
+  if (byClass(t18WalkDraw, 'wr-walk-hub-char').length !== 1) t18Guards.push('walk-ready: 起点圆里没有书名首字')
   if (!t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 线索卡没有保存入口')
   if (!t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图没有保存入口')
-  if (!t18WalkDraw.text.includes('walk.clue.local')) t18Guards.push('walk-ready: 本地降级的关系没标出来')
+  if (!t18WalkDraw.text.includes('walk.localOnly')) t18Guards.push('walk-ready: 本地降级的关系没标出来')
   if (!t18WalkDraw.text.includes('walk.rel.concept')) t18Guards.push('walk-ready: 关系类型没走 locale')
   // 点周边节点 = 换中心：必须落到 startRef（第 5 个 state）并让 round +1。
   const walkNodes = byClass(t18WalkDraw, 'wr-walk-node')
@@ -1638,6 +1657,49 @@ else {
     if (!roundHit || (typeof roundHit.updater === 'function' ? roundHit.updater(0) : roundHit.updater) !== 1) t18Guards.push('walk-ready: 点节点没有触发重抽')
   }
 }
+// ---- t26：去掉加载图标与骨架、16 图标尺寸上限、图谱新版结构、洞察不自动生成 ----
+const t26Guards = []
+for (const label of ['insights-data', 'insights-model-off', 'insights-model-on', 'walk-data', 'walk-ready']) {
+  const draw = byLabel0(label)
+  if (!draw) {
+    t26Guards.push(label + ': 未渲染')
+    continue
+  }
+  const spinners = byClass(draw, 'wr-spinner').length
+  const skels = byClass(draw, 'wr-ins-skel').length
+  if (spinners !== 0) t26Guards.push(label + ': 还留着转圈图标 ' + spinners)
+  if (skels !== 0) t26Guards.push(label + ': 还留着骨架条 ' + skels)
+  // 图标不许当装饰满天飞：洞察视图里最多出现页签/卡片/按钮上的那几个
+  if (label.startsWith('insights') && byClass(draw, 'wr-ins-icon').length > 8) t26Guards.push(label + ': 图标过多')
+}
+const t26Streaming = byLabel0('insight-panel-streaming')
+if (!t26Streaming) t26Guards.push('insight-panel-streaming: 未渲染')
+else {
+  if (!t26Streaming.text.includes('insight.state.generating')) t26Guards.push('insight-panel-streaming: 生成中没有安静文字')
+  if (byClass(t26Streaming, 'wr-spinner').length !== 0) t26Guards.push('insight-panel-streaming: 还有转圈图标')
+  if (byClass(t26Streaming, 'wr-ins-skel').length !== 0) t26Guards.push('insight-panel-streaming: 还有骨架条')
+  if (t26Streaming.text.includes('insight.state.thinkingHint')) t26Guards.push('insight-panel-streaming: 还在念旧的长说明')
+}
+// 卡片/面板里的图标尺寸上限：16px（视觉上不超过 20px）
+const iconSize = /\.wr-ins-icon svg\{width:(\d+)px/.exec(code)
+if (!iconSize) t26Guards.push('图标尺寸没写死在 CSS 里')
+else if (Number(iconSize[1]) > 20) t26Guards.push('卡片图标 ' + iconSize[1] + 'px，超过 20px 上限')
+// 图谱：曲线而不是直线，节点直径不超过 56（半径 23）
+const t26Graph = byLabel0('walk-ready')
+if (t26Graph) {
+  const edges = byClass(t26Graph, 'wr-walk-edge')
+  if (edges.length !== t18WalkLinks.length) t26Guards.push('图谱连线 ' + edges.length + ' 条（应为 ' + t18WalkLinks.length + '）')
+  if (edges.some((edge) => !String(edge.props.d || '').includes('C'))) t26Guards.push('图谱连线还是直线')
+  const dots = byClass(t26Graph, 'wr-walk-node-dot')
+  if (dots.some((dot) => Number(dot.props.r) > 28)) t26Guards.push('图谱节点直径超过 56px')
+  if (byClass(t26Graph, 'wr-walk-hint').length !== 0) t26Guards.push('图谱里还写着提示文字')
+}
+// 洞察：挂载后不自动生成（不主动发起 SSE）
+const insightsFn = code.slice(code.indexOf('function InsightsView'), code.indexOf('function walkNodeSlots'))
+if (insightsFn.includes('streamInsight(')) t26Guards.push('洞察视图在挂载时就发起生成')
+const walkFn = code.slice(code.indexOf('function WalkView'), code.indexOf('// craft.json is not a place'))
+if (!walkFn.includes("round === 0 && startRef === ''")) t26Guards.push('漫步视图失去了"不自动联网"的闸门')
+
 // 1.3.0：一级导航只有六项；四段旅程、关系卡与脉络块必须真的下线。
 const versionGuards = []
 const topDraw = byLabel('overview')
@@ -1654,11 +1716,11 @@ const insightsOff = byLabel('insights-model-off')
 const insightsOn = byLabel('insights-model-on')
 const insightsUnknown = byLabel('insights-model-unknown')
 if (!insightsOff) versionGuards.push('insights-model-off: 未渲染')
-else for (const needle of ['insights.degradedLocal.label', 'insights.degradedLocal.next']) if (!insightsOff.text.includes(needle)) versionGuards.push('insights-model-off: 缺降级说明 ' + needle)
+else if (!insightsOff.text.includes('insight.noModel')) versionGuards.push('insights-model-off: 缺可操作的模型提示')
 if (!insightsOn) versionGuards.push('insights-model-on: 未渲染')
-else if (insightsOn.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-on: 有模型时误报降级')
+else if (insightsOn.text.includes('insight.noModel') || insightsOn.text.includes('insights.degradedLocal')) versionGuards.push('insights-model-on: 有模型时误报降级')
 if (!insightsUnknown) versionGuards.push('insights-model-unknown: 未渲染')
-else if (insightsUnknown.text.includes('insights.degradedLocal.label')) versionGuards.push('insights-model-unknown: 字段缺失时误报降级')
+else if (insightsUnknown.text.includes('insight.noModel')) versionGuards.push('insights-model-unknown: 字段缺失时误报降级')
 // 1.3.1：洞察沉淀卡已删；年度卡底部的两个出口也删了，热力图自己带年份条。
 if (!topDraw) versionGuards.push('overview: 未渲染')
 else {
@@ -2286,6 +2348,7 @@ for (const item of quoteGuards) guards.push(item)
 for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)
 for (const item of t18Guards) guards.push(item)
+for (const item of t26Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)

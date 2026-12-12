@@ -32,12 +32,8 @@ window.__ModuleLoader__.load({
       'nav.thoughts': '想法',
       'nav.insights': 'AI 洞察',
       'nav.walk': '随机漫步',
-      'insights.hint': '从你的划线与想法里，找出反复出现的几件事。',
-      'insights.degradedLocal.label': '本地整理，未经模型',
-      'insights.degradedLocal.next': '配置可用的模型后，这里会给出带原文引用的洞察。',
       'insights.empty.title': '这里还没有洞察',
       'insights.empty.next': '读得越多，能对照的地方越多。先去划几句、写一点想法，再回来看。',
-      'walk.hint': '从一本书走到另一本，看看它们在哪里接上。',
       'walk.empty.title': '这里还没有可以漫步的路',
       'walk.empty.next': '等你有几本书的划线之后，这里会把它们连成一张可以走的图。',
       'insight.cat.featured': '精选',
@@ -97,12 +93,10 @@ window.__ModuleLoader__.load({
       'insight.panel.delete': '删除',
       'insight.panel.deleteConfirm': '再点一次删除',
       'insight.panel.export': '导出 Markdown',
-      'insight.panel.footHint': '范围决定喂给模型哪些记录；引用只来自这个范围。',
       'insight.panel.pin': '置顶',
       'insight.panel.regenerate': '重新生成',
       'insight.panel.save': '收藏到「我的」',
       'insight.panel.saved': '已收藏',
-      'insight.panel.savedHint': '收藏后可以在「我的」里置顶、删除或导出。',
       'insight.panel.unpin': '取消置顶',
       'insight.scope.all': '全库',
       'insight.scope.allLabel': '全库',
@@ -116,8 +110,11 @@ window.__ModuleLoader__.load({
       'insight.state.emptyAnswerNext': '换个范围，或者再生成一次。',
       'insight.state.failed': '这次没有生成完成',
       'insight.state.retry': '重试',
-      'insight.state.thinking': '正在整理…',
-      'insight.state.thinkingHint': '模型正按你的范围挑记录，结果会一段一段出现。',
+      'insight.noModel': '这次没有生成洞察：DSH 还没有可用的默认模型。打开 DSH 设置 → 模型，选择一个默认模型后再试。',
+      'insight.emptyAnswer': '模型这次没有输出内容，重试一次往往就好了。',
+      'insight.modelError': '模型这次没能答完，稍后重试一次。',
+      'insight.state.generating': '生成中…',
+      'walk.localOnly': '本地关联，未经模型',
       'insight.degraded.emptyAnswer.label': '模型这次没有给出内容',
       'insight.degraded.emptyAnswer.next': '下面是本地整理的结果，也可以再生成一次。',
       'insight.degraded.emptyScope.label': '所选范围为空',
@@ -141,7 +138,6 @@ window.__ModuleLoader__.load({
       'walk.action.openBook': '打开这本书',
       'walk.action.shuffle': '换一批',
       'walk.action.refresh': '刷新关联',
-      'walk.candidates': '本地召回 {count} 条',
       'walk.clue.thought': '我的想法',
       'walk.clue.why': '关联理由',
       'walk.empty.candidate.next': '换一批，或者先多同步几本书的划线与想法。',
@@ -151,9 +147,7 @@ window.__ModuleLoader__.load({
       'walk.failed.next': '宿主没给出漫步结果，重试一次通常就好。',
       'walk.failed.retry': '再走一次',
       'walk.failed.title': '这次没走成',
-      'walk.graph.hint': '这里是这一轮的起点',
       'walk.graph.pick': '设为新起点',
-      'walk.graph.sub': '点任一本书，把它换成新的起点',
       'walk.graph.title': '关联图谱',
       'walk.kind.note': '划线',
       'walk.kind.seed': '起点',
@@ -168,20 +162,10 @@ window.__ModuleLoader__.load({
       'walk.rel.time': '时间回声',
       'walk.state.walking': '正在找下一条线索…',
       'walk.stamp': '生成于 {time}',
-      'walk.degraded.local.label': '本地关联，未经模型',
-      'walk.degraded.local.next': '关系按同书同章、关键词重叠和时间邻近挑出来，没有模型判断。',
-      'walk.degraded.modelError.label': '模型中断，已退回本地关联',
-      'walk.degraded.modelError.next': '这一轮的连线全部来自本地规则。',
-      'walk.degraded.noModel.label': '本地关联，未经模型',
-      'walk.degraded.noModel.next': '配置模型后，漫步会先本地召回，再让模型挑关系。',
-      'walk.degraded.unparsable.label': '模型输出没读懂，已退回本地关联',
-      'walk.degraded.unparsable.next': '这一轮的连线全部来自本地规则。',
       'insight.cite.title': '引用',
       'insight.panel.copy': '复制',
       'insight.panel.copied': '已复制到剪贴板',
       'insight.panel.copyFailed': '复制没成功，可以手动选中正文',
-      'insight.state.modelBlocked': '还没有配置模型',
-      'insight.state.modelBlockedNext': '先在宿主里配置 DSH 模型；现在可以看本地整理的版本，或先读几条划线再回来。',
       'insight.mine.delete': '删除',
       'insight.mine.deleted': '已从「我的」移除',
       'insights.mine.group.insight': '收藏的洞察',
@@ -198,7 +182,6 @@ window.__ModuleLoader__.load({
       'walk.saved.untitled': '未命名的漫步',
       'walk.saved.deleted': '已删除这张漫步图',
       'walk.state.refining': '正在让模型补关系…',
-      'walk.clue.local': '本地关联，未经模型',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
@@ -586,12 +569,8 @@ window.__ModuleLoader__.load({
       'nav.thoughts': 'Thoughts',
       'nav.insights': 'AI insights',
       'nav.walk': 'Random walk',
-      'insights.hint': 'What keeps coming back, found in your own highlights and thoughts.',
-      'insights.degradedLocal.label': 'Built locally, no model',
-      'insights.degradedLocal.next': 'Configure a usable model to get insights with source citations.',
       'insights.empty.title': 'No insights yet',
       'insights.empty.next': 'The more you read, the more there is to compare. Highlight a few lines, write a thought, then come back.',
-      'walk.hint': 'Walk from one book to another and see where they meet.',
       'walk.empty.title': 'No path to walk yet',
       'walk.empty.next': 'Once a few books have highlights, this space will connect them into a map you can walk.',
       'insight.cat.featured': 'Featured',
@@ -651,12 +630,10 @@ window.__ModuleLoader__.load({
       'insight.panel.delete': 'Delete',
       'insight.panel.deleteConfirm': 'Click again to delete',
       'insight.panel.export': 'Export Markdown',
-      'insight.panel.footHint': 'Scope decides which records the model sees; citations come only from it.',
       'insight.panel.pin': 'Pin',
       'insight.panel.regenerate': 'Regenerate',
       'insight.panel.save': 'Save to Mine',
       'insight.panel.saved': 'Saved',
-      'insight.panel.savedHint': 'Once saved, pin, delete or export it under Mine.',
       'insight.panel.unpin': 'Unpin',
       'insight.scope.all': 'Whole library',
       'insight.scope.allLabel': 'Whole library',
@@ -670,8 +647,11 @@ window.__ModuleLoader__.load({
       'insight.state.emptyAnswerNext': 'Try another scope, or generate again.',
       'insight.state.failed': 'This one did not finish',
       'insight.state.retry': 'Retry',
-      'insight.state.thinking': 'Thinking…',
-      'insight.state.thinkingHint': 'The model is picking records in your scope; the answer streams in.',
+      'insight.noModel': 'No insight was generated: DSH has no default model yet. Open DSH Settings → Models, choose one, then retry.',
+      'insight.emptyAnswer': 'The model returned nothing this time. Retrying usually helps.',
+      'insight.modelError': 'The model could not finish this time. Retry in a moment.',
+      'insight.state.generating': 'Generating…',
+      'walk.localOnly': 'Local links, no model',
       'insight.degraded.emptyAnswer.label': 'The model returned nothing',
       'insight.degraded.emptyAnswer.next': 'The local result is below; you can generate again.',
       'insight.degraded.emptyScope.label': 'The scope is empty',
@@ -695,7 +675,6 @@ window.__ModuleLoader__.load({
       'walk.action.openBook': 'Open this book',
       'walk.action.shuffle': 'Shuffle',
       'walk.action.refresh': 'Refresh links',
-      'walk.candidates': '{count} candidates recalled locally',
       'walk.clue.thought': 'My thought',
       'walk.clue.why': 'Why',
       'walk.empty.candidate.next': 'Shuffle, or sync more highlights and thoughts first.',
@@ -705,9 +684,7 @@ window.__ModuleLoader__.load({
       'walk.failed.next': 'The host returned no walk; a retry usually fixes it.',
       'walk.failed.retry': 'Walk again',
       'walk.failed.title': 'The walk did not start',
-      'walk.graph.hint': 'This round starts here',
       'walk.graph.pick': 'Set as new start',
-      'walk.graph.sub': 'Click any book to make it the new start',
       'walk.graph.title': 'Link map',
       'walk.kind.note': 'Highlight',
       'walk.kind.seed': 'Start',
@@ -722,20 +699,10 @@ window.__ModuleLoader__.load({
       'walk.rel.time': 'Time echo',
       'walk.state.walking': 'Looking for the next thread…',
       'walk.stamp': 'Generated {time}',
-      'walk.degraded.local.label': 'Local links, no model',
-      'walk.degraded.local.next': 'Links come from same chapter, shared words and time proximity — no model judgement.',
-      'walk.degraded.modelError.label': 'Model interrupted, fell back to local links',
-      'walk.degraded.modelError.next': 'Every link this round comes from local rules.',
-      'walk.degraded.noModel.label': 'Local links, no model',
-      'walk.degraded.noModel.next': 'With a model, the walk recalls locally then lets the model pick relations.',
-      'walk.degraded.unparsable.label': 'Model output unreadable, fell back to local links',
-      'walk.degraded.unparsable.next': 'Every link this round comes from local rules.',
       'insight.cite.title': 'Citations',
       'insight.panel.copy': 'Copy',
       'insight.panel.copied': 'Copied to clipboard',
       'insight.panel.copyFailed': 'Copy failed — select the text manually',
-      'insight.state.modelBlocked': 'No model configured',
-      'insight.state.modelBlockedNext': 'Configure a DSH model in the host; for now you can read the locally assembled version, or add a few highlights first.',
       'insight.mine.delete': 'Delete',
       'insight.mine.deleted': 'Removed from Mine',
       'insights.mine.group.insight': 'Saved insights',
@@ -752,7 +719,6 @@ window.__ModuleLoader__.load({
       'walk.saved.untitled': 'Untitled walk',
       'walk.saved.deleted': 'Walk deleted',
       'walk.state.refining': 'Refining relations with the model…',
-      'walk.clue.local': 'Local link, no model',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
@@ -1804,12 +1770,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-groups{display:flex;flex-direction:column;gap:18px}
 .wr-ins-group{min-width:0}
 .wr-ins-group-title{margin:0 0 9px;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--wr-ink-soft)}
-.wr-ins-skel{border:1px dashed var(--wr-line-2);border-radius:16px;padding:15px 17px 16px;min-height:104px;background:var(--wr-surface)}
-.wr-ins-skel i{display:block;height:9px;border-radius:999px;background:var(--wr-wash);margin:0 0 9px}
-.wr-ins-skel i:nth-child(1){width:52%}
-.wr-ins-skel i:nth-child(2){width:34%;height:8px}
-.wr-ins-skel i:nth-child(3){width:80%;height:7px;margin-top:14px}
-.wr-ins-skel i:nth-child(4){width:62%;height:7px;margin-bottom:0}
+/* 加载态只有一行字：不用骨架、不用转圈、不用图标 */
+.wr-ins-quiet{margin:14px 2px;font-size:11.5px;line-height:1.6;color:var(--wr-ink-soft)}
+.wr-walk-quiet{margin:26px 2px;font-size:12px;line-height:1.6;color:var(--wr-ink-soft)}
 .wr-ins-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px solid var(--wr-line);background:var(--wr-wash);font-size:11.5px;line-height:1.65;color:var(--wr-ink-soft)}
 .wr-ins-note[data-tone=warn]{border-color:color-mix(in srgb,var(--wr-gold) 42%,transparent);background:color-mix(in srgb,var(--wr-gold) 9%,var(--wr-paper-soft))}
 .wr-ins-note[data-tone=error]{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 38%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,var(--wr-paper-soft))}
@@ -1848,8 +1811,6 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-ref:hover{background:color-mix(in srgb,var(--wr-moss) 18%,transparent)}
 .wr-ins-ref:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
 .wr-ins-ref[data-unknown=true]{cursor:help;color:var(--wr-ink-mute);background:var(--wr-wash);border-bottom-style:dotted;text-decoration:none}
-.wr-ins-caret{display:inline-block;width:6px;height:12px;margin-left:2px;vertical-align:-1px;border-radius:1px;background:var(--wr-moss);animation:wrcaret 1.05s steps(2,start) infinite}
-@keyframes wrcaret{50%{opacity:0}}
 /* 结果面板的「引用」清单：每条都能点回原文 */
 .wr-ins-cites{margin:14px 0 0;padding-top:11px;border-top:1px solid var(--wr-divider)}
 .wr-ins-cites h4{margin:0 0 7px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--wr-ink-soft)}
@@ -1874,26 +1835,22 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-graph-head strong{font-size:12.5px}
 .wr-walk-graph-head span{font-size:10.5px;color:var(--wr-ink-mute);text-align:right}
 .wr-walk-svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--wr-surface)}
-.wr-walk-edge{stroke:var(--wr-sage);stroke-width:1.4;stroke-dasharray:4 4;fill:none;opacity:.85}
+/* 图谱：一条从左往右走的软曲线；圆里只放书名首字，图标与提示文字都不上场 */
+.wr-walk-edge{fill:none;stroke:color-mix(in srgb,var(--wr-sage) 80%,transparent);stroke-width:1.2;opacity:.9}
 .wr-walk-node{cursor:pointer}
-.wr-walk-node-dot{fill:var(--wr-paper-soft);stroke:var(--wr-line-2);stroke-width:1.2;transition:stroke .14s ease}
-.wr-walk-node:hover .wr-walk-node-dot{stroke:var(--wr-moss)}
+.wr-walk-node-dot{fill:var(--wr-surface);stroke:color-mix(in srgb,var(--wr-sage) 72%,transparent);stroke-width:1.2;transition:stroke .14s ease,fill .14s ease}
+.wr-walk-node:hover .wr-walk-node-dot{stroke:var(--wr-moss);fill:color-mix(in srgb,var(--wr-moss) 7%,var(--wr-surface))}
 .wr-walk-node:focus{outline:none}
 .wr-walk-node:focus-visible .wr-walk-node-dot{stroke:var(--wr-moss);stroke-width:2}
-.wr-walk-node-icon{color:var(--wr-moss)}
-.wr-walk-node-title{font-size:11px;font-weight:600;fill:var(--wr-ink)}
-.wr-walk-node-rel{font-size:9.5px;font-weight:600;fill:var(--wr-tone-decision)}
+.wr-walk-node-char{font-size:15px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
+.wr-walk-node-rel{font-size:9px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-soft)}
 .wr-walk-hub{fill:var(--wr-moss)}
-.wr-walk-hub-icon{color:color-mix(in srgb,var(--wr-on-accent) 82%,transparent)}
-.wr-walk-hub-title{font-size:12px;font-weight:700;fill:var(--wr-on-accent)}
-.wr-walk-hub-sub{font-size:9.5px;fill:color-mix(in srgb,var(--wr-on-accent) 84%,transparent)}
-.wr-walk-hint{font-size:9.5px;fill:var(--wr-ink-mute)}
+.wr-walk-hub-char{font-size:18px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
+.wr-walk-hub-name{font-size:10.5px;fill:var(--wr-ink-soft)}
 .wr-walk-clues{display:flex;flex-direction:column;gap:12px;min-width:0}
 .wr-clue{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:12px 15px 13px;min-width:0}
 .wr-clue[data-seed=true]{border-color:color-mix(in srgb,var(--wr-moss) 48%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 12%,transparent)}
 .wr-clue-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.wr-clue-icon{width:14px;height:14px;flex:none;color:var(--wr-moss)}
-.wr-clue-local{font-size:9.5px;line-height:1.5;padding:1px 6px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--wr-gold) 46%,transparent);color:color-mix(in srgb,var(--wr-gold) 62%,var(--wr-ink));white-space:nowrap}
 .wr-clue-rel{font-size:10px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--wr-moss) 12%,transparent);color:var(--wr-moss);border:1px solid color-mix(in srgb,var(--wr-moss) 28%,transparent);white-space:nowrap}
 .wr-clue-kind{font-size:10px;color:var(--wr-ink-mute);white-space:nowrap}
 .wr-clue-text{margin:0;font-size:12.8px;line-height:1.72;color:var(--wr-ink);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
@@ -1906,8 +1863,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-clue-foot .wr-btn{height:24px;font-size:10.5px;padding:0 9px;gap:4px}
 .wr-clue-foot .wr-btn svg{width:12px;height:12px}
 .wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
-.wr-walk-refining{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--wr-ink-soft)}
-.wr-walk-refining .wr-spinner{width:11px;height:11px;border-width:1.5px}
+.wr-walk-refining{font-size:10.5px;color:var(--wr-ink-soft)}
 .wr-walk-receipt{margin:-4px 0 10px;font-size:11px;line-height:1.6;color:var(--wr-ink-soft)}
 .wr-walk-receipt[role=status]:not([hidden]){padding:6px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--wr-moss) 26%,transparent);background:color-mix(in srgb,var(--wr-moss) 7%,var(--wr-paper-soft))}
 
@@ -6238,37 +6194,40 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     // 宿主目录只用来确认"这个版本还认识哪些模板"——不认识的卡片不渲染，
     // 免得点开必然 400 UNKNOWN_TEMPLATE。
     const INSIGHT_ICON_PATHS = {
-      spark: ['M12 3.4l1.8 4.8 4.8 1.8-4.8 1.8L12 16.6l-1.8-4.8L5.4 10l4.8-1.8z'],
-      calendar: ['M4.6 7.6h14.8v11.6H4.6z', 'M4.6 10.9h14.8', 'M8.6 4.6v3.2', 'M15.4 4.6v3.2'],
-      clock: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 8.3V12l2.7 1.7'],
-      revisit: ['M4.8 12a7.2 7.2 0 111.7 4.7', 'M4.8 12V7.4', 'M4.8 12h4.6'],
-      route: ['M6.6 5.8a2 2 0 104 0 2 2 0 00-4 0z', 'M13.4 18.2a2 2 0 104 0 2 2 0 00-4 0z', 'M8.8 7.8c0 3.4 3.4 3.4 3.4 6.8s2.4 3.6 3.2 3.6'],
-      people: ['M8.6 11.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z', 'M3.8 19c0-2.6 2.2-4.6 4.8-4.6s4.8 2 4.8 4.6', 'M15.2 6.6a2.4 2.4 0 010 4.6', 'M16.4 14.8c2 .4 3.4 2.1 3.4 4.2'],
-      grid: ['M4.6 4.6h6v6h-6z', 'M13.4 4.6h6v6h-6z', 'M4.6 13.4h6v6h-6z', 'M13.4 13.4h6v6h-6z'],
-      target: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 8.7a3.3 3.3 0 100 6.6 3.3 3.3 0 000-6.6z', 'M12 11.7h.01'],
-      scale: ['M12 4.8v14.4', 'M7.2 18.6h9.6', 'M6 8.2h12', 'M6 8.2L3.4 14h5.2z', 'M18 8.2L15.4 14h5.2z'],
-      reverse: ['M5.6 9.4A6.6 6.6 0 0118 7.5', 'M18.4 4.4v3.6h-3.6', 'M18.4 14.6A6.6 6.6 0 016 16.5', 'M5.6 19.6v-3.6h3.6'],
-      step: ['M5.6 18.6V5.6h7.6', 'M13.2 5.6l4.8 4.8-4.8 4.8'],
-      question: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M9.8 9.7a2.4 2.4 0 114 1.7c-.9.7-1.7 1.2-1.7 2.4', 'M12 16.4h.01'],
-      eye: ['M2.9 12s3.3-5.1 9.1-5.1S21.1 12 21.1 12s-3.3 5.1-9.1 5.1S2.9 12 2.9 12z', 'M12 14.3a2.3 2.3 0 100-4.6 2.3 2.3 0 000 4.6z'],
-      compass: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M14.9 9.1l-1.6 4.2-4.2 1.6 1.6-4.2z'],
-      split: ['M12 4.6v6.6', 'M12 11.2L7.2 16.2', 'M12 11.2l4.8 5', 'M5.2 18.2h4', 'M14.8 18.2h4'],
-      panes: ['M4.6 5.4h6.4v6.4H4.6z', 'M13 5.4h6.4v13.2H13z', 'M4.6 13.6h6.4v5H4.6z'],
-      portrait: ['M6.4 4.8h11.2v14.4H6.4z', 'M12 10.9a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4z', 'M8.4 16.8c0-2 1.6-3.2 3.6-3.2s3.6 1.2 3.6 3.2'],
-      expand: ['M14 4.6h5.4V10', 'M19.4 4.6l-5.6 5.6', 'M10 19.4H4.6V14', 'M4.6 19.4l5.6-5.6'],
-      copy: ['M9.4 9.4h9.6v9.6H9.4z', 'M14.6 9.4V5H5v9.6h4.4'],
-      check: ['M5.4 12.6l4.2 4.2 9-9'],
-      bolt: ['M13.4 3.8L6.6 13h4.2l-1 7.2L17.4 11H13z'],
-      globe: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M4.9 12h14.2', 'M12 4.6c2.2 2 3.4 4.5 3.4 7.4s-1.2 5.4-3.4 7.4c-2.2-2-3.4-4.5-3.4-7.4S9.8 6.6 12 4.6z'],
-      leaf: ['M5.2 18.8c8 .2 13.2-4.8 13.2-13.6-8.4 0-13.2 4.8-13.2 13.6z', 'M5.2 18.8c1.5-4.4 4.2-7.6 8.4-9.8'],
-      book: ['M4.6 5.6h6.2a1.8 1.8 0 011.8 1.8v11a1.6 1.6 0 00-1.6-1.6H4.6z', 'M19.4 5.6h-6.2a1.8 1.8 0 00-1.8 1.8v11a1.6 1.6 0 011.6-1.6h6.4z'],
-      refresh: ['M19 12a7 7 0 10-2.4 5.3', 'M19 12V6.4', 'M19 12h-5.4'],
-      arrow: ['M7.4 16.6L16.6 7.4', 'M9.6 7.4h7v7'],
-      image: ['M4.6 6.6h14.8v10.8H4.6z', 'M4.6 14.4l3.7-3.3 2.9 2.5 2.4-2 5.4 4.2', 'M8.9 9.6h.01'],
-      close: ['M6.4 6.4l11.2 11.2', 'M17.6 6.4L6.4 17.6'],
-      star: ['M12 4.4l2.3 4.8 5.3.8-3.8 3.7.9 5.3-4.7-2.5-4.7 2.5.9-5.3L4.4 10l5.3-.8z'],
-      trash: ['M5.6 7.6h12.8', 'M9.6 7.6V5h4.8v2.6', 'M7.2 7.6l.8 12h8l.8-12'],
-      info: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8z', 'M12 10.6v5.2', 'M12 8.2h.01'],
+      // 24 网格、1.5 描边、圆端点的线性图标：只用圆、方、线、弧这几种几何原语，
+      // 卡片里显示 16px 依然认得出来，五套 palette 与四个 tone 下都不打架。
+      spark: ['M12 4.6l2.2 5.2 5.2 2.2-5.2 2.2L12 19.4l-2.2-5.2L4.6 12l5.2-2.2z'],
+      calendar: ['M7 5h10a2 2 0 012 2v11a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2Z', 'M5 9.4h14', 'M9 4.4v3M15 4.4v3'],
+      clock: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8Z', 'M12 8.4V12l2.6 1.8'],
+      revisit: ['M12 4.6a7.4 7.4 0 11-7.4 7.4', 'M4.6 8.4v4h4'],
+      route: ['M6.2 6.1a1.9 1.9 0 100 3.8 1.9 1.9 0 000-3.8Z', 'M17.8 14.1a1.9 1.9 0 100 3.8 1.9 1.9 0 000-3.8Z', 'M8.1 8h4.7a3.2 3.2 0 013.2 3.2v2.9'],
+      people: ['M9.2 11.4a3.1 3.1 0 100-6.2 3.1 3.1 0 000 6.2Z', 'M3.8 19.2a5.4 5.4 0 0110.8 0', 'M15.6 5.6a3.1 3.1 0 010 5.8', 'M16.2 14.2a5.4 5.4 0 014 5'],
+      grid: ['M5 5h5.2v5.2H5z', 'M13.8 5H19v5.2h-5.2z', 'M5 13.8h5.2V19H5z', 'M13.8 13.8H19V19h-5.2z'],
+      target: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8Z', 'M12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6Z'],
+      scale: ['M12 4.6v14.8', 'M6.2 8.2h11.6', 'M3.8 14.2 6.2 8.2l2.4 6a2.4 2.4 0 01-4.8 0Z', 'M15.4 14.2l2.4-6 2.4 6a2.4 2.4 0 01-4.8 0Z'],
+      reverse: ['M7 8.6h9.2', 'M13.4 5.8 16.2 8.6l-2.8 2.8', 'M17 15.4H7.8', 'M10.6 12.6 7.8 15.4l2.8 2.8'],
+      step: ['M4.6 18.6h3.8v-4.1h4v-4.1h4V5.4'],
+      question: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8Z', 'M9.7 9.6a2.4 2.4 0 114 2c-.9.7-1.7 1.2-1.7 2.3', 'M12 16.4v.2'],
+      eye: ['M3.4 12S6.6 6.6 12 6.6 20.6 12 20.6 12 17.4 17.4 12 17.4 3.4 12 3.4 12Z', 'M12 9.6a2.4 2.4 0 100 4.8 2.4 2.4 0 000-4.8Z'],
+      compass: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8Z', 'M15 9l-1.9 5.1L8 16l1.9-5.1z'],
+      split: ['M12 4.6v5', 'M12 9.6 6.8 14v4.6', 'M12 9.6l5.2 4.4v4.6'],
+      panes: ['M4.8 6.4h6v11.2h-6z', 'M13.2 6.4h6v11.2h-6z'],
+      portrait: ['M12 5.4a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4Z', 'M5.6 19.4a6.4 6.4 0 0112.8 0'],
+      expand: ['M14.4 4.6h5v5', 'M9.6 19.4h-5v-5', 'M19.4 4.6 14 10', 'M4.6 19.4 10 14'],
+      copy: ['M8.8 8.4h10.6V20H8.8z', 'M15.2 8.4V4.4H4.6v10.8h4.2'],
+      check: ['M5.2 12.6 9.6 17 18.8 7.4'],
+      bolt: ['M13.2 3.8 6.6 13.4h4.4l-.6 6.8 6.8-9.8h-4.4z'],
+      globe: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8Z', 'M4.8 12h14.4', 'M12 4.6c2.2 2.4 3.3 4.9 3.3 7.4s-1.1 5-3.3 7.4c-2.2-2.4-3.3-4.9-3.3-7.4s1.1-5 3.3-7.4Z'],
+      leaf: ['M20 4.6c0 8.2-4.3 12.2-9.1 12.2A5.1 5.1 0 015.8 11.7c0-4.5 4.7-7.1 14.2-7.1Z', 'M4.6 19.4c2.3-4 4.6-6.3 8-8.2'],
+      book: ['M12 6.6C10.2 5.4 7.8 4.8 5 4.8v12.9c2.8 0 5.2.6 7 1.8 1.8-1.2 4.2-1.8 7-1.8V4.8c-2.8 0-5.2.6-7 1.8Z', 'M12 6.6v12.9'],
+      refresh: ['M18.8 12a6.8 6.8 0 11-2-4.8', 'M18.8 4.6v4.9h-4.9'],
+      arrow: ['M4.8 12h13.6', 'M13.2 6.8 18.4 12l-5.2 5.2'],
+      image: ['M5.2 5.4h13.6v13.2H5.2z', 'M5.2 15.2l4.1-4.1 3.3 3.3 2.7-2.7 3.9 3.9', 'M9.4 9.4v.01'],
+      close: ['M6 6l12 12', 'M18 6L6 18'],
+      star: ['M12 4.6l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.4-4.4 2.4.8-5L4.8 9.8l5-.7z'],
+      trash: ['M5.4 7.2h13.2', 'M9.4 7.2V4.8h5.2v2.4', 'M7.4 7.2l.9 12h7.4l.9-12'],
+      save: ['M7 4.8h10v14.8l-5-3.4-5 3.4z'],
+      info: ['M12 4.6a7.4 7.4 0 100 14.8 7.4 7.4 0 000-14.8Z', 'M12 11v5.2', 'M12 8.1v.01'],
     }
 
     const INSIGHT_CATEGORY_META = [
@@ -6311,17 +6270,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       '同域参照': 'walk.rel.domain',
       '时间回声': 'walk.rel.time',
       '强制对照': 'walk.rel.force',
-    }
-
-    /** 图谱节点圆里的图标：按关系类型各给一个，别让五个节点长得一模一样。 */
-    const WALK_NODE_ICONS = {
-      '概念共振': 'spark',
-      '反例对照': 'reverse',
-      '跨界隐喻': 'globe',
-      '前后呼应': 'refresh',
-      '同域参照': 'grid',
-      '时间回声': 'clock',
-      '强制对照': 'split',
     }
 
     function insightCategoryOf(id) {
@@ -6394,13 +6342,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       if (reason === 'model-error') return ['insight.degraded.modelError.label', 'insight.degraded.modelError.next']
       if (reason === 'empty-scope') return ['insight.degraded.emptyScope.label', 'insight.degraded.emptyScope.next']
       return ['insight.degraded.other.label', 'insight.degraded.other.next']
-    }
-
-    function walkDegradedKeys(reason) {
-      if (reason === 'no-model') return ['walk.degraded.noModel.label', 'walk.degraded.noModel.next']
-      if (reason === 'model-error') return ['walk.degraded.modelError.label', 'walk.degraded.modelError.next']
-      if (reason === 'model-unparsable') return ['walk.degraded.unparsable.label', 'walk.degraded.unparsable.next']
-      return ['walk.degraded.local.label', 'walk.degraded.local.next']
     }
 
     function walkRelationText(relation) {
@@ -6618,7 +6559,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       return h(
         'div',
         { className: 'wr-ins-note', 'data-tone': tone, role: tone === 'error' ? 'alert' : 'status' },
-        h(InsightIcon, { name: 'info' }),
         h(
           'div',
           { className: 'wr-ins-note-body' },
@@ -6872,8 +6812,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       )
     }
 
+    /** 加载态：只有一行安静的文字——不用骨架、不用转圈、不用图标。 */
     function InsightSkeleton(props) {
-      return h('div', { className: 'wr-ins-skel', 'aria-hidden': 'true' }, h('i', null), h('i', null), h('i', null), h('i', null))
+      const key = props && props.textKey ? String(props.textKey) : 'insight.state.generating'
+      return h('p', { className: 'wr-ins-quiet', role: 'status' }, t(key))
     }
 
     /**
@@ -6911,6 +6853,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [busy, setBusy] = useState('')
       const [confirming, setConfirming] = useState(false)
       const [round, setRound] = useState(0)
+      // t24：宿主在 done 帧里说清"这次为什么没结果、下一步做什么"，前端只照它说话。
+      const [noticeKey, setNoticeKey] = useState('')
+      const [noticeAction, setNoticeAction] = useState('')
       const abortRef = useRef(null)
       const scopeBook = scope.kind === 'book' ? books.find((book) => String(book.bookId) === String(scope.bookId)) : null
       const scopeText = insightScopeText(scope, scopeBook ? scopeBook.title : '')
@@ -6931,6 +6876,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setCitations(null)
         setCounts(null)
         setDegradedReason('')
+        setNoticeKey('')
+        setNoticeAction('')
         streamInsight(
           { category: template.category, templateId: template.id, scope: insightScopePayload(scope) },
           (frame) => {
@@ -6950,6 +6897,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             } else if (frame.type === 'done') {
               setStatus('done')
               setStage('done')
+              setNoticeKey(String(frame.noticeKey || ''))
+              setNoticeAction(String(frame.action || ''))
               if (frame.degraded && frame.degradedReason) setDegradedReason(String(frame.degradedReason))
               else if (frame.degraded === false) setDegradedReason('')
               if (frame.citations) setCitations(frame.citations)
@@ -7171,7 +7120,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               h(
                 'div',
                 { className: 'wr-ins-sheet-sub' },
-                `${t(insightCategoryOf(template.category).titleKey)} · ${scopeText}`,
+                t(insightCategoryOf(template.category).titleKey),
                 stored && stored.updatedAt ? ` · ${fmtDateTime(stored.updatedAt)}` : '',
               ),
             ),
@@ -7209,7 +7158,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 ),
                 h('span', { className: 'wr-ins-scope-sp' }),
                 status === 'streaming' || status === 'idle'
-                  ? h('span', { className: 'wr-ins-scope-count' }, h('span', { className: 'wr-spinner' }), ` ${t('insight.state.thinking')}`)
+                  ? h('span', { className: 'wr-ins-scope-count' }, t('insight.state.generating'))
                   : countText !== ''
                     ? h('span', { className: 'wr-ins-scope-count' }, countText)
                     : null,
@@ -7217,16 +7166,17 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-ins-sheet-body' },
-            degradedKeys
+            noticeKey !== ''
               ? h(InsightNote, {
-                  tone: degradedReason === 'model-error' ? 'error' : 'warn',
-                  titleKey: degradedKeys[0],
-                  nextKey: degradedKeys[1],
+                  tone: noticeKey === 'insight.modelError' ? 'error' : 'warn',
+                  titleKey: noticeKey,
+                  actionKey: noticeAction === 'retry' ? 'insight.state.retry' : '',
+                  onAction: () => setRound((prev) => prev + 1),
                 })
-              : null,
-            modelBlocked
-              ? h(InsightNote, { tone: 'warn', titleKey: 'insight.state.modelBlocked', nextKey: 'insight.state.modelBlockedNext' })
-              : null,
+              : degradedKeys && degradedReason !== 'no-model'
+                ? h(InsightNote, { tone: degradedReason === 'model-error' ? 'error' : 'warn', titleKey: degradedKeys[0], nextKey: degradedKeys[1] })
+                : null,
+            modelBlocked ? h(InsightNote, { tone: 'warn', titleKey: 'insight.noModel' }) : null,
             error !== ''
               ? h(InsightNote, {
                   tone: 'error',
@@ -7236,15 +7186,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   onAction: () => setRound((prev) => prev + 1),
                 })
               : null,
-            status === 'streaming' && answer === ''
-              ? h('div', { className: 'wr-ins-note' }, h(InsightIcon, { name: 'info' }), h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('insight.state.thinking')), h('p', null, t('insight.state.thinkingHint'))))
-              : null,
+            status === 'streaming' && answer === '' ? h(InsightSkeleton, { textKey: 'insight.state.generating' }) : null,
             answer !== ''
               ? h(InsightAnswer, { text: answer, index: props.index, onOpenRecord: props.onOpenRecord })
               : status === 'done' && degradedReason === ''
                 ? h(InsightNote, { tone: 'warn', titleKey: 'insight.state.emptyAnswer', nextKey: 'insight.state.emptyAnswerNext' })
                 : null,
-            status === 'streaming' && answer !== '' ? h('span', { className: 'wr-ins-caret', 'aria-hidden': 'true' }) : null,
             citeItems.length > 0
               ? h(
                   'div',
@@ -7282,7 +7229,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-ins-sheet-foot' },
-            h('span', { className: 'wr-ins-foot-note' }, notice !== '' ? notice : isSaved ? t('insight.panel.savedHint') : t('insight.panel.footHint')),
+            h('span', { className: 'wr-ins-foot-note' }, notice),
             h('span', { className: 'wr-ins-foot-sp' }),
             isSaved
               ? h(
@@ -7297,7 +7244,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     className: 'wr-btn wr-btn-ghost',
                     type: 'button',
                     disabled: busy !== '' || status === 'streaming' || modelBlocked,
-                    title: modelBlocked ? t('insight.state.modelBlocked') : undefined,
+                    title: modelBlocked ? t('insight.noModel') : undefined,
                     'aria-disabled': modelBlocked ? 'true' : undefined,
                     onClick: () => setRound((prev) => prev + 1),
                   },
@@ -7530,11 +7477,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       let content = null
       if (tab === 'mine') {
         if (savedState === 'idle' || savedState === 'loading') {
-          content = h(
-            'div',
-            { className: 'wr-ins-grid', 'aria-busy': 'true' },
-            [0, 1, 2].map((slot) => h(InsightSkeleton, { key: `sk${slot}` })),
-          )
+          content = h(InsightSkeleton, { textKey: 'insight.state.generating' })
         } else if (savedState === 'failed') {
           content = h(
             'div',
@@ -7542,7 +7485,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             h('strong', null, t('insights.mine.failed.title')),
             h('p', { className: 'wr-empty-next' }, t('insights.mine.failed.next')),
             h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: () => setReloads((prev) => prev + 1) }, t('insights.retry')),
-            savedError !== '' ? h('p', { className: 'wr-muted', style: { marginTop: '8px' } }, savedError) : null,
           )
         } else if (savedList.length === 0 && walkList.length === 0) {
           content = h(
@@ -7650,7 +7592,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               title: t(template.titleKey),
               desc: t(template.descKey),
               fresh: savedState === 'ready' ? !savedTemplates.has(template.id) : false,
-              metaText: tab === 'featured' ? t(insightCategoryOf(template.category).titleKey) : '',
+              metaText: '',
               onOpen: () => setPanel({ mode: 'new', templateId: template.id, scope: { kind: 'all' } }),
               onMore: () => setPanel({ mode: 'new', templateId: template.id, scope: { kind: 'recent', days: 30 } }),
             }),
@@ -7671,14 +7613,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       return h(
         'div',
         { className: 'wr-page', 'data-view': 'insights' },
-        h(PageHead, { titleKey: 'nav.insights', hintKey: 'insights.hint', countText: headerCount }),
-        props.modelAvailable === false
-          ? h(InsightNote, {
-              tone: 'warn',
-              titleKey: 'insights.degradedLocal.label',
-              nextKey: 'insights.degradedLocal.next',
-            })
-          : null,
+        h(PageHead, { titleKey: 'nav.insights', countText: headerCount }),
+        props.modelAvailable === false ? h(InsightNote, { tone: 'warn', titleKey: 'insight.noModel' }) : null,
         h(
           'div',
           { className: 'wr-ins-bar' },
@@ -7712,52 +7648,63 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
      * 随机漫步视图：左侧跨书关联图谱（点节点换起点）× 右侧线索卡流
      * ----------------------------------------------------------------------- */
 
-    /** 右侧五个节点的纵向落点：一屏之内，互不压字，也留出关系线的空隙。 */
+    /**
+     * 周边节点落点：沿右侧弧面均分，中间那本推得最远，看起来像一条向外走的路径。
+     * 纵向范围 64–276，节点半径 23，上下都留得下关系名。
+     */
     function walkNodeSlots(count) {
       const total = Math.max(1, Math.min(5, Number(count) || 1))
-      const top = 46
-      const bottom = 314
+      const top = 64
+      const bottom = 276
+      const mid = (total - 1) / 2
       const slots = []
       for (let index = 0; index < total; index += 1) {
-        const y = total === 1 ? 180 : top + ((bottom - top) * index) / (total - 1)
-        slots.push({ x: 352, y })
+        const y = total === 1 ? 170 : top + ((bottom - top) * index) / (total - 1)
+        const bulge = mid === 0 ? 0 : (1 - Math.abs(index - mid) / mid) * 34
+        slots.push({ x: 372 + bulge, y })
       }
       return slots
     }
 
+    /** 圆里只放书名首字：比图标容易认，也比截断的书名干净。 */
+    function walkInitial(title) {
+      const text = String(title || '').replace(/[《》\s·]/g, '')
+      return text.slice(0, 1) || '·'
+    }
+
     /**
-     * 左栏图谱。中心是当前起点的圆，右边是这次抽到的跨书记录：圆里一个 14px
-     * 线性图标，关系类型写在圆上方。点任一周边节点 = 把它设成新起点接着走。
+     * 左栏图谱：一条从左往右的漫步路径。
+     * 起点实心圆、周边空心圆，圆里是书名首字；三次贝塞尔软曲线连到圆的左缘，
+     * 关系名小字贴在圆右侧。图上不画图标、不写提示——书名、关系、可点的圆，
+     * 就是这张图要说的全部；细节留给右侧线索卡。
      */
     function WalkGraph(props) {
       const seed = props.seed
       if (!seed) return null
       const links = Array.isArray(props.links) ? props.links.slice(0, 5) : []
       const slots = walkNodeSlots(links.length)
-      const hubX = 118
-      const hubY = 180
-      const hubR = 46
+      const hubX = 88
+      const hubY = 170
+      const hubR = 30
+      const nodeR = 23
       return h(
         'svg',
-        { className: 'wr-walk-svg', viewBox: '0 0 520 360', role: 'group', 'aria-label': t('walk.graph.title') },
-        links.map((link, index) =>
-          h('line', {
-            key: `e${index}`,
-            className: 'wr-walk-edge',
-            x1: hubX + hubR + 4,
-            y1: hubY,
-            x2: slots[index].x - 26,
-            y2: slots[index].y,
-          }),
-        ),
-        h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
-        h(InsightIcon, { name: 'compass', className: 'wr-walk-hub-icon', x: hubX - 14, y: hubY - 34, width: 28, height: 28 }),
-        h('text', { className: 'wr-walk-hub-title', x: hubX, y: hubY + 8, textAnchor: 'middle' }, `《${clip(String(seed.bookTitle || ''), 6)}》`),
-        h('text', { className: 'wr-walk-hub-sub', x: hubX, y: hubY + 26, textAnchor: 'middle' }, clip(String(seed.text || ''), 9)),
-        h('text', { className: 'wr-walk-hint', x: hubX, y: hubY + hubR + 24, textAnchor: 'middle' }, t('walk.graph.hint')),
+        { className: 'wr-walk-svg', viewBox: '0 0 520 340', role: 'group', 'aria-label': t('walk.graph.title') },
         links.map((link, index) => {
           const slot = slots[index]
-          const title = `${link.bookTitle || ''}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
+          const lift = index % 2 === 0 ? -14 : 14
+          return h('path', {
+            key: `e${index}`,
+            className: 'wr-walk-edge',
+            d: `M${hubX + hubR} ${hubY} C${hubX + 112} ${hubY + lift} ${slot.x - 120} ${slot.y + lift} ${slot.x - nodeR} ${slot.y}`,
+          })
+        }),
+        h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
+        h('text', { className: 'wr-walk-hub-char', x: hubX, y: hubY + 7, textAnchor: 'middle' }, walkInitial(seed.bookTitle)),
+        h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 21, textAnchor: 'middle' }, `《${clip(String(seed.bookTitle || ''), 9)}》`),
+        links.map((link, index) => {
+          const slot = slots[index]
+          const label = `${link.bookTitle || ''}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
           const pick = () => {
             if (props.onPick) props.onPick(link)
           }
@@ -7768,7 +7715,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               className: 'wr-walk-node',
               role: 'button',
               tabIndex: 0,
-              'aria-label': `${t('walk.graph.pick')}：${title}`,
+              'aria-label': `${t('walk.graph.pick')}：${label}`,
               onClick: pick,
               onKeyDown: (event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -7777,17 +7724,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 }
               },
             },
-            h('circle', { className: 'wr-walk-node-dot', cx: slot.x, cy: slot.y, r: 26 }),
-            h(InsightIcon, {
-              name: WALK_NODE_ICONS[String(link.relation || '')] || 'route',
-              className: 'wr-walk-node-icon',
-              x: slot.x - 7,
-              y: slot.y - 7,
-              width: 14,
-              height: 14,
-            }),
-            h('text', { className: 'wr-walk-node-title', x: slot.x, y: slot.y - 34, textAnchor: 'middle' }, `《${clip(String(link.bookTitle || ''), 9)}》`),
-            h('text', { className: 'wr-walk-node-rel', x: slot.x, y: slot.y + 42, textAnchor: 'middle' }, walkRelationText(link.relation)),
+            h('circle', { className: 'wr-walk-node-dot', cx: slot.x, cy: slot.y, r: nodeR }),
+            h('text', { className: 'wr-walk-node-char', x: slot.x, y: slot.y + 5, textAnchor: 'middle' }, walkInitial(link.bookTitle)),
+            h('text', { className: 'wr-walk-node-rel', x: slot.x + nodeR + 9, y: slot.y + 4 }, walkRelationText(link.relation)),
           )
         }),
       )
@@ -7812,9 +7751,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         h(
           'div',
           { className: 'wr-clue-head' },
-          h(InsightIcon, { name: seed ? 'compass' : WALK_NODE_ICONS[String(item.relation || '')] || 'route', className: 'wr-clue-icon' }),
           h('span', { className: 'wr-clue-rel' }, seed ? t('walk.kind.seed') : walkRelationText(item.relation)),
-          props.local && !seed ? h('span', { className: 'wr-clue-local' }, t('walk.clue.local')) : null,
           h('span', { className: 'wr-clue-kind' }, seed ? t('walk.kind.start') : kindLabel),
         ),
         h('p', { className: 'wr-clue-text', 'data-open': open ? 'true' : 'false' }, text),
@@ -7907,8 +7844,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const thoughts = useMemo(() => insightThoughtIndex(data), [data])
       const seed = walk && walk.seed ? walk.seed : null
       const links = walk && Array.isArray(walk.links) ? walk.links : []
-      const localOnly = Boolean(walk && walk.degraded === true && walk.empty !== true) || (walk && walk.phase === 'cached')
-      const degradedKeys = walk && walk.degraded === true && walk.empty !== true ? walkDegradedKeys(String(walk.degradedReason || '')) : null
+      // 缓存里那批连线可能上一次已经过模型：不给自己挂"未经模型"的标签，
+      // 等这一轮 local / refine 真的降级了再标。
+      const localOnly = Boolean(walk && walk.empty !== true && walk.degraded === true && walk.phase !== 'cached')
 
       walkRef.current = walk
 
@@ -8094,17 +8032,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
       const loading =
         walkState === 'idle' || walkState === 'loading'
-          ? h(
-              'div',
-              { className: 'wr-walk-layout', 'aria-busy': 'true' },
-              h(
-                'div',
-                { className: 'wr-walk-graph' },
-                h('div', { className: 'wr-walk-graph-head' }, h('strong', null, t('walk.graph.title')), h('span', null, t('walk.state.walking'))),
-                h('div', { className: 'wr-ins-skel', style: { minHeight: '300px' } }, h('i', null), h('i', null), h('i', null), h('i', null)),
-              ),
-              h('div', { className: 'wr-walk-clues' }, [0, 1, 2].map((slot) => h(InsightSkeleton, { key: `wl${slot}` }))),
-            )
+          ? h('p', { className: 'wr-walk-quiet', role: 'status' }, t('walk.state.walking'))
           : null
 
       const failed =
@@ -8115,7 +8043,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               h('strong', null, t('walk.failed.title')),
               h('p', { className: 'wr-empty-next' }, t('walk.failed.next')),
               h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: shuffle }, t('walk.failed.retry')),
-              walkError !== '' ? h('p', { className: 'wr-muted', style: { marginTop: '8px' } }, walkError) : null,
             )
           : null
 
@@ -8143,7 +8070,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   'div',
                   { className: 'wr-walk-graph-head' },
                   h('strong', null, t('walk.graph.title')),
-                  h('span', null, refreshing ? t('walk.state.refining') : t('walk.graph.sub')),
+                  refreshing ? h('span', null, t('walk.state.refining')) : null,
                 ),
                 h(WalkGraph, { seed, links, onPick: pick }),
               ),
@@ -8176,7 +8103,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   ? h(
                       'div',
                       { className: 'wr-ins-note' },
-                      h(InsightIcon, { name: 'info' }),
                       h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))),
                     )
                   : null,
@@ -8184,45 +8110,34 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             )
           : null
 
-      const stamp =
-        walk && walk.generatedAt
-          ? [
-              localOnly ? t('walk.clue.local') : '',
-              t('walk.stamp', { time: fmtDateTime(walk.generatedAt) }),
-              walk.candidates ? t('walk.candidates', { count: Number(walk.candidates) || 0 }) : '',
-            ]
-              .filter((piece) => piece !== '')
-              .join(' · ')
-          : ''
+      const stamp = walk && walk.generatedAt ? t('walk.stamp', { time: fmtDateTime(walk.generatedAt) }) : ''
 
       return h(
         'div',
         { className: 'wr-page', 'data-view': 'walk' },
-        h(PageHead, { titleKey: 'nav.walk', hintKey: 'walk.hint', countText: links.length > 0 ? fmtCount(links.length) : '' }),
+        h(PageHead, { titleKey: 'nav.walk', countText: links.length > 0 ? fmtCount(links.length) : '' }),
         h(
           'div',
           { className: 'wr-walk-bar' },
           h(
             'button',
             { className: 'wr-btn wr-btn-primary', type: 'button', disabled: refreshing || saving !== '', onClick: shuffle },
-            h(InsightIcon, { name: 'refresh' }),
             t(walk && walk.phase === 'cached' ? 'walk.action.refresh' : 'walk.action.shuffle'),
           ),
           h(
             'button',
             { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: refreshing || saving !== '' || !seed, onClick: () => void saveWalk() },
-            h(InsightIcon, { name: 'save' }),
             t('walk.action.saveWalk'),
           ),
           h('span', { className: 'wr-walk-bar-sp' }),
-          refreshing ? h('span', { className: 'wr-walk-refining' }, h('span', { className: 'wr-spinner', 'aria-hidden': 'true' }), t('walk.state.refining')) : null,
+          refreshing ? h('span', { className: 'wr-walk-refining' }, t('walk.state.refining')) : null,
           stamp !== '' ? h('span', { className: 'wr-walk-stamp' }, stamp) : null,
         ),
         receipt !== ''
           ? h('div', { className: 'wr-walk-receipt', role: 'status', 'aria-live': 'polite' }, receipt)
           : h('div', { className: 'wr-walk-receipt', role: 'status', 'aria-live': 'polite', hidden: true }),
-        degradedKeys
-          ? h(InsightNote, { tone: 'warn', titleKey: degradedKeys[0], nextKey: degradedKeys[1] })
+        localOnly
+          ? h(InsightNote, { tone: 'warn', titleKey: String((walk && walk.noticeKey) || 'walk.localOnly') })
           : null,
         loading,
         failed,
@@ -9047,10 +8962,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       } else if (view === 'thoughts') {
         body = h(StreamView, { data: data || {}, kind: 'thought', onQuote: openQuoteCard, onOpenBook: openBookById })
       } else if (view === 'insights') {
+        // t24：以宿主 /state.modelRoute.available 为准（它会回退到模型目录），
+        // 旧 modelAvailable 只作兜底，避免老宿主上把"有模型"读成"没模型"。
+        const modelRoute = state && state.modelRoute ? state.modelRoute : null
+        const modelReady =
+          modelRoute && typeof modelRoute.available === 'boolean'
+            ? modelRoute.available
+            : state && typeof state.modelAvailable === 'boolean'
+              ? state.modelAvailable
+              : undefined
         body = h(InsightsView, {
           data: data || {},
           initialTab: insightsTab,
-          modelAvailable: state && state.modelAvailable,
+          modelAvailable: modelReady,
           onOpenBook: openBookById,
         })
       } else if (view === 'walk') {

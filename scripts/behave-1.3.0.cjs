@@ -631,8 +631,9 @@ function auditSource() {
 const NAV_KEYS = ['nav.overview', 'nav.shelf', 'nav.notes', 'nav.thoughts', 'nav.insights', 'nav.walk']
 // 1.3.1：年度卡底部的两个出口已删，对应的两个 locale 键也一起退场。
 const OVERVIEW_GONE = ['overview.goInsights', 'overview.goWalk']
-const INSIGHT_KEYS = ['insights.hint', 'insights.empty.title', 'insights.empty.next']
-const WALK_KEYS = ['walk.hint', 'walk.empty.title', 'walk.empty.next']
+// t26：页头不再写长说明，改用页签与图谱标题当"这一屏确实渲染了"的锚点。
+const INSIGHT_KEYS = ['insight.cat.featured', 'insights.empty.title', 'insights.empty.next']
+const WALK_KEYS = ['walk.action.shuffle', 'walk.empty.title', 'walk.empty.next']
 const ARCHIVE_KEYS = [
   'craftArchive.title',
   'craftArchive.hint',
@@ -711,8 +712,8 @@ async function auditNavigation() {
     shelf: [{ text: 'shelf.view.card' }, { text: 'shelf.view.list' }],
     notes: [{ attr: 'placeholder', value: 'note.search' }],
     thoughts: [{ attr: 'placeholder', value: 'thought.search' }],
-    insights: [{ text: 'insights.hint' }],
-    walk: [{ text: 'walk.hint' }],
+    insights: [{ text: 'insight.cat.featured' }],
+    walk: [{ text: 'walk.action.shuffle' }],
   }
   for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
     await clickById(id)
@@ -829,7 +830,7 @@ async function auditInsightWalk() {
   eq('卡底出口栏已删', elsByClass('wr-card-foot').length, 0)
   await clickById('insights')
   let text = textOf(tree)
-  has('跳转到洞察视图', text, 'insights.hint')
+  has('跳转到洞察视图', text, 'insight.cat.featured')
   has('洞察空态标题', text, 'insights.empty.title')
   has('洞察空态下一步', text, 'insights.empty.next')
   const activeInsights = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'] && node.props['data-active'] === 'true')
@@ -838,7 +839,7 @@ async function auditInsightWalk() {
   await clickById('overview')
   await clickById('walk')
   text = textOf(tree)
-  has('跳转到漫步视图', text, 'walk.hint')
+  has('跳转到漫步视图', text, 'walk.action.shuffle')
   has('漫步空态标题', text, 'walk.empty.title')
   has('漫步空态下一步', text, 'walk.empty.next')
   const activeWalk = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'] && node.props['data-active'] === 'true')
@@ -902,7 +903,8 @@ function auditInsightWalkPolish() {
   has('结果区有复制按钮', panel, 'insight.panel.copy')
   has('结果区有导出 Markdown', panel, 'insightMarkdown')
   has('无模型时禁用生成', panel, 'modelBlocked')
-  has('无模型时给出原因', panel, 'insight.state.modelBlocked')
+  has('无模型时给出可操作原因', panel, 'insight.noModel')
+  hasNot('无模型时不再写旧说明', panel, 'insight.state.modelBlocked')
   has('保留范围选择', panel, 'insight.scope.all')
 
   const walk = code.slice(code.indexOf('function WalkView'), code.indexOf('// craft.json is not a place'))
@@ -925,13 +927,25 @@ function auditInsightWalkPolish() {
 
   const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
   has('周边节点是圆', graph, 'wr-walk-node-dot')
-  has('节点直径 ≤56px', graph, 'r: 26')
-  has('节点内有图标', graph, 'wr-walk-node-icon')
-  has('节点图标 14px', graph, 'width: 14')
+  has('节点直径 ≤56px', graph, 'const nodeR = 23')
+  hasNot('节点里不再放图标', graph, 'wr-walk-node-icon')
+  has('圆里放书名首字', graph, 'wr-walk-node-char')
+  has('连线用三次贝塞尔', graph, ' C${')
   has('节点写关系标签', graph, 'walkRelationText')
   const clue = code.slice(code.indexOf('function ClueCard'), code.indexOf('function WalkView'))
-  has('线索卡头部图标', clue, 'wr-clue-icon')
-  has('本地关联有标记', code, 'walk.clue.local')
+  hasNot('线索卡头部不再放图标', clue, 'wr-clue-icon')
+  has('本地关联只在页头标一次', code, 'walk.localOnly')
+  hasNot('图谱里不写提示文字', graph, 'wr-walk-hint')
+
+  // t26：去掉加载图标/骨架，洞察默认不自动生成，漫步保留不自动联网的闸门。
+  eq('骨架条样式已删', (code.match(/\.wr-ins-skel/g) || []).length, 0)
+  has('加载态只用一行文字', cssRuleOf('.wr-ins-quiet'), 'color:var(--wr-ink-soft)')
+  has('加载文案走 locale', code, 'insight.state.generating')
+  hasNot('洞察挂载不发起生成', code.slice(code.indexOf('function InsightsView'), code.indexOf('function walkNodeSlots')), 'streamInsight(')
+  has('洞察用 modelRoute 判定可用性', code, 'modelRoute')
+  has('漫步保留不自动联网的闸门', code.slice(code.indexOf('function WalkView'), code.indexOf('// craft.json is not a place')), "round === 0 && startRef === ''")
+  has('漫步降级统一一句话', code, 'walk.localOnly')
+  hasNot('漫步不再有旧降级表', code, 'walkDegradedKeys')
 
   const insightsRegion = code.slice(code.indexOf('function InsightsView'), code.indexOf('function walkNodeSlots'))
   hasNot('洞察界面没有提示词输入框', insightsRegion, '<textarea')
