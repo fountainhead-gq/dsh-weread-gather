@@ -15,10 +15,10 @@
 | 版本 | 状态 | 分支 / 提交 |
 | --- | --- | --- |
 | **1.1.5** | 已发布（npm `latest`、GitHub Release） | `main` = `5259b6c` |
-| **1.3.0** | **待验证，未发布**：代码与门禁已完成，真实模型与 GUI 点击未验 | `dev/1.3.0` = `0d5e832` |
+| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复与门禁已完成，真实模型、书摘像素与 GUI 点击未验 | `dev/1.3.0`（代码收口 `6be9458`；本 README 定稿随后提交） |
 | 1.2.1 | 历史，界面已被 1.3.0 取代 | `dev/1.2.1` = `7a8ce3d` |
 
-> 下面凡标「1.3.0」的段落描述的是 `dev/1.3.0` 上的形态，**已装版本（1.1.5）里没有**。1.3.0 的 AI 洞察与随机漫步在无可用模型时会给出本地整理结果，但**真实模型输出还没有跑过一次**，不要当成已验证能力。
+> 下面凡标「1.3.0」的段落描述的是 `dev/1.3.0` 上的形态，**已装版本（1.1.5）里没有**。1.3.0 的 AI 洞察与随机漫步在无可用模型时会给出本地整理结果，但**真实模型输出还没有跑过一次**，不要当成已验证能力；书摘的真实像素与浏览器下载落盘、GUI 点击同样未验。
 
 ## 界面
 
@@ -40,12 +40,12 @@
 
 | 导航 | locale 键 | 内容 | 状态 |
 | --- | --- | --- | --- |
-| 总览 | `nav.overview` | 年份联动的热力图、KPI、月度分布、表盘；新增去 AI 洞察 / 随机漫步的入口（`overview.goInsights` / `overview.goWalk`） | 已实现并验证 |
-| 书架 | `nav.shelf` | 卡片 / 列表双视图、年份与关键词筛选、排序 | 已实现并验证 |
-| 笔记 | `nav.notes` | 全部划线，分页、按书筛选、搜索、单条复制、跳书详情 | 已实现并验证 |
-| 想法 | `nav.thoughts` | 想法卡片墙，分页、按书筛选、搜索、跳书详情 | 已实现并验证 |
-| AI 洞察 | `nav.insights` | 六分类模板、SSE 生成、引用回跳、收藏到「我的」、导出 Markdown | 已实现并验证（真实模型待验） |
-| 随机漫步 | `nav.walk` | 跨书关联图谱、点节点换中心、线索卡、回看书 | 已实现并验证（真实模型待验） |
+| 总览 | `nav.overview` | 年份联动的热力图、KPI、月度分布、表盘；去 AI 洞察 / 随机漫步的入口（`overview.goInsights` / `overview.goWalk`）；1.3.1 统一卡片皮肤、年度卡与页脚单一「数据更新于」 | 已实现；F1/F2/F6 样式无断言，见 `docs/fix-plan-1.3.1.md` §0.1 |
+| 书架 | `nav.shelf` | 卡片 / 列表双视图、年份与关键词筛选、排序；1.3.1 统计口径与筛选命中数 | 已实现并验证 |
+| 笔记 | `nav.notes` | 全部划线，分页、按书筛选、搜索、单条复制、跳书详情；尾部「书摘」入口默认隐藏（hover / focus 显现） | 已实现并验证 |
+| 想法 | `nav.thoughts` | 想法卡片墙，分页、按书筛选、搜索、跳书详情；1.3.1 卡片改为「书名 + 时间 → 正文 → 展开 → 同章上下文 → 书摘 / 复制」 | 已实现并验证 |
+| AI 洞察 | `nav.insights` | 六分类模板、SSE 生成、引用回跳、收藏到「我的」、导出 Markdown；模型只读 DSH 默认模型，16 份提示词内置、界面不显示 | 已实现并验证（真实模型待验） |
+| 随机漫步 | `nav.walk` | 跨书关联图谱、点节点换中心、线索卡、回看书；缓存先渲染、`local`/`refine` 两段式、线索与整图可保存 | 已实现并验证（真实模型待验） |
 
 ### 书架：卡片 / 列表双视图
 
@@ -54,25 +54,28 @@
 - 四个表头可排序：书名 / 划线数 / 想法数 / 最近阅读（`shelf.sort.title` / `shelf.sort.notes` / `shelf.sort.thoughts` / `shelf.sort.recent`），默认最近阅读降序，带 `aria-sort`
 - 列表专属快捷筛选「仅看有笔记」「仅看有想法」（`shelf.filter.notes` / `shelf.filter.thoughts`）；卡片与列表共用同一份筛选结果
 
-### 书摘图片（`quote.*`）
+### 书摘（`quote.*`）
 
-- 入口在单条划线 / 想法的卡片尾部（`quote.entry`）：浏览器下载 `.png`，失败时回落到宿主 `POST /quote/image` 落盘；**批量导出没有入口**，批量工具条只显示 `quote.batchBlocked` 的说明
-- 四套样式：古籍暗夜 / 墨底题签 / 纸感苔绿 / 极简留白（`quote.style.ancient` / `.ink` / `.moss` / `.plain`）；2x / 3x（`quote.scale2` / `quote.scale3`）；三个开关：署名、章节、想法（`quote.opt.*`）
+- 入口在单条划线 / 想法的卡片尾部，文案统一为「书摘」（`quote.entry` / `quote.title`），默认 `opacity:0`，hover / focus 才显现（与复制同规则）；浏览器下载 `.png`，失败时回落到宿主 `POST /quote/image` 落盘；**批量导出没有入口**，批量工具条只显示 `quote.batchBlocked` 的说明
+- 四套样式：古籍暗夜 / 墨底题签 / 纸感苔绿 / 极简留白（`quote.style.ancient` / `.ink` / `.moss` / `.plain`）；2x / 3x（默认 **3x**，`quote.scale2` / `quote.scale3`）；三个开关：署名、章节、想法（`quote.opt.*`）
+- 面板是两栏：左侧 168px 缩略图（点击开全屏放大层），右侧 1:1 预览（固定 900×1200 CSS，列内滚动），不再随弹窗变窄缩小
 - 署名与头像取微读 `/user`：昵称用 `name`；头像由**宿主代取**，只允许 `https://res.weread.qq.com/`、不跟随重定向、≤512 KB、PNG/JPEG/WebP，缓存成 `profile.json` 里的 data URL，页面从不直连远端图（避免 canvas 污染）。取不到就显示 `quote.bylineFallback`（本地书友）并画首字母圆章
 - 画布逻辑尺寸 900×1200，长文按行数截断并提示 `quote.truncated`；单图上限 12 MB
 
 ### AI 洞察（`insight.*`）
 
-- 六个页签：精选 / 回顾 / 决策 / 觉察 / 灵感 / 我的（`insight.cat.*`）；前四类各有 4 个模板，共 **16 个**（`insight.t.<category>.<template>.title/desc`）；「我的」只放已收藏，不生成
-- 点卡片打开结果面板：范围可选全库 / 近 30 天 / 指定书（`insight.scope.*`），SSE 流式输出；正文里的 `[bookId:recordId]` 渲染成可点引用 chip，回跳书详情
-- 收藏 / 置顶 / 删除（`insight.action.panel.*`）；并发保存遇到 409 会先取服务端最新 revision 再重试一次；可导出 Markdown
-- **不要求用户配模型 Key**：直接用 DSH 注入的 `llm`；没有可用模型时返回 200 + 本地整理结果，并显示 `insight.degraded.noModel.*`（「本地整理，未经模型」）
+- 六个页签：精选 / 回顾 / 决策 / 觉察 / 灵感 / 我的（`insight.cat.*`）；前四类各有 4 个模板，共 **16 个**（`insight.t.<category>.<template>.title/desc`）；「我的」只放已收藏的洞察 / 漫步线索 / 漫步整图，不生成
+- 点卡片打开结果面板：范围可选全库 / 近 30 天 / 指定书（`insight.scope.*`），SSE 流式输出；正文里的 `[bookId:recordId]` 渲染成可点引用 chip，回跳书详情；面板另有引用列表、复制、导出 Markdown、「收藏到我的」；`modelAvailable=false` 时显示原因并禁用「重新生成」
+- 收藏 / 置顶 / 删除（`insight.action.panel.*`）；并发保存遇到 409 会先取服务端最新 revision 再重试一次
+- **不要求用户配模型 Key**：只读 DSH `agentDefaultModel.currentSelection()`，插件不存 provider / model；16 份 system 提示词完全内置（`docs/prompts-1.3.0.md` 是逐字副本），`/insight/templates` 不返回提示词、界面也不显示；没有可用模型时返回 200 + 本地整理结果，并显示 `insight.degraded.noModel.*`（「本地整理，未经模型」）
 
 ### 随机漫步（`walk.*`）
 
-- 左侧 SVG 图谱：一个中心起点 + 3–5 个跨书节点，带虚线关系标签；点周边节点即换中心，`walk.action.shuffle` 不带起点重抽
+- 打开先读 `GET /walk/cached` 直接出图（不转圈）；顶部主按钮在缓存态显示「刷新关联」（`walk.action.refresh`），刷新时只禁用按钮 + 小 spinner，现有图谱不清空
+- 左侧 SVG 图谱：一个中心起点 + 3–5 个跨书节点（圆形，直径 ≤56px，节点内是七种关系的线性图标），带关系标签；点周边节点即换中心；`walk.action.shuffle` 不带起点重抽
 - 右侧线索卡：关系类型（`walk.rel.*`，七种）、划线 / 想法原文、同书同章的个人想法、关联理由（`walk.clue.why`）、出处、`walk.action.openBook` 回看书；`walk.action.cardImage` 仅在支持导出的位置出现
-- 召回是本地四规则（共同关键词 / 同主题跨书 / 同分类 / 同月日跨年），模型只对已召回记录重排并补一句理由；无模型、模型失败或输出不可解析都返回 200 降级（`walk.degraded.*`）
+- 两段式：`POST /walk` 的 `mode=local` 毫秒级返回本地召回（共享关键词 +3、同主题跨书 +1.5、同分类 +1.2、同月日跨年 +1、同书 −1，每本跨书最多 2 条），`mode=refine` 再用 SSE 让模型重排并补理由；模型 8 秒超时 / 异常降级为本地结果（`walk.degraded.modelTimeout` / `modelError`）
+- 线索可存进「我的」（`POST /insights` `kind:'walk'`），整图可存 `walk.saved[]`，两者都能在「我的」页签查看 / 删除；结果缓存在独立 `walk.json`，不写 `data.json`
 
 ### 历史创作数据（`craftArchive.*`，只读）
 
@@ -176,7 +179,7 @@ tags: ["微信读书"]
 - `/book/bookmarklist` — 每本书的划线
 - `/review/list/mine` — 每本书的想法
 - `/readdata/detail` — weekly / monthly / annually / overall 四套阅读统计
-- `/user` — 1.3.0 用它取昵称与头像（只用于书摘图署名；取不到就回落本地署名）
+- `/user` — 1.3.0 用它取昵称与头像（只用于书摘署名；取不到就回落本地署名）
 
 热力图与年度视图不靠同步时的四套统计（它们的 `dailyReadTimes` 实测是空的），而是按需拉：
 
@@ -207,12 +210,13 @@ $DSH_HOME/weread-gather/
   sync-state.json  同步账本（上次同步时间、每本书的计数与是否细读过、统计缓存时间）
   profile.json  微读账号资料缓存（昵称、userVid、头像 data URL、抓取时间；TTL 7 天）— 1.3.0
   insights.json 已收藏的 AI 洞察（schemaVersion / revision / insights[]）— 1.3.0
+  walk.json     漫步缓存与收藏（cached / saved[]）— 1.3.1
   craft.json    历史创作数据（关系 / 线索 / 作品 / 回应 / 素材 / 选题）— 1.2.1 起
   exports/      Markdown 导出（默认目录，可在设置里改）
   backups/      导入备份前自动留存的旧数据（<时间戳>/ 各 JSON）
 ```
 
-> 1.3.0 新增的 `profile.json` 与 `insights.json` 与原始四件套**物理隔离**：`data.json` 只被同步整体重写，AI 生成的内容不会写进去；`craft.json` 在界面上只读。
+> 1.3.0 新增的 `profile.json`、`insights.json` 与 1.3.1 的 `walk.json` 与原始四件套**物理隔离**：`data.json` 只被同步整体重写，AI 与漫步生成的内容不会写进去；`craft.json` 在界面上只读。备份包固定 7 个文件（config / data / meta / heat / sync-state / craft / insights），**不含 `profile.json` 与 `walk.json`**；清空数据会一并删除这两个文件。
 
 - 所有数据都在这一个目录里，插件不写别处；`data.json` 只在同步时整体重写，页面读内存副本
 - API Key 以明文存在本机的 `config.json`（和许多本地 CLI 一样），只用它向微读网关发请求
@@ -241,8 +245,11 @@ $DSH_HOME/weread-gather/
 | GET | `/insight/templates` | 六分类 + 16 模板目录 | 1.3.0 |
 | POST | `/insight` | 生成洞察（SSE：`open` / `text` / `citations` / `error` / `done`）；空范围或无模型也返回 200 | 1.3.0 |
 | GET | `/insights` | 已收藏的洞察（含 revision） | 1.3.0 |
-| POST | `/insights` | `save` / `delete` / `pin`；revision 冲突返回 409 + 最新视图 | 1.3.0 |
-| POST | `/walk` | 随机漫步：本地召回 + 可选模型合并；无模型 / 异常均 200 降级 | 1.3.0 |
+| POST | `/insights` | `save` / `delete` / `pin`；`kind:'walk'` 保存单条漫步线索；revision 冲突返回 409 + 最新视图 | 1.3.0 |
+| POST | `/walk` | 随机漫步：`mode=local`（200 JSON，本地召回）/ `mode=refine`（SSE：`open` / `local` / `link` / `links` / `done`）/ 缺省 `full` 兼容旧调用；无模型 / 超时 / 异常均降级 | 1.3.0 / 1.3.1 扩 |
+| GET | `/walk/cached` | 读取 `walk.json` 缓存（`cached` + `saved[]` + revision）；空态也 200 | 1.3.1 |
+| GET | `/walk/saved` | 已保存的整图列表 | 1.3.1 |
+| POST | `/walk/saved` | `save` / `delete` 整图；revision 冲突 409 | 1.3.1 |
 | GET | `/craft` | 历史创作数据（只读视图） | 1.2.1 起 |
 | POST | `/craft` | 既有写入路由，仅为已落盘数据兼容保留；**界面不调用** | 1.2.1 起 |
 | POST | `/craft/export` | 历史创作数据导出（`mode: 'file'` 落盘）；界面用浏览器下载，不依赖此路由 | 1.2.1 起 |
@@ -253,11 +260,11 @@ $DSH_HOME/weread-gather/
 
 ```bash
 node --check index.js && node --check client.js   # 语法
-node scripts/check.cjs                            # 组件 / locale 521 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
-node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 95/95 个视图 + guards
+node scripts/check.cjs                            # 组件 / locale 557 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
+node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 104/104 个视图 + guards
 node scripts/craft-selftest.cjs                   # 160 项 craft 读写与备份契约
-node scripts/e2e-1.2.1.cjs                        # 247 条端到端断言（宿主路由 + 降级 + 存储隔离）
-node scripts/behave-1.3.0.cjs                     # 220 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图）
+node scripts/e2e-1.2.1.cjs                        # 320 条端到端断言（宿主路由 + 降级 + 存储隔离）
+node scripts/behave-1.3.0.cjs                     # 267 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口）
 node scripts/export-selftest.cjs                  # 45 项 Markdown 导出断言（front-matter、哈希、批量、隔离）
 node scripts/sync-selftest.cjs                    # 10 项增量同步断言（重拉判定、账本搬运），不联网
 ```
@@ -268,8 +275,9 @@ node scripts/sync-selftest.cjs                    # 10 项增量同步断言（�
 
 ## 已知限制
 
-- **1.3.0 未发布**：代码与门禁（check / render-smoke / craft / e2e / behave / export / sync）全绿，但真实模型路径与 GUI 点击还没验收；已装版本（1.1.5）没有六项导航、书摘图、AI 洞察与漫步。
-- **AI 能力没有真实模型输出的证据**：本机没有可用模型，测试用的是脚本化流式帧与本地降级路径。所以「回答是否只依据记录说话」「引用是否命中」要等第一次真实模型验收才算数。
+- **1.3.0 未发布**：代码、1.3.1 真机修复与门禁（check / render-smoke / craft / e2e / behave / export / sync）全绿，但真实模型路径、书摘真实像素与 GUI 点击还没验收；已装版本（1.1.5）没有六项导航、书摘、AI 洞察与漫步。
+- **AI 能力没有真实模型输出的证据**：本机没有可用模型，测试用的是 fake ctx / 脚本化流式帧与本地降级路径。所以「回答是否只依据记录说话」「引用是否命中」要等第一次真实模型验收才算数。
+- **F26 三宽度走查只做了一半**：`docs/fix-plan-1.3.1.md` 里 F1/F2/F6/F7/F24 只有静态确认、没有断言；走查报告 `docs/verify-1.3.1.md` 已产出 30 份组合 HTML + 9 张 PNG，但 768 宽度与 mint/mist/iris 未截，目视复核受 vision 后端限制。
 - 洞察的引用校验只保证「引用来自本次来源包」，不保证「这句话确实支持该结论」；模型仍可能误读原文，界面上每条引用都能点回原文核对。
 - 漫步的召回是字面规则（共同关键词 / 同主题 / 同分类 / 同月日），**没有向量检索**：换个说法讲同一件事可能接不上。模型只对已召回记录重排并补理由，不能凭空新增。
 - 「其他」桶里的书是微读自己的数据缺口：多半是 `CB_` 前缀的导入文档 / PDF，`/book/info` 也不返回分类，无法自动归类。
@@ -280,7 +288,7 @@ node scripts/sync-selftest.cjs                    # 10 项增量同步断言（�
 - 微读的 `/readdata/detail` 只在 `mode: overall` 时给 24 小时时段分布，年/月/周都返回空数组，所以「阅读时段」那张图只能展示累计值，不随年份切换（标题里有标注）。
 - 切到往年后，本周/本月两张卡会隐藏——它们本来就是「当前」的概念；往年的信息由年度 KPI 与月度分布承载。
 - 当年热力图首次打开要发 13 个请求（12 个月 + 1 次年度聚合），之后读缓存；已过年份只发一次。
-- 书摘图不取任意远端图：头像只允许 `res.weread.qq.com` 且 ≤512 KB，失败回落首字母；不提供批量导出。
+- 书摘不取任意远端图：头像只允许 `res.weread.qq.com` 且 ≤512 KB，失败回落首字母；不提供批量导出；入口默认隐藏，悬停或聚焦才出现。
 
 ## 说明
 
