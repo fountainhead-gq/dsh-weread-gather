@@ -1,4 +1,4 @@
-// 行为门禁 1.3.0：六项一级导航、去入口不回潮、craft 只读归档、洞察/漫步入口与空态。
+﻿// 行为门禁 1.3.0：六项一级导航、去入口不回潮、craft 只读归档、洞察/漫步入口与空态。
 // 1.2.x 的 behave-1.2.1.cjs 断言的是四段旅程 IA，已随该 IA 退役；本脚本承担同等职责。
 // 用法：node scripts/behave-1.3.0.cjs
 const fs = require('fs')
@@ -926,10 +926,11 @@ function auditInsightWalkPolish() {
   has('我的页签列出整图', code, 'walk.saved.title')
 
   const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
-  has('周边节点是圆', graph, 'wr-walk-node-dot')
-  has('节点直径 ≤56px', graph, 'const nodeR = 24')
+  has('周边节点是胶囊', graph, 'wr-walk-node-pill')
+  has('节点高度不超过 34', graph, 'height: 30, rx: 15')
   hasNot('节点里不再放图标', graph, 'wr-walk-node-icon')
-  has('圆里放书名首字', graph, 'wr-walk-node-char')
+  has('胶囊里放书名片段', graph, 'wr-walk-node-char')
+  has('节点下常驻完整书名', graph, 'wr-walk-node-name')
   has('连线用三次贝塞尔', graph, ' C${')
   has('节点写关系标签', graph, 'walkRelationText')
   const clue = code.slice(code.indexOf('function ClueCard'), code.indexOf('function WalkView'))
@@ -938,17 +939,38 @@ function auditInsightWalkPolish() {
   hasNot('图谱里不写提示文字', graph, 'wr-walk-hint')
 
   // 第四轮 R4-b：撞字分开、原生 tooltip、画布铺满、出处不截断、页标题计数胶囊。
-  has('同批书名撞字自动加长', code, 'walkInitials')
+  has('同批书名撞字自动加长', code, 'walkNodeLabels')
   has('节点挂完整书名 tooltip', graph, "h('title'")
   has('起点也挂 tooltip', graph, 'wr-walk-hub-group')
   has('圆内短标签按字数缩号', cssRuleOf('.wr-walk-node-char[data-len="2"]'), 'font-size:12.5px')
-  has('图谱纵向铺到 292', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkInitials')), 'const bottom = 292')
-  has('图谱画布更高', graph, "viewBox: '0 0 520 360'")
+  has('图谱纵向铺到 304', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'const bottom = 304')
+  has('图谱画布按内容收窄', graph, "viewBox: '0 0 440 360'")
   has('出处日期允许换行', cssRuleOf('.wr-clue-where'), 'white-space:normal')
   hasNot('出处不再单行省略', clue, 'wr-clue-src')
   has('书名放宽到两行', cssRuleOf('.wr-clue-book'), '-webkit-line-clamp:2')
   has('页标题计数改胶囊', cssRuleOf('.wr-page-count'), 'border-radius:999px')
   has('页标题计数同导航档位', cssRuleOf('.wr-page-count'), 'font-size:10px')
+
+  // 第五轮 R5-c：节点书名可辨、连线锚点不重叠、防裁切、关系图例、布局平衡。
+  has('长名截断成 5 字加省略号', code, 'text.slice(0, 5)}…')
+  has('片段宽度按全角与省略号折算', code, 'function walkLabelWidth')
+  has('连线起点按目标角度取 hub 圆周', graph, 'Math.atan2(slot.y - hubY, slot.x - hubX)')
+  has('连线虚线区分少数关系', cssRuleOf('.wr-walk-edge[data-dash=true]'), 'stroke-dasharray')
+  has('胶囊宽度由片段长度算', graph, 'Math.round(22 + walkLabelWidth(label) * 13)')
+  has('多数关系不在节点旁重复', graph, 'relation !== majorRelation')
+  const legend = code.slice(code.indexOf('function WalkLegend'), code.indexOf('function WalkGraph'))
+  has('关系图例列表', legend, 'wr-walk-legend-item')
+  has('图例带次数', legend, '×')
+  has('图例实线/虚线对应多数与少数', cssRuleOf('.wr-walk-legend-line[data-dash=true]'), 'dashed')
+  has('节点列固定左缘 180', code, 'slots.push({ x: 180')
+  has('节点行位 56–304', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'const top = 56')
+  has('胶囊带圆角', cssRuleOf('.wr-walk-node-pill'), 'stroke-width:1.2')
+  has('常驻书名小字用弱化墨色', cssRuleOf('.wr-walk-node-name'), '--wr-ink-soft')
+  has('起点书名小字收进圆内', graph, 'clip(hubTitle, 4)')
+  has('起点圆内两行不溢出', cssRuleOf('.wr-walk-hub-name'), 'font-size:8.5px')
+  has('深色下节点小字提对比', code, '[data-palette=night] .wr-walk-node-name')
+  has('图例与标题同行可换行', cssRuleOf('.wr-walk-graph-head'), 'flex-wrap:wrap')
+  hasNot('图谱不再画提示文字', graph, 'wr-walk-hint')
 
   // t26：去掉加载图标/骨架，洞察默认不自动生成，漫步保留不自动联网的闸门。
   eq('骨架条样式已删', (code.match(/\.wr-ins-skel/g) || []).length, 0)

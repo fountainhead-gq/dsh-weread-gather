@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 书房 / WeRead Study — Client half.
  *
  * Renders the sidebar entry and the center-column page. All WeRead traffic,
@@ -148,6 +148,7 @@ window.__ModuleLoader__.load({
       'walk.failed.retry': '再走一次',
       'walk.failed.title': '这次没走成',
       'walk.graph.pick': '设为新起点',
+      'walk.graph.legend': '关系图例',
       'walk.graph.title': '关联图谱',
       'walk.kind.note': '划线',
       'walk.kind.seed': '起点',
@@ -683,6 +684,7 @@ window.__ModuleLoader__.load({
       'walk.failed.retry': 'Walk again',
       'walk.failed.title': 'The walk did not start',
       'walk.graph.pick': 'Set as new start',
+      'walk.graph.legend': 'How they relate',
       'walk.graph.title': 'Link map',
       'walk.kind.note': 'Highlight',
       'walk.kind.seed': 'Start',
@@ -1832,25 +1834,36 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-stamp{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
 .wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
 .wr-walk-graph{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
-.wr-walk-graph-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
+.wr-walk-graph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 2px 8px;flex-wrap:wrap}
+.wr-walk-graph-title{display:flex;align-items:baseline;gap:8px;min-width:0}
 .wr-walk-graph-head strong{font-size:12.5px}
-.wr-walk-graph-head span{font-size:10.5px;color:var(--wr-ink-mute);text-align:right}
+.wr-walk-graph-title span{font-size:10.5px;color:var(--wr-ink-mute)}
+.wr-walk-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 10px;max-width:64%;font-size:10px;line-height:1.5;color:var(--wr-ink-mute)}
+.wr-walk-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr-walk-legend-line{width:15px;height:0;border-top:1.5px solid color-mix(in srgb,var(--wr-sage) 88%,transparent);border-radius:2px}
+.wr-walk-legend-line[data-dash=true]{border-top-style:dashed;opacity:.8}
 .wr-walk-svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--wr-surface)}
-/* 图谱：一条从左往右走的软曲线；圆里只放书名首字，图标与提示文字都不上场 */
+/* 图谱：左侧起点、右侧一列胶囊；胶囊里是书名片段，下面常驻完整书名 */
 .wr-walk-edge{fill:none;stroke:color-mix(in srgb,var(--wr-sage) 80%,transparent);stroke-width:1.2;opacity:.9}
+.wr-walk-edge[data-dash=true]{stroke-dasharray:4 5;opacity:.72}
 .wr-walk-node{cursor:pointer}
-.wr-walk-node-dot{fill:var(--wr-surface);stroke:color-mix(in srgb,var(--wr-sage) 72%,transparent);stroke-width:1.2;transition:stroke .14s ease,fill .14s ease}
-.wr-walk-node:hover .wr-walk-node-dot{stroke:var(--wr-moss);fill:color-mix(in srgb,var(--wr-moss) 7%,var(--wr-surface))}
+.wr-walk-node-pill{fill:var(--wr-surface);stroke:color-mix(in srgb,var(--wr-sage) 72%,transparent);stroke-width:1.2;transition:stroke .14s ease,fill .14s ease}
+.wr-walk-node:hover .wr-walk-node-pill{stroke:var(--wr-moss);fill:color-mix(in srgb,var(--wr-moss) 7%,var(--wr-surface))}
 .wr-walk-node:focus{outline:none}
-.wr-walk-node:focus-visible .wr-walk-node-dot{stroke:var(--wr-moss);stroke-width:2}
-.wr-walk-node-char{font-size:15px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
+.wr-walk-node:focus-visible .wr-walk-node-pill{stroke:var(--wr-moss);stroke-width:2}
+.wr-walk-node-char{font-size:12.5px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
 .wr-walk-node-char[data-len="2"]{font-size:12.5px}
-.wr-walk-node-char[data-len="3"],.wr-walk-node-char[data-len="4"]{font-size:10.5px}
+.wr-walk-node-char[data-len="5"],.wr-walk-node-char[data-len="6"]{font-size:11px}
+.wr-walk-node-name{font-size:10.5px;fill:var(--wr-ink-soft);pointer-events:none}
 .wr-walk-hub-group .wr-walk-hub-char[data-len="2"]{font-size:15px}
-.wr-walk-node-rel{font-size:9px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-soft)}
+.wr-walk-hub-group .wr-walk-hub-char[data-len="4"]{font-size:11.5px}
+.wr-walk-hub-group .wr-walk-hub-char[data-len="5"],.wr-walk-hub-group .wr-walk-hub-char[data-len="6"]{font-size:10px}
+.wr-walk-node-rel{font-size:9.5px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-mute);pointer-events:none}
+.wr-root[data-palette=night] .wr-walk-node-name,.wr-root[data-palette=night] .wr-walk-node-rel{fill:var(--wr-ink);opacity:.95}
+.wr-root[data-palette=night] .wr-walk-legend{color:var(--wr-ink);opacity:.9;font-size:10.5px}
 .wr-walk-hub{fill:var(--wr-moss)}
-.wr-walk-hub-char{font-size:18px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
-.wr-walk-hub-name{font-size:10.5px;fill:var(--wr-ink-soft)}
+.wr-walk-hub-char{font-size:13px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
+.wr-walk-hub-name{font-size:8.5px;letter-spacing:.02em;fill:var(--wr-on-accent);opacity:.72;pointer-events:none}
 .wr-walk-clues{display:flex;flex-direction:column;gap:12px;min-width:0}
 .wr-clue{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:12px 15px 13px;min-width:0}
 .wr-clue[data-seed=true]{border-color:color-mix(in srgb,var(--wr-moss) 48%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 12%,transparent)}
@@ -7864,74 +7877,142 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
      * ----------------------------------------------------------------------- */
 
     /**
-     * 周边节点落点：沿右侧弧面均分，中间那本推得最远，看起来像一条向外走的路径。
-     * 画布 520×360：纵向 68–292（节点半径 24，上下各留 44），水平推到 386–420，
-     * 关系名贴在圆右侧，右边界仍落在 500 以内——四角不再留大片空白。
+     * 周边节点落点：hub 靠左居中，节点从上到下等距排一列，四周留足外框文字的空间。
+     * 画布 460×360：行位 56–304（只有一条时落在 180），胶囊左缘 176，
+     * 胶囊右侧与下方留给「完整书名」小字和个别关系标注，任何元素距画布边 ≥ 8px。
      */
     function walkNodeSlots(count) {
       const total = Math.max(1, Math.min(5, Number(count) || 1))
-      const top = 68
-      const bottom = 292
-      const mid = (total - 1) / 2
+      const top = 56
+      const bottom = 304
+      const step = total === 1 ? 0 : (bottom - top) / (total - 1)
       const slots = []
       for (let index = 0; index < total; index += 1) {
-        const y = total === 1 ? 180 : top + ((bottom - top) * index) / (total - 1)
-        const bulge = mid === 0 ? 0 : (1 - Math.abs(index - mid) / mid) * 34
-        slots.push({ x: 386 + bulge, y })
+        slots.push({ x: 180, y: total === 1 ? 180 : top + step * index })
       }
       return slots
     }
 
     /**
-     * 同一批书名的圆内短标签：首字撞车时自动加长到两个字（再撞就三个字），
-     * 让《读毛泽东札记》和《读毛泽东札记二集》在图上也能分清。
+     * 节点书名片段：短名（≤6 字）整名显示；长名取前 5 字加「…」（合计 6 字）。
+     * 同批撞车就逐字加长，直到两本书的片段能分开。
+     * 片段只负责在图上认出是哪本，完整书名由节点下方那行常驻小字兜底。
      */
-    function walkInitials(titles) {
+    function walkNodeLabels(titles) {
       const cleaned = titles.map((title) => String(title || '').replace(/[《》\s·]/g, '') || '·')
-      const heads = cleaned.map((text) => text.slice(0, 1))
       const taken = new Set()
-      return cleaned.map((text, index) => {
-        const shared = heads.filter((head) => head === heads[index]).length > 1
-        let size = shared ? 2 : 1
-        let label = text.slice(0, size)
-        while (label !== '' && taken.has(label) && size < text.length) {
-          size += 1
-          label = text.slice(0, size)
+      return cleaned.map((text) => {
+        let label = text.length <= 6 ? text : `${text.slice(0, 5)}…`
+        if (taken.has(label) && text.length > 6) label = `${text.slice(0, 6)}…`
+        if (taken.has(label)) {
+          // 不同书就逐字加长到全名；同一本书被抽到两次，标签只能相同。
+          let size = Math.min(text.length, 6)
+          let longer = text.slice(0, size)
+          while (taken.has(longer) && size < text.length) {
+            size += 1
+            longer = text.slice(0, size)
+          }
+          label = longer
         }
-        if (label === '' || taken.has(label)) label = `${text.slice(0, 1)}${index + 2}`
         taken.add(label)
         return label
       })
     }
 
+    /** 胶囊宽度用的显示宽度：全角算 1，省略号算 0.6。 */
+    function walkLabelWidth(label) {
+      let width = 0
+      for (const char of String(label || '')) width += char === '…' ? 0.6 : 1
+      return width
+    }
+
     /**
-     * 左栏图谱：一条从左往右的漫步路径。
-     * 起点实心圆、周边空心圆，圆里是书名短标签（同批撞字会自动加长）；三次贝塞尔
-     * 软曲线连到圆的左缘，关系名小字贴在圆右侧。每个圆都挂一个原生 <title>，
-     * 悬停就能看到完整书名——图上不画图标、不写提示。
+     * 关系图例：同一关系名在节点旁重复出现只会添乱，收进右上角一次说清。
+     * 实线是这批里的多数关系，虚线是少数派——和图上连线的虚实一一对应。
+     */
+    function WalkLegend(props) {
+      const links = Array.isArray(props.links) ? props.links : []
+      if (links.length === 0) return null
+      const counts = new Map()
+      for (const link of links) {
+        const relation = String(link.relation || '')
+        if (relation === '') continue
+        const entry = counts.get(relation) || { relation, count: 0 }
+        entry.count += 1
+        counts.set(relation, entry)
+      }
+      let major = ''
+      let majorCount = 0
+      for (const entry of counts.values()) {
+        if (entry.count > majorCount) {
+          major = entry.relation
+          majorCount = entry.count
+        }
+      }
+      return h(
+        'div',
+        { className: 'wr-walk-legend', 'aria-label': t('walk.graph.legend') },
+        Array.from(counts.values()).map((entry) =>
+          h(
+            'span',
+            {
+              key: entry.relation,
+              className: 'wr-walk-legend-item',
+              'data-count': entry.count,
+              'data-dash': entry.relation === major ? 'false' : 'true',
+            },
+            h('i', { className: 'wr-walk-legend-line', 'data-dash': entry.relation === major ? 'false' : 'true' }),
+            `${walkRelationText(entry.relation)}${entry.count > 1 ? ` ×${entry.count}` : ''}`,
+          ),
+        ),
+      )
+    }
+
+    /**
+     * 左栏图谱：起点在左、节点在右的一次漫步。
+     * 每个节点是一枚胶囊——里面是 2–5 字书名片段，下面常驻完整书名，不点开也知道是哪本；
+     * 同批重复出现的关系名收进图例，只有与多数不同的关系才贴到节点旁；
+     * 连线从 hub 圆缘按目标角度各取锚点，互不重叠、不穿过胶囊与文字。
      */
     function WalkGraph(props) {
       const seed = props.seed
       if (!seed) return null
       const links = Array.isArray(props.links) ? props.links.slice(0, 5) : []
       const slots = walkNodeSlots(links.length)
-      const labels = walkInitials([seed.bookTitle].concat(links.map((link) => link.bookTitle)))
-      const hubX = 68
+      const labels = walkNodeLabels([seed.bookTitle].concat(links.map((link) => link.bookTitle)))
+      const hubX = 76
       const hubY = 180
-      const hubR = 32
-      const nodeR = 24
-      const hubLabel = labels[0]
+      const hubR = 34
       const hubFull = String(seed.bookTitle || '')
+      const hubTitle = hubFull.replace(/[《》\s·]/g, '') || '·'
+      const hubLabel = clip(hubTitle, 3)
+      const relationCounts = new Map()
+      for (const link of links) {
+        const key = String(link.relation || '')
+        relationCounts.set(key, (relationCounts.get(key) || 0) + 1)
+      }
+      let majorRelation = ''
+      let majorCount = 0
+      for (const [key, value] of relationCounts) {
+        if (value > majorCount) {
+          majorRelation = key
+          majorCount = value
+        }
+      }
       return h(
         'svg',
-        { className: 'wr-walk-svg', viewBox: '0 0 520 360', role: 'group', 'aria-label': t('walk.graph.title') },
+        { className: 'wr-walk-svg', viewBox: '0 0 440 360', role: 'group', 'aria-label': t('walk.graph.title') },
         links.map((link, index) => {
           const slot = slots[index]
-          const lift = index % 2 === 0 ? -14 : 14
+          const angle = Math.atan2(slot.y - hubY, slot.x - hubX)
+          const startX = hubX + Math.cos(angle) * hubR
+          const startY = hubY + Math.sin(angle) * hubR
+          const dashed = String(link.relation || '') !== majorRelation
           return h('path', {
             key: `e${index}`,
             className: 'wr-walk-edge',
-            d: `M${hubX + hubR} ${hubY} C${hubX + 172} ${hubY + lift} ${slot.x - 130} ${slot.y + lift} ${slot.x - nodeR} ${slot.y}`,
+            'data-dash': dashed ? 'true' : 'false',
+            d: `M${startX.toFixed(1)} ${startY.toFixed(1)} C${(startX + 30).toFixed(1)} ${startY.toFixed(1)} ${(slot.x - 44).toFixed(1)} ${slot.y.toFixed(1)} ${slot.x} ${slot.y}`,
           })
         }),
         h(
@@ -7941,15 +8022,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
           h(
             'text',
-            { className: 'wr-walk-hub-char', x: hubX, y: hubY + 6, 'data-len': hubLabel.length, textAnchor: 'middle' },
+            { className: 'wr-walk-hub-char', x: hubX, y: hubY - 2, 'data-len': hubLabel.length, textAnchor: 'middle' },
             hubLabel,
           ),
-          h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 20, textAnchor: 'middle' }, `《${clip(hubFull, 9)}》`),
+          h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + 13, textAnchor: 'middle' }, clip(hubTitle, 4)),
         ),
         links.map((link, index) => {
           const slot = slots[index]
-          const label = `${link.bookTitle || ''}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
           const full = String(link.bookTitle || '')
+          const label = labels[index + 1]
+          const cardTitle = `${full}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
+          const pillW = Math.round(22 + walkLabelWidth(label) * 13)
+          const relation = String(link.relation || '')
+          const showRelation = relation !== '' && relation !== majorRelation
           const pick = () => {
             if (props.onPick) props.onPick(link)
           }
@@ -7960,7 +8045,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               className: 'wr-walk-node',
               role: 'button',
               tabIndex: 0,
-              'aria-label': `${t('walk.graph.pick')}：${label}`,
+              'aria-label': `${t('walk.graph.pick')}：${cardTitle}`,
               onClick: pick,
               onKeyDown: (event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -7969,14 +8054,17 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 }
               },
             },
-            h('title', null, label),
-            h('circle', { className: 'wr-walk-node-dot', cx: slot.x, cy: slot.y, r: nodeR }),
+            h('title', null, cardTitle),
+            h('rect', { className: 'wr-walk-node-pill', x: slot.x, y: slot.y - 15, width: pillW, height: 30, rx: 15, ry: 15 }),
             h(
               'text',
-              { className: 'wr-walk-node-char', x: slot.x, y: slot.y + 5, 'data-len': labels[index + 1].length, textAnchor: 'middle' },
-              labels[index + 1],
+              { className: 'wr-walk-node-char', x: slot.x + pillW / 2, y: slot.y + 4.5, 'data-len': label.length, textAnchor: 'middle' },
+              label,
             ),
-            h('text', { className: 'wr-walk-node-rel', x: slot.x + nodeR + 9, y: slot.y + 4 }, walkRelationText(link.relation)),
+            h('text', { className: 'wr-walk-node-name', x: slot.x, y: slot.y + 27 }, clip(full, 24)),
+            showRelation
+              ? h('text', { className: 'wr-walk-node-rel', x: slot.x + pillW + 10, y: slot.y + 4 }, walkRelationText(relation))
+              : null,
           )
         }),
       )
@@ -8324,8 +8412,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 h(
                   'div',
                   { className: 'wr-walk-graph-head' },
-                  h('strong', null, t('walk.graph.title')),
-                  refreshing ? h('span', null, t('walk.state.refining')) : null,
+                  h(
+                    'div',
+                    { className: 'wr-walk-graph-title' },
+                    h('strong', null, t('walk.graph.title')),
+                    refreshing ? h('span', null, t('walk.state.refining')) : null,
+                  ),
+                  h(WalkLegend, { links }),
                 ),
                 h(WalkGraph, { seed, links, onPick: pick }),
               ),
@@ -9396,6 +9489,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         InsightPanel,
         InsightCard,
         WalkGraph,
+        WalkLegend,
         ClueCard,
         BookCard,
         Cover,

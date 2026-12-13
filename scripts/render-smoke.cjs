@@ -1687,11 +1687,13 @@ if (!t18WalkDraw) t18Guards.push('walk-ready: 未渲染')
 else {
   if (!t18WalkDraw.text.includes('walk.graph.title')) t18Guards.push('walk-ready: 缺图谱标题')
   if (byClass(t18WalkDraw, 'wr-walk-svg').length !== 1) t18Guards.push('walk-ready: 没有 SVG 图谱')
-  const dots = byClass(t18WalkDraw, 'wr-walk-node-dot')
-  if (dots.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 周边节点 ${dots.length} 个（应为 ${t18WalkLinks.length}）`)
+  const pills = byClass(t18WalkDraw, 'wr-walk-node-pill')
+  if (pills.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 周边节点 ${pills.length} 个（应为 ${t18WalkLinks.length}）`)
   if (byClass(t18WalkDraw, 'wr-walk-node-icon').length !== 0) t18Guards.push('walk-ready: 节点里还画着图标')
   if (byClass(t18WalkDraw, 'wr-clue-icon').length !== 0) t18Guards.push('walk-ready: 线索卡还画着图标')
-  if (byClass(t18WalkDraw, 'wr-walk-node-char').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有书名首字')
+  if (byClass(t18WalkDraw, 'wr-walk-node-char').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有书名片段')
+  const names = byClass(t18WalkDraw, 'wr-walk-node-name')
+  if (names.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 常驻书名 ${names.length} 行（应为 ${t18WalkLinks.length}）`)
   if (byClass(t18WalkDraw, 'wr-walk-hub-char').length !== 1) t18Guards.push('walk-ready: 起点圆里没有书名首字')
   if (!t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 线索卡没有保存入口')
   if (!t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图没有保存入口')
@@ -1742,9 +1744,127 @@ if (t26Graph) {
   const edges = byClass(t26Graph, 'wr-walk-edge')
   if (edges.length !== t18WalkLinks.length) t26Guards.push('图谱连线 ' + edges.length + ' 条（应为 ' + t18WalkLinks.length + '）')
   if (edges.some((edge) => !String(edge.props.d || '').includes('C'))) t26Guards.push('图谱连线还是直线')
-  const dots = byClass(t26Graph, 'wr-walk-node-dot')
-  if (dots.some((dot) => Number(dot.props.r) > 28)) t26Guards.push('图谱节点直径超过 56px')
+  const pills = byClass(t26Graph, 'wr-walk-node-pill')
+  if (pills.some((pill) => Number(pill.props.height) > 34)) t26Guards.push('图谱节点高度超过 34px')
   if (byClass(t26Graph, 'wr-walk-hint').length !== 0) t26Guards.push('图谱里还写着提示文字')
+}
+
+// ---- t36 (R5-c)：书名片段可辨、连线锚点不重叠、不裁切、关系去冗余、布局平衡 ----
+const t36Guards = []
+const t36Graph = byLabel0('walk-ready')
+if (!t36Graph) t36Guards.push('walk-ready: 未渲染')
+else {
+  const pills = byClass(t36Graph, 'wr-walk-node-pill')
+  const labels = byClass(t36Graph, 'wr-walk-node-char')
+  const names = byClass(t36Graph, 'wr-walk-node-name')
+  const svg = byClass(t36Graph, 'wr-walk-svg')[0]
+  const box = String((svg && svg.props.viewBox) || '').split(/\s+/).map(Number)
+  // 1) 节点片段：2–5 字（长名带「…」），是书名前缀，且与常驻完整书名对得上。
+  const cleaned = t18WalkLinks.map((link) => String(link.bookTitle || '').replace(/[《》\s·]/g, ''))
+  labels.forEach((labelEl, index) => {
+    const text = String(labelEl.props.children || '')
+    if (text.length < 1 || text.length > 6) t36Guards.push('图谱片段长度异常：' + text)
+    if (cleaned[index] && !cleaned[index].startsWith(text.replace('…', ''))) t36Guards.push('图谱片段不是书名开头：' + text)
+    if (names[index] && !String(names[index].props.children || '').includes(cleaned[index].slice(0, 12))) t36Guards.push('节点缺常驻完整书名：' + text)
+  })
+  // 2) 连线锚点：每条线从 hub 圆缘的不同位置出发。
+  const edges = byClass(t36Graph, 'wr-walk-edge')
+  const anchors = edges.map((edge) => {
+    const match = /^M([\d.]+) ([\d.]+)/.exec(String(edge.props.d || ''))
+    return match ? `${match[1]},${match[2]}` : ''
+  })
+  if (anchors.some((anchor) => anchor === '')) t36Guards.push('图谱连线缺起点')
+  if (new Set(anchors).size !== anchors.length) t36Guards.push('图谱连线从同一点发出：' + anchors.join(' / '))
+  const hubX = Number((/const hubX = (\d+)/.exec(code) || [])[1])
+  const hubY = Number((/const hubY = (\d+)/.exec(code) || [])[1])
+  const hubR = Number((/const hubR = (\d+)/.exec(code) || [])[1])
+  for (const anchor of anchors) {
+    if (anchor === '') continue
+    const parts = anchor.split(',').map(Number)
+    const distance = Math.hypot(parts[0] - hubX, parts[1] - hubY)
+    if (Math.abs(distance - hubR) > 1.2) t36Guards.push('连线起点不在 hub 圆周上：' + anchor + ' 距 ' + distance.toFixed(1))
+  }
+  // 3) 防裁切：所有胶囊、书名小字与图例都落在 viewBox 内并留 8px 边。
+  if (box.length !== 4 || box.some((value) => !Number.isFinite(value))) t36Guards.push('图谱 viewBox 缺失')
+  else {
+    for (const pill of pills) {
+      const x = Number(pill.props.x)
+      const y = Number(pill.props.y)
+      const w = Number(pill.props.width)
+      const h = Number(pill.props.height)
+      if (x < 8 || y < 8 || x + w > box[2] - 8 || y + h > box[3] - 8) t36Guards.push(`图谱节点出画布：x=${x} y=${y} w=${w}`)
+    }
+    for (const name of names) {
+      const x = Number(name.props.x)
+      const y = Number(name.props.y)
+      const width = String(name.props.children || '').length * 10.5
+      if (x < 8 || y > box[3] - 8 || x + width > box[2] - 8) t36Guards.push('图谱书名小字出画布：' + String(name.props.children || ''))
+    }
+    const hubName = byClass(t36Graph, 'wr-walk-hub-name')[0]
+    if (!hubName) t36Guards.push('起点圆内缺书名小字')
+    else if (String(hubName.props.children || '').length > 8) t36Guards.push('起点圆内书名过长：' + String(hubName.props.children || ''))
+  }
+  // 4) 关系去冗余：图例只列一次，多数关系不在每个节点旁重复。
+  const legendItems = byClass(t36Graph, 'wr-walk-legend-item')
+  const relations = t18WalkLinks.map((link) => String(link.relation || ''))
+  const distinct = Array.from(new Set(relations.filter((relation) => relation !== '')))
+  if (legendItems.length !== distinct.length) t36Guards.push(`关系图例 ${legendItems.length} 条（应为 ${distinct.length}）`)
+  const majority = distinct.slice().sort((a, b) => relations.filter((r) => r === b).length - relations.filter((r) => r === a).length)[0]
+  const nodeRel = byClass(t36Graph, 'wr-walk-node-rel').map((el) => String(el.props.children || ''))
+  const minority = relations.filter((relation) => relation !== '' && relation !== majority).length
+  if (nodeRel.length !== minority) t36Guards.push(`节点旁关系标注 ${nodeRel.length} 个（应为 ${minority}）`)
+  if (majority && nodeRel.some((text) => text.includes(majority))) t36Guards.push('多数关系还在每个节点旁重复')
+  // 5) 布局平衡：胶囊同一列、行距均匀、整体重心落在画布中线附近。
+  const xs = new Set(pills.map((pill) => Number(pill.props.x)))
+  if (xs.size !== 1) t36Guards.push('图谱节点不在同一列：' + Array.from(xs).join('/'))
+  const centers = pills.map((pill) => Number(pill.props.y) + Number(pill.props.height) / 2)
+  if (centers.length > 2) {
+    const gaps = centers.slice(1).map((center, index) => center - centers[index])
+    if (gaps.some((gap) => Math.abs(gap - gaps[0]) > 1)) t36Guards.push('图谱节点行距不均匀：' + gaps.join('/'))
+  }
+  if (box.length === 4 && centers.length > 0) {
+    const middle = (Math.min(...centers) + Math.max(...centers)) / 2
+    if (Math.abs(middle - box[3] / 2) > 12) t36Guards.push('图谱节点群没有竖向居中')
+  }
+  if (byClass(t36Graph, 'wr-walk-legend').length !== 1) t36Guards.push('图谱缺关系图例')
+  // 6) 文字容器：起点两行字按估算宽度必须落在圆内；连线除末端外不得穿过胶囊或书名小字。
+  const hubChar = byClass(t36Graph, 'wr-walk-hub-char')[0]
+  const hubName = byClass(t36Graph, 'wr-walk-hub-name')[0]
+  for (const [el, size] of [[hubChar, 13], [hubName, 8.5]]) {
+    if (!el) continue
+    const width = String(el.props.children || '').length * size
+    if (width > hubR * 2 - 10) t36Guards.push(`起点圆内文字过宽：${String(el.props.children || '')} ${width.toFixed(1)}px`)
+  }
+  const cubic = (p0, p1, p2, p3, t) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3
+  const edgePoints = edges.map((edge) => {
+    const nums = String(edge.props.d || '').match(/[-\d.]+/g) || []
+    const values = nums.map(Number)
+    if (values.length < 8) return []
+    const points = []
+    for (let t = 0.08; t <= 0.9; t += 0.02) {
+      points.push([
+        cubic(values[0], values[2], values[4], values[6], t),
+        cubic(values[1], values[3], values[5], values[7], t),
+      ])
+    }
+    return points
+  })
+  pills.forEach((pill, index) => {
+    const x = Number(pill.props.x)
+    const y = Number(pill.props.y)
+    const w = Number(pill.props.width)
+    const hh = Number(pill.props.height)
+    const name = names[index]
+    const nameBox = name
+      ? { x1: Number(name.props.x), x2: Number(name.props.x) + String(name.props.children || '').length * 10.5, y1: Number(name.props.y) - 10, y2: Number(name.props.y) + 3 }
+      : null
+    edgePoints.forEach((points) => {
+      for (const [px, py] of points) {
+        if (px >= x - 2 && px <= x + w + 2 && py >= y - hh / 2 && py <= y + hh / 2) t36Guards.push('连线穿过胶囊：' + index)
+        if (nameBox && px >= nameBox.x1 - 2 && px <= nameBox.x2 + 2 && py >= nameBox.y1 && py <= nameBox.y2) t36Guards.push('连线压住书名小字：' + index)
+      }
+    })
+  })
 }
 // 洞察：挂载后不自动生成（不主动发起 SSE）
 const insightsFn = code.slice(code.indexOf('function InsightsView'), code.indexOf('function walkNodeSlots'))
@@ -2528,6 +2648,7 @@ const t30CountRule = ruleText('.wr-page-count')
 if (!t30CountRule.includes('border-radius:999px')) t30Guards.push('CSS: 页标题计数还是裸数字')
 if (!t30CountRule.includes('font-size:10px')) t30Guards.push('CSS: 页标题计数没跟导航计数同档')
 for (const item of t30Guards) guards.push(item)
+for (const item of t36Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)
