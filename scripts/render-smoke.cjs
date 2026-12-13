@@ -2032,8 +2032,12 @@ if (
     const tag = `quote[${style.id}]`
     if (layout.body.lines.length === 0) quoteGuards.push(`${tag}: 正文一行都没排出来`)
     if (layout.body.lines.length > layout.body.maxLines) quoteGuards.push(`${tag}: 排了 ${layout.body.lines.length} 行，超过 ${layout.body.maxLines}`)
+    // 行尾允许悬挂一个收尾标点（标点避头），所以宽限放一个标点宽。
+    const hangAllowance = smoke.quoteMeasure('，', layout.body.font)
     for (const line of layout.body.lines) {
-      if (smoke.quoteMeasure(line, layout.body.font) > layout.body.width + 0.5) quoteGuards.push(`${tag}: 有一行超出栏宽`)
+      const allowed = layout.body.width + (line.slice(-1) === '，' ? hangAllowance : 0) + 0.5
+      if (smoke.quoteMeasure(line, layout.body.font) > allowed) quoteGuards.push(`${tag}: 有一行超出栏宽`)
+      if (line !== '' && '，。、；：！？）》」』”’.'.includes(line[0])) quoteGuards.push(`${tag}: 有行以标点开头（${line.slice(0, 6)}）`)
     }
     const bodyBottom = layout.body.y + layout.body.lines.length * layout.body.leading
     if (bodyBottom > layout.watermark.y - 12) quoteGuards.push(`${tag}: 正文压到水印区（${bodyBottom} > ${layout.watermark.y - 12}）`)
@@ -2156,6 +2160,87 @@ if (typeof smoke.drawQuoteCard !== 'function') {
   const inkShot = recorder()
   smoke.drawQuoteCard(inkShot.canvas, inkLayout, { scale: 2, avatarImage: avatarShot })
   if (inkShot.calls.some((call) => call.name === 'drawImage')) quoteGuards.push('quote[avatar]: 竖排样式画了头像')
+}
+
+// R5-b 墨底题签：真机截图里的四个毛病各配一条守卫——作者名截在「·」上、竖排节距
+// 不匀、章节名孤立贴底、水印挤在缝里；正文的三段式网格也一并锁死，防止回退成
+// 「整块居中漂在卡片中间」。
+if (typeof smoke.quoteColumnPlan !== 'function' || !smoke.QUOTE_JOINERS || typeof smoke.QUOTE_JOINERS.has !== 'function') {
+  quoteGuards.push('quote[r5-b]: 没导出 quoteColumnPlan / QUOTE_JOINERS')
+} else {
+  const joiners = smoke.QUOTE_JOINERS
+  const tailOf = (chars) => (chars && chars.length ? chars[chars.length - 1] : '')
+  const endsOnJoiner = (chars) => Boolean(tailOf(chars)) && joiners.has(tailOf(chars))
+  // 截断时末字必须是省略号，且省略号前一个字也不能是连接符（「巴勃罗·…」同样读不通）。
+  const badCut = (chars, truncated) => {
+    if (!chars || chars.length === 0) return 'empty'
+    if (truncated) return tailOf(chars) !== '…' || joiners.has(chars[chars.length - 2] || '') ? 'cut' : ''
+    return endsOnJoiner(chars) ? 'joiner' : ''
+  }
+  const r5cases = [
+    // 真机截图那本：国籍前缀 + 全名带「·」，旧代码 slice(0, 8) 正好截成「[智利]巴勃罗·」。
+    { tag: '聂鲁达', author: '[智利]巴勃罗·聂鲁达', bookTitle: '二十首情诗和一支绝望的歌', keepAuthor: '巴勃罗·聂鲁达' },
+    // 779 本书里最长的一条作者（39 字，带「•」与全角空格），书名 12 字。
+    { tag: '最长作者', author: '[美]菲利普•津巴多   [美]罗伯特•约翰逊    [美]薇薇安•麦卡恩　著', bookTitle: '津巴多普通心理学（第8版）' },
+    // 最长的一条书名（114 字英文），必须整词截断加省略号。
+    { tag: '最长书名', author: 'JOSEPH NGUYEN', bookTitle: 'Dont Believe Everything You Think Why Your Brain Tricks You Into Thinking Everything Is Wrong' },
+  ]
+  for (const item of r5cases) {
+    const r5Model = smoke.quoteCardModel({
+      kind: 'note',
+      record: { ...quoteNoteFixture, author: item.author, bookTitle: item.bookTitle, text: '我在这里等你，等一场不会来的雨。' },
+    })
+    for (const style of smoke.QUOTE_STYLES || []) {
+      const tag = `quote[r5-b:${item.tag}/${style.id}]`
+      const layout = smoke.quoteCardLayout(r5Model, style.id, { showIdentity: true, showChapter: true })
+      const title = layout.title || {}
+      const bodyBottom = layout.body.y + layout.body.lines.length * layout.body.leading
+      if (title.vertical) {
+        const titleBad = badCut(title.chars, title.truncated)
+        if (titleBad) quoteGuards.push(`${tag}: 竖题${titleBad === 'cut' ? '截断不干净' : '收在连接符上'}（${title.chars.join('')}）`)
+        const authorBad = badCut(title.authorChars, title.authorTruncated)
+        if (authorBad) quoteGuards.push(`${tag}: 竖排作者${authorBad === 'cut' ? '截断不干净' : '收在连接符上'}（${title.authorChars.join('')}）`)
+        if (item.keepAuthor && title.authorChars.join('') !== item.keepAuthor)
+          quoteGuards.push(`${tag}: 作者没保住完整名（${title.authorChars.join('')}）`)
+        if (!(title.step >= 32 && title.step <= 44)) quoteGuards.push(`${tag}: 竖题节距 ${title.step} 越界`)
+        if (!(title.authorStep >= 23 && title.authorStep < title.step)) quoteGuards.push(`${tag}: 作者节距 ${title.authorStep} 与书名节距不成层级`)
+        if (!title.tick || title.tick.w < 16) quoteGuards.push(`${tag}: 书名与作者之间缺分隔短线`)
+        const titleColBottom = title.y + Math.max(0, title.chars.length - 1) * title.step
+        if (titleColBottom > title.tick.y - 6) quoteGuards.push(`${tag}: 书名列压到分隔短线`)
+        const authorColBottom = title.authorY + Math.max(0, title.authorChars.length - 1) * title.authorStep
+        if (authorColBottom > layout.watermark.y - 10) quoteGuards.push(`${tag}: 作者列压到水印`)
+        if (!layout.rail || layout.rail.w < 60) quoteGuards.push(`${tag}: 左侧题签条太窄（${layout.rail && layout.rail.w}）`)
+        if (title.x >= layout.divider.x || title.x <= layout.frame.x) quoteGuards.push(`${tag}: 竖题没落在左侧题签条里`)
+      } else {
+        if (!String(title.author || '').startsWith('— ')) quoteGuards.push(`${tag}: 横排作者没带破折号起手`)
+        if (endsOnJoiner(Array.from(String(title.author || '')))) quoteGuards.push(`${tag}: 横排作者收在连接符上（${title.author}）`)
+        if (endsOnJoiner(Array.from(String(title.text || '')))) quoteGuards.push(`${tag}: 横排书名收在连接符上`)
+      }
+      if (layout.chapter) {
+        if (title.vertical) {
+          if (layout.chapter.attached !== true) quoteGuards.push(`${tag}: 竖版章节名没跟着正文`)
+          if (layout.chapter.y < bodyBottom + 20) quoteGuards.push(`${tag}: 章节名贴到正文上`)
+        } else if (layout.chapter.attached !== false) quoteGuards.push(`${tag}: 横版章节名被标成附着正文`)
+        if (layout.chapter.y > layout.watermark.y - 10) quoteGuards.push(`${tag}: 章节名掉进水印区`)
+      }
+      if (title.vertical) {
+        if (!layout.headerRule || layout.headerRule.y > layout.body.y - 10) quoteGuards.push(`${tag}: 正文顶没被信息区细线压住`)
+        if (!layout.footerRule || (layout.chapter && layout.chapter.y > layout.footerRule.y - 10))
+          quoteGuards.push(`${tag}: 署名区细线没托住章节名`)
+        if (layout.body.y < layout.headerRule.y + 10) quoteGuards.push(`${tag}: 正文钻进信息区`)
+      }
+      if (title.vertical && (layout.watermark.align !== 'right' || layout.watermark.x < layout.body.x + layout.body.width * 0.5))
+        quoteGuards.push(`${tag}: 水印没挪到右下角`)
+      if (layout.identity) {
+        if (layout.identity.right !== layout.body.x + layout.body.width) quoteGuards.push(`${tag}: 署名没和正文右沿对齐`)
+        if (title.vertical && layout.identity.avatar) quoteGuards.push(`${tag}: 竖版又画了头像`)
+        if (!title.vertical && layout.identity.avatar && layout.identity.centerY !== layout.identity.avatar.cy)
+          quoteGuards.push(`${tag}: 姓名没和头像对齐中线`)
+      }
+      if (style.id === 'ink' && layout.colors.watermark !== '#7c8679')
+        quoteGuards.push(`${tag}: 墨底水印颜色回退了（${layout.colors.watermark}）`)
+    }
+  }
 }
 
 if (typeof smoke.QuoteImagePanel !== 'function') {

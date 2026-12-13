@@ -1002,6 +1002,65 @@ async function auditSettingsCopy() {
   check('locale 无 settings.exportDirHint', !dictionaries.zh['settings.exportDirHint'] && !dictionaries.en['settings.exportDirHint'])
 }
 
+// --- 书摘图：墨底题签排版（R5-b） -------------------------------------------
+async function auditQuoteInk() {
+  group('书摘图：墨底题签排版（R5-b）')
+  const smoke = (moduleApi && moduleApi.__smoke) || {}
+  const styles = smoke.QUOTE_STYLES || []
+  const ink = styles.find((style) => style.id === 'ink')
+  check('墨底样式存在', Boolean(ink))
+  eq('题签条宽度', ink && ink.rail, 214)
+  eq('正文栏起点', ink && ink.content && ink.content.x, 284)
+  eq('正文栏宽度', ink && ink.content && ink.content.w, 528)
+  eq('国籍前缀可摘掉', smoke.quoteStripPrefix('[智利]巴勃罗·聂鲁达'), '巴勃罗·聂鲁达')
+  eq('连接符能被修剪', (smoke.quoteTrimJoiners(['巴', '勃', '罗', '·']) || []).join(''), '巴勃罗')
+  const makeModel = (author, bookTitle) =>
+    smoke.quoteCardModel({
+      kind: 'note',
+      record: { text: '今夜我写下最哀伤的诗句。', author, bookTitle, chapterTitle: '作者简介', createTime: 1788422400 },
+      user: { nickname: '扊之' },
+    })
+  const neruda = smoke.quoteCardLayout(makeModel('[智利]巴勃罗·聂鲁达', '二十首情诗和一支绝望的歌'), 'ink', { showIdentity: true, showChapter: true })
+  eq('作者名保住完整词', neruda.title.authorChars.join(''), '巴勃罗·聂鲁达')
+  check('作者名不以连接符结尾', !smoke.QUOTE_JOINERS.has(neruda.title.authorChars[neruda.title.authorChars.length - 1]))
+  check('书名一列到底（12 字不缩字号）', neruda.title.chars.length === 12 && neruda.title.step === 44)
+  check('书名与作者之间有分隔短线', Boolean(neruda.title.tick) && neruda.title.tick.y > neruda.title.y + 11 * neruda.title.step)
+  check('作者列从短线下方起排', neruda.title.authorY > neruda.title.tick.y + 16)
+  check('章节名跟在正文下方', Boolean(neruda.chapter) && neruda.chapter.attached === true)
+  check(
+    '章节名在正文与页脚细线之间',
+    neruda.chapter.y > neruda.body.y + neruda.body.lines.length * neruda.body.leading + 20 && neruda.chapter.y < neruda.footerRule.y - 10,
+  )
+  eq('水印靠右下', neruda.watermark.align, 'right')
+  eq('水印颜色提亮', neruda.watermark.color, '#7c8679')
+  check('竖版不画头像', neruda.identity.avatar === null)
+  check('署名与正文右沿对齐', neruda.identity.right === neruda.body.x + neruda.body.width)
+  const longAuthor = smoke.quoteCardLayout(makeModel('[美]菲利普•津巴多   [美]罗伯特•约翰逊    [美]薇薇安•麦卡恩　著', '津巴多普通心理学（第8版）'), 'ink', {})
+  const tail = longAuthor.title.authorChars[longAuthor.title.authorChars.length - 1]
+  check('超长作者按整词截断并加省略号', longAuthor.title.authorTruncated === true && tail === '…')
+  check('省略号前不是连接符', !smoke.QUOTE_JOINERS.has(longAuthor.title.authorChars[longAuthor.title.authorChars.length - 2]))
+  const punctuated = smoke.quoteCardLayout(
+    smoke.quoteCardModel({
+      kind: 'note',
+      record: {
+        text: '我们生来就是孤独的，但孤独并不等于寂寞。人可以在喧闹里寂寞，也可以在独处时充实。读书就是这样一件事：它让你在别人的句子里，认领自己没说出的话。所以我不急着读快，也不急着读完。',
+        bookTitle: '夜航西飞',
+        author: '柏瑞尔·马卡姆',
+      },
+    }),
+    'ink',
+    {},
+  )
+  check('正文没有以标点开头的行', punctuated.body.lines.every((line) => line === '' || !'，。、；：！？）》」』”’.'.includes(line[0])))
+  check(
+    '正文顶在信息区与页脚细线之间',
+    punctuated.body.y >= punctuated.headerRule.y + 10 && punctuated.body.y + punctuated.body.lines.length * punctuated.body.leading <= punctuated.footerRule.y - 40,
+  )
+  const ancient = smoke.quoteCardLayout(makeModel('[智利]巴勃罗·聂鲁达', '二十首情诗和一支绝望的歌'), 'ancient', {})
+  check('横排作者仍以破折号起手', String(ancient.title.author).startsWith('— '))
+  check('横排作者不以连接符结尾', !smoke.QUOTE_JOINERS.has(String(ancient.title.author).slice(-1)))
+}
+
 async function main() {
   auditSource()
   auditLocale()
@@ -1009,6 +1068,7 @@ async function main() {
   await auditNoComeback()
   await auditArchive()
   await auditSettingsCopy()
+  await auditQuoteInk()
   await auditInsightWalk()
   await auditShelfViews()
   auditInsightWalkPolish()

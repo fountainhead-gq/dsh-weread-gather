@@ -3324,13 +3324,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ink: '#eae6da',
         sub: '#98a08f',
         accent: '#8fa184',
-        watermark: '#5c635a',
+        watermark: '#7c8679',
         frame: { x: 44, y: 44, w: 812, h: 1112 },
         pad: 62,
-        content: { x: 272, w: 536 },
+        content: { x: 284, w: 528 },
         double: false,
         vertical: true,
-        rail: 176,
+        rail: 214,
+        railFill: 'rgba(255,255,255,0.022)',
       },
       {
         id: 'moss',
@@ -3457,6 +3458,95 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       return `${text}…`
     }
 
+    // 连接符与收尾标点：一行/一列文字不能在它们后面断，否则「巴勃罗·」这样
+    // 悬空的间隔号会被当成完整署名（真机截图里的截断 bug）。
+    const QUOTE_JOINERS = new Set(['·', '•', '・', '‧', '∙', '-', '—', '–', '~', '～', '、', '，', ',', '；', ';', '：', ':', '/', '|', '　', ' '])
+    // 国籍前缀：[智利] / ［智利］ / （美） / 【英】——空间不够时先摘掉它。
+    const QUOTE_PREFIX = /^[\[［(（【〔][^\]］)）】〕]{1,10}[\]］)）】〕]\s*/
+    const QUOTE_TAIL_STOP = /[\]］)）】〕」』》〉”’!！?？。．.]+$/
+
+    /** 去掉国籍/朝代前缀；去掉后太短（如只剩一个字）就保留原样。 */
+    function quoteStripPrefix(text) {
+      const raw = String(text || '').trim()
+      const stripped = raw.replace(QUOTE_PREFIX, '').trim()
+      return Array.from(stripped).length >= 2 ? stripped : raw
+    }
+
+    /** 收尾安全：剥掉结尾的连接符、空白和孤立标点。 */
+    function quoteTrimJoiners(chars) {
+      const out = Array.from(chars || [])
+      while (out.length > 0 && QUOTE_JOINERS.has(out[out.length - 1])) out.pop()
+      let text = out.join('').replace(QUOTE_TAIL_STOP, '').replace(/[\s　]+$/, '')
+      return Array.from(text)
+    }
+
+    /**
+     * 单行裁切：放得下就原样；放不下按字裁到能塞进「…」，再退到整词边界并
+     * 保证不以连接符收尾。`width` 是 (text) => px 的取宽函数。
+     */
+    function quoteFitLine(text, width, maxWidth, options) {
+      const raw = String(text || '').replace(/\s+/g, ' ').trim()
+      if (raw === '') return ''
+      const limit = Math.max(1, Number(maxWidth) || 1)
+      let measured = 0
+      try {
+        measured = width(raw)
+      } catch {
+        measured = 0
+      }
+      if (measured <= limit) return raw
+      const chars = Array.from(raw)
+      let keep = chars.length
+      while (keep > 0) {
+        const candidate = `${quoteTrimJoiners(chars.slice(0, keep)).join('')}…`
+        let fits = false
+        try {
+          fits = width(candidate) <= limit
+        } catch {
+          fits = false
+        }
+        if (fits && candidate !== '…') return candidate
+        keep -= 1
+      }
+      return options && options.allowEmpty ? '' : '…'
+    }
+
+    /**
+     * 竖排列的排字计划：先按原字号铺满，放不下依次缩字号/缩字距、摘掉国籍前缀，
+     * 最后才按整词截断加「…」。返回的 chars 永远不以连接符收尾。
+     */
+    function quoteColumnPlan(text, options) {
+      const opts = options || {}
+      const height = Math.max(0, Number(opts.height) || 0)
+      const steps = (Array.isArray(opts.steps) && opts.steps.length ? opts.steps : [40]).map((step) => Number(step) || 40)
+      const sizes = (Array.isArray(opts.sizes) && opts.sizes.length ? opts.sizes : [30]).map((size) => Number(size) || 30)
+      const raw = String(text || '').trim()
+      const rawChars = quoteTrimJoiners(Array.from(raw))
+      const stripped = quoteStripPrefix(raw)
+      const altChars = stripped !== raw ? quoteTrimJoiners(Array.from(stripped)) : null
+      const attempt = (chars) => {
+        for (let index = 0; index < steps.length; index += 1) {
+          const step = steps[index]
+          const capacity = Math.max(1, Math.floor(height / step))
+          if (chars.length <= capacity) {
+            return { chars, step, size: sizes[Math.min(index, sizes.length - 1)] || sizes[sizes.length - 1], truncated: false }
+          }
+        }
+        return null
+      }
+      const fitRaw = rawChars.length === 0 ? null : attempt(rawChars)
+      const fitAlt = altChars && altChars.length > 0 ? attempt(altChars) : null
+      // 摘前缀能换来更大的字号就用摘过的；否则优先保留原文。
+      if (fitRaw && (!fitAlt || fitAlt.step <= fitRaw.step)) return Object.assign(fitRaw, { stripped: false, hadPrefix: altChars !== null })
+      if (fitAlt) return Object.assign(fitAlt, { stripped: true, hadPrefix: true })
+      const step = steps[steps.length - 1]
+      const size = sizes[sizes.length - 1] || 30
+      const capacity = Math.max(2, Math.floor(height / step))
+      const base = altChars && altChars.length > 0 ? altChars : rawChars
+      const kept = quoteTrimJoiners(base.slice(0, Math.max(1, capacity - 1)))
+      return { chars: kept.concat('…'), step, size, truncated: true, stripped: Boolean(altChars), hadPrefix: Boolean(altChars) }
+    }
+
     /**
      * Greedy wrap that never exceeds `maxWidth` and never returns more than
      * `maxLines` lines. A single token wider than the column is broken by
@@ -3506,6 +3596,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         }
       }
       if (line !== '' && lines.length < limit) lines.push(line)
+      // 标点避头：行首不能落收尾标点（「，认领…」这种换行读起来像断句错），把它挂到
+      // 上一行末尾，最多溢出一个字宽——纸书里的标点悬挂。
+      const noStart = '，。、；：！？）》」』”’,.!?;:)'
+      for (let index = 1; index < lines.length; index += 1) {
+        while (lines[index] !== '' && noStart.includes(lines[index][0])) {
+          lines[index - 1] += lines[index][0]
+          lines[index] = lines[index].slice(1)
+        }
+      }
+      for (let index = lines.length - 1; index >= 1; index -= 1) {
+        if (lines[index] === '') lines.splice(index, 1)
+      }
       if (lines.length > 0 && dropped > 0) lines[lines.length - 1] = quoteEllipsis(lines[lines.length - 1], measure, maxWidth)
       return { lines, truncated: dropped > 0, dropped }
     }
@@ -3532,29 +3634,52 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const thoughtFont = `${thoughtSize}px ${QUOTE_SANS}`
       const thoughtLeading = 40
       const headerH = showIdentity ? 78 : 0
-      const footerH = style.vertical ? 104 : 154
-      const bodyTop = top + headerH + (style.vertical ? 4 : 10)
-      const bodyBottom = bottom - footerH
+      const vertical = Boolean(style.vertical)
+      // 竖版是「信息区 / 正文区 / 署名区」三段式：正文区上沿压在 header 细线下方，
+      // 下沿停在页脚细线上；正文从这片区域的 22% 处起排，行数变化只向下延伸，
+      // 短诗不会整块漂到卡片正中，长文也不会压到署名区。
+      const footerH = vertical ? 96 : 154
+      const bodyTop = top + headerH + (vertical ? 20 : 10)
+      const bodyBottom = vertical ? bottom - 100 : bottom - footerH
+      // 竖版把签名区留出来：章节名挂在正文下方，正文最多排到「页脚细线 - 64」。
+      const chapterReserve = vertical ? 64 : 0
       const thoughtReserve = withThought ? thoughtLeading * 4 + 48 : 0
-      const available = Math.max(bodyLeading * 3, bodyBottom - bodyTop - thoughtReserve)
+      const available = Math.max(bodyLeading * 3, bodyBottom - bodyTop - thoughtReserve - chapterReserve)
       const maxLines = Math.max(3, Math.min(QUOTE_MAX_LINES, Math.floor(available / bodyLeading)))
       const wrapped = wrapQuoteText(model ? model.text : '', (text) => measure(text, bodyFont), style.content.w, maxLines)
       const bodyHeight = wrapped.lines.length * bodyLeading
-      const bodyY = bodyTop + Math.max(0, Math.round((available - bodyHeight) / 2))
+      const bodyLimit = bodyBottom - bodyHeight - chapterReserve
+      const bodyY = vertical
+        ? Math.min(
+          Math.max(bodyTop, Math.round(bodyTop + (bodyBottom - bodyTop) * 0.22)),
+          Math.max(bodyTop, bodyLimit),
+        )
+        : bodyTop + Math.max(0, Math.round((available - bodyHeight) / 2))
+      const widthAt = (text, font) => measure(text, font)
+      const bodyRight = style.content.x + style.content.w
 
       // The portrait sits in the 78px header, so its diameter tracks the name type
       // (22px): dark-paper 48px, moss 44px, plain 40px. The vertical 题签 style has
       // no room for a circle, so it keeps the signed line only — the same rule the
       // style's title follows.
       const avatarRadius = style.id === 'plain' ? 20 : style.id === 'moss' ? 22 : 24
+      const nameFont = `20px ${QUOTE_SANS}`
+      const dateFont = `17px ${QUOTE_SANS}`
+      const rawName = model && model.identity ? model.identity.nickname : ''
+      const rawDate = model && model.dateText ? model.dateText : ''
+      const dateWidth = rawDate === '' ? 0 : widthAt(rawDate, dateFont)
+      const nameRoom = Math.max(96, style.content.w - (rawDate === '' ? 0 : dateWidth + 26))
       const identity = showIdentity
         ? {
             x: style.content.x,
-            baseline: top + 35,
-            name: model && model.identity ? model.identity.nickname : '',
-            date: model && model.dateText ? model.dateText : '',
-            right: style.content.x + style.content.w,
-            avatar: style.vertical
+            // 名字与日期共用同一条中线：字号不同（20/17）也不会一高一低。
+            centerY: vertical ? top + 36 : top + avatarRadius,
+            name: quoteFitLine(rawName, (text) => widthAt(text, nameFont), nameRoom),
+            nameFont,
+            date: rawDate,
+            dateFont,
+            right: bodyRight,
+            avatar: vertical
               ? null
               : {
                   cx: style.content.x + avatarRadius,
@@ -3586,23 +3711,63 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }
 
       const footerTop = bottom - footerH
-      const chapter =
+      const chapterFont = `21px ${QUOTE_SANS}`
+      const chapterText =
         showChapter && model && model.chapter
-          ? { text: model.chapter, x: style.content.x, y: footerTop + 22, font: `21px ${QUOTE_SANS}`, color: style.sub }
-          : null
+          ? quoteFitLine(model.chapter, (text) => widthAt(text, chapterFont), style.content.w)
+          : ''
+      // 竖版把章节名挂在正文末尾（小一号、下移 34px）：它属于这段摘录，不再孤零零贴底。
+      const chapter =
+        chapterText === ''
+          ? null
+          : vertical
+            ? { text: chapterText, x: style.content.x, y: bodyY + bodyHeight + 34, font: `18px ${QUOTE_SANS}`, color: style.sub, attached: true }
+            : { text: chapterText, x: style.content.x, y: footerTop + 22, font: chapterFont, color: style.sub, attached: false }
 
-      const title = style.vertical
+      const bookTitle = String((model && model.bookTitle) || '')
+      const authorRaw = String((model && model.author) || '')
+      const railX = (frame ? frame.x : 0) + style.rail
+      const colTop = top + headerH + 24
+      const colBottom = bottom - footerH + 10
+      const colHeight = Math.max(220, colBottom - colTop)
+      const authorLen = Math.max(1, Array.from(quoteStripPrefix(authorRaw)).length)
+      // 署名最多吃掉四成列高，书名优先拿够自己的自然长度；两边都放不下时各自
+      // 按整词截断，谁也不挤成一条缝。
+      const authorNeed = Math.min(Math.round(colHeight * 0.42), authorLen * 29)
+      const titlePlan = quoteColumnPlan(bookTitle, {
+        height: Math.max(140, colHeight - authorNeed - 34),
+        steps: [44, 40, 36, 32],
+        sizes: [32, 30, 28, 26],
+      })
+      const authorPlan = quoteColumnPlan(authorRaw, {
+        height: Math.max(64, colHeight - titlePlan.chars.length * titlePlan.step - 34),
+        steps: [29, 27, 25, 23],
+        sizes: [19, 18, 17, 16],
+      })
+      const titleY = colTop + Math.round(titlePlan.size * 0.92)
+      const titleBottom = titleY + Math.max(0, titlePlan.chars.length - 1) * titlePlan.step
+      const tickY = Math.round(titleBottom + 20)
+      const authorY = tickY + 24 + Math.round(authorPlan.size * 0.9)
+
+      const title = vertical
         ? {
             vertical: true,
-            x: (frame ? frame.x : 0) + style.rail,
-            y: top + headerH + 46,
-            step: 40,
-            size: 30,
-            font: `30px ${serif}`,
+            x: (frame ? frame.x : 0) + Math.round(style.rail / 2),
+            y: titleY,
+            step: titlePlan.step,
+            size: titlePlan.size,
+            font: `${titlePlan.size}px ${serif}`,
             color: style.ink,
-            author: model && model.author ? model.author : '',
-            authorFont: `20px ${QUOTE_SANS}`,
-            chars: Array.from(String((model && model.bookTitle) || '')).slice(0, Math.max(4, Math.floor((bottom - top - headerH - 140) / 40))),
+            chars: titlePlan.chars,
+            truncated: titlePlan.truncated,
+            author: authorPlan.chars.join(''),
+            authorChars: authorPlan.chars,
+            authorFont: `${authorPlan.size}px ${QUOTE_SANS}`,
+            authorStep: authorPlan.step,
+            authorY,
+            authorSize: authorPlan.size,
+            authorTruncated: authorPlan.truncated,
+            tick: { x: (frame ? frame.x : 0) + Math.round(style.rail / 2), y: tickY, w: 22 },
           }
         : {
             vertical: false,
@@ -3611,10 +3776,20 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             size: 30,
             font: `30px ${serif}`,
             color: style.ink,
-            text: String((model && model.bookTitle) || ''),
-            author: model && model.author ? model.author : '',
+            chars: [],
+            text: quoteFitLine(bookTitle, (text) => widthAt(text, `30px ${serif}`), style.content.w - 6),
+            truncated: false,
+            author:
+              authorRaw === ''
+                ? ''
+                : `— ${quoteFitLine(authorRaw, (text) => widthAt(text, `21px ${QUOTE_SANS}`), style.content.w - 34)}`,
+            authorChars: [],
             authorFont: `21px ${QUOTE_SANS}`,
+            authorStep: 0,
             authorY: footerTop + 108,
+            authorSize: 21,
+            authorTruncated: false,
+            tick: null,
           }
 
       return {
@@ -3627,7 +3802,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         frame,
         double: Boolean(style.double),
         texture: Boolean(style.texture),
-        divider: style.vertical ? { x: (frame ? frame.x : 0) + style.rail + 46, y: top + headerH + 10, y2: bottom } : null,
+        // 题签条：竖版左侧一条比卡面略亮的窄带，让「书名/作者」这一列有实体感，
+        // 不再是一条贴着边缘的细缝。
+        rail: vertical
+          ? { x: frame ? frame.x + 1 : 0, y: frame ? frame.y + 1 : 0, w: style.rail - 2, h: frame ? frame.h - 2 : QUOTE_H, fill: style.railFill || '' }
+          : null,
+        divider: vertical ? { x: railX, y: top + 6, y2: bottom - 2 } : null,
+        headerRule: vertical ? { x: style.content.x, x2: bodyRight, y: top + headerH - 14 } : null,
+        footerRule: vertical ? { x: style.content.x, x2: bodyRight, y: bottom - 40 } : null,
         identity,
         body: {
           x: style.content.x,
@@ -3644,7 +3826,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         thought,
         chapter,
         title,
-        watermark: { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom - 2, font: `16px ${QUOTE_SANS}`, color: style.watermark },
+        watermark: vertical
+          ? { text: QUOTE_WATERMARK, x: (frame ? frame.x + frame.w : QUOTE_W) - 48, y: (frame ? frame.y + frame.h : QUOTE_H) - 30, font: `15px ${QUOTE_SANS}`, color: style.watermark, align: 'right' }
+          : { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom - 2, font: `16px ${QUOTE_SANS}`, color: style.watermark, align: 'center' },
       }
     }
 
@@ -3657,11 +3841,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const ctx = canvas.getContext('2d')
       if (!ctx) return { ok: false, reason: 'no-context', scale }
       const colors = layout.colors
-      const put = (text, x, y, font, color, align) => {
+      const put = (text, x, y, font, color, align, baseline) => {
         ctx.font = font
         ctx.fillStyle = color
         ctx.textAlign = align || 'left'
-        ctx.textBaseline = 'alphabetic'
+        ctx.textBaseline = baseline || 'alphabetic'
         ctx.fillText(text, x, y)
       }
       ctx.save()
@@ -3682,6 +3866,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ctx.strokeRect(frame.x + 18, frame.y + 18, frame.w - 36, frame.h - 36)
         }
       }
+      if (layout.rail && layout.rail.fill) {
+        ctx.fillStyle = layout.rail.fill
+        ctx.fillRect(layout.rail.x, layout.rail.y, layout.rail.w, layout.rail.h)
+      }
       if (layout.texture) {
         for (let index = 0; index < 260; index += 1) {
           ctx.fillStyle = index % 3 === 0 ? 'rgba(92,122,82,0.06)' : 'rgba(120,110,80,0.05)'
@@ -3696,6 +3884,17 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.lineTo(layout.divider.x + 0.5, layout.divider.y2)
         ctx.stroke()
       }
+      // 竖版的两条细分隔线：一条压住信息区，一条托住底部署名区，卡面因此有
+      // 明确的上中下三段，而不是让正文浮在中间。
+      ;[layout.headerRule, layout.footerRule].forEach((rule) => {
+        if (!rule) return
+        ctx.strokeStyle = colors.inner || colors.outer
+        ctx.lineWidth = 1
+        ctx.beginPath()
+        ctx.moveTo(rule.x, rule.y + 0.5)
+        ctx.lineTo(rule.x2, rule.y + 0.5)
+        ctx.stroke()
+      })
 
       if (layout.identity) {
         const identity = layout.identity
@@ -3728,9 +3927,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           if (!picture) put(avatar.initial, avatar.cx, avatar.cy + 8, `22px ${QUOTE_SERIF}`, colors.ink, 'center')
         }
         const nameX = avatar !== null ? avatar.cx + avatar.r + 19 : identity.x
-        const nameY = avatar !== null ? avatar.cy + 8 : identity.baseline
-        put(identity.name, nameX, nameY, `20px ${QUOTE_SANS}`, colors.ink)
-        if (identity.date !== '') put(identity.date, identity.right, nameY, `17px ${QUOTE_SANS}`, colors.sub, 'right')
+        // 名字与日期用同一条中线绘制：字号 20/17 不同，仍然共基线，不会一高一低。
+        const nameY = avatar !== null ? avatar.cy : identity.centerY
+        put(identity.name, nameX, nameY, identity.nameFont || `20px ${QUOTE_SANS}`, colors.ink, 'left', 'middle')
+        if (identity.date !== '') put(identity.date, identity.right, nameY, identity.dateFont || `17px ${QUOTE_SANS}`, colors.sub, 'right', 'middle')
       }
 
       layout.body.lines.forEach((line, index) => {
@@ -3756,17 +3956,24 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         layout.title.chars.forEach((char, index) => {
           put(char, layout.title.x, layout.title.y + index * layout.title.step, layout.title.font, layout.title.color, 'center')
         })
-        if (layout.title.author !== '') {
-          Array.from(layout.title.author).slice(0, 8).forEach((char, index) => {
-            put(char, layout.title.x, layout.title.y + layout.title.chars.length * layout.title.step + 34 + index * 26, layout.title.authorFont, colors.sub, 'center')
-          })
+        // 书名与署名之间的一小横：两段信息同列但不再连成一句。
+        if (layout.title.tick) {
+          ctx.strokeStyle = colors.accent
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.moveTo(layout.title.tick.x - layout.title.tick.w / 2, layout.title.tick.y + 0.5)
+          ctx.lineTo(layout.title.tick.x + layout.title.tick.w / 2, layout.title.tick.y + 0.5)
+          ctx.stroke()
         }
+        layout.title.authorChars.forEach((char, index) => {
+          put(char, layout.title.x, layout.title.authorY + index * layout.title.authorStep, layout.title.authorFont, colors.sub, 'center')
+        })
       } else {
         if (layout.title.text !== '') put(layout.title.text, layout.title.x, layout.title.y, layout.title.font, layout.title.color)
-        if (layout.title.author !== '') put(`— ${layout.title.author}`, layout.title.x, layout.title.authorY, layout.title.authorFont, colors.sub)
+        if (layout.title.author !== '') put(layout.title.author, layout.title.x, layout.title.authorY, layout.title.authorFont, colors.sub)
       }
 
-      put(layout.watermark.text, layout.watermark.x, layout.watermark.y, layout.watermark.font, layout.watermark.color, 'center')
+      put(layout.watermark.text, layout.watermark.x, layout.watermark.y, layout.watermark.font, layout.watermark.color, layout.watermark.align || 'center')
       ctx.restore()
       return { ok: true, scale, truncated: layout.body.truncated, dropped: layout.body.dropped }
     }
@@ -9254,6 +9461,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         drawQuoteCard,
         wrapQuoteText,
         quoteMeasure,
+        quoteFitLine,
+        quoteColumnPlan,
+        quoteStripPrefix,
+        quoteTrimJoiners,
+        QUOTE_JOINERS,
         quoteFileName,
       },
     }
