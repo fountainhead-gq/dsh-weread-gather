@@ -977,12 +977,38 @@ function auditHygiene() {
 }
 
 // --- main -------------------------------------------------------------------
+// --- 设置页：两句解释退场 + 底部统一说明块 + 无框控件 ------------------------
+async function auditSettingsCopy() {
+  group('设置页：解释句退场、说明收拢到底部、控件去框、搜索收窄')
+  await mountPanel()
+  const entry = findEls((node) => node.props && node.props['aria-label'] === 'action.settings')[0]
+  check('设置入口存在', Boolean(entry))
+  if (entry) await click(entry, '打开设置')
+  const text = textOf(tree)
+  hasNot('外观说明已删除', text, 'appearance.hint')
+  hasNot('导出目录说明已删除', text, 'settings.exportDirHint')
+  eq('底部说明块只有一个', elsByClass('wr-settings-notes').length, 1)
+  eq('备份说明只出现一次', countOf(text, 'settings.backupHint'), 1)
+  eq('全量同步说明只出现一次', countOf(text, 'settings.fullSyncHint'), 1)
+  eq('归档入口说明只出现一次', countOf(text, 'craftArchive.settingsHint'), 1)
+  check('字段输入满宽对齐', code.includes('.wr-field>.wr-input{width:100%}'))
+  check('说明块是轻量小字', /\.wr-settings-notes\{[^}]*font-size:11px/.test(code))
+  check('导航容器无边框', !/\.wr-topnav\{[^}]*border:1px/.test(code))
+  check('年份切换器无边框', !/\.wr-yearbar\{[^}]*border:1px/.test(code))
+  check('分段控件无边框', !/\.wr-seg\{[^}]*border:1px/.test(code))
+  check('筛选胶囊无边框', !/\.wr-chip\{[^}]*border:1px/.test(code))
+  check('搜索栏收窄到 220px', /\.wr-head-search\{[^}]*max-width:220px/.test(code))
+  check('locale 无 appearance.hint', !dictionaries.zh['appearance.hint'] && !dictionaries.en['appearance.hint'])
+  check('locale 无 settings.exportDirHint', !dictionaries.zh['settings.exportDirHint'] && !dictionaries.en['settings.exportDirHint'])
+}
+
 async function main() {
   auditSource()
   auditLocale()
   await auditNavigation()
   await auditNoComeback()
   await auditArchive()
+  await auditSettingsCopy()
   await auditInsightWalk()
   await auditShelfViews()
   auditInsightWalkPolish()

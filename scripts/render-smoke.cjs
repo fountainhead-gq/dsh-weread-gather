@@ -1191,10 +1191,25 @@ if (typeof smoke.SettingsModal !== 'function') {
   const settingsDraw = byLabel0('settings-palette')
   if (!settingsDraw) paletteGuards.push('settings-palette: 未渲染')
   else {
-    for (const needle of ['appearance.title', 'appearance.hint', 'appearance.glacier', 'appearance.night'])
+    for (const needle of ['appearance.title', 'appearance.glacier', 'appearance.night'])
       if (!settingsDraw.text.includes(needle)) paletteGuards.push('settings-palette: 缺 ' + needle)
     for (const gone of ['appearance.follow', 'appearance.cream'])
       if (settingsDraw.text.includes(gone)) paletteGuards.push('settings-palette: 退役选项又出现了 —— ' + gone)
+    // 1.3.1 第五轮 R5-a：两句解释退场，其余说明收进页面底部统一小字块。
+    for (const gone of ['appearance.hint', 'settings.exportDirHint'])
+      if (settingsDraw.text.includes(gone)) paletteGuards.push('settings-palette: 该删的说明还在 —— ' + gone)
+    const noteEls = (settingsDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-settings-notes')
+    if (noteEls.length !== 1) paletteGuards.push(`settings-palette: 说明块应恰好 1 个，实际 ${noteEls.length}`)
+    else {
+      const els = settingsDraw.elements || []
+      const noteAt = els.indexOf(noteEls[0])
+      const saveAt = els.findIndex((el) => el.tag === 'button' && String(el.props.children || '') === 'action.save')
+      if (!(saveAt > noteAt)) paletteGuards.push('settings-palette: 说明块没排在页脚上方')
+    }
+    for (const needle of ['settings.backupHint', 'settings.fullSyncHint', 'craftArchive.settingsHint']) {
+      const hits = settingsDraw.text.split(needle).length - 1
+      if (hits !== 1) paletteGuards.push(`settings-palette: ${needle} 出现 ${hits} 次（应只在底部说明块出现 1 次）`)
+    }
     const selects = (settingsDraw.elements || []).filter((el) => el.tag === 'select' && String(el.props.className || '').indexOf('wr-palette-select') >= 0)
     if (selects.length !== 1) paletteGuards.push(`settings-palette: 期望 1 支外观选择器，实际 ${selects.length}`)
     else {
@@ -1818,7 +1833,7 @@ if (topDraw) {
 }
 if (ruleText('.wr-brand-sub') !== '') versionGuards.push('CSS: .wr-brand-sub 规则还在')
 const searchRule = ruleText('.wr-head-search')
-if (!searchRule.includes('flex:1 1 190px') || !searchRule.includes('max-width:340px')) versionGuards.push('CSS: 搜索框宽度不再随导航行自适应')
+if (!searchRule.includes('flex:1 1 170px') || !searchRule.includes('max-width:220px')) versionGuards.push('CSS: 搜索框没有收窄到 220px')
 if (!ruleText('.wr-search input:focus').includes('box-shadow:none')) versionGuards.push('CSS: 搜索聚焦又加回阴影')
 // 1.3.1 G1c：总览卡片去边框，night 下用 wash 托起层次。
 const dashRule = ruleText('.wr-card-dash')
@@ -1831,6 +1846,15 @@ const kpiRule = ruleText('.wr-kpi')
 if (!kpiRule.includes('border:0')) versionGuards.push('CSS: kpi 小格还带边框')
 if (kpiRule.includes('border:1px solid')) versionGuards.push('CSS: kpi 小格还有 1px 边框线')
 if (!ruleText('.wr-root[data-view=overview][data-palette=night] .wr-kpi').includes('background:var(--wr-paper)')) versionGuards.push('CSS: night 下 kpi 与卡底糊成一片')
+// 1.3.1 第五轮 R5-a：导航组、年份切换器、分段控件、筛选胶囊一律去框，选中态靠底色/下划线。
+const navRule = ruleText('.wr-topnav')
+if (!navRule.includes('border:0') || navRule.includes('border:1px solid')) versionGuards.push('CSS: 导航容器还带边框')
+const yearbarRule = ruleText('.wr-yearbar')
+if (!yearbarRule.includes('border:0') || yearbarRule.includes('border:1px solid')) versionGuards.push('CSS: 年份切换器还带边框')
+if (!ruleText('.wr-seg').includes('border:0')) versionGuards.push('CSS: 分段控件还带边框')
+const chipRule = ruleText('.wr-chip')
+if (!chipRule.includes('border:0') || chipRule.includes('border:1px solid')) versionGuards.push('CSS: 筛选胶囊还带边框')
+if (!ruleText('.wr-topnav-tab[data-active=true],.wr-topnav-tab[data-active=true]:hover').includes('box-shadow:inset 0 -2px 0')) versionGuards.push('CSS: 导航选中态没有下划线强调')
 // 1.3.1 G1d：六页共用同一个内容容器与页宽。
 const innerRule = ruleText('.wr-body-inner')
 if (!innerRule.includes('max-width:1180px') || !innerRule.includes('width:100%')) versionGuards.push('CSS: 内容区页宽不统一')
