@@ -15,7 +15,7 @@
 | 版本 | 状态 | 分支 / 提交 |
 | --- | --- | --- |
 | **1.1.5** | 已发布（npm `latest`、GitHub Release） | `main` = `5259b6c` |
-| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复、第三轮反馈收口与门禁已完成，真实模型、书摘像素与 GUI 交互未验 | `dev/1.3.0`（代码收口 `8fdc521`；本 README 定稿随后提交） |
+| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复、第三、四轮反馈收口与门禁已完成，真实模型、书摘像素与 GUI 交互未验 | `dev/1.3.0`（代码收口 `ec1da32`；README 第三轮定稿 `9117103`） |
 | 1.2.1 | 历史，界面已被 1.3.0 取代 | `dev/1.2.1` = `7a8ce3d` |
 
 > 下面凡标「1.3.0」的段落描述的是 `dev/1.3.0` 上的形态，**已装版本（1.1.5）里没有**。1.3.0 的 AI 洞察与随机漫步直接使用 DSH 默认模型；没有可用模型时不会伪造结果，而是给出可操作提示（`insight.noModel`）。**真实模型输出还没有跑过一次**，不要当成已验证能力；书摘的真实像素与浏览器下载落盘、GUI 拖动 / 缩放 / 点击同样未验。
@@ -47,6 +47,8 @@
 | AI 洞察 | `nav.insights` | 六分类模板、SSE 生成、引用回跳、收藏到「我的」、导出 Markdown；模型只读 DSH 默认模型，16 份提示词内置、界面不显示 | 已实现并验证（真实模型待验） |
 | 随机漫步 | `nav.walk` | 跨书关联图谱、点节点换中心、线索卡、回看书；缓存先渲染、`local`/`refine` 两段式、线索与整图可保存 | 已实现并验证（真实模型待验） |
 
+> 第四轮视觉复核：年度卡里的 KPI 小格去掉了 1px 边框，改底色分层（night 主题用纸色内嵌）；页标题后的条数统一成与导航计数同档的弱化胶囊；漫步图谱在书名首字相同时自动取两字区分，每个圆悬停有完整书名提示。
+
 ### 书架：卡片 / 列表双视图
 
 - 工具条右侧分段开关（`shelf.view.label` / `shelf.view.card` / `shelf.view.list`），回调写 `POST /config`，刷新后保留；非法值回落卡片
@@ -73,7 +75,7 @@
 ### 随机漫步（`walk.*`）
 
 - 打开先读 `GET /walk/cached` 直接出图（不转圈）；顶部主按钮在缓存态显示「刷新关联」（`walk.action.refresh`），刷新时只禁用按钮 + 小 spinner，现有图谱不清空
-- 左侧 SVG 图谱按弧线流排：左侧起点圆 `r=30`（书名首字，名称在圆下），右侧 3–5 个等大圆 `r=23`，三次贝塞尔曲线连到节点左缘，关系名 9px 浅色贴节点右侧；无节点图标、无虚线；点周边节点即换中心；`walk.action.shuffle` 不带起点重抽
+- 左侧 SVG 图谱按弧线流排：起点圆 `r=32`（书名首字，名称在圆下），右侧 3–5 个等大圆 `r=24`，三次贝塞尔曲线连到节点左缘，纵向铺满卡片；关系名 9px 浅色贴节点右侧；无节点图标、无虚线；书名首字相同时自动取两字区分（再撞加长，兜底首字+序号），每个节点悬停有完整书名提示；点周边节点即换中心；`walk.action.shuffle` 不带起点重抽
 - 右侧线索卡：关系类型（`walk.rel.*`，七种）、划线 / 想法原文、同书同章的个人想法、关联理由（`walk.clue.why`）、出处、`walk.action.openBook` 回看书；`walk.action.cardImage` 仅在支持导出的位置出现
 - 两段式：`POST /walk` 的 `mode=local` 毫秒级返回本地召回（共享关键词 +3、同主题跨书 +1.5、同分类 +1.2、同月日跨年 +1、同书 −1，每本跨书最多 2 条），`mode=refine` 再用 SSE 让模型重排并补理由；模型 8 秒超时 / 异常时原位保留本地结果，只在非缓存相位标注 `walk.localOnly`（本地关联，未经模型）
 - 线索可存进「我的」（`POST /insights` `kind:'walk'`），整图可存 `walk.saved[]`，两者都能在「我的」页签查看 / 删除；结果缓存在独立 `walk.json`，不写 `data.json`
@@ -262,10 +264,10 @@ $DSH_HOME/weread-gather/
 ```bash
 node --check index.js && node --check client.js   # 语法
 node scripts/check.cjs                            # 组件 / locale 524 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
-node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 113/113 个视图 + guards
+node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 114/114 个视图 + guards
 node scripts/craft-selftest.cjs                   # 160 项 craft 读写与备份契约
 node scripts/e2e-1.2.1.cjs                        # 333 条端到端断言（宿主路由 + 降级 + 存储隔离）
-node scripts/behave-1.3.0.cjs                     # 277 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口 / 第三轮）
+node scripts/behave-1.3.0.cjs                     # 288 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口 / 第三、四轮）
 node scripts/export-selftest.cjs                  # 45 项 Markdown 导出断言（front-matter、哈希、批量、隔离）
 node scripts/sync-selftest.cjs                    # 10 项增量同步断言（重拉判定、账本搬运），不联网
 ```
