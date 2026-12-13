@@ -15,10 +15,10 @@
 | 版本 | 状态 | 分支 / 提交 |
 | --- | --- | --- |
 | **1.1.5** | 已发布（npm `latest`、GitHub Release） | `main` = `5259b6c` |
-| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复、第三、四轮反馈收口与门禁已完成，真实模型、书摘像素与 GUI 交互未验 | `dev/1.3.0`（代码收口 `ec1da32`；README 第三轮定稿 `9117103`） |
+| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复、第三至五轮反馈收口与门禁已完成，真实模型正文（企业网关 403）与书摘像素未验 | `dev/1.3.0`（代码收口 `c47b79c`；README 第三轮 `9117103`、第四轮 `0ad500c`、第五轮见本节） |
 | 1.2.1 | 历史，界面已被 1.3.0 取代 | `dev/1.2.1` = `7a8ce3d` |
 
-> 下面凡标「1.3.0」的段落描述的是 `dev/1.3.0` 上的形态，**已装版本（1.1.5）里没有**。1.3.0 的 AI 洞察与随机漫步直接使用 DSH 默认模型；没有可用模型时不会伪造结果，而是给出可操作提示（`insight.noModel`）。**真实模型输出还没有跑过一次**，不要当成已验证能力；书摘的真实像素与浏览器下载落盘、GUI 拖动 / 缩放 / 点击同样未验。
+> 下面凡标「1.3.0」的段落描述的是 `dev/1.3.0` 上的形态，**已装版本（1.1.5）里没有**。1.3.0 的 AI 洞察与随机漫步直接使用 DSH 默认模型；没有可用模型时不会伪造结果，而是给出可操作提示（`insight.noModel`）。**真实模型正文仍未打通**：真机路由已确认（`quanr-ai / aliyun/qwen3.8-max`），但企业网关被沙箱网络白名单以 403 拦截，这不是路由失败；书摘的真实像素与浏览器下载落盘、GUI 拖动 / 缩放 / 点击同样未验。
 
 ## 界面
 
@@ -40,7 +40,7 @@
 
 | 导航 | locale 键 | 内容 | 状态 |
 | --- | --- | --- | --- |
-| 总览 | `nav.overview` | 年份联动的热力图、KPI、月度分布、表盘；1.3.1 统一卡片皮肤、年度卡与页脚单一「数据更新于」；第三轮删掉年度卡底部的洞察 / 漫步出口（改走顶栏） | 已实现；F1/F2/F6 样式无断言，见 `docs/fix-plan-1.3.1.md` §0.1 |
+| 总览 | `nav.overview` | 年份联动的热力图、KPI、月度分布、表盘；1.3.1 统一卡片皮肤、年度卡与页脚单一「数据更新于」；第三轮删掉年度卡底部的洞察 / 漫步出口（改走顶栏）；第五轮顶栏与年份切换器去边框，选中态改下划线，搜索框收窄到 220px | 已实现；F1/F2/F6 样式无断言，见 `docs/fix-plan-1.3.1.md` §0.1 |
 | 书架 | `nav.shelf` | 卡片 / 列表双视图、年份与关键词筛选、排序；1.3.1 统计口径与筛选命中数 | 已实现并验证 |
 | 笔记 | `nav.notes` | 全部划线，分页、按书筛选、搜索、单条复制、跳书详情；尾部「书摘」入口默认隐藏（hover / focus 显现） | 已实现并验证 |
 | 想法 | `nav.thoughts` | 想法卡片墙，分页、按书筛选、搜索、跳书详情；1.3.1 卡片改为「书名 + 时间 → 正文 → 展开 → 同章上下文 → 书摘 / 复制」 | 已实现并验证 |
@@ -48,6 +48,8 @@
 | 随机漫步 | `nav.walk` | 跨书关联图谱、点节点换中心、线索卡、回看书；缓存先渲染、`local`/`refine` 两段式、线索与整图可保存 | 已实现并验证（真实模型待验） |
 
 > 第四轮视觉复核：年度卡里的 KPI 小格去掉了 1px 边框，改底色分层（night 主题用纸色内嵌）；页标题后的条数统一成与导航计数同档的弱化胶囊；漫步图谱在书名首字相同时自动取两字区分，每个圆悬停有完整书名提示。
+>
+> 第五轮反馈：顶栏导航 / 年份切换 / 分段控件与芯片去掉边框（选中态改下划线或品牌色填充），搜索框收窄；设置页两句重复说明删除，备份 / 全量同步 / craft 归档的说明收进数据分组末尾的轻量说明块；墨底题签书摘重排（作者名不再截在「·」上、竖排节距固定、三段式版面、章节名挂正文末尾、水印右下）；漫步图谱改胶囊节点 + 独立锚点 + 关系图例；模型链路修了思考模型只回 reasoning 时的误判为空。
 
 ### 书架：卡片 / 列表双视图
 
@@ -60,6 +62,7 @@
 
 - 入口在单条划线 / 想法的卡片尾部，文案统一为「书摘」（`quote.entry` / `quote.title`），默认 `opacity:0`，hover / focus 才显现（与复制同规则）；浏览器下载 `.png`，失败时回落到宿主 `POST /quote/image` 落盘；**批量导出没有入口**，批量工具条只显示 `quote.batchBlocked` 的说明
 - 四套样式：古籍暗夜 / 墨底题签 / 纸感苔绿 / 极简留白（`quote.style.ancient` / `.ink` / `.moss` / `.plain`）；2x / 3x（默认 **3x**，`quote.scale2` / `quote.scale3`）；三个开关：署名、章节、想法（`quote.opt.*`）
+- 墨底题签单独重排：竖排书名 / 作者逐字定位（书名 44/40/36/32、作者 29/27/25/23），作者名依次尝试原字号、缩字号、摘国籍前缀、整词截断加「…」，**不再停在间隔号上**；题签条 214px、正文栏 284/528，正文分信息 / 正文 / 署名三段细线，章节名挂正文末尾，水印右下角
 - 面板是竖版单栏：一块 `canvas.wr-quote-preview` 按 900:1200 撑满面板高度（位图仍按 2x/3x 绘制，缩放弹窗只改 CSS 尺寸、不重绘也不变形）；控件收进右侧窄栏（四套样式 / 2x-3x / 三个开关）。标题行可拖动（夹紧在视口内），右下角手柄可缩放（最小 420×420、最大 96vw×92vh），右上角 × 或 `Esc` 关闭，底部「导出」走浏览器下载、失败回落到宿主 `POST /quote/image`，两条路径都给可见回执
 - 署名与头像取微读 `/user`：昵称用 `name`；头像由**宿主代取**，只允许 `https://res.weread.qq.com/`、不跟随重定向、≤512 KB、PNG/JPEG/WebP，缓存成 `profile.json` 里的 data URL，页面从不直连远端图（避免 canvas 污染）。取不到就显示 `quote.bylineFallback`（本地书友）并画首字母圆章
 - 画布逻辑尺寸 900×1200，长文按行数截断并提示 `quote.truncated`；单图上限 12 MB
@@ -70,14 +73,15 @@
 - 点卡片打开结果面板：范围可选全库 / 近 30 天 / 指定书（`insight.scope.*`），SSE 流式输出；正文里的 `[bookId:recordId]` 渲染成可点引用 chip，回跳书详情；面板另有引用列表、复制、导出 Markdown、「收藏到我的」；`modelRoute.available === false` 时显示 `insight.noModel` 并禁用「重新生成」
 - 收藏 / 置顶 / 删除（`insight.action.panel.*`）；并发保存遇到 409 会先取服务端最新 revision 再重试一次
 - **不要求用户配模型 Key**：始终直连 DSH 默认模型——先读 `agentDefaultModel.currentSelection()`，为空 / 抛错 / 服务缺失 / 目标不在目录时回退 `listProviders()+listModels()` 的第一个可用模型；`/state.modelRoute` 会带上 `available` / `source` / `reason` 供排查。插件不存 provider / model；16 份 system 提示词完全内置（`docs/prompts-1.3.0.md` 是逐字副本），`/insight/templates` 不返回提示词、界面也不显示
-- 没有可用模型时**不伪造结果**：返回 200 + `insight.noModel` 的可操作提示（去 DSH 设置选默认模型），生成按钮禁用；模型零输出给 `insight.emptyAnswer` + 重试，中断给 `insight.modelError`
+- 没有可用模型时**不伪造结果**：返回 200 + `insight.noModel` 的可操作提示（去 DSH 设置选默认模型），生成按钮禁用；模型零输出给 `insight.emptyAnswer` + 重试，中断给 `insight.modelError`。思考模型若只返回 reasoning、正文为空，则输出带「模型只返回了思考内容，以下为草稿」前缀的草稿（`done.reasoningFallback`），不再误判为空回答；`max-tokens` 且无正文明确报错
+- 真机链路排查结论：`/state.modelRoute` 已确认 `provider=quanr-ai`、`model=aliyun/qwen3.8-max`、`source=selection`；真实 `/insight` 返回 403「whitelist mode: the target is not matched by an allow rule」，属企业网关的网络白名单拦截，不是模型路由失败。`lastCall` 会把 `mode/ok/ms/chars/reasoningChars/finish/error` 记进 `/state` 供排查
 
 ### 随机漫步（`walk.*`）
 
 - 打开先读 `GET /walk/cached` 直接出图（不转圈）；顶部主按钮在缓存态显示「刷新关联」（`walk.action.refresh`），刷新时只禁用按钮 + 小 spinner，现有图谱不清空
-- 左侧 SVG 图谱按弧线流排：起点圆 `r=32`（书名首字，名称在圆下），右侧 3–5 个等大圆 `r=24`，三次贝塞尔曲线连到节点左缘，纵向铺满卡片；关系名 9px 浅色贴节点右侧；无节点图标、无虚线；书名首字相同时自动取两字区分（再撞加长，兜底首字+序号），每个节点悬停有完整书名提示；点周边节点即换中心；`walk.action.shuffle` 不带起点重抽
+- 左侧 SVG 图谱：胶囊节点，书名片段 ≤6 字可辨（长名 5 字 +「…」，撞车逐字加长），胶囊下常驻完整书名；画布 440×360，起点 hub + 3–5 个周边节点，连线按 `atan2` 在起点圆周取不同锚点，不再同点扇形；新增关系图例（实线 = 多数、虚线 = 少数、`×次数`），重复关系不再逐节点标注；点周边节点即换中心；`walk.action.shuffle` 不带起点重抽
 - 右侧线索卡：关系类型（`walk.rel.*`，七种）、划线 / 想法原文、同书同章的个人想法、关联理由（`walk.clue.why`）、出处、`walk.action.openBook` 回看书；`walk.action.cardImage` 仅在支持导出的位置出现
-- 两段式：`POST /walk` 的 `mode=local` 毫秒级返回本地召回（共享关键词 +3、同主题跨书 +1.5、同分类 +1.2、同月日跨年 +1、同书 −1，每本跨书最多 2 条），`mode=refine` 再用 SSE 让模型重排并补理由；模型 8 秒超时 / 异常时原位保留本地结果，只在非缓存相位标注 `walk.localOnly`（本地关联，未经模型）
+- 两段式：`POST /walk` 的 `mode=local` 毫秒级返回本地召回（共享关键词 +3、同主题跨书 +1.5、同分类 +1.2、同月日跨年 +1、同书 −1，每本跨书最多 2 条），`mode=refine` 再用 SSE 让模型重排并补理由；模型 60 秒超时（等待期间每 5 秒心跳）/ 异常时原位保留本地结果，只在非缓存相位标注 `walk.localOnly`（本地关联，未经模型）
 - 线索可存进「我的」（`POST /insights` `kind:'walk'`），整图可存 `walk.saved[]`，两者都能在「我的」页签查看 / 删除；结果缓存在独立 `walk.json`，不写 `data.json`
 
 ### 历史创作数据（`craftArchive.*`，只读）
@@ -263,11 +267,11 @@ $DSH_HOME/weread-gather/
 
 ```bash
 node --check index.js && node --check client.js   # 语法
-node scripts/check.cjs                            # 组件 / locale 524 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
+node scripts/check.cjs                            # 组件 / locale 523 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
 node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 114/114 个视图 + guards
 node scripts/craft-selftest.cjs                   # 160 项 craft 读写与备份契约
-node scripts/e2e-1.2.1.cjs                        # 333 条端到端断言（宿主路由 + 降级 + 存储隔离）
-node scripts/behave-1.3.0.cjs                     # 288 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口 / 第三、四轮）
+node scripts/e2e-1.2.1.cjs                        # 358 条端到端断言（宿主路由 + 降级 + 存储隔离 + reasoning 兜底）
+node scripts/behave-1.3.0.cjs                     # 346 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口 / 第三至五轮）
 node scripts/export-selftest.cjs                  # 45 项 Markdown 导出断言（front-matter、哈希、批量、隔离）
 node scripts/sync-selftest.cjs                    # 10 项增量同步断言（重拉判定、账本搬运），不联网
 ```
@@ -278,8 +282,8 @@ node scripts/sync-selftest.cjs                    # 10 项增量同步断言（�
 
 ## 已知限制
 
-- **1.3.0 未发布**：代码、1.3.1 真机修复、第三轮反馈收口与门禁（check / render-smoke / craft / e2e / behave / export / sync）全绿，但真实模型路径、书摘真实像素、GUI 拖动 / 缩放 / 点击与第三轮真机观感还没验收；已装版本（1.1.5）没有六项导航、书摘、AI 洞察与漫步。
-- **AI 能力没有真实模型输出的证据**：本机没有可用模型，测试用的是 fake ctx / 脚本化流式帧与本地降级路径。所以「回答是否只依据记录说话」「引用是否命中」要等第一次真实模型验收才算数。
+- **1.3.0 未发布**：代码、1.3.1 真机修复、第三至五轮反馈收口与门禁（check / render-smoke / craft / e2e / behave / export / sync）全绿，但真实模型正文（企业网关 403）、书摘真实像素、GUI 拖动 / 缩放 / 点击与真机观感还没验收；已装版本（1.1.5）没有六项导航、书摘、AI 洞察与漫步。
+- **AI 能力还没有真实模型正文的证据**：真机路由已确认（`quanr-ai / aliyun/qwen3.8-max`），但真实 `/insight` 被企业网关 403 白名单拦截（`error="403 [network: blocked pending approval] whitelist mode: the target is not matched by an allow rule"`）。宿主流式解析已用本地 OpenAI SSE fixture 验证（text 97 字 / reasoning-only 28 字两路），所以「回答是否只依据记录说话」「引用是否命中」仍要等能出正文的环境才算数。
 - **F26 三宽度走查只做了一半**：`docs/fix-plan-1.3.1.md` 里 F1/F2/F6/F7/F24 只有静态确认、没有断言；走查报告 `docs/verify-1.3.1.md` 已产出 30 份组合 HTML + 9 张 PNG，但 768 宽度与 mint/mist/iris 未截，目视复核受 vision 后端限制。
 - 洞察的引用校验只保证「引用来自本次来源包」，不保证「这句话确实支持该结论」；模型仍可能误读原文，界面上每条引用都能点回原文核对。
 - 漫步的召回是字面规则（共同关键词 / 同主题 / 同分类 / 同月日），**没有向量检索**：换个说法讲同一件事可能接不上。模型只对已召回记录重排并补理由，不能凭空新增。
