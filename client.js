@@ -1609,7 +1609,7 @@ window.__ModuleLoader__.load({
 .wr-page-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 16px;min-width:0}
 .wr-page-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.01em;color:var(--wr-ink)}
 .wr-page-hint{flex:1 1 240px;min-width:0;font-size:12px;line-height:1.65;color:var(--wr-ink-mute);text-align:right;white-space:normal;overflow-wrap:anywhere}
-.wr-page-count{flex:none;font-size:11.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-page-count{flex:none;font-size:10px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--wr-ink-soft);background:var(--wr-wash);border:1px solid var(--wr-line);border-radius:999px;padding:1px 7px;align-self:center;opacity:.92}
 @media (max-width:820px){.wr-topnav{gap:1px;padding:2px}.wr-topnav-tab{padding:6px 10px;font-size:12px;letter-spacing:.02em}.wr-topnav-count{display:none}}
 @media (max-width:640px){.wr-topnav-tab{padding:6px 9px;font-size:12px}.wr-topnav-count{display:none}}
 @media (max-width:640px){.wr-cols{column-count:1}.wr-quote-foot{flex-wrap:wrap;row-gap:6px}.wr-quote-tail{margin-left:0;flex-wrap:wrap;justify-content:flex-end;width:100%}}
@@ -1831,7 +1831,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .wr-walk-bar-sp{flex:1 1 auto}
 .wr-walk-stamp{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
-.wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:start}
+.wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
 .wr-walk-graph{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
 .wr-walk-graph-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 8px}
 .wr-walk-graph-head strong{font-size:12.5px}
@@ -1845,6 +1845,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-node:focus{outline:none}
 .wr-walk-node:focus-visible .wr-walk-node-dot{stroke:var(--wr-moss);stroke-width:2}
 .wr-walk-node-char{font-size:15px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
+.wr-walk-node-char[data-len="2"]{font-size:12.5px}
+.wr-walk-node-char[data-len="3"],.wr-walk-node-char[data-len="4"]{font-size:10.5px}
+.wr-walk-hub-group .wr-walk-hub-char[data-len="2"]{font-size:15px}
 .wr-walk-node-rel{font-size:9px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-soft)}
 .wr-walk-hub{fill:var(--wr-moss)}
 .wr-walk-hub-char{font-size:18px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
@@ -1861,7 +1864,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-clue-why{margin:8px 0 0;font-size:11px;line-height:1.65;color:var(--wr-ink-soft)}
 .wr-clue-why b{font-weight:600;color:var(--wr-ink)}
 .wr-clue-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
-.wr-clue-src{min-width:0;flex:1 1 120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:var(--wr-ink-mute)}
+/* 出处整块占满一行：书名两行后省略，章节与日期不截断 */
+.wr-clue-meta{flex:1 1 100%;display:flex;flex-direction:column;gap:2px;min-width:0}
+.wr-clue-book{font-size:11px;line-height:1.45;color:var(--wr-ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.wr-clue-where{font-size:10.5px;line-height:1.5;color:var(--wr-ink-mute);white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wr-clue-foot>.wr-btn:first-of-type{margin-left:auto}
 .wr-clue-foot .wr-btn{height:24px;font-size:10.5px;padding:0 9px;gap:4px}
 .wr-clue-foot .wr-btn svg{width:12px;height:12px}
 .wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
@@ -7652,61 +7659,91 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
     /**
      * 周边节点落点：沿右侧弧面均分，中间那本推得最远，看起来像一条向外走的路径。
-     * 纵向范围 64–276，节点半径 23，上下都留得下关系名。
+     * 画布 520×360：纵向 68–292（节点半径 24，上下各留 44），水平推到 386–420，
+     * 关系名贴在圆右侧，右边界仍落在 500 以内——四角不再留大片空白。
      */
     function walkNodeSlots(count) {
       const total = Math.max(1, Math.min(5, Number(count) || 1))
-      const top = 64
-      const bottom = 276
+      const top = 68
+      const bottom = 292
       const mid = (total - 1) / 2
       const slots = []
       for (let index = 0; index < total; index += 1) {
-        const y = total === 1 ? 170 : top + ((bottom - top) * index) / (total - 1)
+        const y = total === 1 ? 180 : top + ((bottom - top) * index) / (total - 1)
         const bulge = mid === 0 ? 0 : (1 - Math.abs(index - mid) / mid) * 34
-        slots.push({ x: 372 + bulge, y })
+        slots.push({ x: 386 + bulge, y })
       }
       return slots
     }
 
-    /** 圆里只放书名首字：比图标容易认，也比截断的书名干净。 */
-    function walkInitial(title) {
-      const text = String(title || '').replace(/[《》\s·]/g, '')
-      return text.slice(0, 1) || '·'
+    /**
+     * 同一批书名的圆内短标签：首字撞车时自动加长到两个字（再撞就三个字），
+     * 让《读毛泽东札记》和《读毛泽东札记二集》在图上也能分清。
+     */
+    function walkInitials(titles) {
+      const cleaned = titles.map((title) => String(title || '').replace(/[《》\s·]/g, '') || '·')
+      const heads = cleaned.map((text) => text.slice(0, 1))
+      const taken = new Set()
+      return cleaned.map((text, index) => {
+        const shared = heads.filter((head) => head === heads[index]).length > 1
+        let size = shared ? 2 : 1
+        let label = text.slice(0, size)
+        while (label !== '' && taken.has(label) && size < text.length) {
+          size += 1
+          label = text.slice(0, size)
+        }
+        if (label === '' || taken.has(label)) label = `${text.slice(0, 1)}${index + 2}`
+        taken.add(label)
+        return label
+      })
     }
 
     /**
      * 左栏图谱：一条从左往右的漫步路径。
-     * 起点实心圆、周边空心圆，圆里是书名首字；三次贝塞尔软曲线连到圆的左缘，
-     * 关系名小字贴在圆右侧。图上不画图标、不写提示——书名、关系、可点的圆，
-     * 就是这张图要说的全部；细节留给右侧线索卡。
+     * 起点实心圆、周边空心圆，圆里是书名短标签（同批撞字会自动加长）；三次贝塞尔
+     * 软曲线连到圆的左缘，关系名小字贴在圆右侧。每个圆都挂一个原生 <title>，
+     * 悬停就能看到完整书名——图上不画图标、不写提示。
      */
     function WalkGraph(props) {
       const seed = props.seed
       if (!seed) return null
       const links = Array.isArray(props.links) ? props.links.slice(0, 5) : []
       const slots = walkNodeSlots(links.length)
-      const hubX = 88
-      const hubY = 170
-      const hubR = 30
-      const nodeR = 23
+      const labels = walkInitials([seed.bookTitle].concat(links.map((link) => link.bookTitle)))
+      const hubX = 68
+      const hubY = 180
+      const hubR = 32
+      const nodeR = 24
+      const hubLabel = labels[0]
+      const hubFull = String(seed.bookTitle || '')
       return h(
         'svg',
-        { className: 'wr-walk-svg', viewBox: '0 0 520 340', role: 'group', 'aria-label': t('walk.graph.title') },
+        { className: 'wr-walk-svg', viewBox: '0 0 520 360', role: 'group', 'aria-label': t('walk.graph.title') },
         links.map((link, index) => {
           const slot = slots[index]
           const lift = index % 2 === 0 ? -14 : 14
           return h('path', {
             key: `e${index}`,
             className: 'wr-walk-edge',
-            d: `M${hubX + hubR} ${hubY} C${hubX + 112} ${hubY + lift} ${slot.x - 120} ${slot.y + lift} ${slot.x - nodeR} ${slot.y}`,
+            d: `M${hubX + hubR} ${hubY} C${hubX + 172} ${hubY + lift} ${slot.x - 130} ${slot.y + lift} ${slot.x - nodeR} ${slot.y}`,
           })
         }),
-        h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
-        h('text', { className: 'wr-walk-hub-char', x: hubX, y: hubY + 7, textAnchor: 'middle' }, walkInitial(seed.bookTitle)),
-        h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 21, textAnchor: 'middle' }, `《${clip(String(seed.bookTitle || ''), 9)}》`),
+        h(
+          'g',
+          { key: 'hub', className: 'wr-walk-hub-group' },
+          h('title', null, hubFull),
+          h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
+          h(
+            'text',
+            { className: 'wr-walk-hub-char', x: hubX, y: hubY + 6, 'data-len': hubLabel.length, textAnchor: 'middle' },
+            hubLabel,
+          ),
+          h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 20, textAnchor: 'middle' }, `《${clip(hubFull, 9)}》`),
+        ),
         links.map((link, index) => {
           const slot = slots[index]
           const label = `${link.bookTitle || ''}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
+          const full = String(link.bookTitle || '')
           const pick = () => {
             if (props.onPick) props.onPick(link)
           }
@@ -7726,8 +7763,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 }
               },
             },
+            h('title', null, label),
             h('circle', { className: 'wr-walk-node-dot', cx: slot.x, cy: slot.y, r: nodeR }),
-            h('text', { className: 'wr-walk-node-char', x: slot.x, y: slot.y + 5, textAnchor: 'middle' }, walkInitial(link.bookTitle)),
+            h(
+              'text',
+              { className: 'wr-walk-node-char', x: slot.x, y: slot.y + 5, 'data-len': labels[index + 1].length, textAnchor: 'middle' },
+              labels[index + 1],
+            ),
             h('text', { className: 'wr-walk-node-rel', x: slot.x + nodeR + 9, y: slot.y + 4 }, walkRelationText(link.relation)),
           )
         }),
@@ -7744,9 +7786,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [open, setOpen] = useState(false)
       const seed = props.seed === true
       const kindLabel = item.kind === 'thought' ? t('walk.kind.thought') : t('walk.kind.note')
-      const src = [item.bookTitle ? `《${item.bookTitle}》` : '', item.chapter ? ` · ${item.chapter}` : '', item.createTime ? ` · ${fmtDateTime(item.createTime)}` : '']
-        .join('')
-        .trim()
+      const bookLine = item.bookTitle ? `《${item.bookTitle}》` : ''
+      const whereLine = [item.chapter || '', item.createTime ? fmtDateTime(item.createTime) : ''].filter(Boolean).join(' · ')
       return h(
         'div',
         { className: 'wr-clue', 'data-seed': seed ? 'true' : 'false' },
@@ -7773,7 +7814,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         h(
           'div',
           { className: 'wr-clue-foot' },
-          h('span', { className: 'wr-clue-src', title: src }, src),
+          // 出处分两行：书名允许两行后再省略，章节与日期整行显示、绝不截断。
+          h(
+            'div',
+            { className: 'wr-clue-meta' },
+            bookLine === '' ? null : h('span', { className: 'wr-clue-book', title: bookLine }, bookLine),
+            whereLine === '' ? null : h('span', { className: 'wr-clue-where' }, whereLine),
+          ),
           h(
             'button',
             {

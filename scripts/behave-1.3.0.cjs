@@ -927,7 +927,7 @@ function auditInsightWalkPolish() {
 
   const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
   has('周边节点是圆', graph, 'wr-walk-node-dot')
-  has('节点直径 ≤56px', graph, 'const nodeR = 23')
+  has('节点直径 ≤56px', graph, 'const nodeR = 24')
   hasNot('节点里不再放图标', graph, 'wr-walk-node-icon')
   has('圆里放书名首字', graph, 'wr-walk-node-char')
   has('连线用三次贝塞尔', graph, ' C${')
@@ -936,6 +936,19 @@ function auditInsightWalkPolish() {
   hasNot('线索卡头部不再放图标', clue, 'wr-clue-icon')
   has('本地关联只在页头标一次', code, 'walk.localOnly')
   hasNot('图谱里不写提示文字', graph, 'wr-walk-hint')
+
+  // 第四轮 R4-b：撞字分开、原生 tooltip、画布铺满、出处不截断、页标题计数胶囊。
+  has('同批书名撞字自动加长', code, 'walkInitials')
+  has('节点挂完整书名 tooltip', graph, "h('title'")
+  has('起点也挂 tooltip', graph, 'wr-walk-hub-group')
+  has('圆内短标签按字数缩号', cssRuleOf('.wr-walk-node-char[data-len="2"]'), 'font-size:12.5px')
+  has('图谱纵向铺到 292', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkInitials')), 'const bottom = 292')
+  has('图谱画布更高', graph, "viewBox: '0 0 520 360'")
+  has('出处日期允许换行', cssRuleOf('.wr-clue-where'), 'white-space:normal')
+  hasNot('出处不再单行省略', clue, 'wr-clue-src')
+  has('书名放宽到两行', cssRuleOf('.wr-clue-book'), '-webkit-line-clamp:2')
+  has('页标题计数改胶囊', cssRuleOf('.wr-page-count'), 'border-radius:999px')
+  has('页标题计数同导航档位', cssRuleOf('.wr-page-count'), 'font-size:10px')
 
   // t26：去掉加载图标/骨架，洞察默认不自动生成，漫步保留不自动联网的闸门。
   eq('骨架条样式已删', (code.match(/\.wr-ins-skel/g) || []).length, 0)

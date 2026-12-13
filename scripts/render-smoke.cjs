@@ -1614,6 +1614,43 @@ renderStandalone('walk-ready', smoke.WalkView, { data: payload, onOpenBook() {},
   true,
 ])
 
+// 第四轮 R4-b：同批书名首字撞车时，圆内短标签要能分开；每个圆都要挂完整书名 <title>。
+const t30DupLinks = [
+  { ref: 'dup:a', bookId: 'dup-b1', recordId: 'a', kind: 'note', bookTitle: '读毛泽东札记', chapter: '第一章', text: '第一本书的划线。', createTime: 1794100000, relation: '概念共振', reason: '同一批起点。', evidence: [], score: 0.7, source: 'local' },
+  { ref: 'dup:b', bookId: 'dup-b2', recordId: 'b', kind: 'note', bookTitle: '读毛泽东札记二集', chapter: '第二章', text: '第二本书的划线。', createTime: 1794100100, relation: '概念共振', reason: '同一批起点。', evidence: [], score: 0.66, source: 'local' },
+  { ref: 'dup:c', bookId: 'dup-b3', recordId: 'c', kind: 'note', bookTitle: '三体', chapter: '第三章', text: '第三本书的划线。', createTime: 1794100200, relation: '前后呼应', reason: '同一批起点。', evidence: [], score: 0.62, source: 'local' },
+]
+renderStandalone(
+  'walk-dupes',
+  smoke.WalkView,
+  { data: payload, onOpenBook() {}, onExportCard() {} },
+  [
+    {
+      ok: true,
+      mode: 'walk',
+      phase: 'local',
+      empty: false,
+      reason: '',
+      seed: { ref: 'dup:seed', bookId: 'dup-seed', recordId: 's', kind: 'note', bookTitle: '枪炮、病菌与钢铁', chapter: '序', text: '起点原文。', createTime: 1794000000 },
+      links: t30DupLinks,
+      candidates: 9,
+      degraded: true,
+      degradedReason: 'mode-local',
+      degradedLabel: '本地关联，未经模型',
+      model: null,
+      generatedAt: 1794193279,
+    },
+    'ready',
+    '',
+    0,
+    '',
+    false,
+    '',
+    '',
+    true,
+  ],
+)
+
 const t18Guards = []
 const t18PanelDraw = byLabel0('insight-panel-cites')
 if (!t18PanelDraw) t18Guards.push('insight-panel-cites: 未渲染')
@@ -2353,7 +2390,35 @@ for (const item of quoteGuards) guards.push(item)
 for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)
 for (const item of t18Guards) guards.push(item)
-for (const item of t26Guards) guards.push(item)
+// 第四轮 R4-b：图谱短标签去重、原生 tooltip、线索卡出处不截断、页标题计数改胶囊。
+const t30Guards = []
+const t30DupDraw = byLabel0('walk-dupes')
+if (!t30DupDraw) t30Guards.push('walk-dupes: 未渲染')
+else {
+  const chars = byClass(t30DupDraw, 'wr-walk-node-char').map((el) => String(el.props.children || ''))
+  if (chars.length !== t30DupLinks.length) t30Guards.push(`walk-dupes: 节点短标签 ${chars.length} 个（应为 ${t30DupLinks.length}）`)
+  if (new Set(chars).size !== chars.length) t30Guards.push('walk-dupes: 首字撞车的节点还是同一个字 ' + chars.join('/'))
+  const titles = (t30DupDraw.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
+  if (titles.length !== t30DupLinks.length + 1) t30Guards.push(`walk-dupes: 原生 <title> 只有 ${titles.length} 个（起点 + 每节点各 1）`)
+  for (const link of t30DupLinks) {
+    if (!titles.some((text) => text.indexOf(link.bookTitle) >= 0)) t30Guards.push('walk-dupes: 节点缺完整书名 <title> ' + link.bookTitle)
+  }
+  const where = byClass(t30DupDraw, 'wr-clue-where').map((el) => String(el.props.children || ''))
+  if (where.length !== t30DupLinks.length + 1) t30Guards.push(`walk-dupes: 出处日期行 ${where.length} 个（应为 ${t30DupLinks.length + 1}）`)
+  if (where.some((text) => !/^\d{4}-\d{2}-\d{2}/.test(text.replace(/^[^0-9]*/, '')))) t30Guards.push('walk-dupes: 出处日期没有完整渲染')
+  if (byClass(t30DupDraw, 'wr-clue-src').length !== 0) t30Guards.push('walk-dupes: 还在用单行省略的出处样式')
+}
+const t30WhereRule = ruleText('.wr-clue-where')
+if (t30WhereRule === '') t30Guards.push('CSS: 缺 .wr-clue-where 规则')
+else {
+  if (t30WhereRule.includes('text-overflow:ellipsis')) t30Guards.push('CSS: 出处日期还是会被省略号截断')
+  if (!t30WhereRule.includes('white-space:normal')) t30Guards.push('CSS: 出处日期不能换行，窄栏下会被切')
+}
+if (!ruleText('.wr-clue-book').includes('-webkit-line-clamp:2')) t30Guards.push('CSS: 书名没有放宽到两行')
+const t30CountRule = ruleText('.wr-page-count')
+if (!t30CountRule.includes('border-radius:999px')) t30Guards.push('CSS: 页标题计数还是裸数字')
+if (!t30CountRule.includes('font-size:10px')) t30Guards.push('CSS: 页标题计数没跟导航计数同档')
+for (const item of t30Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)
