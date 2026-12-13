@@ -1789,6 +1789,11 @@ if (!dashRule.includes('border:0')) versionGuards.push('CSS: 总览卡片还带�
 if (dashRule.includes('border:1px solid')) versionGuards.push('CSS: 总览卡片还有 1px 边框线')
 const nightDash = ruleText('.wr-root[data-view=overview][data-palette=night] .wr-card-dash')
 if (!nightDash.includes('background:var(--wr-wash)')) versionGuards.push('CSS: night 下卡片与纸色糊成一片')
+// 1.3.1 第四轮 R4-a：年度卡里的 kpi 小格也不许带边框，night 下改成纸色内嵌。
+const kpiRule = ruleText('.wr-kpi')
+if (!kpiRule.includes('border:0')) versionGuards.push('CSS: kpi 小格还带边框')
+if (kpiRule.includes('border:1px solid')) versionGuards.push('CSS: kpi 小格还有 1px 边框线')
+if (!ruleText('.wr-root[data-view=overview][data-palette=night] .wr-kpi').includes('background:var(--wr-paper)')) versionGuards.push('CSS: night 下 kpi 与卡底糊成一片')
 // 1.3.1 G1d：六页共用同一个内容容器与页宽。
 const innerRule = ruleText('.wr-body-inner')
 if (!innerRule.includes('max-width:1180px') || !innerRule.includes('width:100%')) versionGuards.push('CSS: 内容区页宽不统一')

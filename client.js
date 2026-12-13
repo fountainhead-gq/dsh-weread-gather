@@ -1321,7 +1321,7 @@ window.__ModuleLoader__.load({
 .wr-stat-value{font-size:22px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.15}
 .wr-stat-hint{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
 .wr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin-top:14px}
-.wr-kpi{background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:14px;padding:12px 14px;min-width:0}
+.wr-kpi{background:var(--wr-wash);border:0;border-radius:14px;padding:12px 14px;min-width:0}
 .wr-kpi-value{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-kpi-label{font-size:11px;color:var(--dsw-alias-label-secondary);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-kpi-hint{font-size:10px;color:var(--dsw-alias-label-secondary);opacity:.75;margin-top:2px}
@@ -1329,6 +1329,8 @@ window.__ModuleLoader__.load({
 .wr-card-dash{background:var(--wr-paper-soft);border:0;border-radius:14px;padding:18px 20px}
 /* 1.3.1 总览：全部卡片无边框，用底色/留白/圆角分层；night 下纸色与卡色同值，改用 wash 托起 */
 .wr-root[data-view=overview][data-palette=night] .wr-card-dash{background:var(--wr-wash)}
+/* 1.3.1 第四轮 R4-a：kpi 小格去边框，靠 wash 底色与留白分层；night 下卡底即 wash，改用纸色内嵌 */
+.wr-root[data-view=overview][data-palette=night] .wr-kpi{background:var(--wr-paper)}
 .wr-kpi{padding:10px 12px}
 .wr-kpi-value{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.25}
 .wr-kpi-hint{margin-top:2px}
