@@ -3295,6 +3295,16 @@ const INSIGHT_PACK_LIMIT = 60
 const INSIGHT_PACK_CHARS = 12_000
 const WALK_LINK_LIMIT = 5
 const WALK_CANDIDATE_LIMIT = 24
+// Real models can spend 10-30s before the first token on a long prompt.
+// 8s (the previous refine budget) turned every slow-but-healthy call into a
+// false "本地关联". Keep a generous ceiling; SSE heartbeats tell the reader
+// the request is still alive.
+const WALK_REFINE_TIMEOUT_MS = 60_000
+// Reasoning models consume hidden tokens before any visible text. 1400 was
+// exhausted by the thinking phase on qwen3.8-max, which produced the empty
+// insight the reader saw.
+const INSIGHT_MAX_TOKENS = 4096
+const WALK_MAX_TOKENS = 2048
 
 const INSIGHT_CATEGORIES = ['featured', 'review', 'decision', 'awareness', 'inspiration', 'mine']
 const INSIGHT_GENERATABLE = ['featured', 'review', 'decision', 'awareness', 'inspiration']
@@ -4135,6 +4145,9 @@ function applyWalkModel(links, parsed) {
 
 async function collectWalkAnswer(llm, target, plan, timeoutMs = 60_000) {
   let text = ''
+  let reasoning = ''
+  let reasoningChars = 0
+  let finishKind = ''
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -4143,14 +4156,19 @@ async function collectWalkAnswer(llm, target, plan, timeoutMs = 60_000) {
       model: target.model,
       system: WALK_SYSTEM,
       messages: [{ role: 'user', content: [{ type: 'text', text: buildWalkPrompt(plan.seed, plan.links) }] }],
-      maxTokens: 900,
+      maxTokens: WALK_MAX_TOKENS,
       signal: controller.signal,
     })
     for await (const chunk of stream) {
-      if (chunk && chunk.type === 'text-delta' && chunk.text) text += chunk.text
-      else if (chunk && chunk.type === 'finish') {
+      if (!chunk) continue
+      if (chunk.type === 'text-delta' && chunk.text) text += chunk.text
+      else if (chunk.type === 'reasoning-delta' && chunk.text) {
+        reasoning += chunk.text
+        reasoningChars += chunk.text.length
+      } else if (chunk.type === 'finish') {
         const reason = chunk.reason || {}
-        if (reason.kind === 'error' || reason.kind === 'aborted') {
+        finishKind = typeof reason.kind === 'string' ? reason.kind : ''
+        if (finishKind === 'error' || finishKind === 'aborted') {
           const message = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
           throw new Error(message)
         }
@@ -4159,7 +4177,13 @@ async function collectWalkAnswer(llm, target, plan, timeoutMs = 60_000) {
   } finally {
     clearTimeout(timer)
   }
-  return text
+  const reasoningFallback = text.trim() === '' && reasoning.trim() !== ''
+  const answer = reasoningFallback ? reasoning.trim() : text
+  if (finishKind === 'max-tokens' && answer.trim() === '') {
+    const hint = reasoningChars > 0 ? '，思考过程占满了额度' : ''
+    throw new Error(`模型在 ${WALK_MAX_TOKENS} tokens 上限内没有给出正文${hint}`)
+  }
+  return { text: answer, reasoningFallback, finish: finishKind, reasoningChars }
 }
 
 // --------------------------------------------------------- insights.json store
@@ -4382,6 +4406,41 @@ function makeRoutes(host, ctx) {
     checkedAt: 0,
   }
 
+  // The model picker may sit on a vision-router twin (`<provider>-vision`).
+  // A twin is only a text-preserving wrapper, but it adds one delegation hop to
+  // every call; for the plugin's text-only insight/walk requests we prefer the
+  // live source route when it exists. This keeps real devices on the shortest
+  // supported path without changing the reader's DSH selection.
+  let lastModelCall = {
+    at: 0,
+    mode: '',
+    ok: false,
+    ms: 0,
+    provider: '',
+    model: '',
+    chars: 0,
+    reasoningChars: 0,
+    finish: '',
+    error: '',
+  }
+
+  function setLastModelCall(patch) {
+    lastModelCall = {
+      at: nowSeconds(),
+      mode: '',
+      ok: false,
+      ms: 0,
+      provider: '',
+      model: '',
+      chars: 0,
+      reasoningChars: 0,
+      finish: '',
+      error: '',
+      ...patch,
+    }
+    return { ...lastModelCall }
+  }
+
   function setModelRoute(patch) {
     lastModelRoute = {
       available: false,
@@ -4410,6 +4469,21 @@ function makeRoutes(host, ctx) {
       if (model) return { provider: provider.id, model: model.id }
     }
     return null
+  }
+
+  // `dsh-vision-router` registers `<provider>-vision` twins. They delegate
+  // text streams but add a hop, and on some builds a twin can outlive or point
+  // at a provider that is no longer directly callable. Text-only insight/walk
+  // requests therefore prefer the live source provider when it exists.
+  function preferTextRoute(provider, model, catalog) {
+    const suffix = '-vision'
+    if (typeof provider === 'string' && provider.endsWith(suffix)) {
+      const source = provider.slice(0, -suffix.length)
+      if (source !== '' && catalog.some((item) => item.id === source)) {
+        return { provider: source, model, fromTwin: true, twinProvider: provider }
+      }
+    }
+    return { provider, model, fromTwin: false, twinProvider: '' }
   }
 
   async function chatRoute() {
@@ -4465,13 +4539,16 @@ function makeRoutes(host, ctx) {
         }
         const modelList = Array.isArray(models) ? models.filter((item) => item && typeof item.id === 'string' && item.id !== '') : []
         if (modelList.length === 0 || modelList.some((item) => item.id === selectionModel)) {
+          const textRoute = preferTextRoute(selectionProvider, selectionModel, catalog)
           return setModelRoute({
             ...base,
             available: true,
-            provider: selectionProvider,
-            model: selectionModel,
+            provider: textRoute.provider,
+            model: textRoute.model,
             source: 'selection',
             reason: modelsError ? 'catalog-model-unavailable' : '',
+            textFromTwin: textRoute.fromTwin,
+            twinProvider: textRoute.twinProvider,
           })
         }
       }
@@ -4508,7 +4585,7 @@ function makeRoutes(host, ctx) {
   /** Diagnostic route for /state: not just a boolean, also why a route failed. */
   async function modelRouteNow() {
     await chatRoute()
-    return { ...lastModelRoute }
+    return { ...lastModelRoute, lastCall: { ...lastModelCall } }
   }
 
   async function modelAvailableNow() {
@@ -4838,27 +4915,45 @@ function makeRoutes(host, ctx) {
           return true
         }
         let answer = ''
+        let reasoning = ''
+        let reasoningChars = 0
+        let reasoningFallback = false
+        let finishKind = ''
+        let truncated = false
         let failed = false
         let failure = ''
+        const startedAt = Date.now()
         try {
           const stream = llm.stream({
             provider: target.provider,
             model: target.model,
             system: insightSystemFor(plan.template),
             messages: [{ role: 'user', content: [{ type: 'text', text: buildInsightPrompt({ template: plan.template, pack: plan.pack }) }] }],
-            maxTokens: 1400,
+            // Reasoning models spend the budget on hidden tokens before they
+            // emit any answer text. 1400 was enough for a one-line reply but
+            // not for a qwen-style model that thinks first; the reader then
+            // saw "模型没有返回内容" while the model had actually answered
+            // nothing but reasoning. Keep a working budget for the visible
+            // answer and treat max-tokens as a distinct, explainable outcome.
+            maxTokens: INSIGHT_MAX_TOKENS,
             signal: controller.signal,
           })
           for await (const chunk of stream) {
-            if (chunk && chunk.type === 'text-delta' && chunk.text) {
+            if (!chunk) continue
+            if (chunk.type === 'text-delta' && chunk.text) {
               answer += chunk.text
               emit({ type: 'text', text: chunk.text })
-            } else if (chunk && chunk.type === 'finish') {
+            } else if (chunk.type === 'reasoning-delta' && chunk.text) {
+              reasoning += chunk.text
+              reasoningChars += chunk.text.length
+            } else if (chunk.type === 'finish') {
               const reason = chunk.reason || {}
-              if (reason.kind === 'error' || reason.kind === 'aborted') {
+              finishKind = typeof reason.kind === 'string' ? reason.kind : ''
+              if (finishKind === 'max-tokens') truncated = true
+              if (finishKind === 'error' || finishKind === 'aborted') {
                 failed = true
                 failure = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
-                emit({ type: 'error', error: failure, code: reason.kind === 'aborted' ? 'aborted' : 'model-error' })
+                emit({ type: 'error', error: failure, code: finishKind === 'aborted' ? 'aborted' : 'model-error' })
               }
             }
           }
@@ -4869,6 +4964,36 @@ function makeRoutes(host, ctx) {
         } finally {
           if (typeof req.off === 'function') req.off('close', onClose)
         }
+        if (!failed && truncated && answer.trim() === '') {
+          failed = true
+          failure = reasoningChars > 0
+            ? `模型把输出额度用在了思考过程上（${INSIGHT_MAX_TOKENS} tokens），没有给出正文。请重试，或在 DSH 设置里换一个默认关闭思考的模型。`
+            : `模型在 ${INSIGHT_MAX_TOKENS} tokens 上限内没有给出正文。请重试，或在 DSH 设置里换一个模型。`
+          emit({ type: 'error', error: failure, code: 'max-tokens' })
+        }
+        // Some reasoning models (qwen-style) stream a complete answer in the
+        // reasoning channel, then stop with no visible content block. Treat
+        // that text as a visibly-labelled fallback instead of reporting an
+        // empty answer: the reader gets the model's actual words, and the
+        // notice says where they came from.
+        if (!failed && answer.trim() === '' && reasoning.trim() !== '') {
+          // Keep the notice in the text itself so the Client can render the
+          // fallback without depending on a new locale key.
+          answer = `（模型只返回了思考内容，以下为草稿）\n\n${reasoning.trim()}`
+          reasoningFallback = true
+          emit({ type: 'text', text: answer })
+        }
+        setLastModelCall({
+          mode: 'insight',
+          ok: !failed && answer.trim() !== '',
+          ms: Date.now() - startedAt,
+          provider: target.provider,
+          model: target.model,
+          chars: answer.trim().length,
+          reasoningChars,
+          finish: finishKind || (failed ? 'error' : 'stop'),
+          error: failed ? failure : '',
+        })
         if (!failed && answer.trim() === '') {
           // Do not replace a silent model with a local digest the reader did not
           // ask for; say what happened and how to retry.
@@ -4880,7 +5005,7 @@ function makeRoutes(host, ctx) {
             degradedLabel: '未生成：模型未返回内容',
             noticeKey: 'insight.emptyAnswer',
             action: 'retry',
-            route: lastModelRoute,
+            route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           })
         } else if (failed) {
           emit({
@@ -4890,12 +5015,22 @@ function makeRoutes(host, ctx) {
             degradedLabel: '模型中断，未完成',
             noticeKey: 'insight.modelError',
             action: 'retry',
-            route: lastModelRoute,
+            code: truncated ? 'max-tokens' : 'model-error',
+            route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           })
         } else {
           const citations = validateInsightCitations(answer, plan.records.map((record) => record.ref))
           emit({ type: 'citations', ...citations })
-          emit({ type: 'done', degraded: false, degradedReason: '', citations })
+          emit({
+            type: 'done',
+            degraded: false,
+            degradedReason: '',
+            citations,
+            truncated,
+            reasoningFallback,
+            noticeKey: '',
+            route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
+          })
         }
         res.end()
         return true
@@ -4994,8 +5129,9 @@ function makeRoutes(host, ctx) {
         const target = llm ? await chatRoute() : null
 
         // F21 stage two: stream the local snapshot, then replace it link by link
-        // as the model answers. 8s is deliberate: the reader is looking at a
-        // graph, so a slow model must fall back rather than freeze the view.
+        // as the model answers. Real models routinely need 10-30s on a long
+        // prompt; the old 8s ceiling turned healthy calls into "本地关联".
+        // 60s plus a heartbeat keeps the graph honest without freezing it.
         if (mode === 'refine') {
           const controller = new AbortController()
           const onClose = () => controller.abort()
@@ -5031,20 +5167,50 @@ function makeRoutes(host, ctx) {
           let degraded = target === null
           let degradedReason = target === null ? 'no-model' : ''
           let model = target ? { provider: target.provider, model: target.model } : null
+          const startedAt = Date.now()
+          let heartbeat = null
           if (target !== null) {
+            heartbeat = setInterval(() => {
+              emit({ type: 'heartbeat', phase: 'refine', elapsedMs: Date.now() - startedAt })
+            }, 5000)
             try {
-              const text = await collectWalkAnswer(llm, target, plan, 8_000)
-              const parsed = parseWalkLinks(text, links.map((link) => link.ref))
+              const call = await collectWalkAnswer(llm, target, plan, WALK_REFINE_TIMEOUT_MS)
+              const parsed = parseWalkLinks(call.text, links.map((link) => link.ref))
               const applied = applyWalkModel(links, parsed)
               links = applied.links
               if (applied.used === 0) {
                 degraded = true
                 degradedReason = 'model-unparsable'
               }
+              setLastModelCall({
+                mode: 'walk-refine',
+                ok: applied.used > 0,
+                ms: Date.now() - startedAt,
+                provider: target.provider,
+                model: target.model,
+                chars: call.text.trim().length,
+                reasoningChars: call.reasoningChars,
+                finish: call.finish || 'stop',
+                error: applied.used === 0 ? '模型输出无法解析为关联' : '',
+              })
             } catch (error) {
               degraded = true
               const aborted = error && (error.name === 'AbortError' || /abort|aborted|中断/i.test(String(error.message || '')))
               degradedReason = aborted ? 'model-timeout' : 'model-error'
+              setLastModelCall({
+                mode: 'walk-refine',
+                ok: false,
+                ms: Date.now() - startedAt,
+                provider: target.provider,
+                model: target.model,
+                chars: 0,
+                reasoningChars: 0,
+                finish: aborted ? 'aborted' : 'error',
+                error: error instanceof Error ? error.message : String(error),
+              })
+            } finally {
+              clearInterval(heartbeat)
+              heartbeat = null
             }
           }
           const generatedAt = nowSeconds()
@@ -5058,7 +5224,7 @@ function makeRoutes(host, ctx) {
             degradedLabel: degraded ? '本地关联，未经模型' : '',
             noticeKey: degraded ? 'walk.localOnly' : '',
             action: degraded ? 'open-model-settings' : '',
-            route: lastModelRoute,
+            route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
             model,
             cached: true,
             generatedAt,
@@ -5087,19 +5253,42 @@ function makeRoutes(host, ctx) {
         let degradedReason = target === null ? 'no-model' : ''
         const model = target ? { provider: target.provider, model: target.model } : null
         if (target !== null) {
+          const startedAt = Date.now()
           try {
-            const text = await collectWalkAnswer(llm, target, plan)
-            const parsed = parseWalkLinks(text, links.map((link) => link.ref))
+            const call = await collectWalkAnswer(llm, target, plan)
+            const parsed = parseWalkLinks(call.text, links.map((link) => link.ref))
             const applied = applyWalkModel(links, parsed)
             links = applied.links
             if (applied.used === 0) {
               degraded = true
               degradedReason = 'model-unparsable'
             }
-          } catch {
+            setLastModelCall({
+              mode: 'walk',
+              ok: applied.used > 0,
+              ms: Date.now() - startedAt,
+              provider: target.provider,
+              model: target.model,
+              chars: call.text.trim().length,
+              reasoningChars: call.reasoningChars,
+              finish: call.finish || 'stop',
+              error: applied.used === 0 ? '模型输出无法解析为关联' : '',
+            })
+          } catch (error) {
             // Partial/blocked model output must not lose the local walk.
             degraded = true
             degradedReason = 'model-error'
+            setLastModelCall({
+              mode: 'walk',
+              ok: false,
+              ms: Date.now() - startedAt,
+              provider: target.provider,
+              model: target.model,
+              chars: 0,
+              reasoningChars: 0,
+              finish: 'error',
+              error: error instanceof Error ? error.message : String(error),
+            })
           }
         }
         const generatedAt = nowSeconds()
@@ -5118,7 +5307,7 @@ function makeRoutes(host, ctx) {
           degradedLabel: degraded ? '本地关联，未经模型' : '',
           noticeKey: degraded ? 'walk.localOnly' : '',
           action: degraded ? 'open-model-settings' : '',
-          route: lastModelRoute,
+          route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           model,
           cached: true,
           generatedAt,
@@ -5311,6 +5500,10 @@ export const __internals = {
   insightSystemFor,
   WALK_SYSTEM,
   WALK_RELATIONS,
+  WALK_REFINE_TIMEOUT_MS,
+  WALK_MAX_TOKENS,
+  INSIGHT_MAX_TOKENS,
+  collectWalkAnswer,
   buildInsightCatalog,
   extractKeywords,
   collectInsightRecords,

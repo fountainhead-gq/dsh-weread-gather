@@ -76,6 +76,7 @@ const llm = {
   async listProviders() {
     llmState.providerCalls += 1
     if (llmState.mode === 'none') return []
+    if (llmState.mode === 'twin') return [{ id: 'fake-vision', name: 'Fake 视觉路由' }, { id: 'fake', name: 'Fake 出品' }]
     return [{ id: 'fake', name: 'Fake 出品' }]
   },
   async listModels() {
@@ -84,6 +85,8 @@ const llm = {
   stream(args) {
     llmState.calls.push(args)
     if (llmState.mode === 'rate') throw new Error('429 Too Many Requests')
+    const system = String((args && args.system) || '')
+    const prompt = args && args.messages && args.messages[0] && args.messages[0].content[0] ? String(args.messages[0].content[0].text) : ''
     // 模型有路由但一个字都不吐：宿主必须说明「没有生成」，不能拿本地整理冒充。
     if (llmState.mode === 'empty') {
       async function* emptyFrames() {
@@ -91,9 +94,90 @@ const llm = {
       }
       return emptyFrames()
     }
-    const system = String((args && args.system) || '')
-    const prompt = args && args.messages && args.messages[0] && args.messages[0].content[0] ? String(args.messages[0].content[0].text) : ''
-    // 用于验证宿主 8s 超时：模型永不返回，只在 abort 时失败。
+    // 真实 qwen 的另一种收尾：完整回答只在 reasoning 通道，正文为空且
+    // finish=stop。宿主应把思考内容作为带标记的可用草稿，而不是空回答。
+    if (llmState.mode === 'reasoning') {
+      async function* reasoningFrames() {
+        yield { type: 'reasoning-delta', text: '这三条划线都在处理「比喻」：' }
+        yield { type: 'reasoning-delta', text: '可以先并置原文，再看各自语境。' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+      return reasoningFrames()
+    }
+    if (llmState.mode === 'walk-reasoning') {
+      async function* walkReasoningFrames() {
+        const ids = (prompt.match(/^- id: (.+)$/gm) || []).map((line) => line.replace(/^- id: /, '').trim())
+        yield {
+          type: 'reasoning-delta',
+          text: JSON.stringify({ links: ids.map((id) => ({ id, relation: '主题呼应', reason: '两处都在解释同一个意象。' })) }),
+        }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+      return walkReasoningFrames()
+    }
+    // 思考模型把额度用在 reasoning 上：真实服务先推 reasoning-delta，再以
+    // max-tokens 收尾，没有 text-delta。旧实现把它当成功 → emptyAnswer。
+    if (llmState.mode === 'maxtokens') {
+      async function* maxtokensFrames() {
+        yield { type: 'reasoning-delta', text: '先拆问题，再看材料，'.repeat(20) }
+        yield { type: 'finish', reason: { kind: 'max-tokens' } }
+      }
+      return maxtokensFrames()
+    }
+    // 真实模型 9s 才出字：旧的 refine 8s 硬超时会误判为「本地关联」。
+    if (llmState.mode === 'delayed') {
+      return {
+        [Symbol.asyncIterator]() {
+          return {
+            next() {
+              if (this.sent) return Promise.resolve({ done: true })
+              this.sent = true
+              return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => {
+                  const text = JSON.stringify({
+                    links: (prompt.match(/^- id: (.+)$/gm) || []).map((line) => ({
+                      id: line.replace(/^- id: /, '').trim(),
+                      relation: '概念共振',
+                      reason: '两处文字都先给画面，再谈判断。',
+                    })),
+                  })
+                  resolve({ done: false, value: { type: 'text-delta', text } })
+                }, 9_000)
+                const onAbort = () => {
+                  clearTimeout(timer)
+                  const error = new Error('aborted')
+                  error.name = 'AbortError'
+                  reject(error)
+                }
+                if (args.signal) {
+                  if (args.signal.aborted) onAbort()
+                  else args.signal.addEventListener('abort', onAbort, { once: true })
+                }
+              })
+            },
+            return() {
+              return Promise.resolve({ done: true })
+            },
+          }
+        },
+      }
+    }
+    // 快速的中断：用于验证 model-timeout 分类，避免 e2e 真等 60s。
+    if (llmState.mode === 'abort') {
+      return {
+        [Symbol.asyncIterator]() {
+          return {
+            next() {
+              return Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+            },
+            return() {
+              return Promise.resolve({ done: true })
+            },
+          }
+        },
+      }
+    }
+    // 用于验证宿主超时：模型永不返回，只在 abort 时失败。
     if (llmState.mode === 'slow') {
       return {
         [Symbol.asyncIterator]() {
@@ -162,6 +246,7 @@ async function main() {
             // `noselect`：DSH 服务在、但选择为空（真机最常见的降级来源）。
             // `none`：连服务都没有。
             if (llmState.mode === 'none' || llmState.mode === 'noselect') return null
+            if (llmState.mode === 'twin') return { provider: 'fake-vision', model: 'fake-1' }
             return { provider: 'fake', model: 'fake-1' }
           },
         }
@@ -728,8 +813,28 @@ async function main() {
   check('洞察系统提示使用模板角色', insightSeen && String(insightSeen.system).includes('【本模板角色】'), insightSeen && String(insightSeen.system).slice(0, 40))
   check('洞察系统提示 300–600 字', insightSeen && String(insightSeen.system).length >= 300 && String(insightSeen.system).length <= 600, insightSeen && String(insightSeen.system).length)
   check('模板目录不返回提示词正文', catalog.json && catalog.json.templates.every((item) => !('system' in item) && !('user' in item) && !('prompt' in item)), JSON.stringify(catalog.json && catalog.json.templates[0]))
-  eq('洞察 maxTokens=1400', insightSeen && insightSeen.maxTokens, 1400)
+  eq('洞察 maxTokens=4096', insightSeen && insightSeen.maxTokens, 4096)
   check('/state 暴露模型路由来源', state0.json && state0.json.modelRoute && state0.json.modelRoute.source === 'selection', JSON.stringify(state0.json && state0.json.modelRoute))
+
+  // 真机默认模型常被 dsh-vision-router 包成 `<provider>-vision` twin。纯文本
+  // 调用应回到源 provider，selection 仍保留原始值供 /state 自证。
+  llmState.mode = 'twin'
+  const twinState = await get('/state')
+  const twinRoute = twinState.json && twinState.json.modelRoute
+  check(
+    'vision twin 纯文本调用回到源 provider',
+    twinRoute && twinRoute.provider === 'fake' && twinRoute.model === 'fake-1' && twinRoute.selectionProvider === 'fake-vision' && twinRoute.textFromTwin === true,
+    JSON.stringify(twinRoute),
+  )
+  const twinInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  const twinFrames = frames(twinInsight.text)
+  const twinOpen = twinFrames.find((item) => item.type === 'open')
+  const twinSeen = llmState.calls[llmState.calls.length - 1]
+  check('twin 洞察 open 记录源 provider', twinOpen && twinOpen.provider === 'fake', JSON.stringify(twinOpen))
+  eq('twin 洞察实际调用源 provider', twinSeen && twinSeen.provider, 'fake')
+  const twinDone = twinFrames[twinFrames.length - 1]
+  eq('twin 洞察仍产出模型文本', twinDone && twinDone.degraded, false)
+  llmState.mode = 'ok'
 
   // 真机根因回归：selector 服务在、但 currentSelection 为空。旧实现直接 return
   // null 去走本地摘要；现在必须回退到 llm 的 provider/model 目录。
@@ -763,6 +868,47 @@ async function main() {
   const emptyAnswerDone = emptyAnswerFrames[emptyAnswerFrames.length - 1]
   eq('空回答提示键', emptyAnswerDone && emptyAnswerDone.noticeKey, 'insight.emptyAnswer')
   eq('空回答动作', emptyAnswerDone && emptyAnswerDone.action, 'retry')
+
+  // 真机根因回归：qwen3.8-max 先思考，1400 tokens 被 reasoning 吃光，服务以
+  // finish max-tokens 收尾且没有 text-delta。旧实现把它当空回答；现在必须是
+  // 明确的「额度耗尽」错误，并留下 lastCall 诊断。
+  llmState.mode = 'maxtokens'
+  const truncatedInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  const truncatedFrames = frames(truncatedInsight.text)
+  const truncatedDone = truncatedFrames[truncatedFrames.length - 1]
+  const truncatedError = truncatedFrames.find((item) => item.type === 'error')
+  eq('max-tokens 洞察不改判为空回答', truncatedDone && truncatedDone.noticeKey, 'insight.modelError')
+  eq('max-tokens 洞察 done 错误码', truncatedDone && truncatedDone.code, 'max-tokens')
+  eq('max-tokens 流内给出错误码', truncatedError && truncatedError.code, 'max-tokens')
+  check('max-tokens 诊断记录 finish', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall && truncatedDone.route.lastCall.finish === 'max-tokens', JSON.stringify(truncatedDone && truncatedDone.route && truncatedDone.route.lastCall))
+  check('max-tokens 诊断记录 reasoningChars', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall.reasoningChars > 0, JSON.stringify(truncatedDone && truncatedDone.route && truncatedDone.route.lastCall))
+  const maxtokensState = await get('/state')
+  check(
+    'state.modelRoute.lastCall 暴露上次调用',
+    maxtokensState.json && maxtokensState.json.modelRoute && maxtokensState.json.modelRoute.lastCall && maxtokensState.json.modelRoute.lastCall.mode === 'insight' && maxtokensState.json.modelRoute.lastCall.ok === false,
+    JSON.stringify(maxtokensState.json && maxtokensState.json.modelRoute && maxtokensState.json.modelRoute.lastCall),
+  )
+  llmState.mode = 'ok'
+
+  // 真机证据：qwen 把完整回答放在 reasoning，正文为空、finish=stop。旧实现
+  // 命中 emptyAnswer；现在必须把思考内容作为带 reasoningFallback 标记的草稿。
+  llmState.mode = 'reasoning'
+  const reasoningInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  const reasoningFrames = frames(reasoningInsight.text)
+  const reasoningDone = reasoningFrames[reasoningFrames.length - 1]
+  const reasoningText = reasoningFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
+  has('reasoning-only 洞察仍返回文字', reasoningText, '三条划线都在处理')
+  eq('reasoning-only 洞察不降级', reasoningDone && reasoningDone.degraded, false)
+  eq('reasoning-only 洞察带标记', reasoningDone && reasoningDone.reasoningFallback, true)
+  has('reasoning-only 草稿带可见标注', reasoningText, '模型只返回了思考内容')
+  eq('reasoning-only 不借用空回答提示键', reasoningDone && reasoningDone.noticeKey, '')
+  check('reasoning-only 诊断 chars>0', reasoningDone && reasoningDone.route && reasoningDone.route.lastCall && reasoningDone.route.lastCall.ok === true && reasoningDone.route.lastCall.chars > 0, JSON.stringify(reasoningDone && reasoningDone.route && reasoningDone.route.lastCall))
+
+  llmState.mode = 'walk-reasoning'
+  const walkReasoning = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
+  eq('reasoning-only 漫步 200', walkReasoning.status, 200)
+  check('reasoning-only 漫步仍由模型补齐', walkReasoning.json && walkReasoning.json.links.every((link) => link.source === 'model'), JSON.stringify(walkReasoning.json && walkReasoning.json.links.map((link) => link.source)))
+  eq('reasoning-only 漫步未降级', walkReasoning.json && walkReasoning.json.degraded, false)
   llmState.mode = 'ok'
 
   const badTemplate = await post('/insight', { templateId: 'review.nope', scope: { kind: 'all' } })
@@ -835,16 +981,38 @@ async function main() {
   const refineDone = refineFrames[refineFrames.length - 1]
   eq('refine done 与快照一致', refineDone && refineDone.links.length, refineLinksFrame && refineLinksFrame.links.length)
 
-  // 模型 8s 不返回时必须落到本地结果，而不是让图谱一直转圈。
-  llmState.mode = 'slow'
+  // 真实模型 9s 才出字：旧 refine 8s 硬超时会误判为「本地关联」。60s 预算
+  // 下必须拿到模型结果，并用 heartbeat 告诉读者还在等。
+  llmState.mode = 'delayed'
+  const delayedStarted = Date.now()
+  const delayedRefine = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5, mode: 'refine' })
+  const delayedElapsed = Date.now() - delayedStarted
+  llmState.mode = 'ok'
+  eq('9s 慢模型 refine 仍 200', delayedRefine.status, 200)
+  check('9s 慢模型确实等过旧 8s 阈值', delayedElapsed >= 8_500, String(delayedElapsed))
+  const delayedFrames = frames(delayedRefine.text)
+  const delayedLinks = delayedFrames.find((item) => item.type === 'links')
+  check('9s 慢模型仍拿到模型关联', delayedLinks && delayedLinks.degraded === false && delayedLinks.links.every((link) => link.source === 'model'), JSON.stringify(delayedLinks && delayedLinks.degraded))
+  check('refine 等待期间有 heartbeat', delayedFrames.filter((item) => item.type === 'heartbeat').length >= 1, JSON.stringify(delayedFrames.map((item) => item.type)))
+  const delayedState = await get('/state')
+  check(
+    'walk refine 写入 lastCall 诊断',
+    delayedState.json && delayedState.json.modelRoute && delayedState.json.modelRoute.lastCall && delayedState.json.modelRoute.lastCall.mode === 'walk-refine' && delayedState.json.modelRoute.lastCall.ok === true && delayedState.json.modelRoute.lastCall.ms >= 8_500,
+    JSON.stringify(delayedState.json && delayedState.json.modelRoute && delayedState.json.modelRoute.lastCall),
+  )
+  check('refine 超时预算放宽到 60s', I.WALK_REFINE_TIMEOUT_MS >= 60_000, String(I.WALK_REFINE_TIMEOUT_MS))
+
+  // 模型中断必须落到本地结果，而不是让图谱一直转圈。这里用快速 AbortError
+  // 覆盖分类路径；真实 60s 定时器由上面的常量断言兜底（e2e 不真等 60s）。
+  llmState.mode = 'abort'
   const refineTimeout = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5, mode: 'refine' })
   llmState.mode = 'ok'
-  eq('refine 超时仍 200', refineTimeout.status, 200)
+  eq('refine 中断仍 200', refineTimeout.status, 200)
   const timeoutFrames = frames(refineTimeout.text)
   const timeoutLinks = timeoutFrames.find((item) => item.type === 'links')
-  eq('refine 超时降级为本地', timeoutLinks && timeoutLinks.degraded, true)
-  eq('refine 超时原因', timeoutLinks && timeoutLinks.degradedReason, 'model-timeout')
-  check('refine 超时保留本地关联', timeoutLinks && timeoutLinks.links.every((link) => link.source === 'local'), JSON.stringify(timeoutLinks && timeoutLinks.links.map((link) => link.source)))
+  eq('refine 中断降级为本地', timeoutLinks && timeoutLinks.degraded, true)
+  eq('refine 中断原因', timeoutLinks && timeoutLinks.degradedReason, 'model-timeout')
+  check('refine 中断保留本地关联', timeoutLinks && timeoutLinks.links.every((link) => link.source === 'local'), JSON.stringify(timeoutLinks && timeoutLinks.links.map((link) => link.source)))
 
   // F22：整图保存与删除。
   const savedWalks0 = await get('/walk/saved')
