@@ -1593,7 +1593,20 @@ renderStandalone('insight-panel-streaming', smoke.InsightPanel, Object.assign({ 
 // WalkView 的 useState 顺序：walk, walkState, walkError, round, startRef, refreshing, receipt, saving, booted
 const t18WalkSeed = t18Index.get(t18Refs[0]) || { ref: 'b:1', kind: 'note', bookId: 'b', recordId: '1', bookTitle: '书名', chapter: '章', text: '起点原文' }
 const t18Relations = ['概念共振', '反例对照', '前后呼应', '同域参照']
-const t18WalkLinks = t18Refs.slice(1, 5).map((ref, position) =>
+const t18WalkLinkRefs = (() => {
+  const picked = []
+  const seen = new Set([String(t18WalkSeed.bookId)])
+  for (const ref of t18Refs.slice(1)) {
+    const item = t18Index.get(ref)
+    const book = String((item && item.bookId) || '')
+    if (!item || seen.has(book)) continue
+    seen.add(book)
+    picked.push(ref)
+    if (picked.length === 4) break
+  }
+  return picked
+})()
+const t18WalkLinks = t18WalkLinkRefs.map((ref, position) =>
   Object.assign({}, t18Index.get(ref), {
     relation: t18Relations[position % t18Relations.length],
     reason: '两条划线共享同一个词，而且时间挨得近。',
@@ -1827,13 +1840,27 @@ else {
     if (Math.abs(middle - box[3] / 2) > 12) t36Guards.push('图谱节点群没有竖向居中')
   }
   if (byClass(t36Graph, 'wr-walk-legend').length !== 1) t36Guards.push('图谱缺关系图例')
-  // 6) 文字容器：起点两行字按估算宽度必须落在圆内；连线除末端外不得穿过胶囊或书名小字。
+  // 6) 文字容器：圆里只留 3 字标签；完整起点书名常驻圆下方，按 10.5px 估算宽度且不出画布。
   const hubChar = byClass(t36Graph, 'wr-walk-hub-char')[0]
   const hubName = byClass(t36Graph, 'wr-walk-hub-name')[0]
-  for (const [el, size] of [[hubChar, 13], [hubName, 8.5]]) {
-    if (!el) continue
-    const width = String(el.props.children || '').length * size
-    if (width > hubR * 2 - 10) t36Guards.push(`起点圆内文字过宽：${String(el.props.children || '')} ${width.toFixed(1)}px`)
+  if (!hubChar) t36Guards.push('起点圆内缺书名标签')
+  else if (String(hubChar.props.children || '').length * 13 > hubR * 2 - 10) {
+    t36Guards.push('起点圆内标签过宽：' + String(hubChar.props.children || ''))
+  }
+  if (!hubName) t36Guards.push('R6-a: 起点圆下缺常驻书名')
+  else {
+    const hubText = String(hubName.props.children || '')
+    if (hubText.length === 0) t36Guards.push('R6-a: 起点圆下书名是空的')
+    if (!(Number(hubName.props.y) > hubY + hubR + 2)) t36Guards.push('R6-a: 起点书名没有落在圆下方')
+    if (box.length === 4) {
+      const half = (hubText.length * 10.5) / 2
+      const cx = Number(hubName.props.x)
+      if (!(cx - half >= 8 && cx + half <= box[2] - 8)) t36Guards.push('R6-a: 起点书名横向出画布：' + hubText)
+      if (!(Number(hubName.props.y) <= box[3] - 8)) t36Guards.push('R6-a: 起点书名掉出画布底部：' + hubText)
+    }
+    const hubTitles = (t36Graph.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
+    const seedTitle = String((t18WalkSeed && t18WalkSeed.bookTitle) || '')
+    if (seedTitle && !hubTitles.includes(seedTitle)) t36Guards.push('R6-a: 起点书名缺完整 <title>：' + seedTitle)
   }
   const cubic = (p0, p1, p2, p3, t) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t ** 2 * p2 + t ** 3 * p3
   const edgePoints = edges.map((edge) => {
@@ -1849,6 +1876,26 @@ else {
     }
     return points
   })
+  if (hubName && box.length === 4) {
+    const half = (String(hubName.props.children || '').length * 10.5) / 2
+    const hubBox = {
+      x1: Number(hubName.props.x) - half,
+      x2: Number(hubName.props.x) + half,
+      y1: Number(hubName.props.y) - 10,
+      y2: Number(hubName.props.y) + 3,
+    }
+    const hubCx = Number(hubName.props.x)
+    const hubCy = Number(hubName.props.y)
+    edgePoints.forEach((points) => {
+      for (const [px, py] of points) {
+        if (Math.hypot(px - hubCx, py - hubCy) < hubR + 6) continue
+        if (px >= hubBox.x1 - 2 && px <= hubBox.x2 + 2 && py >= hubBox.y1 && py <= hubBox.y2) {
+          t36Guards.push('R6-a: 连线压住起点书名')
+          break
+        }
+      }
+    })
+  }
   pills.forEach((pill, index) => {
     const x = Number(pill.props.x)
     const y = Number(pill.props.y)
@@ -2620,6 +2667,26 @@ for (const item of shelfGuards) guards.push(item)
 for (const item of versionGuards) guards.push(item)
 for (const item of t18Guards) guards.push(item)
 // 第四轮 R4-b：图谱短标签去重、原生 tooltip、线索卡出处不截断、页标题计数改胶囊。
+// 第六轮 R6-a（R5-D1）：同一本书的多条记录只能占一个节点，重复次数标在关系徽标上。
+const t39DupLinks = t30DupLinks.concat([
+  { ref: 'dup:b2', bookId: 'dup-b2', recordId: 'b2', kind: 'note', bookTitle: '读毛泽东札记二集', chapter: '第四章', text: '同一本书的第二条划线。', createTime: 1794100300, relation: '概念共振', reason: '同一批起点。', evidence: [], score: 0.6, source: 'local' },
+])
+renderStandalone(
+  'walk-book-dedupe',
+  smoke.WalkView,
+  { data: payload, onOpenBook() {}, onExportCard() {} },
+  [
+    Object.assign({}, t18WalkReady, { phase: 'local', links: t39DupLinks, degradedReason: 'mode-local', degradedLabel: '本地关联，未经模型' }),
+    'ready',
+    '',
+    0,
+    '',
+    false,
+    '',
+    '',
+    true,
+  ],
+)
 const t30Guards = []
 const t30DupDraw = byLabel0('walk-dupes')
 if (!t30DupDraw) t30Guards.push('walk-dupes: 未渲染')
@@ -2647,6 +2714,36 @@ if (!ruleText('.wr-clue-book').includes('-webkit-line-clamp:2')) t30Guards.push(
 const t30CountRule = ruleText('.wr-page-count')
 if (!t30CountRule.includes('border-radius:999px')) t30Guards.push('CSS: 页标题计数还是裸数字')
 if (!t30CountRule.includes('font-size:10px')) t30Guards.push('CSS: 页标题计数没跟导航计数同档')
+const t39Guards = []
+if (typeof smoke.mergeWalkLinks !== 'function') t39Guards.push('R6-a: __smoke 没导出 mergeWalkLinks')
+else {
+  const once = smoke.mergeWalkLinks(t39DupLinks)
+  const books = new Set(t39DupLinks.map((link) => String(link.bookId || link.ref)))
+  if (once.length !== books.size) t39Guards.push(`R6-a: 合并后 ${once.length} 个节点（应为 ${books.size}）`)
+  const repeated = once.find((link) => String(link.bookId) === 'dup-b2')
+  if (!repeated || repeated.mergedCount !== 2) t39Guards.push('R6-a: 同书两条记录没合成一个节点')
+  if (repeated && repeated.relationExtra !== 0) t39Guards.push('R6-a: 关系相同却标了多条')
+  const mixed = smoke.mergeWalkLinks([
+    { bookId: 'x', ref: 'x1', relation: '概念共振' },
+    { bookId: 'x', ref: 'x2', relation: '前后呼应' },
+  ])
+  if (mixed.length !== 1 || !mixed[0].relationExtra) t39Guards.push('R6-a: 不同关系没标 +n')
+  if (String(mixed[0].relation) !== '概念共振') t39Guards.push('R6-a: 合并后没保留主要关系')
+}
+const t39DupDraw = byLabel0('walk-book-dedupe')
+if (!t39DupDraw) t39Guards.push('walk-book-dedupe: 未渲染')
+else {
+  const pills = byClass(t39DupDraw, 'wr-walk-node-pill')
+  const books = new Set(t39DupLinks.map((link) => String(link.bookId)))
+  if (pills.length !== books.size) t39Guards.push(`walk-book-dedupe: 图上 ${pills.length} 个节点（同一本书占了多个）`)
+  if (pills.length === t39DupLinks.length) t39Guards.push('walk-book-dedupe: 同书记录没有合并')
+  const rels = byClass(t39DupDraw, 'wr-walk-node-rel').map((el) => String(el.props.children || ''))
+  if (!rels.some((text) => text.includes('×2') || text.includes('+1'))) t39Guards.push('walk-book-dedupe: 合并后的次数没标出来')
+  const svg = byClass(t39DupDraw, 'wr-walk-svg')[0]
+  if (!svg || String(svg.props.preserveAspectRatio || '') !== 'xMidYMid meet') t39Guards.push('R6-a: 图谱没有等比居中')
+  if (byClass(t39DupDraw, 'wr-walk-graph-body').length !== 1) t39Guards.push('R6-a: 图谱卡没有撑满容器')
+}
+for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)
 for (const item of t36Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))

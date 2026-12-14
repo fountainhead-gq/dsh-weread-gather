@@ -1,4 +1,4 @@
-﻿// 行为门禁 1.3.0：六项一级导航、去入口不回潮、craft 只读归档、洞察/漫步入口与空态。
+// 行为门禁 1.3.0：六项一级导航、去入口不回潮、craft 只读归档、洞察/漫步入口与空态。
 // 1.2.x 的 behave-1.2.1.cjs 断言的是四段旅程 IA，已随该 IA 退役；本脚本承担同等职责。
 // 用法：node scripts/behave-1.3.0.cjs
 const fs = require('fs')
@@ -966,11 +966,25 @@ function auditInsightWalkPolish() {
   has('节点行位 56–304', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'const top = 56')
   has('胶囊带圆角', cssRuleOf('.wr-walk-node-pill'), 'stroke-width:1.2')
   has('常驻书名小字用弱化墨色', cssRuleOf('.wr-walk-node-name'), '--wr-ink-soft')
-  has('起点书名小字收进圆内', graph, 'clip(hubTitle, 4)')
-  has('起点圆内两行不溢出', cssRuleOf('.wr-walk-hub-name'), 'font-size:8.5px')
+  has('起点书名常驻圆下（最多 8 字）', graph, 'clip(hubTitle, 8)')
+  has('起点书名与节点书名同档', code, '.wr-walk-hub-name{font-size:10.5px')
   has('深色下节点小字提对比', code, '[data-palette=night] .wr-walk-node-name')
   has('图例与标题同行可换行', cssRuleOf('.wr-walk-graph-head'), 'flex-wrap:wrap')
   hasNot('图谱不再画提示文字', graph, 'wr-walk-hint')
+
+  // 第六轮 R6-a：同书节点去重、起点书名常驻圆下、两栏等高。
+  has('同书关联按 bookId 合并', code, 'function mergeWalkLinks')
+  has('图谱与图例共用去重结果', code, 'mergeWalkLinks(links)')
+  has('合并后标出重复次数', graph, '×${mergedCount}')
+  has('不同关系标 +n', graph, '+${relationExtra}')
+  has('起点书名带完整 tooltip', graph, 'wr-walk-hub-caption')
+  has('起点书名落在圆下方', graph, 'y: hubY + hubR + 16')
+  has('连线先右撇再下落，避开起点书名', graph, '(startX + 44)')
+  has('图谱等比居中不拉伸', graph, "preserveAspectRatio: 'xMidYMid meet'")
+  has('图谱卡纵向排布', cssRuleOf('.wr-walk-graph'), 'flex-direction:column')
+  has('两栏等高不再左短右长', cssRuleOf('.wr-walk-layout'), 'align-items:stretch')
+  has('SVG 撑满卡片高度', cssRuleOf('.wr-walk-svg'), 'height:100%')
+  has('夜览下起点书名提对比', code, '[data-palette=night] .wr-walk-hub-name')
 
   // t26：去掉加载图标/骨架，洞察默认不自动生成，漫步保留不自动联网的闸门。
   eq('骨架条样式已删', (code.match(/\.wr-ins-skel/g) || []).length, 0)

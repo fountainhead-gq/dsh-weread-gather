@@ -1832,8 +1832,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .wr-walk-bar-sp{flex:1 1 auto}
 .wr-walk-stamp{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
-.wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}
-.wr-walk-graph{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
+.wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.wr-walk-graph{display:flex;flex-direction:column;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
+.wr-walk-graph-body{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px}
 .wr-walk-graph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 2px 8px;flex-wrap:wrap}
 .wr-walk-graph-title{display:flex;align-items:baseline;gap:8px;min-width:0}
 .wr-walk-graph-head strong{font-size:12.5px}
@@ -1842,7 +1843,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wr-walk-legend-line{width:15px;height:0;border-top:1.5px solid color-mix(in srgb,var(--wr-sage) 88%,transparent);border-radius:2px}
 .wr-walk-legend-line[data-dash=true]{border-top-style:dashed;opacity:.8}
-.wr-walk-svg{display:block;width:100%;height:auto;border-radius:12px;background:var(--wr-surface)}
+.wr-walk-svg{display:block;width:100%;height:100%;max-height:680px;border-radius:12px;background:var(--wr-surface)}
 /* 图谱：左侧起点、右侧一列胶囊；胶囊里是书名片段，下面常驻完整书名 */
 .wr-walk-edge{fill:none;stroke:color-mix(in srgb,var(--wr-sage) 80%,transparent);stroke-width:1.2;opacity:.9}
 .wr-walk-edge[data-dash=true]{stroke-dasharray:4 5;opacity:.72}
@@ -1859,11 +1860,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-hub-group .wr-walk-hub-char[data-len="4"]{font-size:11.5px}
 .wr-walk-hub-group .wr-walk-hub-char[data-len="5"],.wr-walk-hub-group .wr-walk-hub-char[data-len="6"]{font-size:10px}
 .wr-walk-node-rel{font-size:9.5px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-mute);pointer-events:none}
-.wr-root[data-palette=night] .wr-walk-node-name,.wr-root[data-palette=night] .wr-walk-node-rel{fill:var(--wr-ink);opacity:.95}
+.wr-root[data-palette=night] .wr-walk-node-name,.wr-root[data-palette=night] .wr-walk-node-rel,.wr-root[data-palette=night] .wr-walk-hub-name{fill:var(--wr-ink);opacity:.95}
 .wr-root[data-palette=night] .wr-walk-legend{color:var(--wr-ink);opacity:.9;font-size:10.5px}
 .wr-walk-hub{fill:var(--wr-moss)}
 .wr-walk-hub-char{font-size:13px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
-.wr-walk-hub-name{font-size:8.5px;letter-spacing:.02em;fill:var(--wr-on-accent);opacity:.72;pointer-events:none}
+.wr-walk-hub-name{font-size:10.5px;fill:var(--wr-ink-soft);pointer-events:none}
 .wr-walk-clues{display:flex;flex-direction:column;gap:12px;min-width:0}
 .wr-clue{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:12px 15px 13px;min-width:0}
 .wr-clue[data-seed=true]{border-color:color-mix(in srgb,var(--wr-moss) 48%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 12%,transparent)}
@@ -7894,6 +7895,39 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     }
 
     /**
+     * 同一本书在一批关联里只占一个节点：两条记录指向同一 bookId 时合并，
+     * 关系取第一条，其余关系记成 relationExtra，记录数记成 mergedCount，
+     * 由节点旁的徽标（+n / ×n）说明，避免图上出现两个一样的书名。
+     */
+    function mergeWalkLinks(input) {
+      const list = Array.isArray(input) ? input : []
+      const merged = []
+      const index = new Map()
+      for (const link of list) {
+        const key = String(link.bookId || link.ref || '')
+        const hit = index.get(key)
+        const relation = String(link.relation || '')
+        if (!hit) {
+          const copy = Object.assign({}, link, {
+            mergedCount: 1,
+            mergedRelations: relation ? [relation] : [],
+          })
+          index.set(key, copy)
+          merged.push(copy)
+          continue
+        }
+        hit.mergedCount += 1
+        if (relation && !hit.mergedRelations.includes(relation)) hit.mergedRelations.push(relation)
+      }
+      return merged.map((link) =>
+        Object.assign({}, link, {
+          relation: link.mergedRelations[0] || '',
+          relationExtra: Math.max(0, link.mergedRelations.length - 1),
+        }),
+      )
+    }
+
+    /**
      * 节点书名片段：短名（≤6 字）整名显示；长名取前 5 字加「…」（合计 6 字）。
      * 同批撞车就逐字加长，直到两本书的片段能分开。
      * 片段只负责在图上认出是哪本，完整书名由节点下方那行常驻小字兜底。
@@ -8001,7 +8035,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }
       return h(
         'svg',
-        { className: 'wr-walk-svg', viewBox: '0 0 440 360', role: 'group', 'aria-label': t('walk.graph.title') },
+        { className: 'wr-walk-svg', viewBox: '0 0 440 360', preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': t('walk.graph.title') },
         links.map((link, index) => {
           const slot = slots[index]
           const angle = Math.atan2(slot.y - hubY, slot.x - hubX)
@@ -8012,7 +8046,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             key: `e${index}`,
             className: 'wr-walk-edge',
             'data-dash': dashed ? 'true' : 'false',
-            d: `M${startX.toFixed(1)} ${startY.toFixed(1)} C${(startX + 30).toFixed(1)} ${startY.toFixed(1)} ${(slot.x - 44).toFixed(1)} ${slot.y.toFixed(1)} ${slot.x} ${slot.y}`,
+            d: `M${startX.toFixed(1)} ${startY.toFixed(1)} C${(startX + 44).toFixed(1)} ${startY.toFixed(1)} ${(slot.x - 44).toFixed(1)} ${slot.y.toFixed(1)} ${slot.x} ${slot.y}`,
           })
         }),
         h(
@@ -8025,16 +8059,29 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             { className: 'wr-walk-hub-char', x: hubX, y: hubY - 2, 'data-len': hubLabel.length, textAnchor: 'middle' },
             hubLabel,
           ),
-          h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + 13, textAnchor: 'middle' }, clip(hubTitle, 4)),
+          h(
+            'g',
+            { key: 'hub-caption', className: 'wr-walk-hub-caption' },
+            h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 16, textAnchor: 'middle' }, clip(hubTitle, 8)),
+          ),
         ),
         links.map((link, index) => {
           const slot = slots[index]
           const full = String(link.bookTitle || '')
           const label = labels[index + 1]
-          const cardTitle = `${full}${link.relation ? ` · ${walkRelationText(link.relation)}` : ''}`
           const pillW = Math.round(22 + walkLabelWidth(label) * 13)
           const relation = String(link.relation || '')
-          const showRelation = relation !== '' && relation !== majorRelation
+          const relationExtra = Number(link.relationExtra || 0)
+          const mergedCount = Number(link.mergedCount || 1)
+          const relationBadge = (() => {
+            const base = walkRelationText(relation)
+            if (!base) return ''
+            if (relationExtra > 0) return `${base} +${relationExtra}`
+            if (mergedCount > 1) return `${base} ×${mergedCount}`
+            return base
+          })()
+          const cardTitle = `${full}${relationBadge ? ` · ${relationBadge}` : ''}`
+          const showRelation = relationBadge !== '' && (relation !== majorRelation || relationExtra > 0 || mergedCount > 1)
           const pick = () => {
             if (props.onPick) props.onPick(link)
           }
@@ -8063,7 +8110,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             ),
             h('text', { className: 'wr-walk-node-name', x: slot.x, y: slot.y + 27 }, clip(full, 24)),
             showRelation
-              ? h('text', { className: 'wr-walk-node-rel', x: slot.x + pillW + 10, y: slot.y + 4 }, walkRelationText(relation))
+              ? h('text', { className: 'wr-walk-node-rel', x: slot.x + pillW + 10, y: slot.y + 4 }, relationBadge)
               : null,
           )
         }),
@@ -8187,6 +8234,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const thoughts = useMemo(() => insightThoughtIndex(data), [data])
       const seed = walk && walk.seed ? walk.seed : null
       const links = walk && Array.isArray(walk.links) ? walk.links : []
+      const graphLinks = mergeWalkLinks(links)
       // 缓存里那批连线可能上一次已经过模型：不给自己挂"未经模型"的标签，
       // 等这一轮 local / refine 真的降级了再标。
       const localOnly = Boolean(walk && walk.empty !== true && walk.degraded === true && walk.phase !== 'cached')
@@ -8418,9 +8466,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     h('strong', null, t('walk.graph.title')),
                     refreshing ? h('span', null, t('walk.state.refining')) : null,
                   ),
-                  h(WalkLegend, { links }),
+                  h(WalkLegend, { links: graphLinks }),
                 ),
-                h(WalkGraph, { seed, links, onPick: pick }),
+                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick })),
               ),
               h(
                 'div',
@@ -8463,7 +8511,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       return h(
         'div',
         { className: 'wr-page', 'data-view': 'walk' },
-        h(PageHead, { titleKey: 'nav.walk', countText: links.length > 0 ? fmtCount(links.length) : '' }),
+        h(PageHead, { titleKey: 'nav.walk', countText: graphLinks.length > 0 ? fmtCount(graphLinks.length) : '' }),
         h(
           'div',
           { className: 'wr-walk-bar' },
@@ -9490,6 +9538,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         InsightCard,
         WalkGraph,
         WalkLegend,
+        mergeWalkLinks,
         ClueCard,
         BookCard,
         Cover,
