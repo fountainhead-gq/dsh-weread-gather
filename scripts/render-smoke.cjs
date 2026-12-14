@@ -2753,6 +2753,81 @@ else {
   if (!svg || String(svg.props.preserveAspectRatio || '') !== 'xMidYMid meet') t39Guards.push('R6-a: 图谱没有等比居中')
   if (byClass(t39DupDraw, 'wr-walk-graph-body').length !== 1) t39Guards.push('R6-a: 图谱卡没有撑满容器')
 }
+
+// ---------------------------------------------------------------- R7-a
+// useState 顺序：scope, answer, status, stage, degradedReason, citations, counts, error, notice,
+// savedId, pinned, busy, confirming, round, started, errorCode, noticeKey, noticeAction
+const r7Template = { id: 'review-panorama', titleKey: 'insight.t.review.panorama.title', descKey: 'insight.t.review.panorama.desc', icon: 'compass', category: 'review', promptKey: 'x' }
+const r7PanelProps = { data: payload, template: r7Template, onClose() {}, onOpenBook() {}, onExportCard() {}, index: t18Index, modelAvailable: true, onOpenSettings() {} }
+renderStandalone('insight-panel-start', smoke.InsightPanel, Object.assign({}, r7PanelProps), [
+  { kind: 'all' }, '', 'idle', 'idle', '', null, null, '', '', '', false, '', false, 0, false, '', '', '',
+])
+renderStandalone('insight-panel-error-limit', smoke.InsightPanel, Object.assign({}, r7PanelProps), [
+  { kind: 'all' }, '', 'error', 'idle', '', null, null, '模型额度用尽', '', '', false, '', false, 1, true, 'max-tokens', '', '',
+])
+const r7WalkSaved = {
+  id: 'walk-1',
+  title: '顺着「个体与结构」走了一圈',
+  seed: { bookId: 'b1', bookTitle: '乡土中国', chapter: '差序格局', text: '我们的格局不是一捆一捆扎清楚的柴。' },
+  links: [
+    { ref: 'b2:n1', bookId: 'b2', recordId: 'n1', kind: 'note', bookTitle: '江村经济', relation: '概念共振', text: '家与村的边界互相嵌套。', reason: '都在讲关系如何由近及远。' },
+    { ref: 'b3:n2', bookId: 'b3', recordId: 'n2', kind: 'note', bookTitle: '规训与惩罚', relation: '反向提问', text: '关系网之外还剩什么？', reason: '一个讲结构，一个问结构之外。' },
+  ],
+  createdAt: 1794193279,
+}
+renderStandalone('walk-saved-detail', smoke.WalkSavedPanel, { item: r7WalkSaved, revision: 1, index: t18Index, onClose() {}, onChanged() {}, onOpenBook() {}, onOpenRecord() {} }, ['', false, ''])
+
+const r7Guards = []
+if (typeof smoke.WalkSavedPanel !== 'function') r7Guards.push('R7-a: __smoke 没导出 WalkSavedPanel')
+if (typeof smoke.InsightScopePicker !== 'function') r7Guards.push('R7-a: __smoke 没导出 InsightScopePicker')
+if (typeof smoke.insightBookMatches !== 'function') r7Guards.push('R7-a: __smoke 没导出 insightBookMatches')
+else {
+  const books = [
+    { id: 'b1', title: '乡土中国', author: '费孝通' },
+    { id: 'b2', title: '江村经济', author: '费孝通' },
+    { id: 'b3', title: '规训与惩罚', author: '福柯' },
+  ]
+  const matchCount = (query) => books.filter((book) => smoke.insightBookMatches(book, query)).length
+  if (matchCount('江村') !== 1) r7Guards.push('R7-a: 书名搜索没过滤出唯一一本')
+  if (matchCount('费孝通') !== 2) r7Guards.push('R7-a: 作者搜索没匹配两本')
+  if (matchCount('不存在的书') !== 0) r7Guards.push('R7-a: 无匹配时没有返回空')
+  if (matchCount('《江村') !== 0) r7Guards.push('R7-a: 书名号不该参与匹配')
+  if (matchCount('') !== books.length) r7Guards.push('R7-a: 空查询应返回全部')
+}
+if (!code.includes("setPanel({ mode: 'saved'")) r7Guards.push('R7-a: 「我的」收藏卡没有打开详情面板')
+if (!code.includes('function WalkSavedPanel')) r7Guards.push('R7-a: 漫步收藏没有只读详情')
+if (code.includes("t('insight.panel.regenerate')") && !code.includes('!isSaved && started')) r7Guards.push('R7-a: 只读面板仍会露出「重新生成」')
+
+const r7Start = byLabel0('insight-panel-start')
+if (!r7Start) r7Guards.push('insight-panel-start: 未渲染')
+else {
+  if (!r7Start.text.includes('insight.panel.start')) r7Guards.push('insight-panel-start: 空态没有「生成」按钮')
+  if (!r7Start.text.includes('insight.panel.startHint')) r7Guards.push('insight-panel-start: 没说明打开面板不会自动请求')
+  if (byClass(r7Start, 'wr-ins-picker').length !== 1) r7Guards.push('insight-panel-start: 范围不是可搜索选择器')
+  if (byClass(r7Start, 'wr-ins-skel').length !== 0) r7Guards.push('insight-panel-start: 还没生成就有骨架条')
+  if (r7Start.text.includes('insight.cite.title')) r7Guards.push('insight-panel-start: 打开面板就自动生成了结果')
+  if (byClass(r7Start, 'wr-ins-cite').length !== 0) r7Guards.push('insight-panel-start: 自动冒出了引用条目')
+}
+const r7Err = byLabel0('insight-panel-error-limit')
+if (!r7Err) r7Guards.push('insight-panel-error-limit: 未渲染')
+else {
+  if (!r7Err.text.includes('insight.err.maxTokens.title')) r7Guards.push('insight-panel-error-limit: 没把 max-tokens 翻成人话')
+  if (!r7Err.text.includes('insight.panel.retryBigger')) r7Guards.push('insight-panel-error-limit: 额度不足没有加大重试')
+  if (!r7Err.text.includes('insight.panel.openSettings')) r7Guards.push('insight-panel-error-limit: 额度不足没有换模型入口')
+  if (!code.includes('looksLikeKey')) r7Guards.push('insight-panel-error-limit: 没有挡掉键名形态的 detail')
+  if (!code.includes('insightErrorKeys(errorCode)')) r7Guards.push('insight-panel-error-limit: 错误码没经过人话表')
+}
+const r7Saved = byLabel0('walk-saved-detail')
+if (!r7Saved) r7Guards.push('walk-saved-detail: 未渲染')
+else {
+  if (!r7Saved.text.includes('乡土中国') || !r7Saved.text.includes('差序格局')) r7Guards.push('walk-saved-detail: 缺起点书名或章节')
+  if (!r7Saved.text.includes('江村经济') || !r7Saved.text.includes('规训与惩罚')) r7Guards.push('walk-saved-detail: 线索里的书没显示')
+  if (!r7Saved.text.includes('insight.panel.export') || !r7Saved.text.includes('insight.panel.copy') || !r7Saved.text.includes('insight.panel.delete')) r7Guards.push('walk-saved-detail: 缺导出/复制/删除按钮')
+  if (r7Saved.text.includes('insight.panel.regenerate')) r7Guards.push('walk-saved-detail: 只读详情仍然出现「重新生成」')
+  if (byClass(r7Saved, 'wr-walk-detail-item').length !== 2) r7Guards.push('walk-saved-detail: 线索条目数与保存的不一致')
+}
+for (const item of r7Guards) guards.push(item)
+
 for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)
 for (const item of t36Guards) guards.push(item)

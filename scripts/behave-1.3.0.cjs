@@ -56,6 +56,11 @@ function hasNot(label, haystack, needle) {
   return check(label, !String(haystack).includes(needle), `不该出现 "${needle}"`)
 }
 
+// locale 键在源码字典里成对出现（zh / en 各自一个块）。
+function hasKey(block, key) {
+  return String(block).includes(`'${key}':`)
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // --- 极简 hooks 运行时（带重渲染，组件按路径分作用域） --------------------
@@ -905,7 +910,8 @@ function auditInsightWalkPolish() {
   has('无模型时禁用生成', panel, 'modelBlocked')
   has('无模型时给出可操作原因', panel, 'insight.noModel')
   hasNot('无模型时不再写旧说明', panel, 'insight.state.modelBlocked')
-  has('保留范围选择', panel, 'insight.scope.all')
+  has('保留范围选择（可搜索选择器）', panel, 'InsightScopePicker')
+  has('范围选择器提供全库口径', code, 'insight.scope.allLabel')
 
   const walk = code.slice(code.indexOf('function WalkView'), code.indexOf('// craft.json is not a place'))
   has('启动先读缓存', walk, 'apiWalkCached')
@@ -1108,6 +1114,44 @@ async function auditQuoteInk() {
   check('横排作者不以连接符结尾', !smoke.QUOTE_JOINERS.has(String(ancient.title.author).slice(-1)))
 }
 
+function auditInsightR7() {
+  group('第七轮 R7-a 洞察视图：我的可点开、默认不生成、范围搜索、错误可操作')
+  const panel = code.slice(code.indexOf('function InsightPanel'), code.indexOf('function InsightsView'))
+  const insights = code.slice(code.indexOf('function WalkSavedPanel'), code.indexOf('// craft.json is not a place'))
+  has('「我的」卡片可点开详情', insights, "setPanel({ mode: 'saved'")
+  has('我的详情面板只读', panel, "props.mode === 'saved'")
+  has('只读面板不出现重新生成', panel, '!isSaved && started')
+  has('打开面板不自动请求', panel, 'isSaved || !started')
+  has('空态给明确生成按钮', panel, 'insight.panel.start')
+  has('生成按钮有安静说明', panel, 'insight.panel.startHint')
+  has('分类卡只打开面板', insights, "setPanel({ mode: 'new'")
+  has('范围选择器可搜索', panel, 'InsightScopePicker')
+  has('范围按书名作者匹配', code, 'insightBookMatches')
+  has('无匹配可读文案', code, 'insight.scope.noMatch')
+  has('范围计数', code, 'insightScopeCounts')
+  has('错误条用人话标题', code, 'insight.err.maxTokens.title')
+  has('错误条由面板按 code 取人话', panel, 'insightErrorKeys')
+  has('宿主 detail 与下一步不叠句', panel, "detail === '' ? keys[1] : ''")
+  has('额度不足可加大重试', panel, 'insight.panel.retryBigger')
+  has('额度不足可去设置', panel, 'insight.panel.openSettings')
+  has('设置入口接到 App', code, 'onOpenSettings: () => setShowSettings(true)')
+  has('漫步收藏有只读详情', code, 'function WalkSavedPanel')
+  has('详情可回书', code, 'walk.detail.open')
+  const zhBlock = code.slice(code.indexOf('const zh = {'), code.indexOf('const en = {'))
+  const enBlock = code.slice(code.indexOf('const en = {'), code.indexOf('function fmtDateTime'))
+  for (const key of [
+    'insight.scope.search', 'insight.scope.noMatch', 'insight.panel.start', 'insight.panel.startHint',
+    'insight.panel.retryBigger', 'insight.panel.openSettings',
+    'insight.err.maxTokens.title', 'insight.err.maxTokens.next', 'insight.err.emptyAnswer.title',
+    'insight.err.timeout.title', 'insight.err.network.title', 'insight.err.http.title',
+    'insight.err.noModel.title', 'insight.err.emptyScope.title', 'insight.err.aborted.title', 'insight.err.other.title',
+    'walk.detail.seed', 'walk.detail.clues', 'walk.detail.open', 'walk.detail.empty',
+  ]) {
+    eq('新键成对 ' + key, hasKey(zhBlock, key) && hasKey(enBlock, key), true)
+  }
+  hasNot('错误条不拼原始键名', panel, 't(notice.title)')
+}
+
 async function main() {
   auditSource()
   auditLocale()
@@ -1119,6 +1163,7 @@ async function main() {
   await auditInsightWalk()
   await auditShelfViews()
   auditInsightWalkPolish()
+  auditInsightR7()
   auditHygiene()
 
   console.log('\n--- 分组统计 ---')
