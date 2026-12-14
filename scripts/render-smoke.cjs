@@ -1196,7 +1196,7 @@ if (typeof smoke.SettingsModal !== 'function') {
     for (const gone of ['appearance.follow', 'appearance.cream'])
       if (settingsDraw.text.includes(gone)) paletteGuards.push('settings-palette: 退役选项又出现了 —— ' + gone)
     // 1.3.1 第五轮 R5-a：两句解释退场，其余说明收进页面底部统一小字块。
-    for (const gone of ['appearance.hint', 'settings.exportDirHint'])
+    for (const gone of ['appearance.hint'])
       if (settingsDraw.text.includes(gone)) paletteGuards.push('settings-palette: 该删的说明还在 —— ' + gone)
     const noteEls = (settingsDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-settings-notes')
     if (noteEls.length !== 1) paletteGuards.push(`settings-palette: 说明块应恰好 1 个，实际 ${noteEls.length}`)
@@ -1206,7 +1206,7 @@ if (typeof smoke.SettingsModal !== 'function') {
       const saveAt = els.findIndex((el) => el.tag === 'button' && String(el.props.children || '') === 'action.save')
       if (!(saveAt > noteAt)) paletteGuards.push('settings-palette: 说明块没排在页脚上方')
     }
-    for (const needle of ['settings.backupHint', 'settings.fullSyncHint', 'craftArchive.settingsHint']) {
+    for (const needle of ['settings.dataDirHint', 'settings.exportDirHint', 'settings.dirSaveHint', 'settings.notesPerBookHint', 'settings.backupHint', 'settings.fullSyncHint', 'craftArchive.settingsHint']) {
       const hits = settingsDraw.text.split(needle).length - 1
       if (hits !== 1) paletteGuards.push(`settings-palette: ${needle} 出现 ${hits} 次（应只在底部说明块出现 1 次）`)
     }
@@ -2001,7 +2001,7 @@ if (topDraw) {
 if (ruleText('.wr-brand-sub') !== '') versionGuards.push('CSS: .wr-brand-sub 规则还在')
 const searchRule = ruleText('.wr-head-search')
 if (!searchRule.includes('flex:1 1 170px') || !searchRule.includes('max-width:220px')) versionGuards.push('CSS: 搜索框没有收窄到 220px')
-if (!ruleText('.wr-search input:focus').includes('box-shadow:none')) versionGuards.push('CSS: 搜索聚焦又加回阴影')
+if (!ruleText('.wr-search input:focus').includes('box-shadow:0 0 0 2px')) versionGuards.push('CSS: 搜索聚焦没有品牌色提示')
 // 1.3.1 G1c：总览卡片去边框，night 下用 wash 托起层次。
 const dashRule = ruleText('.wr-card-dash')
 if (!dashRule.includes('border:0')) versionGuards.push('CSS: 总览卡片还带边框')
@@ -2022,6 +2022,16 @@ if (!ruleText('.wr-seg').includes('border:0')) versionGuards.push('CSS: 分段�
 const chipRule = ruleText('.wr-chip')
 if (!chipRule.includes('border:0') || chipRule.includes('border:1px solid')) versionGuards.push('CSS: 筛选胶囊还带边框')
 if (!ruleText('.wr-topnav-tab[data-active=true],.wr-topnav-tab[data-active=true]:hover').includes('box-shadow:inset 0 -2px 0')) versionGuards.push('CSS: 导航选中态没有下划线强调')
+// 1.3.1 第六轮 R6-b：搜索/输入去边框改 wash 底，聚焦仍有品牌色环；说明块加 wash 容器。
+if (!ruleText('.wr-search input').includes('border:0')) versionGuards.push('CSS: 搜索框还带边框')
+if (!ruleText('.wr-search input').includes('background:var(--wr-wash)')) versionGuards.push('CSS: 搜索框没有 wash 底')
+if (!ruleText('.wr-input').includes('border:0')) versionGuards.push('CSS: 输入框还带边框')
+if (!ruleText('.wr-input').includes('background:var(--wr-wash)')) versionGuards.push('CSS: 输入框没有 wash 底')
+if (!ruleText('.wr-input:focus').includes('box-shadow:0 0 0 2px')) versionGuards.push('CSS: 输入框聚焦没有品牌色提示')
+const notesRule = ruleText('.wr-settings-notes')
+if (!notesRule.includes('background:var(--wr-wash)')) versionGuards.push('CSS: 说明块没有 wash 容器')
+if (!notesRule.includes('border-radius:12px')) versionGuards.push('CSS: 说明块容器圆角不是 12px')
+if (!notesRule.includes('padding:14px 16px')) versionGuards.push('CSS: 说明块容器内边距不是 14px 16px')
 // 1.3.1 G1d：六页共用同一个内容容器与页宽。
 const innerRule = ruleText('.wr-body-inner')
 if (!innerRule.includes('max-width:1180px') || !innerRule.includes('width:100%')) versionGuards.push('CSS: 内容区页宽不统一')

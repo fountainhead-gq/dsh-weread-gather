@@ -186,7 +186,7 @@ window.__ModuleLoader__.load({
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
-      'craftArchive.settingsHint': '查看并导出 1.2 及更早的创作数据。',
+      'craftArchive.settingsHint': '只读：不再新增或修改，只能查看与导出（Markdown / JSON）。',
       'craftArchive.works': '初稿',
       'craftArchive.responses': '回应',
       'craftArchive.materials': '素材',
@@ -346,6 +346,7 @@ window.__ModuleLoader__.load({
       'settings.maxBooks': '同步书籍上限',
       'settings.maxBooksHint': '只同步笔记最多的这些书，越大越慢。',
       'settings.notesPerBook': '每本书划线上限',
+      'settings.notesPerBookHint': '每本书划线上限：每本书只抓取前 N 条划线，超出部分不抓取；想法不受这条限制。',
       'settings.saved': '已保存',
       'settings.dir': '数据目录：{dir}',
       'settings.resync': '重新同步',
@@ -377,13 +378,16 @@ window.__ModuleLoader__.load({
       'export.book': '导出这本书',
       'export.emptySelection': '没有可导出的内容',
       'settings.dataTitle': '数据与导出',
-      'settings.exportDir': 'Markdown 导出目录',
-      'settings.dirSave': '保存目录',
+      'settings.exportDir': '导出目录',
+      'settings.dataDirHint': '数据目录：书房数据（书架、划线、想法与设置）的存放处。',
+      'settings.exportDirHint': '导出目录：书摘图与备份默认落盘处，Markdown 导出也默认写到这里。',
+      'settings.dirSave': '保存为默认',
+      'settings.dirSaveHint': '「保存为默认」会把目录写入设置，下次仍然生效；只改输入框不点它，仅本次会话有效。',
       'settings.dirSaved': '已更新导出目录',
       'settings.backup': '下载备份',
       'settings.backupHint': '含书架、划线、想法与设置，不含 API Key。',
       'settings.fullSync': '强制全量重建',
-      'settings.fullSyncHint': '重建会重新抓取全部笔记与想法，比较慢。',
+      'settings.fullSyncHint': '强制全量重建：重新抓取全部笔记与想法，耗时较长，日常同步不需要用它。',
       'settings.fullSyncStarted': '已开始全量重建，完成后会刷新数据',
       'settings.restore': '导入备份',
       'settings.restorePick': '选择备份文件',
@@ -722,7 +726,7 @@ window.__ModuleLoader__.load({
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
-      'craftArchive.settingsHint': 'Review and export creative data from 1.2 and earlier.',
+      'craftArchive.settingsHint': 'Read-only: no new entries or edits, only viewing and export (Markdown / JSON).',
       'craftArchive.works': 'Drafts',
       'craftArchive.responses': 'Replies',
       'craftArchive.materials': 'Materials',
@@ -882,6 +886,7 @@ window.__ModuleLoader__.load({
       'settings.maxBooks': 'Books per sync',
       'settings.maxBooksHint': 'Sync only the books with the most notes; higher is slower.',
       'settings.notesPerBook': 'Highlights per book',
+      'settings.notesPerBookHint': 'Highlights per book: only the first N highlights of each book are fetched; the rest are skipped. Thoughts are not limited by this.',
       'settings.saved': 'Saved',
       'settings.dir': 'Data directory: {dir}',
       'settings.resync': 'Sync again',
@@ -913,13 +918,16 @@ window.__ModuleLoader__.load({
       'export.book': 'Export this book',
       'export.emptySelection': 'Nothing to export',
       'settings.dataTitle': 'Data & export',
-      'settings.exportDir': 'Markdown export folder',
-      'settings.dirSave': 'Save folder',
+      'settings.exportDir': 'Export folder',
+      'settings.dataDirHint': 'Data folder: where the study data (shelf, highlights, thoughts, settings) lives.',
+      'settings.exportDirHint': 'Export folder: where highlight images and backups go by default; Markdown exports land here too.',
+      'settings.dirSave': 'Save as default',
+      'settings.dirSaveHint': 'Save as default writes the folder into settings for next time; editing the box alone only applies to this session.',
       'settings.dirSaved': 'Export folder updated',
       'settings.backup': 'Download backup',
       'settings.backupHint': 'Shelf, highlights, thoughts and settings — no API key.',
       'settings.fullSync': 'Full rebuild',
-      'settings.fullSyncHint': 'A rebuild re-reads every highlight and thought; slower.',
+      'settings.fullSyncHint': 'Force full rebuild re-fetches every highlight and thought; it takes a while, so daily sync does not need it.',
       'settings.fullSyncStarted': 'Full rebuild started — data refreshes when it finishes',
       'settings.restore': 'Import backup',
       'settings.restorePick': 'Choose a backup file',
@@ -1291,8 +1299,8 @@ window.__ModuleLoader__.load({
 @media (max-width:1080px){.wr-head{flex-wrap:wrap;row-gap:10px}.wr-head-right{order:2;flex:1 0 100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start}}
 @media (max-width:760px){.wr-head-search{order:3;flex:1 0 100%;max-width:none;min-width:0}}
 .wr-search{position:relative;display:flex;align-items:center;flex:1;min-width:0}
-.wr-search input{box-sizing:border-box;height:32px;width:100%;max-width:none;border-radius:999px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 28px 0 13px;outline:none;transition:border-color .16s ease}
-.wr-search input:focus{border-color:var(--wr-moss);box-shadow:none}
+.wr-search input{box-sizing:border-box;height:32px;width:100%;max-width:none;border-radius:999px;border:0;background:var(--wr-wash);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 28px 0 13px;outline:none;transition:background .16s ease,box-shadow .16s ease}
+.wr-search input:focus{background:var(--wr-paper-soft);box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 42%, transparent)}
 .wr-search input::placeholder{color:var(--dsw-alias-label-secondary)}
 .wr-search-clear{position:absolute;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
 .wr-search-clear:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
@@ -1342,8 +1350,8 @@ window.__ModuleLoader__.load({
 .wr-chip[data-active=true]{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent);font-weight:600}
 .wr-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .wr-toolbar-fill{flex:1;min-width:0}
-.wr-input{box-sizing:border-box;height:32px;border-radius:10px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 11px;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
-.wr-input:focus{border-color:var(--wr-moss);box-shadow:0 0 0 3px color-mix(in srgb, var(--wr-moss) 14%, transparent)}
+.wr-input{box-sizing:border-box;height:32px;border-radius:10px;border:0;background:var(--wr-wash);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 11px;outline:none;transition:background .16s ease,box-shadow .16s ease}
+.wr-input:focus{background:var(--wr-paper-soft);box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 42%, transparent)}
 .wr-select{box-sizing:border-box;height:32px;border-radius:10px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 9px;outline:none;max-width:220px;cursor:pointer}
 .wr-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
 @media (max-width:1240px){.wr-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
@@ -1563,8 +1571,9 @@ window.__ModuleLoader__.load({
 .wr-field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 .wr-field label{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}
 .wr-field>.wr-input{width:100%}
-.wr-settings-notes{margin-top:20px;font-size:11px;line-height:1.7;color:var(--wr-ink-mute)}
-.wr-settings-notes p{margin:0 0 3px}
+.wr-settings-notes{margin-top:20px;font-size:11px;line-height:1.7;color:var(--wr-ink-mute);background:var(--wr-wash);border-radius:12px;padding:14px 16px}
+.wr-settings-notes p{margin:0 0 4px}
+.wr-settings-notes p:last-child{margin-bottom:0}
 .wr-modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
 .wr-setup{max-width:560px;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px}
 .wr-setup h2{margin:0;font-size:20px}
@@ -8846,6 +8855,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             h(
               'div',
               { className: 'wr-settings-notes' },
+              h('p', null, t('settings.dataDirHint')),
+              h('p', null, t('settings.exportDirHint')),
+              h('p', null, t('settings.dirSaveHint')),
+              h('p', null, t('settings.notesPerBookHint')),
               h('p', null, t('settings.backupHint')),
               h('p', null, t('settings.fullSyncHint')),
               h('p', null, t('craftArchive.settingsHint')),

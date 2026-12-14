@@ -1022,7 +1022,7 @@ async function auditSettingsCopy() {
   if (entry) await click(entry, '打开设置')
   const text = textOf(tree)
   hasNot('外观说明已删除', text, 'appearance.hint')
-  hasNot('导出目录说明已删除', text, 'settings.exportDirHint')
+  eq('导出目录说明只出现一次', countOf(text, 'settings.exportDirHint'), 1)
   eq('底部说明块只有一个', elsByClass('wr-settings-notes').length, 1)
   eq('备份说明只出现一次', countOf(text, 'settings.backupHint'), 1)
   eq('全量同步说明只出现一次', countOf(text, 'settings.fullSyncHint'), 1)
@@ -1035,7 +1035,18 @@ async function auditSettingsCopy() {
   check('筛选胶囊无边框', !/\.wr-chip\{[^}]*border:1px/.test(code))
   check('搜索栏收窄到 220px', /\.wr-head-search\{[^}]*max-width:220px/.test(code))
   check('locale 无 appearance.hint', !dictionaries.zh['appearance.hint'] && !dictionaries.en['appearance.hint'])
-  check('locale 无 settings.exportDirHint', !dictionaries.zh['settings.exportDirHint'] && !dictionaries.en['settings.exportDirHint'])
+  check('locale 有 settings.exportDirHint（R6-b 重新启用）', typeof dictionaries.zh['settings.exportDirHint'] === 'string' && typeof dictionaries.en['settings.exportDirHint'] === 'string')
+  check('说明块有 wash 容器', /\.wr-settings-notes\{[^}]*background:var\(--wr-wash\)/.test(code))
+  check('说明块容器圆角与内边距', /\.wr-settings-notes\{[^}]*border-radius:12px[^}]*padding:14px 16px/.test(code))
+  check('说明块覆盖目录分工', text.includes('settings.dataDirHint') && text.includes('settings.exportDirHint'))
+  check('说明块覆盖重建说明', text.includes('settings.fullSyncHint'))
+  check('说明块覆盖保存目录语义', text.includes('settings.dirSaveHint'))
+  check('说明块覆盖划线上限', text.includes('settings.notesPerBookHint'))
+  check('说明块覆盖只读语义', text.includes('craftArchive.settingsHint'))
+  check('输入框无边框', /\.wr-input\{[^}]*border:0/.test(code))
+  check('搜索框无边框', /\.wr-search input\{[^}]*border:0/.test(code))
+  check('输入框聚焦仍有提示', /\.wr-input:focus\{[^}]*box-shadow:0 0 0 2px/.test(code))
+  check('保存目录按钮语义明确', dictionaries.zh['settings.dirSave'] === '保存为默认')
 }
 
 // --- 书摘图：墨底题签排版（R5-b） -------------------------------------------
