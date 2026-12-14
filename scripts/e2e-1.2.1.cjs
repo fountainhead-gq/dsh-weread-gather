@@ -914,10 +914,15 @@ async function main() {
   // R7-model：4096 被 reasoning 吃满时自动翻倍重试一次，第二次必须出正文。
   llmState.mode = 'retry'
   llmState.retryCount = 0
+  const retryCallsBefore = llmState.calls.length
   const retriedInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
   const retriedFrames = frames(retriedInsight.text)
   const retriedDone = retriedFrames[retriedFrames.length - 1]
   const retriedText = retriedFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
+  const retryCalls = llmState.calls.slice(retryCallsBefore)
+  eq('重试路径确实发起了两次调用', retryCalls.length, 2)
+  eq('首次预算 16000', retryCalls[0] && retryCalls[0].maxTokens, 16_000)
+  eq('重试预算翻倍到 32000', retryCalls[1] && retryCalls[1].maxTokens, 32_000)
   has('重试后仍返回正文', retriedText, '重试后给出正文')
   eq('重试成功不降级', retriedDone && retriedDone.degraded, false)
   eq('重试成功标记 retried', retriedDone && retriedDone.retried, true)
