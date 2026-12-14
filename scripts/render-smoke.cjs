@@ -1679,6 +1679,143 @@ renderStandalone(
   ],
 )
 
+
+// ---- 第七轮 R7-b：高度随关系数、书名两行、失败原因三分支 ----
+const t45Titles = ['枪炮、病菌与钢铁', '三体', '读毛泽东札记二集', '万历十五年', '人类简史', '乡土中国', '局外人']
+const t45Seed = {
+  ref: 't45:seed',
+  bookId: 't45-seed',
+  recordId: 's',
+  kind: 'note',
+  bookTitle: '资本主义与二十一世纪',
+  chapter: '导论',
+  text: '起点原文，用来判断书名一行能不能放下。',
+  createTime: 1794000000,
+}
+const t45Link = (index) =>
+  Object.assign({}, t45Seed, {
+    ref: `t45:l${index}`,
+    bookId: `t45-b${index}`,
+    recordId: `r${index}`,
+    bookTitle: t45Titles[index],
+    chapter: `第 ${index + 1} 章`,
+    relation: ['概念共振', '反例对照', '前后呼应', '同域参照'][index % 4],
+    reason: '两条划线共享同一个词。',
+    evidence: [],
+    score: 0.6,
+    source: 'local',
+  })
+const t45Walk = (count) => ({
+  ok: true,
+  mode: 'walk',
+  phase: 'refine',
+  empty: false,
+  reason: '',
+  seed: t45Seed,
+  links: Array.from({ length: count }, (_, index) => t45Link(index)),
+  candidates: 12,
+  degraded: false,
+  degradedReason: '',
+  model: {},
+  generatedAt: 1794193279,
+})
+const t45SeedOf = (seed, links, reason) => [
+  Object.assign({}, t45Walk(links.length), { seed, links, degraded: true, degradedReason: reason, model: null }),
+  'ready',
+  '',
+  0,
+  '',
+  false,
+  '',
+  '',
+  true,
+]
+for (const count of [3, 5, 7]) {
+  renderStandalone('walk-links-' + count, smoke.WalkView, { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} }, t45SeedOf(t45Seed, Array.from({ length: count }, (_, index) => t45Link(index)), ''))
+}
+renderStandalone(
+  'walk-caption-14',
+  smoke.WalkView,
+  { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} },
+  t45SeedOf(Object.assign({}, t45Seed, { bookTitle: '资本主义与二十一世纪的世界史' }), [t45Link(0), t45Link(1), t45Link(2)], ''),
+)
+renderStandalone(
+  'walk-fail-timeout',
+  smoke.WalkView,
+  { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} },
+  t45SeedOf(t45Seed, [t45Link(0), t45Link(1), t45Link(2)], 'timeout'),
+)
+renderStandalone(
+  'walk-fail-nomodel',
+  smoke.WalkView,
+  { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} },
+  t45SeedOf(t45Seed, [t45Link(0), t45Link(1), t45Link(2)], 'no-model'),
+)
+
+// 守卫：高度档位、节点数、防裁切、书名两行、失败三分支、保存入口。
+const t45Guards = []
+for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5', 5, 360], ['walk-links-7', 7, 460]]) {
+  const draw = byLabel0(label)
+  if (!draw) {
+    t45Guards.push(label + ': 未渲染')
+    continue
+  }
+  const svg = byClass(draw, 'wr-walk-svg')[0]
+  const box = String((svg && svg.props.viewBox) || '').split(/\s+/).map(Number)
+  if (box.length !== 4 || box[3] !== height) t45Guards.push(label + ': 画布高度 ' + box[3] + '（应为 ' + height + '）')
+  const pills = byClass(draw, 'wr-walk-node-pill')
+  if (pills.length !== count) t45Guards.push(label + ': 节点 ' + pills.length + ' 个（应为 ' + count + '）')
+  const names = byClass(draw, 'wr-walk-node-name')
+  for (const pill of pills) {
+    const x = Number(pill.props.x)
+    const y = Number(pill.props.y)
+    const w = Number(pill.props.width)
+    if (x < 8 || y - 15 < 8 || y + 15 > box[3] - 8 || x + w > box[2] - 8) t45Guards.push(label + ': 节点出画布')
+  }
+  for (const name of names) {
+    const x = Number(name.props.x)
+    const y = Number(name.props.y)
+    const width = String(name.props.children || '').length * 10.5
+    if (x < 8 || y > box[3] - 8 || x + width > box[2] - 8) t45Guards.push(label + ': 书名小字出画布')
+  }
+  const hubChars = byClass(draw, 'wr-walk-hub-char')
+  if (hubChars.length !== 1) t45Guards.push(label + ': 起点圆缺短标签')
+  if (byClass(draw, 'wr-walk-imgbtn').length !== 1) t45Guards.push(label + ': 缺保存图片按钮')
+}
+const t45Caption = byLabel0('walk-caption-14')
+if (!t45Caption) t45Guards.push('walk-caption-14: 未渲染')
+else {
+  const lines = byClass(t45Caption, 'wr-walk-hub-name').map((el) => String(el.props.children || ''))
+  if (lines.length !== 2) t45Guards.push('walk-caption-14: 14 字书名没有拆成两行（' + lines.length + ' 行）')
+  else if (lines[0].length !== 8 || lines[1].length !== 6) t45Guards.push('walk-caption-14: 两行字数 ' + lines[0].length + '+' + lines[1].length + '（应为 8+6）')
+  else {
+    const box = String((byClass(t45Caption, 'wr-walk-svg')[0] || { props: {} }).props.viewBox || '').split(/\s+/).map(Number)
+    const texts = byClass(t45Caption, 'wr-walk-hub-name')
+    for (const text of texts) {
+      const half = String(text.props.children || '').length * 10.5 / 2
+      if (Number(text.props.x) - half < 8 || Number(text.props.x) + half > box[2] - 8) t45Guards.push('walk-caption-14: 书名横向出画布')
+      if (Number(text.props.y) > box[3] - 8) t45Guards.push('walk-caption-14: 书名压到底边')
+    }
+  }
+  const seedTitle = '资本主义与二十一世纪的世界史'
+  const fullTitles = (t45Caption.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
+  if (!fullTitles.includes(seedTitle)) t45Guards.push('walk-caption-14: 完整书名没留在 <title>')
+}
+for (const [label, firstKey, secondKey, actions] of [
+  ['walk-fail-timeout', 'walk.fail.timeout', 'walk.fail.retry', ['walk.action.retry']],
+  ['walk-fail-nomodel', 'walk.fail.noModel', 'walk.fail.noModelNext', ['walk.action.settings', 'walk.action.retry']],
+]) {
+  const draw = byLabel0(label)
+  if (!draw) {
+    t45Guards.push(label + ': 未渲染')
+    continue
+  }
+  if (!draw.text.includes(firstKey)) t45Guards.push(label + ': 缺失败原因 ' + firstKey)
+  if (!draw.text.includes(secondKey)) t45Guards.push(label + ': 缺下一步 ' + secondKey)
+  for (const action of actions) if (!draw.text.includes(action)) t45Guards.push(label + ': 缺操作 ' + action)
+  if (draw.text.includes('walk.localOnly')) t45Guards.push(label + ': 仍停留在含糊的「未关联模型」')
+}
+
 const t18Guards = []
 const t18PanelDraw = byLabel0('insight-panel-cites')
 if (!t18PanelDraw) t18Guards.push('insight-panel-cites: 未渲染')
@@ -1710,7 +1847,9 @@ else {
   if (byClass(t18WalkDraw, 'wr-walk-hub-char').length !== 1) t18Guards.push('walk-ready: 起点圆里没有书名首字')
   if (!t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 线索卡没有保存入口')
   if (!t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图没有保存入口')
-  if (!t18WalkDraw.text.includes('walk.localOnly')) t18Guards.push('walk-ready: 本地降级的关系没标出来')
+  if (!t18WalkDraw.text.includes('walk.fail.noModel')) t18Guards.push('walk-ready: 降级原因没按 code 说清楚')
+  if (!t18WalkDraw.text.includes('walk.action.settings')) t18Guards.push('walk-ready: 无模型时没有去设置入口')
+  if (!t18WalkDraw.text.includes('walk.action.retry')) t18Guards.push('walk-ready: 失败时没有再试一次')
   if (!t18WalkDraw.text.includes('walk.rel.concept')) t18Guards.push('walk-ready: 关系类型没走 locale')
   // 点周边节点 = 换中心：必须落到 startRef（第 5 个 state）并让 round +1。
   const walkNodes = byClass(t18WalkDraw, 'wr-walk-node')
@@ -1789,7 +1928,7 @@ else {
   if (anchors.some((anchor) => anchor === '')) t36Guards.push('图谱连线缺起点')
   if (new Set(anchors).size !== anchors.length) t36Guards.push('图谱连线从同一点发出：' + anchors.join(' / '))
   const hubX = Number((/const hubX = (\d+)/.exec(code) || [])[1])
-  const hubY = Number((/const hubY = (\d+)/.exec(code) || [])[1])
+  const hubY = box.length === 4 ? box[3] / 2 : 180
   const hubR = Number((/const hubR = (\d+)/.exec(code) || [])[1])
   for (const anchor of anchors) {
     if (anchor === '') continue
@@ -1813,9 +1952,22 @@ else {
       const width = String(name.props.children || '').length * 10.5
       if (x < 8 || y > box[3] - 8 || x + width > box[2] - 8) t36Guards.push('图谱书名小字出画布：' + String(name.props.children || ''))
     }
-    const hubName = byClass(t36Graph, 'wr-walk-hub-name')[0]
-    if (!hubName) t36Guards.push('起点圆内缺书名小字')
-    else if (String(hubName.props.children || '').length > 8) t36Guards.push('起点圆内书名过长：' + String(hubName.props.children || ''))
+    const hubNames = byClass(t36Graph, 'wr-walk-hub-name')
+    if (hubNames.length === 0) t36Guards.push('起点圆内缺书名小字')
+    else if (hubNames.length > 2) t36Guards.push('起点书名超过两行')
+    else {
+      const joined = hubNames.map((el) => String(el.props.children || ''))
+      const visible = joined.join('').replace('…', '')
+      if (visible.length > 14) t36Guards.push('起点书名超过 14 字：' + visible)
+      if (joined.length === 2 && joined[1].replace('…', '').length > 6) t36Guards.push('起点书名第二行超过 6 字')
+      for (const line of hubNames) {
+        const text = String(line.props.children || '')
+        const half = (text.length * 10.5) / 2
+        const cx = Number(line.props.x)
+        if (!(cx - half >= 8 && cx + half <= box[2] - 8)) t36Guards.push('起点书名横向出画布：' + text)
+        if (!(Number(line.props.y) <= box[3] - 8)) t36Guards.push('起点书名掉出画布底部：' + text)
+      }
+    }
   }
   // 4) 关系去冗余：图例只列一次，多数关系不在每个节点旁重复。
   const legendItems = byClass(t36Graph, 'wr-walk-legend-item')
@@ -2831,6 +2983,7 @@ for (const item of r7Guards) guards.push(item)
 for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)
 for (const item of t36Guards) guards.push(item)
+for (const item of t45Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)

@@ -949,8 +949,8 @@ function auditInsightWalkPolish() {
   has('节点挂完整书名 tooltip', graph, "h('title'")
   has('起点也挂 tooltip', graph, 'wr-walk-hub-group')
   has('圆内短标签按字数缩号', cssRuleOf('.wr-walk-node-char[data-len="2"]'), 'font-size:12.5px')
-  has('图谱纵向铺到 304', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'const bottom = 304')
-  has('图谱画布按内容收窄', graph, "viewBox: '0 0 440 360'")
+  has('图谱纵向留 56 边距', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'const bottom = box - 56')
+  has('图谱画布宽度收窄、高度随内容', graph, 'viewBox: `0 0 440 ${height}`')
   has('出处日期允许换行', cssRuleOf('.wr-clue-where'), 'white-space:normal')
   hasNot('出处不再单行省略', clue, 'wr-clue-src')
   has('书名放宽到两行', cssRuleOf('.wr-clue-book'), '-webkit-line-clamp:2')
@@ -972,7 +972,7 @@ function auditInsightWalkPolish() {
   has('节点行位 56–304', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'const top = 56')
   has('胶囊带圆角', cssRuleOf('.wr-walk-node-pill'), 'stroke-width:1.2')
   has('常驻书名小字用弱化墨色', cssRuleOf('.wr-walk-node-name'), '--wr-ink-soft')
-  has('起点书名常驻圆下（最多 8 字）', graph, 'clip(hubTitle, 8)')
+  has('起点书名常驻圆下（最多 14 字两行）', graph, 'walkCaptionLines(hubFull)')
   has('起点书名与节点书名同档', code, '.wr-walk-hub-name{font-size:10.5px')
   has('深色下节点小字提对比', code, '[data-palette=night] .wr-walk-node-name')
   has('图例与标题同行可换行', cssRuleOf('.wr-walk-graph-head'), 'flex-wrap:wrap')
@@ -989,7 +989,7 @@ function auditInsightWalkPolish() {
   has('图谱等比居中不拉伸', graph, "preserveAspectRatio: 'xMidYMid meet'")
   has('图谱卡纵向排布', cssRuleOf('.wr-walk-graph'), 'flex-direction:column')
   has('两栏等高不再左短右长', cssRuleOf('.wr-walk-layout'), 'align-items:stretch')
-  has('SVG 撑满卡片高度', cssRuleOf('.wr-walk-svg'), 'height:100%')
+  has('SVG 高度随关系数自适应', cssRuleOf('.wr-walk-svg'), 'height:auto')
   has('夜览下起点书名提对比', code, '[data-palette=night] .wr-walk-hub-name')
 
   // t26：去掉加载图标/骨架，洞察默认不自动生成，漫步保留不自动联网的闸门。
@@ -1150,6 +1150,43 @@ function auditInsightR7() {
     eq('新键成对 ' + key, hasKey(zhBlock, key) && hasKey(enBlock, key), true)
   }
   hasNot('错误条不拼原始键名', panel, 't(notice.title)')
+}
+
+// ---- 第七轮 R7-b：失败原因可见、保存整图可选地址、图谱高度自适应、书名两行 ----
+group('第七轮 R7-b 漫步：失败原因、保存整图、高度自适应、书名两行')
+{
+  const walkFn = code.slice(code.indexOf('function WalkView'), code.indexOf('// craft.json is not a place'))
+  const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
+  has('高度按关系数取档', code, 'function walkGraphHeight')
+  has('高度三档 300/360/460', code, 'Math.round(360 + (total - 5) * 50)')
+  has('节点槽吃高度参数', code.slice(code.indexOf('function walkNodeSlots'), code.indexOf('function walkNodeLabels')), 'function walkNodeSlots(count, height)')
+  has('hub 竖中随画布', code, 'const hubY = Math.round(height / 2)')
+  has('书名拆行函数', code, 'function walkCaptionLines')
+  has('14 字内拆 8 + 6', code, 'if (text.length <= 14) return [first, rest]')
+  has('超 14 字第二行加省略号', code, "return [first, rest.slice(0, 5) + '…']")
+  has('书名两行行高 1.25', graph, 'index * 13.5')
+  has('失败原因按 code 分派', code, 'function walkNoticeKeys')
+  has('无模型指向设置', code, "if (reason === 'no-model') return ['walk.fail.noModel', 'walk.fail.noModelNext']")
+  has('超时单独一句话', code, "if (reason === 'timeout') return ['walk.fail.timeout', 'walk.fail.retry']")
+  has('额度/空回答单独一句话', code, "if (reason === 'max-tokens' || reason === 'empty-answer') return ['walk.fail.empty', 'walk.fail.retry']")
+  has('网络/HTTP 单独一句话', code, "if (reason === 'network' || reason === 'http') return ['walk.fail.network', 'walk.fail.retry']")
+  has('失败条给再试一次', walkFn, "'walk.action.retry'")
+  has('无模型失败条给去设置', walkFn, "'walk.action.settings'")
+  has('模型补成功写回执', walkFn, "'walk.receipt.refined'")
+  has('保存整图走纯函数', code, 'async function walkSaveImage')
+  has('优先系统另存对话框', code, 'showSaveFilePicker')
+  has('真写入所选文件', code, 'await writable.write(blob)')
+  has('取消不当失败', code, "String((error && error.name) || '') === 'AbortError'")
+  has('无 picker 退回下载', code, 'if (!saveQuoteBlob(name, blob)) throw')
+  has('保存回执区分三种结果', walkFn, "result.mode === 'cancelled'")
+  has('文件名带日期', code, 'function walkImageName')
+  has('保存按钮在图谱头部', walkFn, "'walk.action.saveImage'")
+  eq('保存中禁用按钮', (walkFn.match(/disabled: saving !== ''/g) || []).length >= 1, true)
+  has('图谱工具区可换行', cssRuleOf('.wr-walk-graph-tools'), 'flex-wrap:wrap')
+  has('图谱高度封顶 460', cssRuleOf('.wr-walk-svg'), 'max-height:460px')
+  has('漫步页接上设置入口', code, 'onOpenSettings: () => setShowSettings(true)')
+  has('16 个新文案键成对存在', code, "'walk.fail.noModelNext'")
+  hasNot('失败不再一律说未关联模型', walkFn, "titleKey: String((walk && walk.noticeKey) || 'walk.localOnly')")
 }
 
 async function main() {

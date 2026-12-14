@@ -211,6 +211,25 @@ window.__ModuleLoader__.load({
       'walk.saved.untitled': '未命名的漫步',
       'walk.saved.deleted': '已删除这张漫步图',
       'walk.state.refining': '正在让模型补关系…',
+      'walk.action.retry': '再试一次',
+      'walk.action.saveImage': '保存图片',
+      'walk.action.settings': '去设置',
+      'walk.fail.empty': '模型没有写出可用的关联',
+      'walk.fail.generic': '这次没能让模型补上关系',
+      'walk.fail.network': '没能连上模型服务',
+      'walk.fail.noModel': '没有可用的 DSH 模型',
+      'walk.fail.noModelNext': '去设置里选一个模型，再点「刷新关联」',
+      'walk.fail.retry': '点「再试一次」通常会好',
+      'walk.fail.timeout': '这次等模型等超时了',
+      'walk.fail.unparsable': '模型返回的内容读不懂',
+      'walk.image.cancelled': '已取消，没有写文件',
+      'walk.image.downloaded': '这个环境不能选保存位置，已下载「{name}」',
+      'walk.image.failed': '保存图片失败：{reason}',
+      'walk.image.noCanvas': '这个环境画不出图片',
+      'walk.image.noDownload': '浏览器不允许下载文件',
+      'walk.image.noGraph': '图谱还没准备好',
+      'walk.image.saved': '已保存到「{name}」',
+      'walk.receipt.refined': '模型已重新关联 {count} 条线索',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
@@ -779,6 +798,25 @@ window.__ModuleLoader__.load({
       'walk.saved.untitled': 'Untitled walk',
       'walk.saved.deleted': 'Walk deleted',
       'walk.state.refining': 'Refining relations with the model…',
+      'walk.action.retry': 'Try again',
+      'walk.action.saveImage': 'Save image',
+      'walk.action.settings': 'Open settings',
+      'walk.fail.empty': 'The model wrote no usable links',
+      'walk.fail.generic': 'The model could not add links this time',
+      'walk.fail.network': 'Could not reach the model service',
+      'walk.fail.noModel': 'No DSH model is available',
+      'walk.fail.noModelNext': 'Pick a model in settings, then refresh the links',
+      'walk.fail.retry': 'Trying again usually fixes it',
+      'walk.fail.timeout': 'The model timed out this time',
+      'walk.fail.unparsable': 'The model returned something unreadable',
+      'walk.image.cancelled': 'Cancelled; nothing was written',
+      'walk.image.downloaded': 'This environment cannot choose a location, so 「{name}」 was downloaded',
+      'walk.image.failed': 'Could not save the image: {reason}',
+      'walk.image.noCanvas': 'This environment cannot draw the image',
+      'walk.image.noDownload': 'The browser blocked the download',
+      'walk.image.noGraph': 'The link map is not ready yet',
+      'walk.image.saved': 'Saved to 「{name}」',
+      'walk.receipt.refined': 'The model re-linked {count} threads',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
@@ -1922,7 +1960,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-bar-sp{flex:1 1 auto}
 .wr-walk-stamp{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
 .wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.wr-walk-graph{display:flex;flex-direction:column;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
+.wr-walk-graph{display:flex;flex-direction:column;align-self:flex-start;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
 .wr-walk-graph-body{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px}
 .wr-walk-graph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 2px 8px;flex-wrap:wrap}
 .wr-walk-graph-title{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -1932,7 +1970,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wr-walk-legend-line{width:15px;height:0;border-top:1.5px solid color-mix(in srgb,var(--wr-sage) 88%,transparent);border-radius:2px}
 .wr-walk-legend-line[data-dash=true]{border-top-style:dashed;opacity:.8}
-.wr-walk-svg{display:block;width:100%;height:100%;max-height:680px;border-radius:12px;background:var(--wr-surface)}
+.wr-walk-svg{display:block;width:100%;height:auto;max-height:460px;border-radius:12px;background:var(--wr-surface)}
+.wr-walk-graph-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.wr-walk-imgbtn{font-size:10.5px;line-height:1.4;padding:2px 9px}
 /* 图谱：左侧起点、右侧一列胶囊；胶囊里是书名片段，下面常驻完整书名 */
 .wr-walk-edge{fill:none;stroke:color-mix(in srgb,var(--wr-sage) 80%,transparent);stroke-width:1.2;opacity:.9}
 .wr-walk-edge[data-dash=true]{stroke-dasharray:4 5;opacity:.72}
@@ -8370,14 +8410,136 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
      * 画布 460×360：行位 56–304（只有一条时落在 180），胶囊左缘 176，
      * 胶囊右侧与下方留给「完整书名」小字和个别关系标注，任何元素距画布边 ≥ 8px。
      */
-    function walkNodeSlots(count) {
-      const total = Math.max(1, Math.min(5, Number(count) || 1))
+    /** 图谱高度随关系数伸缩：3 条 300、5 条 360、7 条封顶 460（中间线性）。 */
+    function walkGraphHeight(count) {
+      const total = Math.max(0, Math.min(7, Number(count) || 0))
+      if (total <= 3) return 300
+      if (total <= 5) return Math.round(300 + (total - 3) * 30)
+      return Math.round(360 + (total - 5) * 50)
+    }
+
+    /**
+     * hub 下方的书名最多露 14 字：≤12 字一行放得下；13–14 字拆两行（8 + 6）；
+     * 再长第二行只留 5 字加省略号。完整书名始终在 <title> 里。
+     */
+    function walkCaptionLines(title) {
+      const text = String(title || '').replace(/[《》\s·]/g, '') || '·'
+      if (text.length <= 12) return [text]
+      const first = text.slice(0, 8)
+      const rest = text.slice(8)
+      if (text.length <= 14) return [first, rest]
+      return [first, rest.slice(0, 5) + '…']
+    }
+
+    /**
+     * 刷新关系失败时到底哪一步断了：宿主给的 code/degradedReason 优先，
+     * 缺字段才退回「模型没补上关系」这种本地口径，绝不再一律说「未关联模型」。
+     */
+    function walkNoticeKeys(walk) {
+      const reason = String((walk && (walk.degradedReason || walk.code)) || 'model-error')
+      if (reason === 'no-model') return ['walk.fail.noModel', 'walk.fail.noModelNext']
+      if (reason === 'timeout') return ['walk.fail.timeout', 'walk.fail.retry']
+      if (reason === 'max-tokens' || reason === 'empty-answer') return ['walk.fail.empty', 'walk.fail.retry']
+      if (reason === 'network' || reason === 'http') return ['walk.fail.network', 'walk.fail.retry']
+      if (reason === 'unparsable') return ['walk.fail.unparsable', 'walk.fail.retry']
+      return ['walk.fail.generic', 'walk.fail.retry']
+    }
+
+    /** 保存整图的文件名：随机漫步-YYYY-MM-DD.png。 */
+    function walkImageName(date) {
+      const when = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date()
+      const pad = (value) => String(value).padStart(2, '0')
+      return `随机漫步-${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}.png`
+    }
+
+    /**
+     * 图谱导出：把计算后的样式逐一贴到克隆节点上（SVG 被序列化进 <img> 后拿不到
+     * 页面样式表，var(--wr-*) 也会失效），再用 canvas 画成 PNG。
+     */
+    async function walkGraphBlob(svg) {
+      if (!svg || typeof document === 'undefined') throw new Error(t('walk.image.noGraph'))
+      const raw = String((svg.getAttribute && svg.getAttribute('viewBox')) || '0 0 440 360').split(/\s+/).map(Number)
+      const width = Math.max(240, Math.round(raw[2] || 440))
+      const height = Math.max(200, Math.round(raw[3] || 360))
+      const scale = 2
+      const clone = svg.cloneNode(true)
+      const source = [svg].concat(Array.from(svg.querySelectorAll('*')))
+      const target = [clone].concat(Array.from(clone.querySelectorAll('*')))
+      const props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'opacity']
+      source.forEach((element, index) => {
+        const mirror = target[index]
+        if (!mirror || !element.getContext && !element.getAttribute) return
+        const computed = getComputedStyle(element)
+        props.forEach((prop) => {
+          const value = String(computed.getPropertyValue(prop) || '').trim()
+          if (value !== '' && value !== 'none') mirror.setAttribute(prop, value)
+        })
+      })
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+      clone.setAttribute('width', String(width))
+      clone.setAttribute('height', String(height))
+      const paper = String(getComputedStyle(svg).getPropertyValue('--wr-paper-soft') || '').trim()
+      if (paper !== '') {
+        const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+        background.setAttribute('x', '0')
+        background.setAttribute('y', '0')
+        background.setAttribute('width', String(width))
+        background.setAttribute('height', String(height))
+        background.setAttribute('fill', paper)
+        clone.insertBefore(background, clone.firstChild)
+      }
+      const xml = new XMLSerializer().serializeToString(clone)
+      const picture = await new Promise((resolve, reject) => {
+        const image = new Image()
+        image.onload = () => resolve(image)
+        image.onerror = () => reject(new Error(t('walk.image.noCanvas')))
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`
+      })
+      const canvas = document.createElement('canvas')
+      canvas.width = width * scale
+      canvas.height = height * scale
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error(t('walk.image.noCanvas'))
+      if (paper !== '') {
+        ctx.fillStyle = paper
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+      }
+      ctx.drawImage(picture, 0, 0, canvas.width, canvas.height)
+      return quoteCanvasBlob(canvas)
+    }
+
+    /**
+     * 落盘：有 showSaveFilePicker 就弹系统另存（真写所选路径）；
+     * 没有就退回下载，取消（AbortError）单独回报，不当失败。
+     */
+    async function walkSaveImage(name, blob) {
+      const picker = typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function' ? window.showSaveFilePicker.bind(window) : null
+      if (picker) {
+        let handle = null
+        try {
+          handle = await picker({ suggestedName: name, types: [{ description: 'PNG', accept: { 'image/png': ['.png'] } }] })
+          const writable = await handle.createWritable()
+          await writable.write(blob)
+          await writable.close()
+          return { mode: 'picked', name: String((handle && handle.name) || name) }
+        } catch (error) {
+          if (String((error && error.name) || '') === 'AbortError') return { mode: 'cancelled', name }
+          throw error
+        }
+      }
+      if (!saveQuoteBlob(name, blob)) throw new Error(t('walk.image.noDownload'))
+      return { mode: 'download', name }
+    }
+
+    function walkNodeSlots(count, height) {
+      const total = Math.max(1, Math.min(7, Number(count) || 1))
+      const box = Number(height) > 0 ? Number(height) : 360
       const top = 56
-      const bottom = 304
+      const bottom = box - 56
       const step = total === 1 ? 0 : (bottom - top) / (total - 1)
       const slots = []
       for (let index = 0; index < total; index += 1) {
-        slots.push({ x: 180, y: total === 1 ? 180 : top + step * index })
+        slots.push({ x: 180, y: total === 1 ? Math.round(box / 2) : Math.round(top + step * index) })
       }
       return slots
     }
@@ -8499,15 +8661,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     function WalkGraph(props) {
       const seed = props.seed
       if (!seed) return null
-      const links = Array.isArray(props.links) ? props.links.slice(0, 5) : []
-      const slots = walkNodeSlots(links.length)
+      const links = Array.isArray(props.links) ? props.links.slice(0, 7) : []
+      const height = walkGraphHeight(links.length)
+      const slots = walkNodeSlots(links.length, height)
       const labels = walkNodeLabels([seed.bookTitle].concat(links.map((link) => link.bookTitle)))
       const hubX = 76
-      const hubY = 180
+      const hubY = Math.round(height / 2)
       const hubR = 34
       const hubFull = String(seed.bookTitle || '')
-      const hubTitle = hubFull.replace(/[《》\s·]/g, '') || '·'
-      const hubLabel = clip(hubTitle, 3)
+      const captionLines = walkCaptionLines(hubFull)
+      const hubLabel = clip(hubFull.replace(/[《》\s·]/g, '') || '·', 3)
       const relationCounts = new Map()
       for (const link of links) {
         const key = String(link.relation || '')
@@ -8521,9 +8684,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           majorCount = value
         }
       }
+      const svgProps = {
+        className: 'wr-walk-svg',
+        viewBox: `0 0 440 ${height}`,
+        'data-relations': String(links.length),
+        preserveAspectRatio: 'xMidYMid meet',
+        role: 'group',
+        'aria-label': t('walk.graph.title'),
+      }
+      if (props.svgRef) svgProps.ref = props.svgRef
       return h(
         'svg',
-        { className: 'wr-walk-svg', viewBox: '0 0 440 360', preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': t('walk.graph.title') },
+        svgProps,
         links.map((link, index) => {
           const slot = slots[index]
           const angle = Math.atan2(slot.y - hubY, slot.x - hubX)
@@ -8550,7 +8722,20 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'g',
             { key: 'hub-caption', className: 'wr-walk-hub-caption' },
-            h('text', { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 16, textAnchor: 'middle' }, clip(hubTitle, 8)),
+            captionLines.map((line, index) =>
+              h(
+                'text',
+                {
+                  key: `caption-${index}`,
+                  className: 'wr-walk-hub-name',
+                  x: hubX,
+                  y: hubY + hubR + 16 + index * 13.5,
+                  'data-line': String(index),
+                  textAnchor: 'middle',
+                },
+                line,
+              ),
+            ),
           ),
         ),
         links.map((link, index) => {
@@ -8718,6 +8903,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [saving, setSaving] = useState('')
       const [booted, setBooted] = useState(false)
       const walkRef = useRef(null)
+      // 保存整图要序列化真 SVG，直接拿挂载后的节点，不再画一遍。
+      const graphSvgRef = useRef(null)
       const index = useMemo(() => insightRecordIndex(data), [data])
       const thoughts = useMemo(() => insightThoughtIndex(data), [data])
       const seed = walk && walk.seed ? walk.seed : null
@@ -8726,6 +8913,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       // 缓存里那批连线可能上一次已经过模型：不给自己挂"未经模型"的标签，
       // 等这一轮 local / refine 真的降级了再标。
       const localOnly = Boolean(walk && walk.empty !== true && walk.degraded === true && walk.phase !== 'cached')
+      const degradedVisible = Boolean(walk && walk.empty !== true && walk.degraded === true && walk.phase !== 'cached')
+      const noticeKeys = walkNoticeKeys(walk)
+      const noticeReason = String((walk && walk.degradedReason) || '')
 
       walkRef.current = walk
 
@@ -8811,6 +9001,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   return
                 }
                 if (frame.type === 'links' || frame.type === 'done') {
+                  if (frame.degraded !== true) {
+                    setReceipt(t('walk.receipt.refined', { count: fmtCount(Array.isArray(frame.links) ? frame.links.length : 0) }))
+                  }
                   setWalk((prev) =>
                     Object.assign({}, prev || {}, {
                       seed: frame.seed || (prev && prev.seed) || null,
@@ -8909,6 +9102,38 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setSaving('')
       }
 
+      const saveWalkImage = async () => {
+        if (saving !== '') return
+        setSaving('image')
+        try {
+          const name = walkImageName(new Date())
+          const blob = await walkGraphBlob(graphSvgRef.current)
+          const result = await walkSaveImage(name, blob)
+          if (result.mode === 'cancelled') setReceipt(t('walk.image.cancelled'))
+          else if (result.mode === 'picked') setReceipt(t('walk.image.saved', { name: result.name }))
+          else setReceipt(t('walk.image.downloaded', { name: result.name }))
+        } catch (error) {
+          setReceipt(t('walk.image.failed', { reason: String((error && error.message) || error) }))
+        }
+        setSaving('')
+      }
+
+      // 失败原因常驻在页内小条里：无模型给去设置，其余给再试一次，都不弹窗。
+      const walkNotice = degradedVisible
+        ? h(InsightNote, {
+            tone: noticeReason === 'no-model' ? 'warn' : 'error',
+            titleKey: noticeKeys[0],
+            nextKey: noticeKeys[1],
+            actions:
+              noticeReason === 'no-model'
+                ? [
+                    { key: 'walk.action.settings', onClick: () => (props.onOpenSettings ? props.onOpenSettings() : null) },
+                    { key: 'walk.action.retry', onClick: shuffle },
+                  ]
+                : [{ key: 'walk.action.retry', onClick: shuffle }],
+          })
+        : null
+
       const loading =
         walkState === 'idle' || walkState === 'loading'
           ? h('p', { className: 'wr-walk-quiet', role: 'status' }, t('walk.state.walking'))
@@ -8954,9 +9179,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     h('strong', null, t('walk.graph.title')),
                     refreshing ? h('span', null, t('walk.state.refining')) : null,
                   ),
-                  h(WalkLegend, { links: graphLinks }),
+                  h(
+                    'div',
+                    { className: 'wr-walk-graph-tools' },
+                    h(WalkLegend, { links: graphLinks }),
+                    h(
+                      'button',
+                      { className: 'wr-btn wr-btn-ghost wr-walk-imgbtn', type: 'button', disabled: saving !== '', onClick: () => void saveWalkImage() },
+                      t('walk.action.saveImage'),
+                    ),
+                  ),
                 ),
-                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick })),
+                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick, svgRef: graphSvgRef })),
               ),
               h(
                 'div',
@@ -9020,9 +9254,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         receipt !== ''
           ? h('div', { className: 'wr-walk-receipt', role: 'status', 'aria-live': 'polite' }, receipt)
           : h('div', { className: 'wr-walk-receipt', role: 'status', 'aria-live': 'polite', hidden: true }),
-        localOnly
-          ? h(InsightNote, { tone: 'warn', titleKey: String((walk && walk.noticeKey) || 'walk.localOnly') })
-          : null,
+        walkNotice,
         loading,
         failed,
         empty,
@@ -9869,7 +10101,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           onOpenSettings: () => setShowSettings(true),
         })
       } else if (view === 'walk') {
-        body = h(WalkView, { data: data || {}, onExportCard: openQuoteCardById, onOpenBook: openBookById })
+        body = h(WalkView, { data: data || {}, onExportCard: openQuoteCardById, onOpenBook: openBookById, onOpenSettings: () => setShowSettings(true) })
       } else {
         body = h(Overview, {
           data: data || {},
@@ -10037,6 +10269,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         WalkGraph,
         WalkLegend,
         mergeWalkLinks,
+        walkGraphHeight,
+        walkCaptionLines,
+        walkNoticeKeys,
+        walkImageName,
         ClueCard,
         BookCard,
         Cover,
