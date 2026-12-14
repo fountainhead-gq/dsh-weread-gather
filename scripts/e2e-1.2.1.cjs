@@ -115,8 +115,32 @@ const llm = {
       }
       return walkReasoningFrames()
     }
+    if (llmState.mode === 'walk-http') {
+      throw Object.assign(new Error('HTTP 500 upstream unavailable'), { code: 'http' })
+    }
+    if (llmState.mode === 'walk-timeout') {
+      const timeout = new Error('漫步模型超时')
+      timeout.name = 'AbortError'
+      throw timeout
+    }
     // 思考模型把额度用在 reasoning 上：真实服务先推 reasoning-delta，再以
-    // max-tokens 收尾，没有 text-delta。旧实现把它当成功 → emptyAnswer。
+    // max-tokens 收尾，没有 text-delta。第一次耗尽后，宿主会自动加倍预算重试
+    // 一次；这个模式第一次复现 4096 被吃满，第二次给出正文。
+    if (llmState.mode === 'retry') {
+      llmState.retryCount = (llmState.retryCount || 0) + 1
+      if (llmState.retryCount === 1) {
+        async function* retryFirst() {
+          yield { type: 'reasoning-delta', text: '先把问题拆开，再看材料，'.repeat(30) }
+          yield { type: 'finish', reason: { kind: 'max-tokens' } }
+        }
+        return retryFirst()
+      }
+      async function* retrySecond() {
+        yield { type: 'text-delta', text: '重试后给出正文：三条划线都在处理「比喻」。' }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+      return retrySecond()
+    }
     if (llmState.mode === 'maxtokens') {
       async function* maxtokensFrames() {
         yield { type: 'reasoning-delta', text: '先拆问题，再看材料，'.repeat(20) }
@@ -232,6 +256,24 @@ async function main() {
   const I = mod.__internals
   const ROUTE_PREFIX = mod.ROUTE_PREFIX
   check('index.js 导出 ROUTE_PREFIX', typeof ROUTE_PREFIX === 'string' && ROUTE_PREFIX.length > 0, ROUTE_PREFIX)
+
+  // R7-model：预算常量与重试上限是契约，不能被静默改回小值。
+  eq('洞察预算 16000', I.INSIGHT_MAX_TOKENS, 16_000)
+  eq('漫步预算 8000', I.WALK_MAX_TOKENS, 8_000)
+  eq('重试预算上限 32000', I.MODEL_RETRY_MAX_TOKENS, 32_000)
+
+  // 宿主发出的每个 noticeKey / noticeNextKey 都必须在 Client 的 locale 表里，
+  // 否则面板会把原始键名直接显示给读者。
+  const hostSource = fs.readFileSync(path.join(root, 'index.js'), 'utf8')
+  const clientSource = fs.readFileSync(path.join(root, 'client.js'), 'utf8')
+  const noticeKeys = [...hostSource.matchAll(/notice(?:Next)?Key:\s*'([^']+)'/g)].map((match) => match[1])
+  const missingNoticeKeys = [...new Set(noticeKeys)].filter((key) => !clientSource.includes(`'${key}':`))
+  check('index.js 的 noticeKey 全部在 Client locale 中', missingNoticeKeys.length === 0, missingNoticeKeys.join(',') || `${new Set(noticeKeys).size} 个键全部命中`)
+  // 动态三元表达式里的两个键不会被上面的字面量扫描捕获，单独校验。
+  const dynamicNoticeKeys = ['walk.failed.title', 'walk.localOnly']
+  const missingDynamic = dynamicNoticeKeys.filter((key) => !clientSource.includes(`'${key}':`))
+  check('index.js 动态 noticeKey 也在 Client locale 中', missingDynamic.length === 0, missingDynamic.join(',') || dynamicNoticeKeys.join(','))
+  check('index.js 不再发原始 insight.emptyScope 键', !hostSource.includes("noticeKey: 'insight.emptyScope'"))
 
   const host = I.createHost({})
   const ctx = {
@@ -813,7 +855,7 @@ async function main() {
   check('洞察系统提示使用模板角色', insightSeen && String(insightSeen.system).includes('【本模板角色】'), insightSeen && String(insightSeen.system).slice(0, 40))
   check('洞察系统提示 300–600 字', insightSeen && String(insightSeen.system).length >= 300 && String(insightSeen.system).length <= 600, insightSeen && String(insightSeen.system).length)
   check('模板目录不返回提示词正文', catalog.json && catalog.json.templates.every((item) => !('system' in item) && !('user' in item) && !('prompt' in item)), JSON.stringify(catalog.json && catalog.json.templates[0]))
-  eq('洞察 maxTokens=4096', insightSeen && insightSeen.maxTokens, 4096)
+  eq('洞察 maxTokens=16000', insightSeen && insightSeen.maxTokens, 16_000)
   check('/state 暴露模型路由来源', state0.json && state0.json.modelRoute && state0.json.modelRoute.source === 'selection', JSON.stringify(state0.json && state0.json.modelRoute))
 
   // 真机默认模型常被 dsh-vision-router 包成 `<provider>-vision` twin。纯文本
@@ -869,6 +911,21 @@ async function main() {
   eq('空回答提示键', emptyAnswerDone && emptyAnswerDone.noticeKey, 'insight.emptyAnswer')
   eq('空回答动作', emptyAnswerDone && emptyAnswerDone.action, 'retry')
 
+  // R7-model：4096 被 reasoning 吃满时自动翻倍重试一次，第二次必须出正文。
+  llmState.mode = 'retry'
+  llmState.retryCount = 0
+  const retriedInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+  const retriedFrames = frames(retriedInsight.text)
+  const retriedDone = retriedFrames[retriedFrames.length - 1]
+  const retriedText = retriedFrames.filter((item) => item.type === 'text').map((item) => item.text).join('')
+  has('重试后仍返回正文', retriedText, '重试后给出正文')
+  eq('重试成功不降级', retriedDone && retriedDone.degraded, false)
+  eq('重试成功标记 retried', retriedDone && retriedDone.retried, true)
+  eq('重试成功 attempts=2', retriedDone && retriedDone.attempts, 2)
+  eq('重试成功 budget=32000', retriedDone && retriedDone.budget, 32_000)
+  check('重试成功 lastCall 记录两次尝试', retriedDone && retriedDone.route && retriedDone.route.lastCall && retriedDone.route.lastCall.retried === true && retriedDone.route.lastCall.attempts === 2 && retriedDone.route.lastCall.budget === 32_000, JSON.stringify(retriedDone && retriedDone.route && retriedDone.route.lastCall))
+  llmState.mode = 'ok'
+
   // 真机根因回归：qwen3.8-max 先思考，1400 tokens 被 reasoning 吃光，服务以
   // finish max-tokens 收尾且没有 text-delta。旧实现把它当空回答；现在必须是
   // 明确的「额度耗尽」错误，并留下 lastCall 诊断。
@@ -882,6 +939,10 @@ async function main() {
   eq('max-tokens 流内给出错误码', truncatedError && truncatedError.code, 'max-tokens')
   check('max-tokens 诊断记录 finish', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall && truncatedDone.route.lastCall.finish === 'max-tokens', JSON.stringify(truncatedDone && truncatedDone.route && truncatedDone.route.lastCall))
   check('max-tokens 诊断记录 reasoningChars', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall.reasoningChars > 0, JSON.stringify(truncatedDone && truncatedDone.route && truncatedDone.route.lastCall))
+  eq('max-tokens 自动重试后 attempts=2', truncatedDone && truncatedDone.attempts, 2)
+  eq('max-tokens 自动重试后 budget=32000', truncatedDone && truncatedDone.budget, 32_000)
+  has('max-tokens 错误 detail 含预算', truncatedDone && truncatedDone.detail, '32000')
+  eq('max-tokens 错误 phase', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall && truncatedDone.route.lastCall.phase, 'insight')
   const maxtokensState = await get('/state')
   check(
     'state.modelRoute.lastCall 暴露上次调用',
@@ -921,6 +982,8 @@ async function main() {
   check('空范围洞察标记 empty-scope', emptyOpen && emptyOpen.empty === true && emptyOpen.degradedReason === 'empty-scope', JSON.stringify(emptyOpen))
   const emptyDone = emptyFrames[emptyFrames.length - 1]
   check('空范围洞察以降级 done 收尾', emptyDone && emptyDone.type === 'done' && emptyDone.degradedReason === 'empty-scope', JSON.stringify(emptyDone))
+  eq('空范围洞察标题键对齐 Client', emptyDone && emptyDone.noticeKey, 'insight.degraded.emptyScope.label')
+  eq('空范围洞察下一步键对齐 Client', emptyDone && emptyDone.noticeNextKey, 'insight.degraded.emptyScope.next')
 
   const callsBeforeWalk = llmState.calls.length
   const walk = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
@@ -933,6 +996,31 @@ async function main() {
   const walkSeen = llmState.calls.length > callsBeforeWalk ? llmState.calls[llmState.calls.length - 1] : null
   has('漫步提示词带候选 id', walkSeen && walkSeen.messages && walkSeen.messages[0] && walkSeen.messages[0].content[0].text, '- id: ')
   has('漫步系统提示来自宿主', walkSeen && walkSeen.system, '随机漫步')
+
+  // R7-model：模型路由可用但调用失败时，绝不能说「未关联模型」。
+  llmState.mode = 'walk-http'
+  const walkHttp = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
+  eq('漫步 HTTP 失败仍 200', walkHttp.status, 200)
+  eq('漫步 HTTP 失败降级原因', walkHttp.json && walkHttp.json.degradedReason, 'http')
+  eq('漫步 HTTP 失败错误码', walkHttp.json && walkHttp.json.code, 'http')
+  eq('漫步 HTTP 失败不冒充未关联', walkHttp.json && walkHttp.json.action, '')
+  eq('漫步 HTTP 失败标题键', walkHttp.json && walkHttp.json.noticeKey, 'walk.failed.title')
+  has('漫步 HTTP 失败 detail 含状态码', walkHttp.json && walkHttp.json.degradedDetail, '500')
+  check('漫步 HTTP 失败 lastCall 记录 phase', walkHttp.json && walkHttp.json.route && walkHttp.json.route.lastCall && walkHttp.json.route.lastCall.phase === 'walk' && walkHttp.json.route.lastCall.ok === false, JSON.stringify(walkHttp.json && walkHttp.json.route && walkHttp.json.route.lastCall))
+
+  llmState.mode = 'walk-timeout'
+  const walkTimeout = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
+  eq('漫步超时降级原因', walkTimeout.json && walkTimeout.json.degradedReason, 'model-timeout')
+  has('漫步超时标签说明原因', walkTimeout.json && walkTimeout.json.degradedLabel, '超时')
+  has('漫步超时 detail 含超时', walkTimeout.json && walkTimeout.json.degradedDetail, '60s')
+
+  llmState.mode = 'none'
+  const walkNoModel = await post('/walk', { startId: `${BOOK_A.bookId}:${NOTE_A.id}`, limit: 5 })
+  eq('无模型漫步降级原因', walkNoModel.json && walkNoModel.json.degradedReason, 'no-model')
+  eq('无模型漫步才说未关联', walkNoModel.json && walkNoModel.json.degradedLabel, '本地关联，未经模型')
+  eq('无模型漫步给设置动作', walkNoModel.json && walkNoModel.json.action, 'open-model-settings')
+  eq('无模型漫步标题键', walkNoModel.json && walkNoModel.json.noticeKey, 'walk.localOnly')
+  llmState.mode = 'ok'
 
   const badStart = await post('/walk', { startId: 'no-such-record' })
   eq('未知漫步起点 → 400', badStart.status, 400)

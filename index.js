@@ -3300,11 +3300,14 @@ const WALK_CANDIDATE_LIMIT = 24
 // false "本地关联". Keep a generous ceiling; SSE heartbeats tell the reader
 // the request is still alive.
 const WALK_REFINE_TIMEOUT_MS = 60_000
-// Reasoning models consume hidden tokens before any visible text. 1400 was
+// Reasoning models consume hidden tokens before any visible text. 4096 was
 // exhausted by the thinking phase on qwen3.8-max, which produced the empty
-// insight the reader saw.
-const INSIGHT_MAX_TOKENS = 4096
-const WALK_MAX_TOKENS = 2048
+// insight the reader saw in the sixth feedback round. Budget for a real answer
+// and, when the first attempt still spends everything on reasoning, retry once
+// with double the budget (capped) before reporting a failure.
+const INSIGHT_MAX_TOKENS = 16_000
+const WALK_MAX_TOKENS = 8_000
+const MODEL_RETRY_MAX_TOKENS = 32_000
 
 const INSIGHT_CATEGORIES = ['featured', 'review', 'decision', 'awareness', 'inspiration', 'mine']
 const INSIGHT_GENERATABLE = ['featured', 'review', 'decision', 'awareness', 'inspiration']
@@ -4143,47 +4146,137 @@ function applyWalkModel(links, parsed) {
   return { links: merged, used }
 }
 
+/** Map a provider failure to the small, user-facing error vocabulary. */
+function classifyModelFailure(message) {
+  const text = String(message || '')
+  if (/\b(?:HTTP\s*)?[45]\d\d\b|status(?:\s*code)?\s*[:=]?\s*[45]\d\d/i.test(text)) return 'http'
+  if (/fetch failed|network|ECONN|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|socket|TLS|proxy|连接|网络/i.test(text)) return 'network'
+  return 'model-error'
+}
+
+/** One human sentence for an error event; never expose an i18n key. */
+function humanModelFailure(code, budget, attempts, reasoningChars, detail) {
+  const tries = `已尝试 ${attempts} 次`
+  const reason = String(detail || '').trim()
+  if (code === 'max-tokens') {
+    return reasoningChars > 0
+      ? `模型把输出额度用在了思考过程上（${budget} tokens，${tries}），仍未给出正文。请重试，或在 DSH 设置里换一个默认关闭思考的模型。`
+      : `模型在 ${budget} tokens 预算内没有给出正文（${tries}）。请重试，或在 DSH 设置里换一个模型。`
+  }
+  if (code === 'empty-answer') {
+    return `模型在 ${budget} tokens 预算内没有返回任何正文（${tries}）。请重试，或换一个范围再试。`
+  }
+  if (code === 'network') {
+    return `模型网络请求失败（预算 ${budget} tokens，${tries}）${reason ? `：${reason}` : ''}。请检查网络后重试。`
+  }
+  if (code === 'http') {
+    return `模型服务返回 HTTP 错误（预算 ${budget} tokens，${tries}）${reason ? `：${reason}` : ''}。请稍后重试。`
+  }
+  if (code === 'aborted') {
+    return `模型调用超时或被中断（预算 ${budget} tokens，${tries}）。请重试。`
+  }
+  return `模型调用失败（预算 ${budget} tokens，${tries}）${reason ? `：${reason}` : ''}。请重试。`
+}
+
+/** Walk keeps local links whatever happens; the reason decides the wording. */
+function walkFailureReason(error) {
+  const code = String(error && error.code ? error.code : '')
+  if (code === 'aborted' || code === 'model-timeout') return 'model-timeout'
+  if (code === 'max-tokens' || code === 'empty-answer' || code === 'network' || code === 'http') return code
+  return 'model-error'
+}
+
+function walkFailureLabel(reason) {
+  if (reason === 'no-model') return '本地关联，未经模型'
+  if (reason === 'model-timeout') return '本地关联：模型超时，未完成'
+  if (reason === 'max-tokens') return '本地关联：模型输出额度不足，未完成'
+  if (reason === 'empty-answer') return '本地关联：模型没有给出可解析的关联'
+  if (reason === 'network') return '本地关联：模型网络请求失败'
+  if (reason === 'http') return '本地关联：模型服务返回错误'
+  if (reason === 'model-unparsable') return '本地关联：模型输出无法解析'
+  return '本地关联：模型调用失败'
+}
+
 async function collectWalkAnswer(llm, target, plan, timeoutMs = 60_000) {
-  let text = ''
-  let reasoning = ''
-  let reasoningChars = 0
-  let finishKind = ''
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  try {
-    const stream = llm.stream({
-      provider: target.provider,
-      model: target.model,
-      system: WALK_SYSTEM,
-      messages: [{ role: 'user', content: [{ type: 'text', text: buildWalkPrompt(plan.seed, plan.links) }] }],
-      maxTokens: WALK_MAX_TOKENS,
-      signal: controller.signal,
-    })
-    for await (const chunk of stream) {
-      if (!chunk) continue
-      if (chunk.type === 'text-delta' && chunk.text) text += chunk.text
-      else if (chunk.type === 'reasoning-delta' && chunk.text) {
-        reasoning += chunk.text
-        reasoningChars += chunk.text.length
-      } else if (chunk.type === 'finish') {
-        const reason = chunk.reason || {}
-        finishKind = typeof reason.kind === 'string' ? reason.kind : ''
-        if (finishKind === 'error' || finishKind === 'aborted') {
-          const message = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
-          throw new Error(message)
+  let attempts = 0
+  let budget = WALK_MAX_TOKENS
+  let retried = false
+  let lastReasoningChars = 0
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    attempts += 1
+    budget = attempt === 0 ? WALK_MAX_TOKENS : Math.min(WALK_MAX_TOKENS * 2, MODEL_RETRY_MAX_TOKENS)
+    let text = ''
+    let reasoning = ''
+    let reasoningChars = 0
+    let finishKind = ''
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    try {
+      const stream = llm.stream({
+        provider: target.provider,
+        model: target.model,
+        system: WALK_SYSTEM,
+        messages: [{ role: 'user', content: [{ type: 'text', text: buildWalkPrompt(plan.seed, plan.links) }] }],
+        maxTokens: budget,
+        signal: controller.signal,
+      })
+      for await (const chunk of stream) {
+        if (!chunk) continue
+        if (chunk.type === 'text-delta' && chunk.text) text += chunk.text
+        else if (chunk.type === 'reasoning-delta' && chunk.text) {
+          reasoning += chunk.text
+          reasoningChars += chunk.text.length
+        } else if (chunk.type === 'finish') {
+          const reason = chunk.reason || {}
+          finishKind = typeof reason.kind === 'string' ? reason.kind : ''
+          if (finishKind === 'error' || finishKind === 'aborted') {
+            const message = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
+            const error = new Error(message)
+            error.code = finishKind === 'aborted' ? 'aborted' : classifyModelFailure(message)
+            throw error
+          }
         }
       }
+      lastReasoningChars = reasoningChars
+      const noText = text.trim() === ''
+      const retryable = noText && (finishKind === 'max-tokens' || reasoning.trim() !== '')
+      if (retryable && attempt === 0 && budget < MODEL_RETRY_MAX_TOKENS) {
+        retried = true
+        continue
+      }
+      const reasoningFallback = noText && reasoning.trim() !== ''
+      const answer = reasoningFallback ? reasoning.trim() : text
+      if (finishKind === 'max-tokens' && answer.trim() === '') {
+        const error = new Error(humanModelFailure('max-tokens', budget, attempts, reasoningChars, ''))
+        error.code = 'max-tokens'
+        throw error
+      }
+      return { text: answer, reasoningFallback, finish: finishKind, reasoningChars, attempts, budget, retried }
+    } catch (error) {
+      const failure = error instanceof Error ? error : new Error(String(error))
+      if (!failure.code) {
+        failure.code = failure.name === 'AbortError' ? 'aborted' : classifyModelFailure(failure.message)
+      }
+      failure.budget = budget
+      failure.attempts = attempts
+      failure.retried = retried
+      failure.reasoningChars = reasoningChars
+      failure.detail = failure.code === 'aborted'
+        ? `模型在 ${Math.round(timeoutMs / 1000)}s 内没有返回（预算 ${budget} tokens）。`
+        : humanModelFailure(failure.code, budget, attempts, reasoningChars, failure.message)
+      throw failure
+    } finally {
+      clearTimeout(timer)
     }
-  } finally {
-    clearTimeout(timer)
   }
-  const reasoningFallback = text.trim() === '' && reasoning.trim() !== ''
-  const answer = reasoningFallback ? reasoning.trim() : text
-  if (finishKind === 'max-tokens' && answer.trim() === '') {
-    const hint = reasoningChars > 0 ? '，思考过程占满了额度' : ''
-    throw new Error(`模型在 ${WALK_MAX_TOKENS} tokens 上限内没有给出正文${hint}`)
-  }
-  return { text: answer, reasoningFallback, finish: finishKind, reasoningChars }
+  const error = new Error(humanModelFailure('empty-answer', budget, attempts, lastReasoningChars, ''))
+  error.code = 'empty-answer'
+  error.budget = budget
+  error.attempts = attempts
+  error.retried = retried
+  error.reasoningChars = lastReasoningChars
+  error.detail = error.message
+  throw error
 }
 
 // --------------------------------------------------------- insights.json store
@@ -4414,6 +4507,7 @@ function makeRoutes(host, ctx) {
   let lastModelCall = {
     at: 0,
     mode: '',
+    phase: '',
     ok: false,
     ms: 0,
     provider: '',
@@ -4422,12 +4516,16 @@ function makeRoutes(host, ctx) {
     reasoningChars: 0,
     finish: '',
     error: '',
+    attempts: 1,
+    budget: 0,
+    retried: false,
   }
 
   function setLastModelCall(patch) {
     lastModelCall = {
       at: nowSeconds(),
       mode: '',
+      phase: '',
       ok: false,
       ms: 0,
       provider: '',
@@ -4436,6 +4534,9 @@ function makeRoutes(host, ctx) {
       reasoningChars: 0,
       finish: '',
       error: '',
+      attempts: 1,
+      budget: 0,
+      retried: false,
       ...patch,
     }
     return { ...lastModelCall }
@@ -4890,7 +4991,10 @@ function makeRoutes(host, ctx) {
             degraded: true,
             degradedReason: 'empty-scope',
             degradedLabel: '所选范围为空',
-            noticeKey: 'insight.emptyScope',
+            noticeKey: 'insight.degraded.emptyScope.label',
+            noticeNextKey: 'insight.degraded.emptyScope.next',
+            code: 'empty-scope',
+            detail: '所选范围里还没有划线与想法。先同步笔记，或换一个范围。',
             action: '',
             citations: { total: 0, valid: 0, invalid: [] },
           })
@@ -4907,6 +5011,10 @@ function makeRoutes(host, ctx) {
             degradedLabel: '未生成：未配置模型',
             noticeKey: 'insight.noModel',
             action: 'open-model-settings',
+            code: 'no-model',
+            detail: NO_MODEL_NOTICE,
+            attempts: 0,
+            budget: INSIGHT_MAX_TOKENS,
             route: lastModelRoute,
             citations: { total: 0, valid: 0, invalid: [] },
           })
@@ -4922,54 +5030,76 @@ function makeRoutes(host, ctx) {
         let truncated = false
         let failed = false
         let failure = ''
+        let failureCode = ''
+        let attempts = 0
+        let budget = INSIGHT_MAX_TOKENS
+        let retried = false
         const startedAt = Date.now()
         try {
-          const stream = llm.stream({
-            provider: target.provider,
-            model: target.model,
-            system: insightSystemFor(plan.template),
-            messages: [{ role: 'user', content: [{ type: 'text', text: buildInsightPrompt({ template: plan.template, pack: plan.pack }) }] }],
-            // Reasoning models spend the budget on hidden tokens before they
-            // emit any answer text. 1400 was enough for a one-line reply but
-            // not for a qwen-style model that thinks first; the reader then
-            // saw "模型没有返回内容" while the model had actually answered
-            // nothing but reasoning. Keep a working budget for the visible
-            // answer and treat max-tokens as a distinct, explainable outcome.
-            maxTokens: INSIGHT_MAX_TOKENS,
-            signal: controller.signal,
-          })
-          for await (const chunk of stream) {
-            if (!chunk) continue
-            if (chunk.type === 'text-delta' && chunk.text) {
-              answer += chunk.text
-              emit({ type: 'text', text: chunk.text })
-            } else if (chunk.type === 'reasoning-delta' && chunk.text) {
-              reasoning += chunk.text
-              reasoningChars += chunk.text.length
-            } else if (chunk.type === 'finish') {
-              const reason = chunk.reason || {}
-              finishKind = typeof reason.kind === 'string' ? reason.kind : ''
-              if (finishKind === 'max-tokens') truncated = true
-              if (finishKind === 'error' || finishKind === 'aborted') {
-                failed = true
-                failure = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
-                emit({ type: 'error', error: failure, code: finishKind === 'aborted' ? 'aborted' : 'model-error' })
+          // One automatic retry with double the budget. Reasoning models can
+          // consume the whole first budget before emitting text; without this
+          // retry the reader sees a hard failure even though a larger budget
+          // would have produced a normal answer.
+          for (let attempt = 0; attempt < 2; attempt += 1) {
+            attempts += 1
+            budget = attempt === 0 ? INSIGHT_MAX_TOKENS : Math.min(INSIGHT_MAX_TOKENS * 2, MODEL_RETRY_MAX_TOKENS)
+            answer = ''
+            reasoning = ''
+            reasoningChars = 0
+            reasoningFallback = false
+            finishKind = ''
+            truncated = false
+            failed = false
+            failure = ''
+            failureCode = ''
+            try {
+              const stream = llm.stream({
+                provider: target.provider,
+                model: target.model,
+                system: insightSystemFor(plan.template),
+                messages: [{ role: 'user', content: [{ type: 'text', text: buildInsightPrompt({ template: plan.template, pack: plan.pack }) }] }],
+                maxTokens: budget,
+                signal: controller.signal,
+              })
+              for await (const chunk of stream) {
+                if (!chunk) continue
+                if (chunk.type === 'text-delta' && chunk.text) {
+                  answer += chunk.text
+                  emit({ type: 'text', text: chunk.text })
+                } else if (chunk.type === 'reasoning-delta' && chunk.text) {
+                  reasoning += chunk.text
+                  reasoningChars += chunk.text.length
+                } else if (chunk.type === 'finish') {
+                  const reason = chunk.reason || {}
+                  finishKind = typeof reason.kind === 'string' ? reason.kind : ''
+                  if (finishKind === 'max-tokens') truncated = true
+                  if (finishKind === 'error' || finishKind === 'aborted') {
+                    failed = true
+                    failure = reason.failure && reason.failure.message ? reason.failure.message : '模型调用中断'
+                    failureCode = finishKind === 'aborted' ? 'aborted' : classifyModelFailure(failure)
+                  }
+                }
               }
+            } catch (error) {
+              failed = true
+              failure = error instanceof Error ? error.message : String(error)
+              failureCode = error && error.name === 'AbortError' ? 'aborted' : classifyModelFailure(failure)
             }
+            if (failed) break
+            const noText = answer.trim() === ''
+            const retryable = noText && (truncated || reasoning.trim() !== '')
+            if (retryable && attempt === 0 && budget < MODEL_RETRY_MAX_TOKENS) {
+              retried = true
+              continue
+            }
+            break
           }
-        } catch (error) {
-          failed = true
-          failure = error instanceof Error ? error.message : String(error)
-          emit({ type: 'error', error: failure, code: 'model-error' })
         } finally {
           if (typeof req.off === 'function') req.off('close', onClose)
         }
         if (!failed && truncated && answer.trim() === '') {
           failed = true
-          failure = reasoningChars > 0
-            ? `模型把输出额度用在了思考过程上（${INSIGHT_MAX_TOKENS} tokens），没有给出正文。请重试，或在 DSH 设置里换一个默认关闭思考的模型。`
-            : `模型在 ${INSIGHT_MAX_TOKENS} tokens 上限内没有给出正文。请重试，或在 DSH 设置里换一个模型。`
-          emit({ type: 'error', error: failure, code: 'max-tokens' })
+          failureCode = 'max-tokens'
         }
         // Some reasoning models (qwen-style) stream a complete answer in the
         // reasoning channel, then stop with no visible content block. Treat
@@ -4983,20 +5113,42 @@ function makeRoutes(host, ctx) {
           reasoningFallback = true
           emit({ type: 'text', text: answer })
         }
+        if (!failed && answer.trim() === '') {
+          failed = true
+          failureCode = 'empty-answer'
+        }
+        const failureDetail = failed
+          ? humanModelFailure(failureCode, budget, attempts, reasoningChars, failure)
+          : ''
+        if (failed) {
+          emit({
+            type: 'error',
+            code: failureCode,
+            detail: failureDetail,
+            error: failureDetail,
+            budget,
+            attempts,
+            retried,
+          })
+        }
         setLastModelCall({
           mode: 'insight',
+          phase: 'insight',
           ok: !failed && answer.trim() !== '',
           ms: Date.now() - startedAt,
           provider: target.provider,
           model: target.model,
           chars: answer.trim().length,
           reasoningChars,
-          finish: finishKind || (failed ? 'error' : 'stop'),
-          error: failed ? failure : '',
+          finish: finishKind || (failed ? failureCode || 'error' : 'stop'),
+          error: failed ? failureDetail : '',
+          attempts,
+          budget,
+          retried,
         })
         if (!failed && answer.trim() === '') {
-          // Do not replace a silent model with a local digest the reader did not
-          // ask for; say what happened and how to retry.
+          // Defensive: the branch above always turns this into a failure, but
+          // keep the old contract if a future edit changes the order.
           emit({ type: 'text', text: EMPTY_ANSWER_NOTICE })
           emit({
             type: 'done',
@@ -5005,17 +5157,44 @@ function makeRoutes(host, ctx) {
             degradedLabel: '未生成：模型未返回内容',
             noticeKey: 'insight.emptyAnswer',
             action: 'retry',
+            code: 'empty-answer',
+            detail: failureDetail,
+            attempts,
+            budget,
+            retried,
+            route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
+          })
+        } else if (failed && failureCode === 'empty-answer') {
+          // Empty answers are their own contract (retry CTA, explicit label),
+          // not the generic model-error branch.
+          emit({ type: 'text', text: EMPTY_ANSWER_NOTICE })
+          emit({
+            type: 'done',
+            degraded: true,
+            degradedReason: 'empty-answer',
+            degradedLabel: '未生成：模型未返回内容',
+            noticeKey: 'insight.emptyAnswer',
+            action: 'retry',
+            code: 'empty-answer',
+            detail: failureDetail,
+            attempts,
+            budget,
+            retried,
             route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           })
         } else if (failed) {
           emit({
             type: 'done',
             degraded: true,
-            degradedReason: 'model-error',
-            degradedLabel: '模型中断，未完成',
+            degradedReason: failureCode === 'max-tokens' ? 'max-tokens' : 'model-error',
+            degradedLabel: failureCode === 'max-tokens' ? '未生成：输出额度不足' : '模型中断，未完成',
             noticeKey: 'insight.modelError',
             action: 'retry',
-            code: truncated ? 'max-tokens' : 'model-error',
+            code: failureCode,
+            detail: failureDetail,
+            attempts,
+            budget,
+            retried,
             route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           })
         } else {
@@ -5028,6 +5207,9 @@ function makeRoutes(host, ctx) {
             citations,
             truncated,
             reasoningFallback,
+            retried,
+            attempts,
+            budget,
             noticeKey: '',
             route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           })
@@ -5088,9 +5270,9 @@ function makeRoutes(host, ctx) {
             links: [],
             degraded: true,
             degradedReason: plan.reason === 'no-data' ? 'no-data' : 'no-candidate',
-            degradedLabel: '本地关联，未经模型',
-            noticeKey: 'walk.localOnly',
-            action: 'open-model-settings',
+            degradedLabel: plan.reason === 'no-data' ? '还没有可漫步的记录' : '没有找到可关联的候选',
+            noticeKey: 'walk.empty.title',
+            action: '',
             route: lastModelRoute,
             generatedAt,
           })
@@ -5166,6 +5348,8 @@ function makeRoutes(host, ctx) {
           let links = plan.links
           let degraded = target === null
           let degradedReason = target === null ? 'no-model' : ''
+          let degradedDetail = target === null ? 'DSH 还没有可用的默认模型；这次只给出本地规则关联。' : ''
+          let degradedCode = target === null ? 'no-model' : ''
           let model = target ? { provider: target.provider, model: target.model } : null
           const startedAt = Date.now()
           let heartbeat = null
@@ -5181,9 +5365,12 @@ function makeRoutes(host, ctx) {
               if (applied.used === 0) {
                 degraded = true
                 degradedReason = 'model-unparsable'
+                degradedCode = 'model-unparsable'
+                degradedDetail = '模型返回了内容，但没有一条能解析成候选关联。'
               }
               setLastModelCall({
                 mode: 'walk-refine',
+                phase: 'walk',
                 ok: applied.used > 0,
                 ms: Date.now() - startedAt,
                 provider: target.provider,
@@ -5191,22 +5378,30 @@ function makeRoutes(host, ctx) {
                 chars: call.text.trim().length,
                 reasoningChars: call.reasoningChars,
                 finish: call.finish || 'stop',
-                error: applied.used === 0 ? '模型输出无法解析为关联' : '',
+                error: applied.used === 0 ? degradedDetail : '',
+                attempts: call.attempts,
+                budget: call.budget,
+                retried: call.retried,
               })
             } catch (error) {
               degraded = true
-              const aborted = error && (error.name === 'AbortError' || /abort|aborted|中断/i.test(String(error.message || '')))
-              degradedReason = aborted ? 'model-timeout' : 'model-error'
+              degradedReason = walkFailureReason(error)
+              degradedCode = degradedReason
+              degradedDetail = error && error.detail ? error.detail : error instanceof Error ? error.message : String(error)
               setLastModelCall({
                 mode: 'walk-refine',
+                phase: 'walk',
                 ok: false,
                 ms: Date.now() - startedAt,
                 provider: target.provider,
                 model: target.model,
                 chars: 0,
-                reasoningChars: 0,
-                finish: aborted ? 'aborted' : 'error',
-                error: error instanceof Error ? error.message : String(error),
+                reasoningChars: error && error.reasoningChars ? error.reasoningChars : 0,
+                finish: error && error.code === 'aborted' ? 'aborted' : degradedReason,
+                error: degradedDetail,
+                attempts: error && error.attempts ? error.attempts : 1,
+                budget: error && error.budget ? error.budget : WALK_MAX_TOKENS,
+                retried: Boolean(error && error.retried),
               })
             } finally {
               clearInterval(heartbeat)
@@ -5221,9 +5416,11 @@ function makeRoutes(host, ctx) {
             links,
             degraded,
             degradedReason,
-            degradedLabel: degraded ? '本地关联，未经模型' : '',
-            noticeKey: degraded ? 'walk.localOnly' : '',
-            action: degraded ? 'open-model-settings' : '',
+            degradedLabel: degraded ? walkFailureLabel(degradedReason) : '',
+            degradedDetail,
+            code: degradedCode,
+            noticeKey: degraded ? (degradedReason === 'no-model' ? 'walk.localOnly' : 'walk.failed.title') : '',
+            action: degraded && degradedReason === 'no-model' ? 'open-model-settings' : '',
             route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
             model,
             cached: true,
@@ -5237,7 +5434,10 @@ function makeRoutes(host, ctx) {
             links,
             degraded,
             degradedReason,
-            noticeKey: degraded ? 'walk.localOnly' : '',
+            degradedLabel: degraded ? walkFailureLabel(degradedReason) : '',
+            degradedDetail,
+            code: degradedCode,
+            noticeKey: degraded ? (degradedReason === 'no-model' ? 'walk.localOnly' : 'walk.failed.title') : '',
             model,
             generatedAt,
           })
@@ -5251,6 +5451,8 @@ function makeRoutes(host, ctx) {
         let links = plan.links
         let degraded = target === null
         let degradedReason = target === null ? 'no-model' : ''
+        let degradedDetail = target === null ? 'DSH 还没有可用的默认模型；这次只给出本地规则关联。' : ''
+        let degradedCode = target === null ? 'no-model' : ''
         const model = target ? { provider: target.provider, model: target.model } : null
         if (target !== null) {
           const startedAt = Date.now()
@@ -5262,9 +5464,12 @@ function makeRoutes(host, ctx) {
             if (applied.used === 0) {
               degraded = true
               degradedReason = 'model-unparsable'
+              degradedCode = 'model-unparsable'
+              degradedDetail = '模型返回了内容，但没有一条能解析成候选关联。'
             }
             setLastModelCall({
               mode: 'walk',
+              phase: 'walk',
               ok: applied.used > 0,
               ms: Date.now() - startedAt,
               provider: target.provider,
@@ -5272,22 +5477,31 @@ function makeRoutes(host, ctx) {
               chars: call.text.trim().length,
               reasoningChars: call.reasoningChars,
               finish: call.finish || 'stop',
-              error: applied.used === 0 ? '模型输出无法解析为关联' : '',
+              error: applied.used === 0 ? degradedDetail : '',
+              attempts: call.attempts,
+              budget: call.budget,
+              retried: call.retried,
             })
           } catch (error) {
             // Partial/blocked model output must not lose the local walk.
             degraded = true
-            degradedReason = 'model-error'
+            degradedReason = walkFailureReason(error)
+            degradedCode = degradedReason
+            degradedDetail = error && error.detail ? error.detail : error instanceof Error ? error.message : String(error)
             setLastModelCall({
               mode: 'walk',
+              phase: 'walk',
               ok: false,
               ms: Date.now() - startedAt,
               provider: target.provider,
               model: target.model,
               chars: 0,
-              reasoningChars: 0,
-              finish: 'error',
-              error: error instanceof Error ? error.message : String(error),
+              reasoningChars: error && error.reasoningChars ? error.reasoningChars : 0,
+              finish: error && error.code === 'aborted' ? 'aborted' : degradedReason,
+              error: degradedDetail,
+              attempts: error && error.attempts ? error.attempts : 1,
+              budget: error && error.budget ? error.budget : WALK_MAX_TOKENS,
+              retried: Boolean(error && error.retried),
             })
           }
         }
@@ -5304,9 +5518,11 @@ function makeRoutes(host, ctx) {
           candidates: plan.candidates,
           degraded,
           degradedReason,
-          degradedLabel: degraded ? '本地关联，未经模型' : '',
-          noticeKey: degraded ? 'walk.localOnly' : '',
-          action: degraded ? 'open-model-settings' : '',
+          degradedLabel: degraded ? walkFailureLabel(degradedReason) : '',
+          degradedDetail,
+          code: degradedCode,
+          noticeKey: degraded ? (degradedReason === 'no-model' ? 'walk.localOnly' : 'walk.failed.title') : '',
+          action: degraded && degradedReason === 'no-model' ? 'open-model-settings' : '',
           route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
           model,
           cached: true,
@@ -5503,6 +5719,11 @@ export const __internals = {
   WALK_REFINE_TIMEOUT_MS,
   WALK_MAX_TOKENS,
   INSIGHT_MAX_TOKENS,
+  MODEL_RETRY_MAX_TOKENS,
+  classifyModelFailure,
+  humanModelFailure,
+  walkFailureReason,
+  walkFailureLabel,
   collectWalkAnswer,
   buildInsightCatalog,
   extractKeywords,

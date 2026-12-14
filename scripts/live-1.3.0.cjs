@@ -341,6 +341,11 @@ async function main() {
   console.log(`[live] 起点划线：${noteRef} 《${note.bookTitle || ''}》`)
   console.log(`[live] 起点想法：${thoughtRef} 《${thought.bookTitle || ''}》`)
 
+  // 0) 预算常量是契约：思考模型必须有机会在重试后给出正文。
+  check('洞察预算 16000', I.INSIGHT_MAX_TOKENS === 16_000, `INSIGHT_MAX_TOKENS=${I.INSIGHT_MAX_TOKENS}`)
+  check('漫步预算 8000', I.WALK_MAX_TOKENS === 8_000, `WALK_MAX_TOKENS=${I.WALK_MAX_TOKENS}`)
+  check('重试预算上限 32000', I.MODEL_RETRY_MAX_TOKENS === 32_000, `MODEL_RETRY_MAX_TOKENS=${I.MODEL_RETRY_MAX_TOKENS}`)
+
   // 1) 模板目录：先证明真路由、真分类数、真模板数。
   const catalog = await getJson('/insight/templates')
   const catalogJson = catalog.json || {}
@@ -375,11 +380,25 @@ async function main() {
   }
 
   if (!hasModel) {
+    // 无模型时洞察必须给出明确、可读的降级，而不是 500 或原始 i18n 键。
+    const insight = await openSse('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
+    const insightDone = insight.events.find((event) => event.type === 'done') || null
+    check('无模型洞察：SSE 正常收尾而非 500', insight.status === 200 && Boolean(insightDone), `status=${insight.status} frames=${insight.frames.join(',')}`)
+    check('无模型洞察：done.code=no-model', Boolean(insightDone && insightDone.degraded === true && insightDone.code === 'no-model'),
+      insightDone ? `degraded=${insightDone.degraded} code=${insightDone.code} reason=${insightDone.degradedReason || ''}` : 'no-done')
+    check('无模型洞察：人话 detail 含下一步',
+      Boolean(insightDone && /DSH|模型/.test(String(insightDone.detail || '')) && String(insightDone.detail || '').length >= 12),
+      insightDone ? insightDone.detail : '')
+    check('无模型洞察：标题键在 Client locale 内', Boolean(insightDone && insightDone.noticeKey === 'insight.noModel'),
+      insightDone ? `noticeKey=${insightDone.noticeKey}` : '')
+
     const walk = await postJson('/walk', { startId: thoughtRef })
     const links = await checkWalk('本地漫步', walk)
     check('无模型漫步带「本地关联，未经模型」',
       Boolean(walk.json && walk.json.degraded === true && walk.json.degradedReason === 'no-model' && walk.json.degradedLabel === '本地关联，未经模型'),
       walk.json ? `degraded=${walk.json.degraded} reason=${walk.json.degradedReason || ''} label=${walk.json.degradedLabel || ''}` : '')
+    check('无模型漫步给设置动作', Boolean(walk.json && walk.json.action === 'open-model-settings' && walk.json.code === 'no-model'),
+      walk.json ? `action=${walk.json.action} code=${walk.json.code}` : '')
     check('无模型漫步全部来自本地规则', links.every((link) => link.source === 'local'),
       links.map((link) => link.source).join(','))
   } else {
@@ -413,6 +432,9 @@ async function main() {
         Boolean(citations && Array.isArray(citations.invalid) && citations.invalid.length === 0),
         citations ? `total=${citations.total} valid=${citations.valid} invalid=${(citations.invalid || []).join(',') || 'none'}` : 'no-citations')
       check(`洞察 ${category}：done 帧收尾`, Boolean(done && done.degraded === false), done ? `degraded=${done.degraded}` : 'no-done')
+      check(`洞察 ${category}：预算与尝试次数可诊断`,
+        Boolean(done && done.attempts >= 1 && done.budget >= 16_000 && typeof done.retried === 'boolean'),
+        done ? `attempts=${done.attempts} budget=${done.budget} retried=${done.retried}` : 'no-done')
       console.log(`[live] ${category} model=${open ? open.model : ''} 引用=${refs.length} 输出=${result.text.length}字 总耗时=${result.totalMs}ms`)
       console.log(`[live] ${category} 样例：${redact(result.text).slice(0, 240).replace(/\n/g, ' / ')}`)
       insights.push({ category, result, open, citations, done, refs })
@@ -423,6 +445,12 @@ async function main() {
     const links = await checkWalk('模型漫步', walk)
     check('模型漫步没有降级', Boolean(walk.json && walk.json.degraded === false),
       walk.json ? `degraded=${walk.json.degraded} reason=${walk.json.degradedReason || ''} label=${walk.json.degradedLabel || ''}` : '')
+    check('模型漫步 lastCall 可诊断',
+      Boolean(walk.json && walk.json.route && walk.json.route.lastCall && walk.json.route.lastCall.phase === 'walk' &&
+        walk.json.route.lastCall.attempts >= 1 && walk.json.route.lastCall.budget >= 8_000),
+      walk.json && walk.json.route && walk.json.route.lastCall
+        ? `phase=${walk.json.route.lastCall.phase} attempts=${walk.json.route.lastCall.attempts} budget=${walk.json.route.lastCall.budget}`
+        : 'no-lastCall')
     const modelLinks = links.filter((link) => link.source === 'model')
     check('模型至少改写了一条关系与理由', modelLinks.length >= 1, `model=${modelLinks.length}/${links.length}`)
     console.log(`[live] walk model=${walk.json && walk.json.model ? walk.json.model.model : ''} links=${links.length} modelLinks=${modelLinks.length}`)
