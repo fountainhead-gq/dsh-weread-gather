@@ -1761,6 +1761,22 @@ renderStandalone(
 )
 
 // 守卫：高度档位、节点数、防裁切、书名两行、失败三分支、保存入口。
+// R7-e：13 字与 10 字书名各一条，验证两行能放下或只省略尾部。
+renderStandalone(
+  'walk-long-title',
+  smoke.WalkView,
+  { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} },
+  t45SeedOf(
+    t45Seed,
+    [
+      Object.assign({}, t45Link(0), { bookTitle: '资本主义与二十一世纪的世界' }),
+      Object.assign({}, t45Link(1), { bookTitle: '资本主义与二十一世纪' }),
+      t45Link(2),
+    ],
+    '',
+  ),
+)
+
 const t45Guards = []
 for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5', 5, 360], ['walk-links-7', 7, 460]]) {
   const draw = byLabel0(label)
@@ -1778,7 +1794,8 @@ for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5',
     const x = Number(pill.props.x)
     const y = Number(pill.props.y)
     const w = Number(pill.props.width)
-    if (x < 8 || y - 15 < 8 || y + 15 > box[3] - 8 || x + w > box[2] - 8) t45Guards.push(label + ': 节点出画布')
+    const h = Number(pill.props.height)
+    if (x < 8 || y < 8 || y + h > box[3] - 8 || x + w > box[2] - 8) t45Guards.push(label + ': 节点出画布')
   }
   for (const name of names) {
     const x = Number(name.props.x)
@@ -1823,6 +1840,106 @@ for (const [label, firstKey, secondKey, actions] of [
   for (const action of actions) if (!draw.text.includes(action)) t45Guards.push(label + ': 缺操作 ' + action)
   if (draw.text.includes('walk.localOnly')) t45Guards.push(label + ': 仍停留在含糊的「未关联模型」')
 }
+
+// ---- 第七轮 R7-e：书名两行可辨、文本落在胶囊内、宽栏留白有口径 ----
+const t50Guards = []
+const t50TitlesOf = { 'walk-long-title': ['资本主义与二十一世纪的世界', '资本主义与二十一世纪', t45Titles[2]] }
+for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-title']) {
+  const draw = byLabel0(label)
+  if (!draw) {
+    t50Guards.push(label + ': 未渲染')
+    continue
+  }
+  const t50Titles = t50TitlesOf[label] || t45Titles
+  const svg = byClass(draw, 'wr-walk-svg')[0]
+  const box = String((svg && svg.props.viewBox) || '').split(/\s+/).map(Number)
+  const pills = byClass(draw, 'wr-walk-node-pill')
+  const chars = byClass(draw, 'wr-walk-node-char')
+  const seconds = byClass(draw, 'wr-walk-node-char2')
+  if (chars.length !== pills.length) t50Guards.push(label + ': 每个节点应有一行主标题（' + chars.length + '/' + pills.length + '）')
+  if (pills.length !== t50Titles.length && label === 'walk-links-7') t50Guards.push(label + ': 节点数与样本不符')
+  pills.forEach((pill, index) => {
+    const x = Number(pill.props.x)
+    const y = Number(pill.props.y)
+    const w = Number(pill.props.width)
+    const h = Number(pill.props.height)
+    if (Number(pill.props.rx) !== 17 || h !== 34) t50Guards.push(label + '#' + index + ': 胶囊尺寸不是 34/rx17')
+    const cx = x + w / 2
+    const lineAt = (list) =>
+      list.find((el) => Math.abs(Number(el.props.x) - cx) < 0.6 && Number(el.props.y) >= y && Number(el.props.y) <= y + h)
+    const first = lineAt(chars)
+    const second = lineAt(seconds)
+    if (!first) {
+      t50Guards.push(label + '#' + index + ': 缺第一行书名')
+      return
+    }
+    const one = String(first.props.children || '')
+    const two = second ? String(second.props.children || '') : ''
+    const full = String((t50Titles[index] || '')).replace(/[《》\s·]/g, '')
+    if (one.length < 2 || one.length > 6) t50Guards.push(label + '#' + index + ': 首行 ' + one.length + ' 字（应 2–6）')
+    if (one.includes('…')) t50Guards.push(label + '#' + index + ': 首行还在省略：' + one)
+    if (two !== '' && two.replace('…', '').length > 4) t50Guards.push(label + '#' + index + ': 次行超过 4 字：' + two)
+    const visible = (one + two.replace('…', '')).replace(/…/g, '')
+    if (full && !full.startsWith(visible)) t50Guards.push(label + '#' + index + ': 两行不是书名前缀：' + visible)
+    // 不许出现「一个字 + 省略号」这种等于没说的省略
+    if (full.length > visible.length && visible.length < Math.min(full.length, 8)) {
+      t50Guards.push(label + '#' + index + ': 省略太早，只看到 ' + visible.length + ' 字：' + visible)
+    }
+    if (full.length > visible.length && !two.includes('…')) t50Guards.push(label + '#' + index + ': 还有未显示的字却没有省略号')
+    // 文本宽高都要落在胶囊内（左右各留 4px、上下各留 4px）
+    const fontOne = one.length === full.length || two === '' ? 12.5 : 9.5
+    const widthOne = one.length * fontOne
+    const widthTwo = two.length * (two === '' ? 0 : 9.5)
+    const textWidth = Math.max(widthOne, widthTwo)
+    if (textWidth > w - 8) t50Guards.push(label + '#' + index + ': 标题宽 ' + textWidth.toFixed(1) + 'px 超出胶囊 ' + w + 'px')
+    const textHeight = two === '' ? 12.5 * 1.2 : 9.5 * 1.2 * 2
+    if (textHeight > h - 8) t50Guards.push(label + '#' + index + ': 标题高 ' + textHeight.toFixed(1) + 'px 超出胶囊 ' + h + 'px')
+    if (Number(first.props.y) < y + 4 || Number(first.props.y) > y + h - 4) t50Guards.push(label + '#' + index + ': 首行压到胶囊边')
+  })
+  // 相邻胶囊不重叠
+  const ordered = pills.slice().sort((a, b) => Number(a.props.y) - Number(b.props.y))
+  for (let i = 1; i < ordered.length; i += 1) {
+    const gap = Number(ordered[i].props.y) - (Number(ordered[i - 1].props.y) + Number(ordered[i - 1].props.height))
+    if (gap < 4) t50Guards.push(label + ': 相邻胶囊只隔 ' + gap + 'px')
+  }
+  // hub 圆内标签：是纯前缀，不带省略号，也不再是 3 字「资本…」
+  const hubChar = byClass(draw, 'wr-walk-hub-char')[0]
+  if (!hubChar) t50Guards.push(label + ': 起点圆内缺标签')
+  else {
+    const text = String(hubChar.props.children || '')
+    if (text.includes('…')) t50Guards.push(label + ': 起点圆内还在省略：' + text)
+    if (text.length < 2 || text.length > 4) t50Guards.push(label + ': 起点圆内标签 ' + text.length + ' 字（应 2–4）')
+    if (text.length * 13 > 34 * 2 - 10) t50Guards.push(label + ': 起点圆内标签过宽：' + text)
+  }
+  if (box.length === 4) {
+    const widest = Math.max(...pills.map((pill) => Number(pill.props.width)))
+    if (Number(pills[0].props.x) + widest > box[2] - 8) t50Guards.push(label + ': 胶囊右缘压到画布边')
+  }
+}
+// 10 字书名两行放下全名；13 字书名第二行只省略尾部，仍能看到「资本主义与二十一…」。
+const t50Long = byLabel0('walk-long-title')
+if (t50Long) {
+  const one = String(((byClass(t50Long, 'wr-walk-node-char')[1] || {}).props || {}).children || '')
+  const two = String(((byClass(t50Long, 'wr-walk-node-char2')[1] || {}).props || {}).children || '')
+  if (one !== '资本主义与二') t50Guards.push('R7-e: 10 字书名首行不是前 6 字：' + one)
+  if (two !== '十一世纪') t50Guards.push('R7-e: 10 字书名次行没有放下剩下 4 字：' + two)
+  const longOne = String(((byClass(t50Long, 'wr-walk-node-char')[0] || {}).props || {}).children || '')
+  const longTwo = String(((byClass(t50Long, 'wr-walk-node-char2')[0] || {}).props || {}).children || '')
+  if (longOne !== '资本主义与二') t50Guards.push('R7-e: 13 字书名首行不是前 6 字：' + longOne)
+  if (longTwo !== '十一世纪…') t50Guards.push('R7-e: 13 字书名次行不是「十一世纪…」：' + longTwo)
+}
+// 宽栏留白口径：图谱按 1.35 倍（594/440）居中，1440 视口下左右各约 59px，不再是一大片空洞。
+const t50SvgRule = (() => {
+  const at = code.indexOf('.wr-walk-svg{')
+  if (at < 0) return ''
+  const close = code.indexOf('}', at)
+  return close < 0 ? '' : code.slice(at, close)
+})()
+if (!t50SvgRule.includes('width:100%')) t50Guards.push('R7-e: 图谱没有按栏宽自适应')
+if (!t50SvgRule.includes('max-width:594px')) t50Guards.push('R7-e: 图谱放大上限不是 594px')
+if (!t50SvgRule.includes('margin:0 auto')) t50Guards.push('R7-e: 图谱没有居中')
+if (Math.abs(594 / 440 - 1.35) > 0.01) t50Guards.push('R7-e: 放大倍数口径不是 1.35')
+if (!t50SvgRule.includes('height:auto')) t50Guards.push('R7-e: 图谱高度没有随宽度收放')
 
 const t46Guards = []
 if (typeof smoke.HourChart !== 'function') t46Guards.push('client module 未暴露 HourChart')
@@ -3055,7 +3172,20 @@ if (!t30DupDraw) t30Guards.push('walk-dupes: 未渲染')
 else {
   const chars = byClass(t30DupDraw, 'wr-walk-node-char').map((el) => String(el.props.children || ''))
   if (chars.length !== t30DupLinks.length) t30Guards.push(`walk-dupes: 节点短标签 ${chars.length} 个（应为 ${t30DupLinks.length}）`)
-  if (new Set(chars).size !== chars.length) t30Guards.push('walk-dupes: 首字撞车的节点还是同一个字 ' + chars.join('/'))
+  // R7-e：节点改成两行后，撞车的两本书靠第二行（书名第 7 字起）分开，判定要看两行合起来的标签。
+  const dupLabels = byClass(t30DupDraw, 'wr-walk-node-pill').map((pill) => {
+    const cx = Number(pill.props.x) + Number(pill.props.width) / 2
+    const top = Number(pill.props.y)
+    const bottom = top + Number(pill.props.height)
+    const pick = (name) => {
+      const hit = byClass(t30DupDraw, name).find(
+        (el) => Math.abs(Number(el.props.x) - cx) < 0.6 && Number(el.props.y) >= top && Number(el.props.y) <= bottom,
+      )
+      return hit ? String(hit.props.children || '') : ''
+    }
+    return (pick('wr-walk-node-char') + pick('wr-walk-node-char2')).replace('…', '')
+  })
+  if (new Set(dupLabels).size !== dupLabels.length) t30Guards.push('walk-dupes: 首字撞车的节点还是同一个字 ' + dupLabels.join('/'))
   const titles = (t30DupDraw.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
   if (titles.length !== t30DupLinks.length + 1) t30Guards.push(`walk-dupes: 原生 <title> 只有 ${titles.length} 个（起点 + 每节点各 1）`)
   for (const link of t30DupLinks) {
@@ -3184,6 +3314,7 @@ for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)
 for (const item of t36Guards) guards.push(item)
 for (const item of t45Guards) guards.push(item)
+for (const item of t50Guards) guards.push(item)
 for (const item of t46Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 

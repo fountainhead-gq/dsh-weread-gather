@@ -935,7 +935,7 @@ function auditInsightWalkPolish() {
 
   const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
   has('周边节点是胶囊', graph, 'wr-walk-node-pill')
-  has('节点高度不超过 34', graph, 'height: 30, rx: 15')
+  has('节点高度 34（两行书名放得下）', graph, 'height: pillH, rx: 17, ry: 17')
   hasNot('节点里不再放图标', graph, 'wr-walk-node-icon')
   has('胶囊里放书名片段', graph, 'wr-walk-node-char')
   has('节点下常驻完整书名', graph, 'wr-walk-node-name')
@@ -964,7 +964,7 @@ function auditInsightWalkPolish() {
   has('片段宽度按全角与省略号折算', code, 'function walkLabelWidth')
   has('连线起点按目标角度取 hub 圆周', graph, 'Math.atan2(slot.y - hubY, slot.x - hubX)')
   has('连线虚线区分少数关系', cssRuleOf('.wr-walk-edge[data-dash=true]'), 'stroke-dasharray')
-  has('胶囊宽度由片段长度算', graph, 'Math.round(22 + walkLabelWidth(label) * 13)')
+  has('胶囊宽度由两行里最宽那行算', graph, 'Math.round(16 + walkNodeTitleWidth(titleLines) * titleFont)')
   has('多数关系不在节点旁重复', graph, 'relation !== majorRelation')
   const legend = code.slice(code.indexOf('function WalkLegend'), code.indexOf('function WalkGraph'))
   has('关系图例列表', legend, 'wr-walk-legend-item')
@@ -1291,6 +1291,37 @@ function auditHourAndScale() {
   has('两行书名校验函数仍在', code, 'function walkCaptionLines')
 }
 
+// --- R7-e：节点书名两行可辨、文本落进胶囊、宽栏留白有口径 ---------------------
+function auditGraphText() {
+  group('第七轮 R7-e 图谱节点书名两行')
+  const smoke = (moduleApi && moduleApi.__smoke) || {}
+  const smokeSource = fs.readFileSync(path.join(root, 'scripts', 'render-smoke.cjs'), 'utf8')
+  const graph = code.slice(code.indexOf('function WalkGraph'), code.indexOf('function ClueCard'))
+  check('两行切分函数导出给冒烟', typeof smoke.walkNodeTitle === 'function')
+  eq('10 字书名切成 6 + 4', JSON.stringify(smoke.walkNodeTitle && smoke.walkNodeTitle('资本主义与二十一世纪')), JSON.stringify(['资本主义与二', '十一世纪']))
+  eq('13 字书名第二行只省略尾部', JSON.stringify(smoke.walkNodeTitle && smoke.walkNodeTitle('资本主义与二十一世纪的世界')), JSON.stringify(['资本主义与二', '十一世纪…']))
+  eq('7 字书名 6 + 1', JSON.stringify(smoke.walkNodeTitle && smoke.walkNodeTitle('读毛泽东札记二集')), JSON.stringify(['读毛泽东札记', '二集']))
+  eq('短书名一行放下', JSON.stringify(smoke.walkNodeTitle && smoke.walkNodeTitle('三体')), JSON.stringify(['三体']))
+  has('标题宽度按最宽一行', code, 'function walkNodeTitleWidth')
+  has('单行 12.5 / 两行 9.5 分档', graph, "const titleFont = titleLines.length === 2 ? 9.5 : 12.5")
+  has('次行单独渲染', graph, 'wr-walk-node-char2')
+  has('首行标 data-lines', graph, "'data-lines': String(titleLines.length)")
+  has('两行字号 9.5', cssRuleOf('.wr-walk-node-char[data-lines="2"]'), 'font-size:9.5px')
+  has('次行样式', cssRuleOf('.wr-walk-node-char2'), 'font-size:9.5px')
+  has('胶囊 34 高圆角 17', graph, 'y: slot.y - pillH / 2, width: pillW, height: pillH, rx: 17, ry: 17')
+  has('起点圆内不再 3 字省略', code, ".slice(0, 4)")
+  check('起点圆内不再用 clip 3', !code.includes('const hubLabel = clip('))
+  has('图谱按栏宽自适应', cssRuleOf('.wr-walk-svg'), 'width:100%')
+  has('放大上限 594（1.35×）', cssRuleOf('.wr-walk-svg'), 'max-width:594px')
+  has('超过上限居中', cssRuleOf('.wr-walk-svg'), 'margin:0 auto')
+  has('高度随宽度收放', cssRuleOf('.wr-walk-svg'), 'height:auto')
+  check('冒烟里有两行标题守卫', smokeSource.includes('t50Guards'))
+  check('冒烟注册了 R7-e 守卫', smokeSource.includes('for (const item of t50Guards) guards.push(item)'))
+  check('冒烟拦住「省略太早」', smokeSource.includes('省略太早，只看到'))
+  check('冒烟拦住相邻胶囊重叠', smokeSource.includes('相邻胶囊只隔'))
+  check('冒烟有 13 字/10 字样本', smokeSource.includes('walk-long-title'))
+}
+
 async function main() {
   auditSource()
   auditLocale()
@@ -1305,6 +1336,7 @@ async function main() {
   auditInsightWalkPolish()
   auditInsightR7()
   auditHourAndScale()
+  auditGraphText()
   auditHygiene()
 
   console.log('\n--- 分组统计 ---')

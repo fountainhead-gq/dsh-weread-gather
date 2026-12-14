@@ -2007,6 +2007,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-node-char{font-size:12.5px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
 .wr-walk-node-char[data-len="2"]{font-size:12.5px}
 .wr-walk-node-char[data-len="5"],.wr-walk-node-char[data-len="6"]{font-size:11px}
+.wr-walk-node-char[data-lines="2"]{font-size:9.5px}
+.wr-walk-node-char2{font-size:9.5px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
 .wr-walk-node-name{font-size:10.5px;fill:var(--wr-ink-soft);pointer-events:none}
 .wr-walk-hub-group .wr-walk-hub-char[data-len="2"]{font-size:15px}
 .wr-walk-hub-group .wr-walk-hub-char[data-len="4"]{font-size:11.5px}
@@ -8718,6 +8720,21 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       })
     }
 
+    /** 节点书名最多两行：首行 6 字，次行 4 字，超长才带「…」。 */
+    function walkNodeTitle(title) {
+      const text = String(title || '').replace(/[《》\s·]/g, '') || '·'
+      if (text.length <= 6) return [text]
+      const rest = text.slice(6)
+      return [text.slice(0, 6), rest.length > 4 ? rest.slice(0, 4) + '…' : rest]
+    }
+
+    /** 两行标题里最宽那行的显示宽度。 */
+    function walkNodeTitleWidth(lines) {
+      let widest = 1
+      for (const line of Array.isArray(lines) ? lines : []) widest = Math.max(widest, walkLabelWidth(line))
+      return widest
+    }
+
     /** 胶囊宽度用的显示宽度：全角算 1，省略号算 0.6。 */
     function walkLabelWidth(label) {
       let width = 0
@@ -8779,13 +8796,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const links = Array.isArray(props.links) ? props.links.slice(0, 7) : []
       const height = walkGraphHeight(links.length)
       const slots = walkNodeSlots(links.length, height)
-      const labels = walkNodeLabels([seed.bookTitle].concat(links.map((link) => link.bookTitle)))
       const hubX = 76
       const hubY = Math.round(height / 2)
       const hubR = 34
       const hubFull = String(seed.bookTitle || '')
       const captionLines = walkCaptionLines(hubFull)
-      const hubLabel = clip(hubFull.replace(/[《》\s·]/g, '') || '·', 3)
+      const hubLabel = (hubFull.replace(/[《》\s·]/g, '') || '·').slice(0, 4)
       const relationCounts = new Map()
       for (const link of links) {
         const key = String(link.relation || '')
@@ -8856,8 +8872,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         links.map((link, index) => {
           const slot = slots[index]
           const full = String(link.bookTitle || '')
-          const label = labels[index + 1]
-          const pillW = Math.round(22 + walkLabelWidth(label) * 13)
+          const titleLines = walkNodeTitle(full)
+          const titleFont = titleLines.length === 2 ? 9.5 : 12.5
+          const pillW = Math.round(16 + walkNodeTitleWidth(titleLines) * titleFont)
+          const pillH = 34
           const relation = String(link.relation || '')
           const relationExtra = Number(link.relationExtra || 0)
           const mergedCount = Number(link.mergedCount || 1)
@@ -8890,12 +8908,33 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               },
             },
             h('title', null, cardTitle),
-            h('rect', { className: 'wr-walk-node-pill', x: slot.x, y: slot.y - 15, width: pillW, height: 30, rx: 15, ry: 15 }),
+            h('rect', { className: 'wr-walk-node-pill', x: slot.x, y: slot.y - pillH / 2, width: pillW, height: pillH, rx: 17, ry: 17 }),
             h(
               'text',
-              { className: 'wr-walk-node-char', x: slot.x + pillW / 2, y: slot.y + 4.5, 'data-len': label.length, textAnchor: 'middle' },
-              label,
+              {
+                className: 'wr-walk-node-char',
+                x: slot.x + pillW / 2,
+                y: titleLines.length === 2 ? slot.y - 1.4 : slot.y + 4,
+                'data-len': titleLines[0].length,
+                'data-lines': String(titleLines.length),
+                textAnchor: 'middle',
+              },
+              titleLines[0],
             ),
+            titleLines.length === 2
+              ? h(
+                  'text',
+                  {
+                    className: 'wr-walk-node-char2',
+                    x: slot.x + pillW / 2,
+                    y: slot.y + 10,
+                    'data-line': '1',
+                    'data-len': titleLines[1].length,
+                    textAnchor: 'middle',
+                  },
+                  titleLines[1],
+                )
+              : null,
             h('text', { className: 'wr-walk-node-name', x: slot.x, y: slot.y + 27 }, clip(full, 24)),
             showRelation
               ? h('text', { className: 'wr-walk-node-rel', x: slot.x + pillW + 10, y: slot.y + 4 }, relationBadge)
@@ -10387,6 +10426,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         mergeWalkLinks,
         walkGraphHeight,
         walkCaptionLines,
+        walkNodeTitle,
+        walkNodeTitleWidth,
         walkNoticeKeys,
         walkImageName,
         ClueCard,
