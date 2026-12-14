@@ -874,10 +874,12 @@ async function auditShelfViews() {
 
 // --- 9. 1.3.1 t18：洞察图标/结果面板、漫步缓存与两段式、保存 -----------------
 function cssRuleOf(selector) {
-  const start = code.indexOf(selector + '{')
+  let start = code.indexOf(selector + '{')
+  if (start < 0) start = code.indexOf(selector)
   if (start < 0) return ''
-  const end = code.indexOf('}', start)
-  return code.slice(start, end + 1)
+  const open = code.indexOf('{', start)
+  const end = open < 0 ? -1 : code.indexOf('}', open)
+  return open < 0 || end < 0 ? '' : code.slice(start, end + 1)
 }
 
 function auditInsightWalkPolish() {
@@ -1183,10 +1185,46 @@ group('第七轮 R7-b 漫步：失败原因、保存整图、高度自适应、�
   has('保存按钮在图谱头部', walkFn, "'walk.action.saveImage'")
   eq('保存中禁用按钮', (walkFn.match(/disabled: saving !== ''/g) || []).length >= 1, true)
   has('图谱工具区可换行', cssRuleOf('.wr-walk-graph-tools'), 'flex-wrap:wrap')
-  has('图谱高度封顶 460', cssRuleOf('.wr-walk-svg'), 'max-height:460px')
+  has('图谱等比放大有上限', cssRuleOf('.wr-walk-svg'), 'max-width:594px')
   has('漫步页接上设置入口', code, 'onOpenSettings: () => setShowSettings(true)')
   has('16 个新文案键成对存在', code, "'walk.fail.noModelNext'")
   hasNot('失败不再一律说未关联模型', walkFn, "titleKey: String((walk && walk.noticeKey) || 'walk.localOnly')")
+}
+
+// --- R7-c：阅读时段图重做与漫步图谱放大上限 ---------------------------------
+function auditHourAndScale() {
+  group('R7-c：阅读时段图与漫步缩放')
+  const smoke = (moduleApi && moduleApi.__smoke) || {}
+  const hourFn = code.slice(code.indexOf('function HourChart'), code.indexOf('/** Year heatmap'))
+  check('时段图导出给冒烟', typeof smoke.HourChart === 'function')
+  has('从 6 时起排 24 格', hourFn, 'const hour = (6 + index) % 24')
+  has('轴标签带 locale 单位', hourFn, '`${hour}${hourUnit}`')
+  has('每 3 格一个轴标签', hourFn, 'index % 3 === 0')
+  has('tooltip 用整点区间', hourFn, '${pad(hour)}:00–${pad(next)}:00')
+  has('每 6 小时一条分隔标记', hourFn, "'data-tick': hour % 6 === 0 ? 'true' : 'false'")
+  has('峰值列带 data-peak', hourFn, "'data-peak': index === peak && value > 0 ? 'true' : 'false'")
+  has('峰值小字走 locale', hourFn, "t('dash.hourPeak', { range:")
+  has('柱体基色 60/40 混合', cssRuleOf('.wr-hour .wr-hour-bar'), 'color-mix(in srgb,var(--wr-sage) 60%,var(--wr-moss))')
+  has('柱顶圆角 3px', cssRuleOf('.wr-hour .wr-hour-bar'), 'border-radius:3px 3px 0 0')
+  has('柱底留 2px', cssRuleOf('.wr-hour .wr-hour-bar'), 'margin-bottom:2px')
+  has('峰值柱用主色', cssRuleOf('.wr-hour .wr-hour-col[data-peak=true] .wr-hour-bar'), 'var(--dsw-alias-brand-primary)')
+  has('分隔线用 divider', cssRuleOf('.wr-hour .wr-hour-col[data-tick=true]'), 'var(--wr-divider)')
+  has('轴标签 10.5px', cssRuleOf('.wr-hour .wr-hour-label'), 'font-size:10.5px')
+  has('轴标签等宽数字', cssRuleOf('.wr-hour .wr-hour-label'), 'tabular-nums')
+  has('区块 hint 用 hourHint', code, "h('span', { className: 'wr-section-hint' }, t('dash.hourHint'))")
+  eq('hourHint 中文口径', dictionaries.zh['dash.hourHint'], '从 6 时起，按小时统计')
+  eq('hourUnit 英文口径', dictionaries.en['dash.hourUnit'], 'h')
+  check('hourAll 旧键已移除', !dictionaries.zh['dash.hourAll'] && !dictionaries.en['dash.hourAll'])
+  has('svg 铺满栏宽', cssRuleOf('.wr-walk-svg'), 'width:100%')
+  has('放大上限 594px（440×1.35）', cssRuleOf('.wr-walk-svg'), 'max-width:594px')
+  has('超过上限居中留白', cssRuleOf('.wr-walk-svg'), 'margin:0 auto')
+  check('不再用 max-height 压扁', !cssRuleOf('.wr-walk-svg').includes('max-height'))
+  has('viewBox 仍按 440 宽', code, 'viewBox: `0 0 440 ${height}`')
+  has('等比居中不变', code, "preserveAspectRatio: 'xMidYMid meet'")
+  eq('高度档位 3 条 → 300', smoke.walkGraphHeight && smoke.walkGraphHeight(3), 300)
+  eq('高度档位 7 条 → 460', smoke.walkGraphHeight && smoke.walkGraphHeight(7), 460)
+  has('图谱卡仍顶对齐', cssRuleOf('.wr-walk-graph'), 'align-self:flex-start')
+  has('两行书名校验函数仍在', code, 'function walkCaptionLines')
 }
 
 async function main() {
@@ -1201,6 +1239,7 @@ async function main() {
   await auditShelfViews()
   auditInsightWalkPolish()
   auditInsightR7()
+  auditHourAndScale()
   auditHygiene()
 
   console.log('\n--- 分组统计 ---')

@@ -1530,6 +1530,14 @@ renderStandalone('insights-model-off', smoke.InsightsView, { data: payload, mode
 renderStandalone('insights-model-on', smoke.InsightsView, { data: payload, modelAvailable: true, onOpenBook() {} }, [])
 renderStandalone('insights-model-unknown', smoke.InsightsView, { data: payload, onOpenBook() {} }, [])
 renderStandalone('walk-data', smoke.WalkView, { data: payload, onOpenBook() {} }, [])
+// ---- t46：阅读时段图与漫步图谱缩放 ----
+const hourValues = new Array(24).fill(0)
+hourValues[0] = 600
+hourValues[6] = 1200
+hourValues[14] = 3600
+hourValues[20] = 1800
+renderStandalone('hour-chart', smoke.HourChart, { values: hourValues }, [])
+renderStandalone('hour-chart-empty', smoke.HourChart, { values: [] }, [])
 // ---- t18：洞察结果面板（引用 / 复制 / 无模型停用）与漫步 ready 态（图谱 / 保存 / 换中心） ----
 const t18Index = new Map()
 for (const note of payload.notes || []) {
@@ -1814,6 +1822,76 @@ for (const [label, firstKey, secondKey, actions] of [
   if (!draw.text.includes(secondKey)) t45Guards.push(label + ': 缺下一步 ' + secondKey)
   for (const action of actions) if (!draw.text.includes(action)) t45Guards.push(label + ': 缺操作 ' + action)
   if (draw.text.includes('walk.localOnly')) t45Guards.push(label + ': 仍停留在含糊的「未关联模型」')
+}
+
+const t46Guards = []
+if (typeof smoke.HourChart !== 'function') t46Guards.push('client module 未暴露 HourChart')
+const cssRule = (selector) => {
+  const at = code.indexOf(selector)
+  if (at < 0) return ''
+  const open = code.indexOf('{', at)
+  const close = open < 0 ? -1 : code.indexOf('}', open)
+  return open < 0 || close < 0 ? '' : code.slice(open + 1, close)
+}
+const hourBarRule = cssRule('.wr-hour .wr-hour-bar')
+if (!hourBarRule.includes('color-mix(in srgb,var(--wr-sage) 60%,var(--wr-moss))')) t46Guards.push('时段柱没用 sage/moss 混合基色')
+if (!hourBarRule.includes('border-radius:3px 3px 0 0')) t46Guards.push('时段柱圆角不是 3px')
+if (!hourBarRule.includes('margin-bottom:2px')) t46Guards.push('时段柱底部没留 2px')
+const hourTickRule = cssRule('.wr-hour .wr-hour-col[data-tick=true]')
+if (!hourTickRule.includes('box-shadow:inset 1px 0 0 var(--wr-divider)')) t46Guards.push('每 6 小时的分隔线缺失')
+const hourPeakRule = cssRule('.wr-hour .wr-hour-col[data-peak=true] .wr-hour-bar')
+if (!hourPeakRule.includes('var(--dsw-alias-brand-primary)')) t46Guards.push('峰值柱没用主色')
+const hourLabelRule = cssRule('.wr-hour .wr-hour-label')
+if (!hourLabelRule.includes('font-size:10.5px') || !hourLabelRule.includes('var(--wr-ink-mute)')) t46Guards.push('轴标签字号/颜色不是 10.5px ink-mute')
+if (!hourLabelRule.includes('tabular-nums')) t46Guards.push('轴标签没用等宽数字')
+
+const hourDraw = byLabel0('hour-chart')
+if (!hourDraw) t46Guards.push('hour-chart: 未渲染')
+else {
+  const cols = byClass(hourDraw, 'wr-hour-col')
+  if (cols.length !== 24) t46Guards.push('hour-chart: 柱子 ' + cols.length + ' 根（应为 24）')
+  else {
+    const expect = ['6时', '9时', '12时', '15时', '18时', '21时', '0时', '3时']
+    const labels = byClass(hourDraw, 'wr-hour-label')
+      .map((el) => String(el.props.children || '').trim())
+      .filter((text) => text.length > 0)
+    if (labels.length !== expect.length) t46Guards.push('hour-chart: 轴标签 ' + labels.length + ' 个（应为 ' + expect.length + '）')
+    else {
+      const heads = ['6', '9', '12', '15', '18', '21', '0', '3']
+      for (let index = 0; index < heads.length; index += 1) {
+        if (!labels[index].startsWith(heads[index])) t46Guards.push('hour-chart: 第 ' + index + ' 个轴标签 ' + labels[index] + '（应以 ' + heads[index] + ' 开头）')
+      }
+    }
+    if (cols[0].props['data-tick'] !== 'true') t46Guards.push('hour-chart: 6 时没有分隔线')
+    const firstTitle = String(cols[0].props.title || '')
+    if (!/^06:00–07:00 · /.test(firstTitle)) t46Guards.push('hour-chart: 6 时 tooltip 不是 06:00–07:00 区间：' + firstTitle)
+    const peakCols = cols.filter((el) => el.props['data-peak'] === 'true')
+    if (peakCols.length !== 1) t46Guards.push('hour-chart: 峰值柱 ' + peakCols.length + ' 根（应为 1）')
+    else if (String(peakCols[0].props.title || '').indexOf('20:00–21:00') !== 0) t46Guards.push('hour-chart: 峰值柱不在 20 时')
+    if (!hourDraw.text.includes('dash.hourPeak')) t46Guards.push('hour-chart: 缺峰值小字（dash.hourPeak）')
+    if (String((cols[14] && cols[14].props['data-peak']) || '') !== 'true') t46Guards.push('hour-chart: 20 时不是峰值柱')
+  }
+}
+const hourEmpty = byLabel0('hour-chart-empty')
+if (!hourEmpty) t46Guards.push('hour-chart-empty: 未渲染')
+else if (!hourEmpty.text.includes('—')) t46Guards.push('hour-chart-empty: 空数据没有回落占位')
+
+const walkSvgRule = cssRule('.wr-walk-svg')
+if (!walkSvgRule.includes('width:100%')) t46Guards.push('漫步 svg 没有铺满栏宽')
+const walkMax = /max-width:(\d+)px/.exec(walkSvgRule)
+if (!walkMax) t46Guards.push('漫步 svg 缺放大上限')
+else {
+  if (Number(walkMax[1]) !== Math.round(440 * 1.35)) t46Guards.push('漫步 svg 放大上限 ' + walkMax[1] + 'px（应为 594px = 440×1.35）')
+  if (Number(walkMax[1]) / 440 > 1.35) t46Guards.push('放大倍数超过 1.35×，右边界可能越出容器')
+  if (Number(walkMax[1]) > 594) t46Guards.push('放大后右边界会越出容器')
+}
+if (!walkSvgRule.includes('margin:0 auto')) t46Guards.push('漫步 svg 超过上限后没有居中留白')
+if (walkSvgRule.includes('max-height')) t46Guards.push('漫步 svg 仍按 max-height 压扁，宽栏会留白')
+const walkOverview = byLabel0('overview')
+if (walkOverview && !walkOverview.text.includes('dash.hourHint')) t46Guards.push('overview: 时段图缺 dash.hourHint 说明')
+if (typeof smoke.walkGraphHeight !== 'function') t46Guards.push('walkGraphHeight 丢失，高度档位不受控')
+else for (const [count, height] of [[3, 300], [5, 360], [7, 460]]) {
+  if (smoke.walkGraphHeight(count) !== height) t46Guards.push('漫步高度档位 ' + count + ' 条 → ' + smoke.walkGraphHeight(count) + '（应为 ' + height + '）')
 }
 
 const t18Guards = []
@@ -2984,6 +3062,7 @@ for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)
 for (const item of t36Guards) guards.push(item)
 for (const item of t45Guards) guards.push(item)
+for (const item of t46Guards) guards.push(item)
 console.log('[guards] %s', guards.length === 0 ? 'ok' : guards.join(' | '))
 
 const failed = drawCalls.filter((item) => !item.ok)

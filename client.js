@@ -293,7 +293,9 @@ window.__ModuleLoader__.load({
       'dash.days': '阅读天数',
       'dash.avg': '自然日均',
       'dash.hour': '阅读时段',
-      'dash.hourHint': '从 6 点开始，按小时统计阅读时长',
+      'dash.hourHint': '从 6 时起，按小时统计',
+      'dash.hourPeak': '最常：{range}',
+      'dash.hourUnit': '时',
       'dash.heat': '阅读热力图',
       'dash.heat.active': '活跃 {days} 天',
       'dash.heat.streak': '最长连续 {days} 天',
@@ -307,7 +309,6 @@ window.__ModuleLoader__.load({
       'dash.yearDeltaVs': '较 {year} 年',
       'dash.yearEmpty': '{year} 年还没有阅读记录，换一个年份看看',
       'dash.month': '月度分布',
-      'dash.hourAll': '累计，不随年份变化',
       'dash.notesCount': '笔记',
       'dash.thoughtsCount': '想法',
       'dash.category': '偏好分类',
@@ -880,7 +881,9 @@ window.__ModuleLoader__.load({
       'dash.days': 'Days read',
       'dash.avg': 'Daily average',
       'dash.hour': 'Time of day',
-      'dash.hourHint': 'From 6am, reading time per hour',
+      'dash.hourHint': 'From 6am, per-hour reading time',
+      'dash.hourPeak': 'Peak: {range}',
+      'dash.hourUnit': 'h',
       'dash.heat': 'Reading heatmap',
       'dash.heat.active': '{days} active days',
       'dash.heat.streak': 'Longest streak {days} days',
@@ -894,7 +897,6 @@ window.__ModuleLoader__.load({
       'dash.yearDeltaVs': 'vs {year}',
       'dash.yearEmpty': 'No reading recorded in {year}; try another year',
       'dash.month': 'Monthly distribution',
-      'dash.hourAll': 'All-time, not year-scoped',
       'dash.notesCount': 'Notes',
       'dash.thoughtsCount': 'Thoughts',
       'dash.category': 'Favourite categories',
@@ -1490,6 +1492,15 @@ window.__ModuleLoader__.load({
 .wr-hour-bar[data-future=true],.wr-hour-col:hover .wr-hour-bar[data-future=true]{background:var(--wr-track)}
 .wr-hour-label[data-active=true]{color:var(--wr-ink);font-weight:600}
 .wr-hour-label{font-size:9px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.wr-hour-wrap{display:flex;flex-direction:column;gap:6px}
+.wr-hour-peak{margin:0;font-size:11px;letter-spacing:.01em;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-hour .wr-hour-col{border-radius:4px;padding:0 1px}
+.wr-hour .wr-hour-col[data-tick=true]{box-shadow:inset 1px 0 0 var(--wr-divider)}
+.wr-hour .wr-hour-col:hover{background:var(--wr-wash)}
+.wr-hour .wr-hour-col:hover .wr-hour-bar{background:var(--wr-moss)}
+.wr-hour .wr-hour-bar{margin-bottom:2px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--wr-sage) 60%,var(--wr-moss))}
+.wr-hour .wr-hour-col[data-peak=true] .wr-hour-bar,.wr-hour .wr-hour-col[data-peak=true]:hover .wr-hour-bar{background:var(--dsw-alias-brand-primary)}
+.wr-hour .wr-hour-label{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
 .wr-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:132px}
 .wr-months .wr-hour-label{font-size:10px}
 .wr-heat-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -1970,7 +1981,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wr-walk-legend-line{width:15px;height:0;border-top:1.5px solid color-mix(in srgb,var(--wr-sage) 88%,transparent);border-radius:2px}
 .wr-walk-legend-line[data-dash=true]{border-top-style:dashed;opacity:.8}
-.wr-walk-svg{display:block;width:100%;height:auto;max-height:460px;border-radius:12px;background:var(--wr-surface)}
+.wr-walk-svg{display:block;width:100%;max-width:594px;margin:0 auto;height:auto;border-radius:12px;background:var(--wr-surface)}
 .wr-walk-graph-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
 .wr-walk-imgbtn{font-size:10.5px;line-height:1.4;padding:2px 9px}
 /* 图谱：左侧起点、右侧一列胶囊；胶囊里是书名片段，下面常驻完整书名 */
@@ -2168,21 +2179,41 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const values = Array.isArray(props.values) ? props.values : []
       if (values.length === 0) return h('div', { className: 'wr-muted' }, props.emptyText || '—')
       const max = Math.max.apply(null, values.concat([1]))
+      let peak = -1
+      for (let index = 0; index < 24; index += 1) {
+        if ((values[index] || 0) > (peak < 0 ? 0 : values[peak] || 0)) peak = index
+      }
+      const peakHour = peak < 0 ? -1 : (6 + peak) % 24
+      const hourUnit = t('dash.hourUnit')
       const cells = []
       for (let index = 0; index < 24; index += 1) {
         const hour = (6 + index) % 24
         const value = values[index] || 0
+        const next = (hour + 1) % 24
         const height = max <= 0 ? 0 : Math.max(value > 0 ? 6 : 0, Math.round((value / max) * 100))
         cells.push(
           h(
             'div',
-            { className: 'wr-hour-col', key: index, title: `${pad(hour)}:00 · ${fmtDuration(value)}` },
+            {
+              className: 'wr-hour-col',
+              key: index,
+              'data-tick': hour % 6 === 0 ? 'true' : 'false',
+              'data-peak': index === peak && value > 0 ? 'true' : 'false',
+              title: `${pad(hour)}:00–${pad(next)}:00 · ${fmtDuration(value)}`,
+            },
             h('div', { className: 'wr-hour-bar', style: { height: `${height}%` } }),
-            index % 3 === 0 ? h('div', { className: 'wr-hour-label' }, pad(hour)) : h('div', { className: 'wr-hour-label' }, ' '),
+            index % 3 === 0 ? h('div', { className: 'wr-hour-label' }, `${hour}${hourUnit}`) : h('div', { className: 'wr-hour-label' }, ' '),
           ),
         )
       }
-      return h('div', { className: 'wr-hour' }, cells)
+      return h(
+        'div',
+        { className: 'wr-hour-wrap' },
+        peak >= 0 && (values[peak] || 0) > 0
+          ? h('p', { className: 'wr-hour-peak' }, t('dash.hourPeak', { range: `${pad(peakHour)}–${pad((peakHour + 1) % 24)}` }))
+          : null,
+        h('div', { className: 'wr-hour' }, cells),
+      )
     }
 
     /** Year heatmap: weekday rows × week columns for one calendar year. */
@@ -2697,7 +2728,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-card wr-card-dash' },
-            h('h3', { className: 'wr-section-title' }, t('dash.hour'), h('span', { className: 'wr-section-hint' }, t('dash.hourAll'))),
+            h('h3', { className: 'wr-section-title' }, t('dash.hour'), h('span', { className: 'wr-section-hint' }, t('dash.hourHint'))),
             h(HourChart, { values: overall.preferTime || [] }),
           ),
         ),
@@ -10267,6 +10298,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         insightScopeCounts,
         insightErrorKeys,
         WalkGraph,
+        HourChart,
         WalkLegend,
         mergeWalkLinks,
         walkGraphHeight,
