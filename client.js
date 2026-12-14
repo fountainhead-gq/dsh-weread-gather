@@ -590,6 +590,12 @@ window.__ModuleLoader__.load({
       'quote.style.ink': '墨底题签',
       'quote.style.moss': '纸感苔绿',
       'quote.style.plain': '极简留白',
+      'quote.font': '字体',
+      'quote.font.song': '思源宋体',
+      'quote.font.hei': '思源黑体',
+      'quote.font.kai': '楷体',
+      'quote.font.fang': '仿宋',
+      'quote.fontFallback': '未安装思源字体会自动回退到系统宋体/黑体',
       'quote.scale': '清晰度',
       'quote.scale2': '2x 高清',
       'quote.scale3': '3x 超清',
@@ -1171,6 +1177,12 @@ window.__ModuleLoader__.load({
       'quote.style.ink': 'Ink label',
       'quote.style.moss': 'Moss paper',
       'quote.style.plain': 'Plain white',
+      'quote.font': 'Typeface',
+      'quote.font.song': 'Source Han Serif',
+      'quote.font.hei': 'Source Han Sans',
+      'quote.font.kai': 'Kai',
+      'quote.font.fang': 'Fangsong',
+      'quote.fontFallback': 'Falls back to the system serif/sans if Source Han is not installed',
       'quote.scale': 'Resolution',
       'quote.scale2': '2x',
       'quote.scale3': '3x',
@@ -2072,6 +2084,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-quote-opt:has(.wr-quote-check:disabled){opacity:.55;cursor:not-allowed}
 .wr-quote-check{width:13px;height:13px;accent-color:var(--wr-moss);margin:0}
 .wr-quote-hint{font-size:10.5px;line-height:1.55;color:var(--wr-ink-mute)}
+/* 字体组：四个 chip 竖排，底下一行 11px 回退说明，不弹窗、不占正文。 */
+.wr-quote-fonthint{font-size:11px;line-height:1.5;margin-top:2px}
+.wr-quote-fontgroup .wr-chip{font-size:11.5px;padding:4px 10px}
 .wr-quote-receipt{font-size:11px;line-height:1.5;min-width:0;overflow-wrap:anywhere;color:var(--wr-ink-soft)}
 .wr-quote-receipt[data-tone=ok]{color:var(--wr-moss)}
 .wr-quote-receipt[data-tone=error]{color:var(--wr-danger,#b3261e)}
@@ -3466,6 +3481,43 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     const QUOTE_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, Georgia, serif'
     const QUOTE_SANS = '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, sans-serif'
     const QUOTE_STYLE_NAMES = { ancient: '古籍暗夜', ink: '墨底题签', moss: '纸感苔绿', plain: '极简留白' }
+    // 字体全部免费/系统自带，不接商业字体：思源两款开源，楷体/仿宋是系统字体。
+    // `rail` 是竖排题签的步进系数——楷/仿宋字面窄，步进收紧才不散；思源黑体略宽，
+    // 步进放大一点免得叠字。字体未安装时浏览器按 font-family 链自动回退到宋体/黑体。
+    const QUOTE_FONTS = [
+      {
+        id: 'song',
+        labelKey: 'quote.font.song',
+        family: '"Source Han Serif SC", "Noto Serif SC", "Songti SC", STSong, SimSun, serif',
+        serif: true,
+        rail: 1,
+      },
+      {
+        id: 'hei',
+        labelKey: 'quote.font.hei',
+        family: '"Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
+        serif: false,
+        rail: 1.02,
+      },
+      {
+        id: 'kai',
+        labelKey: 'quote.font.kai',
+        family: '"Kaiti SC", KaiTi, STKaiti, 楷体, serif',
+        serif: true,
+        rail: 0.96,
+      },
+      {
+        id: 'fang',
+        labelKey: 'quote.font.fang',
+        family: 'FangSong, STFangsong, 仿宋, serif',
+        serif: true,
+        rail: 0.93,
+      },
+    ]
+    // 每套样式的默认字体；用户手动选过字体后，切样式不再覆盖。
+    const QUOTE_FONT_PRESET = { ancient: 'song', ink: 'song', moss: 'kai', plain: 'hei' }
+    const quoteFont = (id) => QUOTE_FONTS.find((font) => font.id === id) || QUOTE_FONTS[0]
+    const quoteStyleFont = (styleId) => QUOTE_FONT_PRESET[styleId] || QUOTE_FONTS[0].id
 
     // Four palettes, four frames. `frame` is the card rectangle and `content`
     // the text column inside it, so the painter never guesses geometry.
@@ -3800,10 +3852,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const frame = style.frame
       const top = frame === null ? 92 : frame.y + style.pad
       const bottom = frame === null ? QUOTE_H - 92 : frame.y + frame.h - style.pad
-      const serif = style.serif ? QUOTE_SERIF : QUOTE_SANS
+      const font = quoteFont(opts.font)
+      const serif = font.family
       const bodySize = 34
       const bodyFont = `${bodySize}px ${serif}`
-      const bodyLeading = Math.round(bodySize * (style.serif ? 1.92 : 1.76))
+      const bodyLeading = Math.round(bodySize * (font.serif ? 1.92 : 1.76))
       const thoughtSize = 24
       const thoughtFont = `${thoughtSize}px ${QUOTE_SANS}`
       const thoughtLeading = 40
@@ -3905,18 +3958,25 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const colBottom = bottom - footerH + 10
       const colHeight = Math.max(220, colBottom - colTop)
       const authorLen = Math.max(1, Array.from(quoteStripPrefix(authorRaw)).length)
+      // 换字体后字面宽窄不同：步进乘字体系数，字号跟着收放，题签仍是同一条列，
+      // 但不会被撑出 rail、也不会紧到叠字（四套字体都要过溢出守卫）。
+      const railScale = font.rail
+      const titleSteps = [44, 40, 36, 32].map((step) => Math.round(step * railScale))
+      const titleSizes = [32, 30, 28, 26].map((size) => Math.round(size * railScale))
+      const authorSteps = [29, 27, 25, 23].map((step) => Math.round(step * railScale))
+      const authorSizes = [19, 18, 17, 16].map((size) => Math.round(size * railScale))
       // 署名最多吃掉四成列高，书名优先拿够自己的自然长度；两边都放不下时各自
       // 按整词截断，谁也不挤成一条缝。
-      const authorNeed = Math.min(Math.round(colHeight * 0.42), authorLen * 29)
+      const authorNeed = Math.min(Math.round(colHeight * 0.42), authorLen * authorSteps[0])
       const titlePlan = quoteColumnPlan(bookTitle, {
         height: Math.max(140, colHeight - authorNeed - 34),
-        steps: [44, 40, 36, 32],
-        sizes: [32, 30, 28, 26],
+        steps: titleSteps,
+        sizes: titleSizes,
       })
       const authorPlan = quoteColumnPlan(authorRaw, {
         height: Math.max(64, colHeight - titlePlan.chars.length * titlePlan.step - 34),
-        steps: [29, 27, 25, 23],
-        sizes: [19, 18, 17, 16],
+        steps: authorSteps,
+        sizes: authorSizes,
       })
       const titleY = colTop + Math.round(titlePlan.size * 0.92)
       const titleBottom = titleY + Math.max(0, titlePlan.chars.length - 1) * titlePlan.step
@@ -3936,7 +3996,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             truncated: titlePlan.truncated,
             author: authorPlan.chars.join(''),
             authorChars: authorPlan.chars,
-            authorFont: `${authorPlan.size}px ${QUOTE_SANS}`,
+            authorFont: `${authorPlan.size}px ${serif}`,
             authorStep: authorPlan.step,
             authorY,
             authorSize: authorPlan.size,
@@ -4269,8 +4329,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const onClose = typeof props.onClose === 'function' ? props.onClose : null
       const canvasRef = useRef(null)
       const [styleId, setStyleId] = useState('ancient')
-      // 3x by default: the preview is meant to be judged at export quality.
-      const [scale, setScale] = useState(3)
+      // 2x by default: 1800×2400 已经够微信/小红书原图，3x 留给需要放大看的场合。
+      const [scale, setScale] = useState(2)
       const [showIdentity, setShowIdentity] = useState(true)
       const [showChapter, setShowChapter] = useState(true)
       const [withThought, setWithThought] = useState(false)
@@ -4282,13 +4342,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       // 浮层位置与尺寸：null 表示默认的居中尺寸，拖动或缩放后才固化。
       const [pos, setPos] = useState(null)
       const [size, setSize] = useState(null)
+      // null = 跟随样式预设；用户点过字体后固定下来，再切样式也不覆盖他的选择。
+      const [fontId, setFontId] = useState(null)
+      const font = fontId || quoteStyleFont(styleId)
       const dragRef = useRef(null)
       const resizeRef = useRef(null)
       const avatarSrc = model && model.identity && typeof model.identity.avatar === 'string' ? model.identity.avatar : ''
       const hasThought = String(model && model.attached ? model.attached : '') !== ''
       const layout = useMemo(
-        () => quoteCardLayout(model, styleId, { showIdentity, showChapter, withThought: hasThought && withThought }),
-        [model, styleId, showIdentity, showChapter, hasThought, withThought],
+        () => quoteCardLayout(model, styleId, { showIdentity, showChapter, withThought: hasThought && withThought, font }),
+        [model, styleId, showIdentity, showChapter, hasThought, withThought, font],
       )
 
       useEffect(() => {
@@ -4470,6 +4533,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 className: 'wr-quote-preview',
                 ref: canvasRef,
                 'data-style': layout.style,
+                'data-font': font,
                 'data-scale': String(scale),
                 width: layout.width,
                 height: layout.height,
@@ -4495,6 +4559,26 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     t(style.labelKey),
                   ),
                 ),
+              ),
+              h(
+                'div',
+                { className: 'wr-quote-group wr-quote-fontgroup' },
+                h('span', { className: 'wr-quote-label' }, t('quote.font')),
+                QUOTE_FONTS.map((item) =>
+                  h(
+                    'button',
+                    {
+                      key: item.id,
+                      type: 'button',
+                      className: 'wr-chip',
+                      'data-font': item.id,
+                      'data-active': item.id === font ? 'true' : 'false',
+                      onClick: () => setFontId(item.id),
+                    },
+                    t(item.labelKey),
+                  ),
+                ),
+                h('div', { className: 'wr-quote-hint wr-quote-fonthint' }, t('quote.fontFallback')),
               ),
               h(
                 'div',
@@ -10362,6 +10446,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         QuoteImagePanel,
         QUOTE_STYLES,
         QUOTE_STYLE_NAMES,
+        QUOTE_FONTS,
+        QUOTE_FONT_PRESET,
+        quoteFont,
+        quoteStyleFont,
         QUOTE_MAX_LINES,
         quoteStyle,
         quoteIdentityOf,

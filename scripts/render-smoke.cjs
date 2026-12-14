@@ -2881,7 +2881,7 @@ if (typeof smoke.QuoteImagePanel === 'function') {
     const q25Canvases = q25Nodes.filter((el) => el.tag === 'canvas')
     if (q25Canvases.length !== 1) cardGuards.push(`quote-panel-single: 画布 ${q25Canvases.length} 块（只留竖版预览一块）`)
     const q25Preview = q25Canvases[0]
-    if (q25Preview && q25Preview.props['data-scale'] !== '3') cardGuards.push(`quote-panel-single: 默认倍率是 ${q25Preview.props['data-scale']}（应为 3）`)
+    if (q25Preview && q25Preview.props['data-scale'] !== '2') cardGuards.push(`quote-panel-single: 默认倍率是 ${q25Preview.props['data-scale']}（应为 2）`)
     if (q25Preview && q25Preview.props.style) cardGuards.push('quote-panel-single: 预览画布还被写死尺寸（应该由可用高度撑满）')
     if (byClass(q25Panel, 'wr-quote-rail').length !== 1) cardGuards.push('quote-panel-single: 没有右侧窄栏')
     if (byClass(q25Panel, 'wr-quote-stage').length !== 1) cardGuards.push('quote-panel-single: 没有预览区')
@@ -2901,6 +2901,128 @@ if (typeof smoke.QuoteImagePanel === 'function') {
     if (ruleOf('.wr-quote-head').indexOf('cursor:move') < 0) cardGuards.push('CSS: 标题行没有拖动手势')
   }
 }
+// 第七轮 R7-d：默认 2x、四套免费字体、换字体不溢出、回退说明可见。
+const r7dGuards = []
+if (typeof smoke.QuoteImagePanel !== 'function') r7dGuards.push('R7-d: __smoke 没导出 QuoteImagePanel')
+if (!Array.isArray(smoke.QUOTE_FONTS)) r7dGuards.push('R7-d: __smoke 没导出 QUOTE_FONTS')
+else {
+  const r7dFontIds = smoke.QUOTE_FONTS.map((item) => item.id)
+  if (r7dFontIds.join(',') !== 'song,hei,kai,fang') r7dGuards.push(`R7-d: 字体清单是 ${r7dFontIds.join(',')}`)
+  if (smoke.QUOTE_FONTS.length !== 4) r7dGuards.push(`R7-d: 字体有 ${smoke.QUOTE_FONTS.length} 个（应为 4）`)
+  if (smoke.QUOTE_FONTS.some((item) => !/serif|sans-serif/.test(String(item.family || '')))) r7dGuards.push('R7-d: 字体链没有通用族兜底')
+  if (smoke.QUOTE_FONTS.some((item) => !/Source Han|Songti|Kaiti|KaiTi|FangSong|PingFang|YaHei|SimSun/.test(item.family)))
+    r7dGuards.push('R7-d: 字体链缺系统/开源字体名')
+  if (code.includes('仓耳') || /CangEr|Canger/.test(code)) r7dGuards.push('R7-d: 代码里混进了商业字体')
+  const r7dPreset = smoke.QUOTE_FONT_PRESET || {}
+  if (r7dPreset.ancient !== 'song' || r7dPreset.ink !== 'song' || r7dPreset.moss !== 'kai' || r7dPreset.plain !== 'hei')
+    r7dGuards.push('R7-d: 样式默认字体映射不对')
+  if (typeof smoke.quoteStyleFont !== 'function' || smoke.quoteStyleFont('moss') !== 'kai') r7dGuards.push('R7-d: quoteStyleFont 没按预设回落')
+
+  const r7dNeruda = smoke.quoteCardModel({
+    kind: 'note',
+    record: {
+      id: 'n_r7d_neruda',
+      bookId: bookOne.bookId,
+      createTime: 1700000000,
+      text: '我要在你身上做，春天对樱桃树做的事。',
+      chapterTitle: '作者简介',
+      bookTitle: '二十首情诗和一支绝望的歌',
+      author: '[智利]巴勃罗·聂鲁达',
+    },
+    user: { nickname: '青果' },
+  })
+  const r7dLongAuthor = smoke.quoteCardModel({
+    kind: 'note',
+    record: {
+      id: 'n_r7d_long',
+      bookId: bookOne.bookId,
+      createTime: 1700000000,
+      text: '夜色是另一种白昼。',
+      chapterTitle: '第一章 观火',
+      bookTitle: '津巴多普通心理学（第8版）',
+      author: '[美]菲利普•津巴多   [美]罗伯特•约翰逊    [美]薇薇安•麦卡恩　著',
+    },
+    user: { nickname: '青果' },
+  })
+  const r7dRecorder = () => {
+    const ctx = new Proxy(
+      {},
+      {
+        get(target, key) {
+          if (key === 'measureText') return (text) => ({ width: String(text).length * 10 })
+          return () => undefined
+        },
+        set() {
+          return true
+        },
+      },
+    )
+    return { width: 0, height: 0, getContext: () => ctx }
+  }
+  for (const style of smoke.QUOTE_STYLES || []) {
+    const railWidth = Number(style.rail || 0)
+    for (const fontItem of smoke.QUOTE_FONTS) {
+      const primary = String(fontItem.family).split(',')[0].replace(/"/g, '')
+      for (const model of [r7dNeruda, r7dLongAuthor]) {
+        const tag = `R7-d[${style.id}/${fontItem.id}]`
+        const layout = smoke.quoteCardLayout(model, style.id, { font: fontItem.id })
+        if (!String(layout.body.font).includes(primary)) r7dGuards.push(`${tag}: 正文没换字体`)
+        const hangAllowance = smoke.quoteMeasure('，', layout.body.font) + 0.5
+        for (const line of layout.body.lines) {
+          if (smoke.quoteMeasure(line, layout.body.font) > layout.body.width + hangAllowance)
+            r7dGuards.push(`${tag}: 有一行超出栏宽`)
+        }
+        if (layout.title && layout.title.vertical) {
+          if (!String(layout.title.font).includes(primary)) r7dGuards.push(`${tag}: 题签没换字体`)
+          for (const char of layout.title.chars) {
+            const width = smoke.quoteMeasure(char, layout.title.font)
+            if (width > railWidth - 24) r7dGuards.push(`${tag}: 题签字宽 ${width.toFixed(1)} 超出列宽`)
+          }
+          const authorName = layout.title.author
+          if (/[·•・‧∙\-—–~～、，,；;：:/|]$/.test(authorName)) r7dGuards.push(`${tag}: 作者名收在连接符上`)
+          if (layout.title.authorTruncated && !authorName.endsWith('…')) r7dGuards.push(`${tag}: 作者名截断没有省略号`)
+          if (model === r7dNeruda && !authorName.includes('聂鲁达')) r7dGuards.push(`${tag}: 作者名又被截断了（${authorName}）`)
+          const titleBottom = layout.title.y + Math.max(0, layout.title.chars.length - 1) * layout.title.step
+          if (titleBottom > layout.footerRule.y - 30) r7dGuards.push(`${tag}: 题签书名压到署名区细线`)
+          const authorBottom = layout.title.authorY + Math.max(0, layout.title.authorChars.length - 1) * layout.title.authorStep
+          if (authorBottom > layout.footerRule.y - 8) r7dGuards.push(`${tag}: 作者列压线（${authorBottom}）`)
+          if (layout.rail && layout.body.x < layout.rail.x + layout.rail.w + 20) r7dGuards.push(`${tag}: 正文压上题签`)
+        }
+        const painted = smoke.drawQuoteCard(r7dRecorder(), layout, { scale: 2 })
+        if (!painted || painted.ok !== true) r7dGuards.push(`${tag}: 绘制失败`)
+      }
+    }
+  }
+
+  const r7dSeeds = (fontId) => ['plain', 2, true, true, false, false, null, null, null, null, fontId]
+  renderStandalone('quote-panel-font-default', smoke.QuoteImagePanel, { model: r7dNeruda, onClose() {} }, ['plain', 2, true, true, false, false, null, null, null, null])
+  const r7dDefault = byLabel('quote-panel-font-default')
+  if (!r7dDefault) r7dGuards.push('R7-d: 默认字体面板没渲染')
+  else {
+    const chips = (r7dDefault.elements || []).filter((el) => el.tag === 'button' && el.props && el.props['data-font'])
+    if (chips.length !== 4) r7dGuards.push(`R7-d: 字体 chip 有 ${chips.length} 个（应为 4）`)
+    const active = chips.filter((el) => el.props['data-active'] === 'true').map((el) => el.props['data-font'])
+    if (active.join(',') !== 'hei') r7dGuards.push(`R7-d: 极简留白默认字体是 ${active.join(',')}（应为 hei）`)
+    if (!r7dDefault.text.includes('quote.fontFallback')) r7dGuards.push('R7-d: 面板没有字体回退说明')
+    const canvas = (r7dDefault.elements || []).filter((el) => el.tag === 'canvas')[0]
+    if (canvas && canvas.props['data-font'] !== 'hei') r7dGuards.push(`R7-d: 画布字体是 ${canvas.props['data-font']}（应为 hei）`)
+    if (canvas && canvas.props['data-scale'] !== '2') r7dGuards.push(`R7-d: 默认倍率是 ${canvas.props['data-scale']}（应为 2）`)
+  }
+  renderStandalone('quote-panel-font-manual', smoke.QuoteImagePanel, { model: r7dNeruda, onClose() {} }, r7dSeeds('fang'))
+  const r7dManual = byLabel('quote-panel-font-manual')
+  if (!r7dManual) r7dGuards.push('R7-d: 手选字体面板没渲染')
+  else {
+    const activeManual = (r7dManual.elements || [])
+      .filter((el) => el.tag === 'button' && el.props && el.props['data-font'] && el.props['data-active'] === 'true')
+      .map((el) => el.props['data-font'])
+    if (activeManual.join(',') !== 'fang') r7dGuards.push(`R7-d: 手选字体没生效（${activeManual.join(',')}）`)
+    const manualCanvas = (r7dManual.elements || []).filter((el) => el.tag === 'canvas')[0]
+    if (manualCanvas && manualCanvas.props['data-font'] !== 'fang')
+      r7dGuards.push(`R7-d: 手选后画布字体是 ${manualCanvas.props['data-font']}`)
+  }
+  if (!ruleOf('.wr-quote-fonthint').includes('font-size:11px')) r7dGuards.push('CSS: 字体回退说明不是 11px')
+}
+for (const item of r7dGuards) guards.push(item)
 for (const item of cardGuards) guards.push(item)
 for (const item of quoteGuards) guards.push(item)
 for (const item of shelfGuards) guards.push(item)

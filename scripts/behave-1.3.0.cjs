@@ -1116,6 +1116,70 @@ async function auditQuoteInk() {
   check('横排作者不以连接符结尾', !smoke.QUOTE_JOINERS.has(String(ancient.title.author).slice(-1)))
 }
 
+// --- 书摘图：默认 2x 与四套免费字体（R7-d） ---------------------------------
+function auditQuoteFonts() {
+  group('书摘图：默认 2x 与四套免费字体（R7-d）')
+  const smoke = (moduleApi && moduleApi.__smoke) || {}
+  const fonts = smoke.QUOTE_FONTS || []
+  eq('字体数量', fonts.length, 4)
+  eq('字体顺序', fonts.map((item) => item.id).join(','), 'song,hei,kai,fang')
+  check('每套字体都有通用族兜底', fonts.every((item) => /serif|sans-serif/.test(item.family)))
+  check('字体链只用开源/系统字体', fonts.every((item) => /Source Han|Songti|Kaiti|KaiTi|FangSong|PingFang|YaHei|SimSun/.test(item.family)))
+  check('代码里没有商业字体', !/仓耳|CangEr|Canger/.test(code))
+  eq('古籍默认思源宋体', smoke.quoteStyleFont('ancient'), 'song')
+  eq('墨底默认思源宋体', smoke.quoteStyleFont('ink'), 'song')
+  eq('苔绿默认楷体', smoke.quoteStyleFont('moss'), 'kai')
+  eq('留白默认思源黑体', smoke.quoteStyleFont('plain'), 'hei')
+  check('书摘默认 2x', /const \[scale, setScale\] = useState\(2\)/.test(code))
+  check('仍保留 3x 选项', code.includes("t('quote.scale3')"))
+  check('面板有一行回退说明', code.includes("wr-quote-fonthint") && code.includes("t('quote.fontFallback')"))
+
+  const model = smoke.quoteCardModel({
+    kind: 'note',
+    record: {
+      text: '今夜我写下最哀伤的诗句。',
+      author: '[智利]巴勃罗·聂鲁达',
+      bookTitle: '二十首情诗和一支绝望的歌',
+      chapterTitle: '作者简介',
+      createTime: 1788422400,
+    },
+    user: { nickname: '扊之' },
+  })
+  const ink = smoke.quoteCardLayout(model, 'ink', { font: 'kai' })
+  check('楷体覆盖正文', String(ink.body.font).includes('Kaiti SC'))
+  check('楷体覆盖题签', String(ink.title.font).includes('Kaiti SC'))
+  check('作者名仍完整', ink.title.authorChars.join('') === '巴勃罗·聂鲁达')
+  const hei = smoke.quoteCardLayout(model, 'ink', { font: 'hei' })
+  check('黑体步进放大（1.02）', hei.title.step > ink.title.step)
+  for (const item of fonts) {
+    const layout = smoke.quoteCardLayout(model, 'ink', { font: item.id })
+    const rail = (smoke.QUOTE_STYLES || []).find((style) => style.id === 'ink').rail
+    check(
+      `${item.id} 题签字宽不越列`,
+      layout.title.chars.every((char) => smoke.quoteMeasure(char, layout.title.font) <= rail - 24),
+    )
+    check(
+      `${item.id} 作者列不压细线`,
+      layout.title.authorY + Math.max(0, layout.title.authorChars.length - 1) * layout.title.authorStep <= layout.footerRule.y - 8,
+    )
+  }
+  const longAuthor = smoke.quoteCardModel({
+    kind: 'note',
+    record: {
+      text: '夜色是另一种白昼。',
+      author: '[美]菲利普•津巴多   [美]罗伯特•约翰逊    [美]薇薇安•麦卡恩　著',
+      bookTitle: '津巴多普通心理学（第8版）',
+      createTime: 1788422400,
+    },
+  })
+  for (const item of fonts) {
+    const layout = smoke.quoteCardLayout(longAuthor, 'ink', { font: item.id })
+    const chars = layout.title.authorChars
+    check(`${item.id} 超长作者截断带省略号`, layout.title.authorTruncated === true && chars[chars.length - 1] === '…')
+    check(`${item.id} 省略号前不是连接符`, !smoke.QUOTE_JOINERS.has(chars[chars.length - 2]))
+  }
+}
+
 function auditInsightR7() {
   group('第七轮 R7-a 洞察视图：我的可点开、默认不生成、范围搜索、错误可操作')
   const panel = code.slice(code.indexOf('function InsightPanel'), code.indexOf('function InsightsView'))
@@ -1235,6 +1299,7 @@ async function main() {
   await auditArchive()
   await auditSettingsCopy()
   await auditQuoteInk()
+  auditQuoteFonts()
   await auditInsightWalk()
   await auditShelfViews()
   auditInsightWalkPolish()
