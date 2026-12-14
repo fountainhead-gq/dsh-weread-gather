@@ -15,7 +15,7 @@
 | 版本 | 状态 | 分支 / 提交 |
 | --- | --- | --- |
 | **1.1.5** | 已发布（npm `latest`、GitHub Release） | `main` = `5259b6c` |
-| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复、第三至五轮反馈收口与门禁已完成，真实模型正文（企业网关 403）与书摘像素未验 | `dev/1.3.0`（代码收口 `c47b79c`；README 第三轮 `9117103`、第四轮 `0ad500c`、第五轮见本节） |
+| **1.3.0** | **待验证，未发布**：代码、1.3.1 真机修复、第三至六轮反馈收口与门禁已完成，真实模型正文（企业网关 403）与书摘像素未验 | `dev/1.3.0`（代码 HEAD `2044853`；第六轮 `86f3441` / `ac25111`；README 第三轮 `9117103`、第四轮 `0ad500c`、第五轮 `2249f6d`、第六轮 `d579118`） |
 | 1.2.1 | 历史，界面已被 1.3.0 取代 | `dev/1.2.1` = `7a8ce3d` |
 
 > 下面凡标「1.3.0」的段落描述的是 `dev/1.3.0` 上的形态，**已装版本（1.1.5）里没有**。1.3.0 的 AI 洞察与随机漫步直接使用 DSH 默认模型；没有可用模型时不会伪造结果，而是给出可操作提示（`insight.noModel`）。**真实模型正文仍未打通**：真机路由已确认（`quanr-ai / aliyun/qwen3.8-max`），但企业网关被沙箱网络白名单以 403 拦截，这不是路由失败；书摘的真实像素与浏览器下载落盘、GUI 拖动 / 缩放 / 点击同样未验。
@@ -268,11 +268,11 @@ $DSH_HOME/weread-gather/
 
 ```bash
 node --check index.js && node --check client.js   # 语法
-node scripts/check.cjs                            # 组件 / locale 523 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
-node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 114/114 个视图 + guards
+node scripts/check.cjs                            # 组件 / locale 527 键对称 / 契约 / palette / 导航 / 动态键 / 包身份
+node scripts/render-smoke.cjs                     # 极简 hooks 运行时渲染 115/115 个视图 + guards
 node scripts/craft-selftest.cjs                   # 160 项 craft 读写与备份契约
-node scripts/e2e-1.2.1.cjs                        # 358 条端到端断言（宿主路由 + 降级 + 存储隔离 + reasoning 兜底）
-node scripts/behave-1.3.0.cjs                     # 346 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口 / 第三至五轮）
+node scripts/e2e-1.2.1.cjs                        # 358 条端到端断言（宿主路由 + 降级 + 存储隔离 + reasoning 兜底；第六轮未重跑）
+node scripts/behave-1.3.0.cjs                     # 369 条行为断言（六项导航 / 退场 / craft 归档 / 书架双视图 / 洞察漫步收口 / 第三至六轮）
 node scripts/export-selftest.cjs                  # 45 项 Markdown 导出断言（front-matter、哈希、批量、隔离）
 node scripts/sync-selftest.cjs                    # 10 项增量同步断言（重拉判定、账本搬运），不联网
 ```
@@ -283,7 +283,7 @@ node scripts/sync-selftest.cjs                    # 10 项增量同步断言（�
 
 ## 已知限制
 
-- **1.3.0 未发布**：代码、1.3.1 真机修复、第三至五轮反馈收口与门禁（check / render-smoke / craft / e2e / behave / export / sync）全绿，但真实模型正文（企业网关 403）、书摘真实像素、GUI 拖动 / 缩放 / 点击与真机观感还没验收；已装版本（1.1.5）没有六项导航、书摘、AI 洞察与漫步。
+- **1.3.0 未发布**：代码、1.3.1 真机修复、第三至六轮反馈收口与门禁（check / render-smoke / craft / e2e / behave / export / sync）全绿，但真实模型正文（企业网关 403）、书摘真实像素、GUI 拖动 / 缩放 / 点击与真机观感还没验收；已装版本（1.1.5）没有六项导航、书摘、AI 洞察与漫步。
 - **AI 能力还没有真实模型正文的证据**：真机路由已确认（`quanr-ai / aliyun/qwen3.8-max`），但真实 `/insight` 被企业网关 403 白名单拦截（`error="403 [network: blocked pending approval] whitelist mode: the target is not matched by an allow rule"`）。宿主流式解析已用本地 OpenAI SSE fixture 验证（text 97 字 / reasoning-only 28 字两路），所以「回答是否只依据记录说话」「引用是否命中」仍要等能出正文的环境才算数。
 - **F26 三宽度走查只做了一半**：`docs/fix-plan-1.3.1.md` 里 F1/F2/F6/F7/F24 只有静态确认、没有断言；走查报告 `docs/verify-1.3.1.md` 已产出 30 份组合 HTML + 9 张 PNG，但 768 宽度与 mint/mist/iris 未截，目视复核受 vision 后端限制。
 - 洞察的引用校验只保证「引用来自本次来源包」，不保证「这句话确实支持该结论」；模型仍可能误读原文，界面上每条引用都能点回原文核对。
