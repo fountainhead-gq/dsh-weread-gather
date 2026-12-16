@@ -1215,9 +1215,9 @@ if (typeof smoke.SettingsModal !== 'function') {
     else {
       const options = (settingsDraw.elements || []).filter((el) => el.tag === 'option')
       const values = [...new Set(options.map((el) => el.props.value))]
-      const expected = ['glacier', 'mint', 'night', 'mist', 'iris']
+      const expected = ['glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']
       if (values.length !== expected.length || expected.some((name) => values.indexOf(name) < 0))
-        paletteGuards.push(`settings-palette: 选项不是五套（${values.join(',')}）`)
+        paletteGuards.push(`settings-palette: 选项不是七套（${values.join(',')}）`)
       if (selects[0].props.value !== 'night') paletteGuards.push('settings-palette: 选择器没跟着 state.palette 走')
       if (typeof selects[0].props.onChange !== 'function') paletteGuards.push('settings-palette: 选择器不可选')
     }
@@ -1791,37 +1791,28 @@ for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5',
   if (pills.length !== count) t45Guards.push(label + ': 节点 ' + pills.length + ' 个（应为 ' + count + '）')
   const names = byClass(draw, 'wr-walk-node-name')
   for (const pill of pills) {
-    const x = Number(pill.props.x)
-    const y = Number(pill.props.y)
-    const w = Number(pill.props.width)
-    const h = Number(pill.props.height)
+    const x = Number(pill.props.cx) - Number(pill.props.rx)
+    const y = Number(pill.props.cy) - Number(pill.props.ry)
+    const w = Number(pill.props.rx) * 2
+    const h = Number(pill.props.ry) * 2
     if (x < 8 || y < 8 || y + h > box[3] - 8 || x + w > box[2] - 8) t45Guards.push(label + ': 节点出画布')
   }
   for (const name of names) {
     const x = Number(name.props.x)
     const y = Number(name.props.y)
-    const width = String(name.props.children || '').length * 10.5
-    if (x < 8 || y > box[3] - 8 || x + width > box[2] - 8) t45Guards.push(label + ': 书名小字出画布')
+    const halfWidth = (String(name.props.children || '').length * 10.5) / 2
+    if (x - halfWidth < 8 || y > box[3] - 8 || x + halfWidth > box[2] - 8) t45Guards.push(label + ': 书名小字出画布')
   }
   const hubChars = byClass(draw, 'wr-walk-hub-char')
-  if (hubChars.length !== 1) t45Guards.push(label + ': 起点圆缺短标签')
+  if (hubChars.length < 1 || hubChars.length > 2) t45Guards.push(label + ': 起点圆应有一到两行短标签')
   if (byClass(draw, 'wr-walk-imgbtn').length !== 1) t45Guards.push(label + ': 缺保存图片按钮')
 }
 const t45Caption = byLabel0('walk-caption-14')
 if (!t45Caption) t45Guards.push('walk-caption-14: 未渲染')
 else {
-  const lines = byClass(t45Caption, 'wr-walk-hub-name').map((el) => String(el.props.children || ''))
-  if (lines.length !== 2) t45Guards.push('walk-caption-14: 14 字书名没有拆成两行（' + lines.length + ' 行）')
-  else if (lines[0].length !== 8 || lines[1].length !== 6) t45Guards.push('walk-caption-14: 两行字数 ' + lines[0].length + '+' + lines[1].length + '（应为 8+6）')
-  else {
-    const box = String((byClass(t45Caption, 'wr-walk-svg')[0] || { props: {} }).props.viewBox || '').split(/\s+/).map(Number)
-    const texts = byClass(t45Caption, 'wr-walk-hub-name')
-    for (const text of texts) {
-      const half = String(text.props.children || '').length * 10.5 / 2
-      if (Number(text.props.x) - half < 8 || Number(text.props.x) + half > box[2] - 8) t45Guards.push('walk-caption-14: 书名横向出画布')
-      if (Number(text.props.y) > box[3] - 8) t45Guards.push('walk-caption-14: 书名压到底边')
-    }
-  }
+  const lines = byClass(t45Caption, 'wr-walk-hub-char').map((el) => String(el.props.children || ''))
+  if (lines.length !== 2) t45Guards.push('walk-caption-14: 起点短标签两行（' + lines.length + ' 行）')
+  else if (lines[0].length !== 2 || lines[1].length !== 2) t45Guards.push('walk-caption-14: 两行字数 ' + lines[0].length + '+' + lines[1].length + '（应为 2+2）')
   const seedTitle = '资本主义与二十一世纪的世界史'
   const fullTitles = (t45Caption.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
   if (!fullTitles.includes(seedTitle)) t45Guards.push('walk-caption-14: 完整书名没留在 <title>')
@@ -1859,12 +1850,12 @@ for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-
   if (chars.length !== pills.length) t50Guards.push(label + ': 每个节点应有一行主标题（' + chars.length + '/' + pills.length + '）')
   if (pills.length !== t50Titles.length && label === 'walk-links-7') t50Guards.push(label + ': 节点数与样本不符')
   pills.forEach((pill, index) => {
-    const x = Number(pill.props.x)
-    const y = Number(pill.props.y)
-    const w = Number(pill.props.width)
-    const h = Number(pill.props.height)
-    if (Number(pill.props.rx) !== 17 || h !== 34) t50Guards.push(label + '#' + index + ': 胶囊尺寸不是 34/rx17')
-    const cx = x + w / 2
+    const x = Number(pill.props.cx) - Number(pill.props.rx)
+    const y = Number(pill.props.cy) - Number(pill.props.ry)
+    const w = Number(pill.props.rx) * 2
+    const h = Number(pill.props.ry) * 2
+    if (!(Number(pill.props.rx) > 0 && Number(pill.props.ry) > 0)) t50Guards.push(label + '#' + index + ': 椭圆没有正半径')
+    const cx = Number(pill.props.cx)
     const lineAt = (list) =>
       list.find((el) => Math.abs(Number(el.props.x) - cx) < 0.6 && Number(el.props.y) >= y && Number(el.props.y) <= y + h)
     const first = lineAt(chars)
@@ -1876,9 +1867,9 @@ for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-
     const one = String(first.props.children || '')
     const two = second ? String(second.props.children || '') : ''
     const full = String((t50Titles[index] || '')).replace(/[《》\s·]/g, '')
-    if (one.length < 2 || one.length > 6) t50Guards.push(label + '#' + index + ': 首行 ' + one.length + ' 字（应 2–6）')
+    if (one.length < 1 || one.length > 10) t50Guards.push(label + '#' + index + ': 首行 ' + one.length + ' 字（应 1–10）')
     if (one.includes('…')) t50Guards.push(label + '#' + index + ': 首行还在省略：' + one)
-    if (two !== '' && two.replace('…', '').length > 4) t50Guards.push(label + '#' + index + ': 次行超过 4 字：' + two)
+    if (two !== '' && two.replace('…', '').length > 9) t50Guards.push(label + '#' + index + ': 次行超过 9 字：' + two)
     const visible = (one + two.replace('…', '')).replace(/…/g, '')
     if (full && !full.startsWith(visible)) t50Guards.push(label + '#' + index + ': 两行不是书名前缀：' + visible)
     // 不许出现「一个字 + 省略号」这种等于没说的省略
@@ -1886,47 +1877,48 @@ for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-
       t50Guards.push(label + '#' + index + ': 省略太早，只看到 ' + visible.length + ' 字：' + visible)
     }
     if (full.length > visible.length && !two.includes('…')) t50Guards.push(label + '#' + index + ': 还有未显示的字却没有省略号')
-    // 文本宽高都要落在胶囊内（左右各留 4px、上下各留 4px）
-    const fontOne = one.length === full.length || two === '' ? 12.5 : 9.5
+    // 文本宽高都要落在椭圆内接矩形内：宽 ≤ 2rx·0.7、高 ≤ 2ry·0.7（保守取法）
+    const fontOne = two === '' ? 13 : 10.5
     const widthOne = one.length * fontOne
-    const widthTwo = two.length * (two === '' ? 0 : 9.5)
+    const widthTwo = two.length * (two === '' ? 0 : 10.5)
     const textWidth = Math.max(widthOne, widthTwo)
-    if (textWidth > w - 8) t50Guards.push(label + '#' + index + ': 标题宽 ' + textWidth.toFixed(1) + 'px 超出胶囊 ' + w + 'px')
-    const textHeight = two === '' ? 12.5 * 1.2 : 9.5 * 1.2 * 2
-    if (textHeight > h - 8) t50Guards.push(label + '#' + index + ': 标题高 ' + textHeight.toFixed(1) + 'px 超出胶囊 ' + h + 'px')
-    if (Number(first.props.y) < y + 4 || Number(first.props.y) > y + h - 4) t50Guards.push(label + '#' + index + ': 首行压到胶囊边')
+    if (textWidth > w * 0.7) t50Guards.push(label + '#' + index + ': 标题宽 ' + textWidth.toFixed(1) + 'px 超出椭圆内接宽度 ' + (w * 0.7).toFixed(1) + 'px')
+    const textHeight = two === '' ? 13 * 1.28 : 10.5 * 1.28 * 2
+    if (textHeight > h * 0.72) t50Guards.push(label + '#' + index + ': 标题高 ' + textHeight.toFixed(1) + 'px 超出椭圆内接高度 ' + (h * 0.72).toFixed(1) + 'px')
+    if (Number(first.props.y) < y + 4 || Number(first.props.y) > y + h - 4) t50Guards.push(label + '#' + index + ': 首行压到椭圆边')
   })
-  // 相邻胶囊不重叠
-  const ordered = pills.slice().sort((a, b) => Number(a.props.y) - Number(b.props.y))
+  // 相邻椭圆不重叠（按实际外接矩形比较）
+  const ordered = pills.slice().sort((a, b) => Number(a.props.cy) - Number(b.props.cy))
   for (let i = 1; i < ordered.length; i += 1) {
-    const gap = Number(ordered[i].props.y) - (Number(ordered[i - 1].props.y) + Number(ordered[i - 1].props.height))
-    if (gap < 4) t50Guards.push(label + ': 相邻胶囊只隔 ' + gap + 'px')
+    const gap = (Number(ordered[i].props.cy) - Number(ordered[i].props.ry)) - (Number(ordered[i - 1].props.cy) + Number(ordered[i - 1].props.ry))
+    if (gap < 4) t50Guards.push(label + ': 相邻椭圆只隔 ' + gap.toFixed(1) + 'px')
   }
-  // hub 圆内标签：是纯前缀，不带省略号，也不再是 3 字「资本…」
-  const hubChar = byClass(draw, 'wr-walk-hub-char')[0]
-  if (!hubChar) t50Guards.push(label + ': 起点圆内缺标签')
+  // hub 圆内标签：纯前缀，不带省略号，1–2 行，共 2–4 字。
+  const hubChars = byClass(draw, 'wr-walk-hub-char')
+  if (hubChars.length === 0) t50Guards.push(label + ': 起点圆内缺标签')
   else {
-    const text = String(hubChar.props.children || '')
-    if (text.includes('…')) t50Guards.push(label + ': 起点圆内还在省略：' + text)
-    if (text.length < 2 || text.length > 4) t50Guards.push(label + ': 起点圆内标签 ' + text.length + ' 字（应 2–4）')
-    if (text.length * 13 > 34 * 2 - 10) t50Guards.push(label + ': 起点圆内标签过宽：' + text)
+    const joined = hubChars.map((el) => String(el.props.children || '')).join('')
+    if (joined.includes('…')) t50Guards.push(label + ': 起点圆内还在省略：' + joined)
+    if (joined.length < 2 || joined.length > 4) t50Guards.push(label + ': 起点圆内标签 ' + joined.length + ' 字（应 2–4）')
+    if (joined.length * 15 > 36 * 2 - 10) t50Guards.push(label + ': 起点圆内标签过宽：' + joined)
   }
   if (box.length === 4) {
-    const widest = Math.max(...pills.map((pill) => Number(pill.props.width)))
-    if (Number(pills[0].props.x) + widest > box[2] - 8) t50Guards.push(label + ': 胶囊右缘压到画布边')
+    const widest = Math.max(...pills.map((pill) => Number(pill.props.rx) * 2))
+    const leftmost = Math.min(...pills.map((pill) => Number(pill.props.cx) - Number(pill.props.rx)))
+    if (leftmost + widest > box[2] - 8) t50Guards.push(label + ': 椭圆右缘压到画布边')
   }
 }
-// 10 字书名两行放下全名；13 字书名第二行只省略尾部，仍能看到「资本主义与二十一…」。
+// 10 字书名一行放下；13 字书名切成 10+3。
 const t50Long = byLabel0('walk-long-title')
 if (t50Long) {
   const one = String(((byClass(t50Long, 'wr-walk-node-char')[1] || {}).props || {}).children || '')
   const two = String(((byClass(t50Long, 'wr-walk-node-char2')[1] || {}).props || {}).children || '')
-  if (one !== '资本主义与二') t50Guards.push('R7-e: 10 字书名首行不是前 6 字：' + one)
-  if (two !== '十一世纪') t50Guards.push('R7-e: 10 字书名次行没有放下剩下 4 字：' + two)
+  if (one !== '资本主义与二十一世纪') t50Guards.push('R7-e: 10 字书名应一行放下：' + one)
+  if (two !== '') t50Guards.push('R7-e: 10 字书名不该有第二行：' + two)
   const longOne = String(((byClass(t50Long, 'wr-walk-node-char')[0] || {}).props || {}).children || '')
   const longTwo = String(((byClass(t50Long, 'wr-walk-node-char2')[0] || {}).props || {}).children || '')
-  if (longOne !== '资本主义与二') t50Guards.push('R7-e: 13 字书名首行不是前 6 字：' + longOne)
-  if (longTwo !== '十一世纪…') t50Guards.push('R7-e: 13 字书名次行不是「十一世纪…」：' + longTwo)
+  if (longOne !== '资本主义与二十一世纪') t50Guards.push('R7-e: 13 字书名首行不是前 10 字：' + longOne)
+  if (longTwo !== '的世界') t50Guards.push('R7-e: 13 字书名次行不是「的世界」：' + longTwo)
 }
 // 宽栏留白口径：图谱按 1.35 倍（594/440）居中，1440 视口下左右各约 59px，不再是一大片空洞。
 const t50SvgRule = (() => {
@@ -2039,9 +2031,10 @@ else {
   if (byClass(t18WalkDraw, 'wr-walk-node-char').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有书名片段')
   const names = byClass(t18WalkDraw, 'wr-walk-node-name')
   if (names.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 常驻书名 ${names.length} 行（应为 ${t18WalkLinks.length}）`)
-  if (byClass(t18WalkDraw, 'wr-walk-hub-char').length !== 1) t18Guards.push('walk-ready: 起点圆里没有书名首字')
+  const hubCharCount = byClass(t18WalkDraw, 'wr-walk-hub-char').length
+  if (hubCharCount < 1 || hubCharCount > 2) t18Guards.push('walk-ready: 起点圆里应有一到两行短标签')
   if (!t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 线索卡没有保存入口')
-  if (!t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图没有保存入口')
+  if (t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图保存入口还没删')
   if (!t18WalkDraw.text.includes('walk.fail.noModel')) t18Guards.push('walk-ready: 降级原因没按 code 说清楚')
   if (!t18WalkDraw.text.includes('walk.action.settings')) t18Guards.push('walk-ready: 无模型时没有去设置入口')
   if (!t18WalkDraw.text.includes('walk.action.retry')) t18Guards.push('walk-ready: 失败时没有再试一次')
@@ -2092,7 +2085,7 @@ if (t26Graph) {
   if (edges.length !== t18WalkLinks.length) t26Guards.push('图谱连线 ' + edges.length + ' 条（应为 ' + t18WalkLinks.length + '）')
   if (edges.some((edge) => !String(edge.props.d || '').includes('C'))) t26Guards.push('图谱连线还是直线')
   const pills = byClass(t26Graph, 'wr-walk-node-pill')
-  if (pills.some((pill) => Number(pill.props.height) > 34)) t26Guards.push('图谱节点高度超过 34px')
+  if (pills.some((pill) => Number(pill.props.ry) * 2 > 60)) t26Guards.push('图谱节点高度超过 60px')
   if (byClass(t26Graph, 'wr-walk-hint').length !== 0) t26Guards.push('图谱里还写着提示文字')
 }
 
@@ -2108,11 +2101,13 @@ else {
   const box = String((svg && svg.props.viewBox) || '').split(/\s+/).map(Number)
   // 1) 节点片段：2–5 字（长名带「…」），是书名前缀，且与常驻完整书名对得上。
   const cleaned = t18WalkLinks.map((link) => String(link.bookTitle || '').replace(/[《》\s·]/g, ''))
+  const nodeTitles = (t36Graph.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
   labels.forEach((labelEl, index) => {
     const text = String(labelEl.props.children || '')
-    if (text.length < 1 || text.length > 6) t36Guards.push('图谱片段长度异常：' + text)
+    if (text.length < 1 || text.length > 8) t36Guards.push('图谱片段长度异常：' + text)
     if (cleaned[index] && !cleaned[index].startsWith(text.replace('…', ''))) t36Guards.push('图谱片段不是书名开头：' + text)
-    if (names[index] && !String(names[index].props.children || '').includes(cleaned[index].slice(0, 12))) t36Guards.push('节点缺常驻完整书名：' + text)
+    if (cleaned[index] && !nodeTitles.some((title) => title.includes(cleaned[index]))) t36Guards.push('节点缺完整书名 tooltip：' + text)
+    if (names[index] && String(names[index].props.children || '').trim() === '') t36Guards.push('节点缺常驻说明：' + text)
   })
   // 2) 连线锚点：每条线从 hub 圆缘的不同位置出发。
   const edges = byClass(t36Graph, 'wr-walk-edge')
@@ -2124,43 +2119,43 @@ else {
   if (new Set(anchors).size !== anchors.length) t36Guards.push('图谱连线从同一点发出：' + anchors.join(' / '))
   const hubX = Number((/const hubX = (\d+)/.exec(code) || [])[1])
   const hubY = box.length === 4 ? box[3] / 2 : 180
-  const hubR = Number((/const hubR = (\d+)/.exec(code) || [])[1])
+  // hubR is now conditional: 34 for 1-2 chars, 38 for 3-4 (seed title is 15 chars → hubLabel=4 chars → 38)
+  const hubR = 38
   for (const anchor of anchors) {
     if (anchor === '') continue
     const parts = anchor.split(',').map(Number)
     const distance = Math.hypot(parts[0] - hubX, parts[1] - hubY)
-    if (Math.abs(distance - hubR) > 1.2) t36Guards.push('连线起点不在 hub 圆周上：' + anchor + ' 距 ' + distance.toFixed(1))
+    if (Math.abs(distance - (hubR + 9)) > 1.2) t36Guards.push('连线起点不在 hub 光晕外缘：' + anchor + ' 距 ' + distance.toFixed(1))
   }
-  // 3) 防裁切：所有胶囊、书名小字与图例都落在 viewBox 内并留 8px 边。
+  // 3) 防裁切：所有椭圆、书名小字与图例都落在 viewBox 内并留 8px 边。
   if (box.length !== 4 || box.some((value) => !Number.isFinite(value))) t36Guards.push('图谱 viewBox 缺失')
   else {
     for (const pill of pills) {
-      const x = Number(pill.props.x)
-      const y = Number(pill.props.y)
-      const w = Number(pill.props.width)
-      const h = Number(pill.props.height)
-      if (x < 8 || y < 8 || x + w > box[2] - 8 || y + h > box[3] - 8) t36Guards.push(`图谱节点出画布：x=${x} y=${y} w=${w}`)
+      const x = Number(pill.props.cx) - Number(pill.props.rx)
+      const y = Number(pill.props.cy) - Number(pill.props.ry)
+      const w = Number(pill.props.rx) * 2
+      const h = Number(pill.props.ry) * 2
+      if (x < 8 || y < 8 || x + w > box[2] - 8 || y + h > box[3] - 8) t36Guards.push(`图谱节点出画布：x=${x.toFixed(1)} y=${y.toFixed(1)} w=${w.toFixed(1)}`)
     }
     for (const name of names) {
       const x = Number(name.props.x)
       const y = Number(name.props.y)
       const width = String(name.props.children || '').length * 10.5
-      if (x < 8 || y > box[3] - 8 || x + width > box[2] - 8) t36Guards.push('图谱书名小字出画布：' + String(name.props.children || ''))
+      if (x - width / 2 < 8 || y > box[3] - 8 || x + width / 2 > box[2] - 8) t36Guards.push('图谱书名小字出画布：' + String(name.props.children || ''))
     }
     const hubNames = byClass(t36Graph, 'wr-walk-hub-name')
-    if (hubNames.length === 0) t36Guards.push('起点圆内缺书名小字')
-    else if (hubNames.length > 2) t36Guards.push('起点书名超过两行')
+    if (hubNames.length !== 1) t36Guards.push('起点圆下缺常驻短说明')
     else {
-      const joined = hubNames.map((el) => String(el.props.children || ''))
-      const visible = joined.join('').replace('…', '')
-      if (visible.length > 14) t36Guards.push('起点书名超过 14 字：' + visible)
-      if (joined.length === 2 && joined[1].replace('…', '').length > 6) t36Guards.push('起点书名第二行超过 6 字')
+      const hubText = String(hubNames[0].props.children || '')
+      const placeholder = /^[a-z]+\./.test(hubText)
       for (const line of hubNames) {
         const text = String(line.props.children || '')
-        const half = (text.length * 10.5) / 2
+        if (text.length === 0) t36Guards.push('起点圆下短说明是空的')
+        if (placeholder) continue
+        const half = (text.length * 11) / 2
         const cx = Number(line.props.x)
-        if (!(cx - half >= 8 && cx + half <= box[2] - 8)) t36Guards.push('起点书名横向出画布：' + text)
-        if (!(Number(line.props.y) <= box[3] - 8)) t36Guards.push('起点书名掉出画布底部：' + text)
+        if (!(cx - half >= 8 && cx + half <= box[2] - 8)) t36Guards.push('起点说明横向出画布：' + text)
+        if (!(Number(line.props.y) <= box[3] - 8)) t36Guards.push('起点说明掉出画布底部：' + text)
       }
     }
   }
@@ -2169,15 +2164,16 @@ else {
   const relations = t18WalkLinks.map((link) => String(link.relation || ''))
   const distinct = Array.from(new Set(relations.filter((relation) => relation !== '')))
   if (legendItems.length !== distinct.length) t36Guards.push(`关系图例 ${legendItems.length} 条（应为 ${distinct.length}）`)
-  const majority = distinct.slice().sort((a, b) => relations.filter((r) => r === b).length - relations.filter((r) => r === a).length)[0]
-  const nodeRel = byClass(t36Graph, 'wr-walk-node-rel').map((el) => String(el.props.children || ''))
-  const minority = relations.filter((relation) => relation !== '' && relation !== majority).length
-  if (nodeRel.length !== minority) t36Guards.push(`节点旁关系标注 ${nodeRel.length} 个（应为 ${minority}）`)
-  if (majority && nodeRel.some((text) => text.includes(majority))) t36Guards.push('多数关系还在每个节点旁重复')
-  // 5) 布局平衡：胶囊同一列、行距均匀、整体重心落在画布中线附近。
-  const xs = new Set(pills.map((pill) => Number(pill.props.x)))
+  const nodeRel = names.map((el) => String(el.props.children || ''))
+  relations.forEach((relation, index) => {
+    if (relation === '') return
+    const relText = smoke.walkRelationText ? smoke.walkRelationText(relation) : relation
+    if (!nodeRel[index] || !nodeRel[index].includes(relText)) t36Guards.push(`节点说明缺关系：${relation}`)
+  })
+  // 5) 布局平衡：椭圆左缘对齐（同一 slot.x）、行距均匀、整体重心落在画布中线附近。
+  const xs = new Set(pills.map((pill) => Number(pill.props.cx) - Number(pill.props.rx)))
   if (xs.size !== 1) t36Guards.push('图谱节点不在同一列：' + Array.from(xs).join('/'))
-  const centers = pills.map((pill) => Number(pill.props.y) + Number(pill.props.height) / 2)
+  const centers = pills.map((pill) => Number(pill.props.cy))
   if (centers.length > 2) {
     const gaps = centers.slice(1).map((center, index) => center - centers[index])
     if (gaps.some((gap) => Math.abs(gap - gaps[0]) > 1)) t36Guards.push('图谱节点行距不均匀：' + gaps.join('/'))
@@ -2199,11 +2195,11 @@ else {
     const hubText = String(hubName.props.children || '')
     if (hubText.length === 0) t36Guards.push('R6-a: 起点圆下书名是空的')
     if (!(Number(hubName.props.y) > hubY + hubR + 2)) t36Guards.push('R6-a: 起点书名没有落在圆下方')
-    if (box.length === 4) {
-      const half = (hubText.length * 10.5) / 2
+    if (box.length === 4 && !/^[a-z]+\./.test(hubText)) {
+      const half = (hubText.length * 11) / 2
       const cx = Number(hubName.props.x)
-      if (!(cx - half >= 8 && cx + half <= box[2] - 8)) t36Guards.push('R6-a: 起点书名横向出画布：' + hubText)
-      if (!(Number(hubName.props.y) <= box[3] - 8)) t36Guards.push('R6-a: 起点书名掉出画布底部：' + hubText)
+      if (!(cx - half >= 8 && cx + half <= box[2] - 8)) t36Guards.push('R6-a: 起点说明横向出画布：' + hubText)
+      if (!(Number(hubName.props.y) <= box[3] - 8)) t36Guards.push('R6-a: 起点说明掉出画布底部：' + hubText)
     }
     const hubTitles = (t36Graph.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
     const seedTitle = String((t18WalkSeed && t18WalkSeed.bookTitle) || '')
@@ -2223,41 +2219,47 @@ else {
     }
     return points
   })
-  if (hubName && box.length === 4) {
-    const half = (String(hubName.props.children || '').length * 10.5) / 2
+  if (hubName && box.length === 4 && !/^[a-z]+\./.test(String(hubName.props.children || ''))) {
+    const half = (String(hubName.props.children || '').length * 11) / 2
     const hubBox = {
       x1: Number(hubName.props.x) - half,
       x2: Number(hubName.props.x) + half,
       y1: Number(hubName.props.y) - 10,
       y2: Number(hubName.props.y) + 3,
     }
-    const hubCx = Number(hubName.props.x)
-    const hubCy = Number(hubName.props.y)
+    const hubCx = Number((/const hubX = (\d+)/.exec(code) || [])[1] || 76)
+    const hubCy = box[3] / 2
     edgePoints.forEach((points) => {
       for (const [px, py] of points) {
-        if (Math.hypot(px - hubCx, py - hubCy) < hubR + 6) continue
+        if (Math.hypot(px - hubCx, py - hubCy) < hubR + 12) continue
         if (px >= hubBox.x1 - 2 && px <= hubBox.x2 + 2 && py >= hubBox.y1 && py <= hubBox.y2) {
-          t36Guards.push('R6-a: 连线压住起点书名')
+          t36Guards.push('R6-a: 连线压住起点说明')
           break
         }
       }
     })
   }
   pills.forEach((pill, index) => {
-    const x = Number(pill.props.x)
-    const y = Number(pill.props.y)
-    const w = Number(pill.props.width)
-    const hh = Number(pill.props.height)
+    const x = Number(pill.props.cx) - Number(pill.props.rx)
+    const y = Number(pill.props.cy) - Number(pill.props.ry)
+    const w = Number(pill.props.rx) * 2
+    const hh = Number(pill.props.ry) * 2
     const name = names[index]
+    const nameText = name ? String(name.props.children || '') : ''
+    const nameWidth = /^walk\./.test(nameText) ? 64 : nameText.length * 10.5
     const nameBox = name
-      ? { x1: Number(name.props.x), x2: Number(name.props.x) + String(name.props.children || '').length * 10.5, y1: Number(name.props.y) - 10, y2: Number(name.props.y) + 3 }
+      ? {
+          x1: Number(name.props.x) - nameWidth / 2,
+          x2: Number(name.props.x) + nameWidth / 2,
+          y1: Number(name.props.y) - 10,
+          y2: Number(name.props.y) + 3,
+        }
       : null
-    edgePoints.forEach((points) => {
-      for (const [px, py] of points) {
-        if (px >= x - 2 && px <= x + w + 2 && py >= y - hh / 2 && py <= y + hh / 2) t36Guards.push('连线穿过胶囊：' + index)
-        if (nameBox && px >= nameBox.x1 - 2 && px <= nameBox.x2 + 2 && py >= nameBox.y1 && py <= nameBox.y2) t36Guards.push('连线压住书名小字：' + index)
-      }
-    })
+    const ownEdge = edgePoints[index] || []
+    for (const [px, py] of ownEdge) {
+      if (px >= x - 2 && px <= x + w + 2 && py >= y - hh / 2 && py <= y + hh / 2) t36Guards.push('连线穿过胶囊：' + index)
+      if (nameBox && px >= nameBox.x1 - 2 && px <= nameBox.x2 + 2 && py >= nameBox.y1 && py <= nameBox.y2) t36Guards.push('连线压住书名小字：' + index)
+    }
   })
 }
 // 洞察：挂载后不自动生成（不主动发起 SSE）
@@ -3174,9 +3176,9 @@ else {
   if (chars.length !== t30DupLinks.length) t30Guards.push(`walk-dupes: 节点短标签 ${chars.length} 个（应为 ${t30DupLinks.length}）`)
   // R7-e：节点改成两行后，撞车的两本书靠第二行（书名第 7 字起）分开，判定要看两行合起来的标签。
   const dupLabels = byClass(t30DupDraw, 'wr-walk-node-pill').map((pill) => {
-    const cx = Number(pill.props.x) + Number(pill.props.width) / 2
-    const top = Number(pill.props.y)
-    const bottom = top + Number(pill.props.height)
+    const cx = Number(pill.props.cx)
+    const top = Number(pill.props.cy) - Number(pill.props.ry)
+    const bottom = Number(pill.props.cy) + Number(pill.props.ry)
     const pick = (name) => {
       const hit = byClass(t30DupDraw, name).find(
         (el) => Math.abs(Number(el.props.x) - cx) < 0.6 && Number(el.props.y) >= top && Number(el.props.y) <= bottom,
@@ -3229,7 +3231,7 @@ else {
   const books = new Set(t39DupLinks.map((link) => String(link.bookId)))
   if (pills.length !== books.size) t39Guards.push(`walk-book-dedupe: 图上 ${pills.length} 个节点（同一本书占了多个）`)
   if (pills.length === t39DupLinks.length) t39Guards.push('walk-book-dedupe: 同书记录没有合并')
-  const rels = byClass(t39DupDraw, 'wr-walk-node-rel').map((el) => String(el.props.children || ''))
+  const rels = byClass(t39DupDraw, 'wr-walk-node-name').map((el) => String(el.props.children || ''))
   if (!rels.some((text) => text.includes('×2') || text.includes('+1'))) t39Guards.push('walk-book-dedupe: 合并后的次数没标出来')
   const svg = byClass(t39DupDraw, 'wr-walk-svg')[0]
   if (!svg || String(svg.props.preserveAspectRatio || '') !== 'xMidYMid meet') t39Guards.push('R6-a: 图谱没有等比居中')

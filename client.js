@@ -142,6 +142,12 @@ window.__ModuleLoader__.load({
       'insight.emptyAnswer': '模型这次没有输出内容，重试一次往往就好了。',
       'insight.modelError': '模型这次没能答完，稍后重试一次。',
       'insight.state.generating': '生成中…',
+      'insight.progress.named': '{model} 正在作答…已用时 {seconds} 秒',
+      'insight.progress.anon': '模型正在作答…已用时 {seconds} 秒',
+      'insight.progress.draft': '正文输出中…已用时 {seconds} 秒',
+      'insight.progress.wait': '深度思考模型一般需要 1–3 分钟：不慢是它没写好。流式拉取中，不用反复点击。',
+      'insight.cache.hint': '上次结果 · 生成于 {when} · 范围：{scope}',
+      'insight.cache.regen': '想按当前范围重跑，点下方「重新生成」。',
       'walk.localOnly': '本地关联，未经模型',
       'insight.degraded.emptyAnswer.label': '模型这次没有给出内容',
       'insight.degraded.emptyAnswer.next': '下面是本地整理的结果，也可以再生成一次。',
@@ -199,11 +205,7 @@ window.__ModuleLoader__.load({
       'insight.mine.deleted': '已从「我的」移除',
       'insights.mine.group.insight': '收藏的洞察',
       'insights.mine.group.clue': '收藏的线索',
-      'walk.action.save': '保存',
       'walk.action.saved': '已保存到「我的」',
-      'walk.action.saveFailed': '没保存成功，再试一次',
-      'walk.action.saveWalk': '保存整张图',
-      'walk.action.savedWalk': '整张图已保存',
       'walk.saved.title': '收藏的漫步',
       'walk.saved.clue': '漫步线索',
       'walk.saved.links': '条线索',
@@ -222,13 +224,8 @@ window.__ModuleLoader__.load({
       'walk.fail.retry': '点「再试一次」通常会好',
       'walk.fail.timeout': '这次等模型等超时了',
       'walk.fail.unparsable': '模型返回的内容读不懂',
+      'walk.fail.unparsableNext': '模型回答了但格式没有匹配上；换个批次或再点一次「刷新」通常能成功。',
       'walk.image.cancelled': '已取消，没有写文件',
-      'walk.image.downloaded': '这个环境不能选保存位置，已下载「{name}」',
-      'walk.image.failed': '保存图片失败：{reason}',
-      'walk.image.noCanvas': '这个环境画不出图片',
-      'walk.image.noDownload': '浏览器不允许下载文件',
-      'walk.image.noGraph': '图谱还没准备好',
-      'walk.image.saved': '已保存到「{name}」',
       'walk.receipt.refined': '模型已重新关联 {count} 条线索',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
@@ -450,6 +447,8 @@ window.__ModuleLoader__.load({
       'appearance.mist': '雾青（mist）',
       'appearance.glacier': '冰川（glacier）',
       'appearance.iris': '鸢尾（iris）',
+      'appearance.ember': '暖炉（ember）',
+      'appearance.sakura': '樱信（sakura）',
       'search.typeAll': '全部',
       'search.typeBooks': '书籍',
       'count.notes': '{count} 条',
@@ -736,6 +735,12 @@ window.__ModuleLoader__.load({
       'insight.emptyAnswer': 'The model returned nothing this time. Retrying usually helps.',
       'insight.modelError': 'The model could not finish this time. Retry in a moment.',
       'insight.state.generating': 'Generating…',
+      'insight.progress.named': '{model} is answering… {seconds}s elapsed',
+      'insight.progress.anon': 'The model is answering… {seconds}s elapsed',
+      'insight.progress.draft': 'Writing the answer… {seconds}s elapsed',
+      'insight.progress.wait': 'Reasoning models usually need 1–3 minutes. Streaming is live — no need to click again.',
+      'insight.cache.hint': 'Last result · generated {when} · scope: {scope}',
+      'insight.cache.regen': 'To rerun with the current scope, use Regenerate below.',
       'walk.localOnly': 'Local links, no model',
       'insight.degraded.emptyAnswer.label': 'The model returned nothing',
       'insight.degraded.emptyAnswer.next': 'The local result is below; you can generate again.',
@@ -793,11 +798,7 @@ window.__ModuleLoader__.load({
       'insight.mine.deleted': 'Removed from Mine',
       'insights.mine.group.insight': 'Saved insights',
       'insights.mine.group.clue': 'Saved clues',
-      'walk.action.save': 'Save',
       'walk.action.saved': 'Saved to Mine',
-      'walk.action.saveFailed': 'Save failed — try again',
-      'walk.action.saveWalk': 'Save this map',
-      'walk.action.savedWalk': 'Saved the whole map',
       'walk.saved.title': 'Saved walks',
       'walk.saved.clue': 'Walk clue',
       'walk.saved.links': 'links',
@@ -816,13 +817,8 @@ window.__ModuleLoader__.load({
       'walk.fail.retry': 'Trying again usually fixes it',
       'walk.fail.timeout': 'The model timed out this time',
       'walk.fail.unparsable': 'The model returned something unreadable',
+      'walk.fail.unparsableNext': 'The response did not parse into structured links. Try a different batch or refresh once more.',
       'walk.image.cancelled': 'Cancelled; nothing was written',
-      'walk.image.downloaded': 'This environment cannot choose a location, so 「{name}」 was downloaded',
-      'walk.image.failed': 'Could not save the image: {reason}',
-      'walk.image.noCanvas': 'This environment cannot draw the image',
-      'walk.image.noDownload': 'The browser blocked the download',
-      'walk.image.noGraph': 'The link map is not ready yet',
-      'walk.image.saved': 'Saved to 「{name}」',
       'walk.receipt.refined': 'The model re-linked {count} threads',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
@@ -1044,6 +1040,8 @@ window.__ModuleLoader__.load({
       'appearance.mist': 'Mist',
       'appearance.glacier': 'Glacier',
       'appearance.iris': 'Iris',
+      'appearance.ember': 'Ember',
+      'appearance.sakura': 'Sakura',
       'search.typeAll': 'All',
       'search.typeBooks': 'Books',
       'count.notes': '{count}',
@@ -1270,13 +1268,15 @@ window.__ModuleLoader__.load({
      * with no `palette` (or with a stale/unknown one) renders glacier, and every value still
      * accepted here — including the retired `cream` name — lands on a real palette.
      */
-    const PALETTES = ['glacier', 'mint', 'night', 'mist', 'iris']
+    const PALETTES = ['glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']
     const PALETTE_KEYS = {
       glacier: 'appearance.glacier',
       mint: 'appearance.mint',
       night: 'appearance.night',
       mist: 'appearance.mist',
       iris: 'appearance.iris',
+      ember: 'appearance.ember',
+      sakura: 'appearance.sakura',
     }
     /** Anything the host (or an older build) hands us that is not one of the five becomes `glacier`. */
     function paletteOf(value) {
@@ -1394,6 +1394,8 @@ window.__ModuleLoader__.load({
 .wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#217761;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8A7148;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#7E8F88;--wr-line-2:#7E8F88;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
 .wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#436d9c;--wr-clay:#5A7893;--wr-clay-soft:#eaf1f8;--wr-info:#53769B;--wr-info-soft:#eaf1f9;--wr-gold:#8B714E;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#7C8B9E;--wr-line-2:#7C8B9E;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
 .wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#75609d;--wr-clay:#7E6E98;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#8A7148;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#918AA5;--wr-line-2:#918AA5;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#5A6F96;--wr-tone-awareness:#3C7A6A;--wr-tone-inspiration:#6F5B96;}
+.wr-root[data-palette="ember"]{--wr-scrim:rgba(66,52,36,.34);--wr-bg:#faf5ec;--wr-paper:#fffdf8;--wr-paper-soft:#fffdf8;--wr-wash:#f3eadd;--wr-ink:#4a3a2c;--wr-ink-soft:#7d6a55;--wr-ink-mute:#7d6a55;--wr-accent:#c98d4f;--wr-accent-deep:#9c5f2a;--wr-sage:#c98d4f;--wr-moss:#9c5f2a;--wr-clay:#a9703c;--wr-clay-soft:#f3eadd;--wr-info:#8a6d3f;--wr-info-soft:#f6efe2;--wr-gold:#a07c34;--wr-progress:#c98d4f;--wr-track:#f3eadd;--wr-line:#a3957e;--wr-line-2:#a3957e;--wr-card-line:#ece2d0;--wr-divider:#ece2d0;--wr-surface:#fffdf8;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#F3EADD;--wr-heat-1:#EAD3AF;--wr-heat-2:#D9B47E;--wr-heat-3:#C4904F;--wr-heat-4:#9C5F2A;--wr-radius:12px;--wr-tone-review:#B2641F;--wr-tone-decision:#7C6A3F;--wr-tone-awareness:#8A5B2C;--wr-tone-inspiration:#A35C74;}
+.wr-root[data-palette="sakura"]{--wr-scrim:rgba(76,52,60,.34);--wr-bg:#fbf5f7;--wr-paper:#fffdfd;--wr-paper-soft:#fffdfd;--wr-wash:#f7e9ee;--wr-ink:#4d3540;--wr-ink-soft:#8a6f7c;--wr-ink-mute:#8a6f7c;--wr-accent:#d18ba3;--wr-accent-deep:#a85576;--wr-sage:#d18ba3;--wr-moss:#a85576;--wr-clay:#b06a86;--wr-clay-soft:#f7e9ee;--wr-info:#8a6780;--wr-info-soft:#f6ecf2;--wr-gold:#9a7a3c;--wr-progress:#d18ba3;--wr-track:#f7e9ee;--wr-line:#ab94a1;--wr-line-2:#ab94a1;--wr-card-line:#f0dfe5;--wr-divider:#f0dfe5;--wr-surface:#fffdfd;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#F7E9EE;--wr-heat-1:#EFCBD8;--wr-heat-2:#DF9EB6;--wr-heat-3:#C0708E;--wr-heat-4:#A85576;--wr-radius:14px;--wr-tone-review:#A95F26;--wr-tone-decision:#6E6A8F;--wr-tone-awareness:#8A4F6C;--wr-tone-inspiration:#9A5578;}
 .wr-head{flex:none;display:flex;align-items:center;gap:12px;padding:12px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:nowrap}
 .wr-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-brand-title{font-size:15.5px;font-weight:700;letter-spacing:.07em;color:var(--wr-ink)}
@@ -1412,16 +1414,16 @@ window.__ModuleLoader__.load({
 .wr-search input::placeholder{color:var(--dsw-alias-label-secondary)}
 .wr-search-clear{position:absolute;right:4px;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
 .wr-search-clear:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.wr-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .16s ease}
-.wr-btn:hover{background:var(--wr-wash);border-color:var(--wr-sage)}
+.wr-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;border:0;background:var(--wr-wash);color:var(--wr-ink);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .16s ease,color .16s ease,transform .16s ease}
+.wr-btn:hover{background:var(--wr-paper-soft)}
 .wr-btn:disabled{opacity:.55;cursor:default}
-.wr-btn-primary{border-color:transparent;background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent)}
+.wr-btn-primary{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent)}
 .wr-btn-primary:hover{background:var(--dsw-alias-brand-primary);filter:brightness(1.06)}
-.wr-btn-ghost{border-color:var(--wr-line);background:var(--wr-paper-soft)}
-.wr-btn-ghost:hover{background:var(--wr-wash);border-color:var(--wr-sage)}
+.wr-btn-ghost{background:transparent;color:var(--wr-ink-soft)}
+.wr-btn-ghost:hover{background:var(--wr-wash);color:var(--wr-ink)}
 .wr-body{flex:1;min-height:0;overflow:auto;padding:26px 32px 64px;scrollbar-width:thin;scrollbar-color:var(--wr-line-2) transparent}
 .wr-body-inner{width:100%;max-width:1180px;margin:0 auto}
-.wr-card{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:20px 22px}
+.wr-card{background:var(--wr-paper-soft);border:0;border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
 .wr-section{margin-top:22px}
 .wr-section:first-child{margin-top:0}
 .wr-section-title{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font-size:13.5px;font-weight:700;letter-spacing:.03em}
@@ -1430,7 +1432,7 @@ window.__ModuleLoader__.load({
 .wr-empty{padding:36px 10px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:13px}
 .wr-empty strong{display:block;color:var(--dsw-alias-label-primary);font-size:14px;margin-bottom:6px}
 .wr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.wr-stat{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:16px 18px}
+.wr-stat{background:var(--wr-paper-soft);border:0;border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
 .wr-stat-label{font-size:11.5px;color:var(--dsw-alias-label-secondary);letter-spacing:.04em}
 .wr-stat-value{font-size:22px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.15}
 .wr-stat-hint{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
@@ -1451,7 +1453,7 @@ window.__ModuleLoader__.load({
 /* 1.3.1 书架列表：书名回到纯文字，hover 只变色 */
 .wr-shelf-table .wr-link{appearance:none;border:0;background:transparent;padding:0;margin:0;color:var(--wr-ink);font:inherit;font-size:12.5px;font-weight:600;line-height:1.4;text-align:left;text-decoration:none;cursor:pointer}
 .wr-shelf-table .wr-link:hover{color:var(--wr-moss);text-decoration:none}
-.wr-chip-stat{font-size:11.5px;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.wr-chip-stat{font-size:11.5px;color:var(--dsw-alias-label-secondary);background:var(--wr-wash);border:0;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .wr-chips{display:flex;gap:6px;flex-wrap:wrap}
 .wr-chip{appearance:none;border:0;background:var(--wr-wash);color:var(--wr-ink-soft);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:all .12s}
 .wr-chip:hover{color:var(--wr-ink);background:var(--wr-paper-soft)}
@@ -1460,7 +1462,9 @@ window.__ModuleLoader__.load({
 .wr-toolbar-fill{flex:1;min-width:0}
 .wr-input{box-sizing:border-box;height:32px;border-radius:10px;border:0;background:var(--wr-wash);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 11px;outline:none;transition:background .16s ease,box-shadow .16s ease}
 .wr-input:focus{background:var(--wr-paper-soft);box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 42%, transparent)}
-.wr-select{box-sizing:border-box;height:32px;border-radius:10px;border:1px solid var(--wr-line-2);background:var(--wr-paper-soft);color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 9px;outline:none;max-width:220px;cursor:pointer}
+.wr-select{box-sizing:border-box;appearance:none;-webkit-appearance:none;height:32px;border-radius:999px;border:0;background:var(--wr-wash) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%238a8f98' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center/10px 6px;color:var(--wr-ink);font:inherit;font-size:12.5px;padding:0 28px 0 11px;outline:none;max-width:220px;cursor:pointer;transition:background-color .16s ease,box-shadow .16s ease}
+.wr-select:hover{background-color:var(--wr-paper-soft)}
+.wr-select:focus{box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 42%, transparent)}
 .wr-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
 @media (max-width:1240px){.wr-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (max-width:920px){.wr-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -1476,7 +1480,7 @@ window.__ModuleLoader__.load({
 .wr-seg button{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12.5px;padding:4px 12px;cursor:pointer;white-space:nowrap}
 .wr-seg button:hover{color:var(--wr-ink)}
 .wr-seg button[data-active=true]{background:var(--dsw-alias-brand-primary);color:var(--wr-on-accent);font-weight:600}
-.wr-table-wrap{overflow-x:auto;border:1px solid var(--wr-card-line);border-radius:var(--wr-radius);background:var(--wr-surface)}
+.wr-table-wrap{overflow-x:auto;border:0;border-radius:var(--wr-radius);background:var(--wr-surface);box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
 .wr-table{width:100%;border-collapse:collapse;font-size:13px}
 .wr-table th{text-align:left;font-weight:600;font-size:12px;color:var(--wr-ink-mute);padding:9px 10px;border-bottom:1px solid var(--wr-divider);white-space:nowrap;background:var(--wr-paper-soft)}
 .wr-table td{padding:8px 10px;border-bottom:1px solid var(--wr-divider);color:var(--wr-ink);vertical-align:middle}
@@ -1558,7 +1562,7 @@ window.__ModuleLoader__.load({
 .wr-cols{column-count:2;column-gap:14px}
 @media (min-width:900px){.wr-cols{column-count:3}}
 @media (min-width:1300px){.wr-cols{column-count:4}}
-.wr-quote{break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:14px 16px;position:relative}
+.wr-quote{break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:0;border-radius:14px;padding:14px 16px;position:relative;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent);transition:box-shadow .16s ease}
 .wr-quote:before{content:'“';position:absolute;left:9px;top:3px;font-size:26px;color:color-mix(in srgb, var(--wr-sage) 55%, transparent);font-family:Georgia,serif;line-height:1}
 .wr-quote-text{font-size:12.8px;line-height:1.62;white-space:pre-wrap;word-break:break-word;padding-left:12px;margin:0}
 .wr-quote-foot{display:flex;align-items:center;gap:10px;margin-top:9px;padding-left:12px;font-size:11px;color:var(--dsw-alias-label-secondary);min-width:0}
@@ -1569,10 +1573,10 @@ window.__ModuleLoader__.load({
 .wr-quote-tail{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center}
 .wr-quote-date{color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* 想法卡与笔记卡同一套皮肤：没有左竖线，靠间距和圆角区分，wall 与列表一致 */
-.wr-thought{position:relative;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:15px 17px}
-.wr-cols .wr-thought{margin-bottom:20px;background:var(--wr-paper-soft);border:1px solid var(--wr-line);box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
-.wr-cols .wr-thought[data-clickable=true]:hover{background:var(--wr-paper-soft);border-color:var(--wr-sage);box-shadow:0 4px 12px color-mix(in srgb, var(--wr-ink) 9%, transparent)}
-.wr-cols .wr-thought[data-picked=true]{border-color:var(--dsw-alias-brand-primary)}
+.wr-thought{position:relative;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:0;border-radius:14px;padding:15px 17px;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent);transition:box-shadow .16s ease}
+.wr-cols .wr-thought{margin-bottom:20px;background:var(--wr-paper-soft);border:0;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
+.wr-cols .wr-thought[data-clickable=true]:hover{background:var(--wr-paper-soft);box-shadow:0 6px 16px color-mix(in srgb, var(--wr-ink) 10%, transparent)}
+.wr-cols .wr-thought[data-picked=true]{box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 30%, transparent),0 4px 12px color-mix(in srgb, var(--wr-ink) 8%, transparent)}
 .wr-thought .wr-quote-text{font-size:13.5px;line-height:1.75;text-wrap:pretty}
 /* 想法卡的阅读顺序＝DOM 顺序：书名+时间 → 正文 → 展开 → 卡底一行（同章划线 · 书摘 · 复制）→ 上下文面板。
    卡是块级元素，不靠 flex order 挪位，wall 的多列分栏也就跟着回到块级排版。 */
@@ -1608,7 +1612,7 @@ window.__ModuleLoader__.load({
 .wr-relate-go:hover{border-color:var(--wr-moss);color:var(--wr-ink);background:var(--wr-wash)}
 .wr-relate-go:disabled{opacity:.45;cursor:default}
 .wr-relate-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--wr-scrim)}
-.wr-relate-card{position:relative;display:flex;flex-direction:column;width:min(600px,calc(100vw - 32px));max-width:600px;max-height:min(84vh,760px);padding:12px 14px;border:1px solid var(--wr-line);border-radius:14px;background:var(--wr-paper-soft);box-shadow:0 14px 44px color-mix(in srgb, var(--wr-ink) 20%, transparent);overflow:hidden}
+.wr-relate-card{position:relative;display:flex;flex-direction:column;width:min(600px,calc(100vw - 32px));max-width:600px;max-height:min(84vh,760px);padding:12px 14px;border:0;border-radius:14px;background:var(--wr-paper-soft);box-shadow:0 14px 44px color-mix(in srgb, var(--wr-ink) 20%, transparent);overflow:hidden}
 /* No fixed height here on purpose: short answer → short sheet, long answer →
    the card stops at its cap and this area scrolls. */
 .wr-relate-body{display:flex;flex:1 1 auto;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
@@ -1655,20 +1659,20 @@ window.__ModuleLoader__.load({
 .wr-relate-offline{margin:0;font-size:11.5px;line-height:1.6;color:var(--wr-ink-mute)}
 .wr-line-input{flex:1;min-width:0;font:inherit;font-size:12.5px;line-height:1.6;padding:8px 12px;min-height:38px;max-height:150px;resize:none;overflow-y:auto;border-radius:12px;border:1px solid var(--wr-line);background:var(--wr-paper);color:var(--wr-ink)}
 .wr-line-input:focus{outline:none;border-color:var(--wr-moss);box-shadow:0 0 0 3px color-mix(in srgb, var(--wr-moss) 14%, transparent)}
-.wr-quote[data-clickable=true],.wr-thought[data-clickable=true]{cursor:pointer;transition:border-color .12s ease}
-.wr-quote[data-clickable=true]:hover,.wr-thought[data-clickable=true]:hover{border-color:var(--dsw-alias-border-l2)}
-.wr-copy{appearance:none;border:1px solid var(--wr-line);background:var(--wr-paper);color:var(--wr-ink-soft);font:inherit;font-size:10.5px;line-height:1;padding:4px 9px;border-radius:999px;cursor:pointer;flex:none;opacity:0;transition:opacity .14s ease,color .14s ease,border-color .14s ease}
+.wr-quote[data-clickable=true],.wr-thought[data-clickable=true]{cursor:pointer;transition:box-shadow .16s ease}
+.wr-quote[data-clickable=true]:hover,.wr-thought[data-clickable=true]:hover{box-shadow:0 6px 16px color-mix(in srgb, var(--wr-ink) 9%, transparent)}
+.wr-copy{appearance:none;border:0;background:var(--wr-wash);color:var(--wr-ink-soft);font:inherit;font-size:11px;font-weight:500;line-height:1;padding:5px 10px;border-radius:999px;cursor:pointer;flex:none;opacity:0;transition:opacity .14s ease,color .14s ease,background .14s ease}
 .wr-quote:hover .wr-copy,.wr-thought:hover .wr-copy,.wr-copy:focus,.wr-copy[data-done=true]{opacity:1}
 @media (hover:none){.wr-copy{opacity:1}}
-.wr-copy:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
-.wr-copy[data-done=true]{color:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}
+.wr-copy:hover{color:var(--wr-ink);background:color-mix(in srgb, var(--wr-moss) 16%, var(--wr-paper-soft))}
+.wr-copy[data-done=true]{color:var(--dsw-alias-state-success-primary)}
 .wr-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;font-size:12px;flex-wrap:wrap}
-.wr-pick{position:absolute;right:9px;top:9px;width:18px;height:18px;border-radius:50%;border:1px solid color-mix(in srgb, var(--wr-moss) 55%, transparent);background:var(--wr-paper-soft);color:transparent;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;opacity:0;transition:opacity .12s ease,border-color .12s ease,background .12s ease;z-index:2}
+.wr-pick{position:absolute;right:9px;top:9px;width:18px;height:18px;border-radius:50%;border:0;background:var(--wr-wash);color:transparent;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;opacity:0;transition:opacity .12s ease,background .12s ease;z-index:2}
 .wr-quote:hover .wr-pick,.wr-thought:hover .wr-pick,.wr-pick:focus-visible,.wr-pick[data-on=true]{opacity:1}
-.wr-pick:hover{border-color:var(--wr-moss)}
+.wr-pick:hover{background:color-mix(in srgb, var(--wr-moss) 20%, var(--wr-wash))}
 @media (hover:none){.wr-pick{opacity:1}}
-.wr-pick[data-on=true]{background:var(--wr-moss);border-color:var(--wr-moss);color:var(--wr-on-accent)}
-.wr-quote[data-picked=true],.wr-thought[data-picked=true]{border-color:var(--wr-moss);box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 16%, transparent)}
+.wr-pick[data-on=true]{background:var(--wr-moss);color:var(--wr-on-accent)}
+.wr-quote[data-picked=true],.wr-thought[data-picked=true]{box-shadow:0 0 0 2px color-mix(in srgb, var(--wr-moss) 30%, transparent),0 4px 12px color-mix(in srgb, var(--wr-ink) 8%, transparent)}
 .wr-mark{background:var(--wr-heat-1);color:var(--wr-ink);border-radius:3px;padding:0 2px}
 .wr-export{width:min(760px,94vw);max-height:88vh;display:flex;flex-direction:column}
 .wr-export-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -1683,7 +1687,7 @@ window.__ModuleLoader__.load({
 .wr-detail-title{font-size:18px;font-weight:700;line-height:1.35;margin:0}
 .wr-detail-author{font-size:12.5px;color:var(--dsw-alias-label-secondary)}
 .wr-modal-mask{position:fixed;inset:0;z-index:1200;background:var(--wr-scrim);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px}
-.wr-modal{width:min(480px,100%);max-height:80vh;overflow:auto;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:18px;box-shadow:0 30px 70px -30px color-mix(in srgb, var(--wr-ink) 60%, transparent);padding:22px}
+.wr-modal{width:min(480px,100%);max-height:80vh;overflow:auto;background:var(--wr-paper-soft);border:0;border-radius:18px;box-shadow:0 30px 70px -30px color-mix(in srgb, var(--wr-ink) 60%, transparent);padding:22px}
 .wr-modal h3{margin:0 0 4px;font-size:15px}
 .wr-field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 .wr-field label{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary)}
@@ -1736,7 +1740,7 @@ window.__ModuleLoader__.load({
 .wr-page-head{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin:0 0 16px;min-width:0}
 .wr-page-title{margin:0;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:.01em;color:var(--wr-ink)}
 .wr-page-hint{flex:1 1 240px;min-width:0;font-size:12px;line-height:1.65;color:var(--wr-ink-mute);text-align:right;white-space:normal;overflow-wrap:anywhere}
-.wr-page-count{flex:none;font-size:10px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--wr-ink-soft);background:var(--wr-wash);border:1px solid var(--wr-line);border-radius:999px;padding:1px 7px;align-self:center;opacity:.92}
+.wr-page-count{flex:none;font-size:10px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--wr-ink-soft);background:var(--wr-wash);border:0;border-radius:999px;padding:1px 7px;align-self:center;opacity:.92}
 @media (max-width:820px){.wr-topnav{gap:1px;padding:2px}.wr-topnav-tab{padding:6px 10px;font-size:12px;letter-spacing:.02em}.wr-topnav-count{display:none}}
 @media (max-width:640px){.wr-topnav-tab{padding:6px 9px;font-size:12px}.wr-topnav-count{display:none}}
 @media (max-width:640px){.wr-cols{column-count:1}.wr-quote-foot{flex-wrap:wrap;row-gap:6px}.wr-quote-tail{margin-left:0;flex-wrap:wrap;justify-content:flex-end;width:100%}}
@@ -1827,14 +1831,14 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-menu-danger[data-armed=true]{border-style:solid;background:color-mix(in srgb, var(--wr-clay) 14%, transparent);font-weight:600}
 .wr-menu-cancel{appearance:none;text-align:left;font:inherit;font-size:11px;padding:4px 9px;border:0;background:transparent;color:var(--wr-ink-soft);cursor:pointer}
 /* 次级按钮：比主操作小一号、浅底，用在浮层底部这类「顺手一下」的动作上。 */
-.wr-btn-quiet{height:26px;font-size:11.5px;padding:0 10px;border:1px solid var(--wr-line);background:var(--wr-wash);color:var(--wr-ink-soft)}
-.wr-btn-quiet:hover{color:var(--wr-ink);border-color:var(--wr-line-2)}
+.wr-btn-quiet{appearance:none;display:inline-flex;align-items:center;gap:5px;height:26px;font:inherit;font-size:11.5px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--wr-ink-soft);cursor:pointer;transition:background .14s ease,color .14s ease}
+.wr-btn-quiet:hover{color:var(--wr-ink);background:var(--wr-wash)}
 .wr-draft-preview{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .wr-draft-preview .wr-draft-export{margin-top:0}
 .wr-empty-next{margin:6px auto 12px;max-width:440px;font-size:12px;line-height:1.65;color:var(--wr-ink-soft)}
 .wr-notice-line{font-size:11.5px;color:var(--wr-ink-soft);margin:0 0 10px}
 .wr-adopt-error{font-size:10.5px;color:var(--dsw-alias-state-error-primary);width:100%}
-.wr-btn[data-active=true]{border-color:var(--wr-moss);color:var(--wr-moss)}
+.wr-btn[data-active=true]{background:color-mix(in srgb, var(--wr-moss) 14%, var(--wr-wash));color:var(--wr-moss);font-weight:600}
 .wr-modal-body{display:flex;flex-direction:column;gap:10px;padding:4px 1px 8px;min-height:0;overflow:auto}
 .wr-threads{margin:18px 0 0;padding:14px 16px;border:1px solid var(--wr-card-line);border-radius:var(--wr-radius);background:var(--wr-paper-soft)}
 .wr-threads-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1872,8 +1876,8 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-tab[data-active=true]:after{content:'';position:absolute;left:20%;right:20%;bottom:-1px;height:2px;border-radius:2px;background:var(--wr-moss)}
 .wr-ins-tab-count{margin-left:4px;font-size:10px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
 .wr-ins-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
-.wr-ins-card{position:relative;display:flex;flex-direction:column;gap:9px;min-width:0;appearance:none;text-align:left;font:inherit;color:var(--wr-ink);cursor:pointer;border:1px solid var(--wr-card-line);border-radius:16px;padding:15px 17px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--wr-tone) 9%,var(--wr-paper-soft)) 0%,var(--wr-paper-soft) 88%);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
-.wr-ins-card:hover{transform:translateY(-2px);border-color:var(--wr-line-2);box-shadow:0 8px 20px color-mix(in srgb,var(--wr-ink) 9%,transparent)}
+.wr-ins-card{position:relative;display:flex;flex-direction:column;gap:9px;min-width:0;appearance:none;text-align:left;font:inherit;color:var(--wr-ink);cursor:pointer;border:0;border-radius:16px;padding:15px 17px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--wr-tone) 9%,var(--wr-paper-soft)) 0%,var(--wr-paper-soft) 88%);box-shadow:0 1px 2px color-mix(in srgb,var(--wr-ink) 5%,transparent);transition:transform .15s ease,box-shadow .15s ease}
+.wr-ins-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--wr-ink) 9%,transparent)}
 .wr-ins-card:focus-visible{outline:2px solid var(--wr-moss);outline-offset:2px}
 .wr-ins-card[data-theme=review]{--wr-tone:var(--wr-tone-review)}
 .wr-ins-card[data-theme=decision]{--wr-tone:var(--wr-tone-decision)}
@@ -1892,9 +1896,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-new{flex:none;font-size:9px;font-weight:700;letter-spacing:.06em;line-height:1.6;padding:0 5px;border-radius:999px;background:var(--dsw-alias-state-error-primary);color:var(--wr-paper-soft)}
 .wr-ins-desc{margin:0;font-size:12.5px;line-height:1.6;color:var(--wr-ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wr-ins-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:2px;font-size:10.5px;color:var(--wr-ink-mute)}
-.wr-ins-del{appearance:none;flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--wr-line);background:transparent;color:var(--wr-ink-mute);font:inherit;font-size:10px;line-height:1.5;padding:1px 6px;border-radius:6px;cursor:pointer}
+.wr-ins-del{appearance:none;flex:none;display:inline-flex;align-items:center;gap:3px;border:0;background:var(--wr-wash);color:var(--wr-ink-mute);font:inherit;font-size:10px;line-height:1.5;padding:2px 7px;border-radius:999px;cursor:pointer}
 .wr-ins-del svg{width:11px;height:11px;display:block}
-.wr-ins-del:hover{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 40%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent)}
+.wr-ins-del:hover{color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 9%,transparent)}
 .wr-ins-del:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
 .wr-ins-groups{display:flex;flex-direction:column;gap:18px}
 .wr-ins-group{min-width:0}
@@ -1902,9 +1906,9 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 /* 加载态只有一行字：不用骨架、不用转圈、不用图标 */
 .wr-ins-quiet{margin:14px 2px;font-size:11.5px;line-height:1.6;color:var(--wr-ink-soft)}
 .wr-walk-quiet{margin:26px 2px;font-size:12px;line-height:1.6;color:var(--wr-ink-soft)}
-.wr-ins-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px solid var(--wr-line);background:var(--wr-wash);font-size:11.5px;line-height:1.65;color:var(--wr-ink-soft)}
-.wr-ins-note[data-tone=warn]{border-color:color-mix(in srgb,var(--wr-gold) 42%,transparent);background:color-mix(in srgb,var(--wr-gold) 9%,var(--wr-paper-soft))}
-.wr-ins-note[data-tone=error]{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 38%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,var(--wr-paper-soft))}
+.wr-ins-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;border:0;background:var(--wr-wash);font-size:11.5px;line-height:1.65;color:var(--wr-ink-soft)}
+.wr-ins-note[data-tone=warn]{background:color-mix(in srgb,var(--wr-gold) 10%,var(--wr-paper-soft))}
+.wr-ins-note[data-tone=error]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 9%,var(--wr-paper-soft))}
 .wr-ins-note strong{color:var(--wr-ink);font-weight:600}
 .wr-ins-note-body{min-width:0}
 .wr-ins-note-body p{margin:2px 0 0}
@@ -1912,18 +1916,18 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 
 /* ---- 结果面板 ---- */
 .wr-ins-panel{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--wr-ink) 32%,transparent);backdrop-filter:blur(3px)}
-.wr-ins-sheet{display:flex;flex-direction:column;width:min(780px,calc(100vw - 32px));max-height:min(780px,86vh);background:var(--wr-paper);border:1px solid var(--wr-line);border-radius:16px;box-shadow:0 22px 54px color-mix(in srgb,var(--wr-ink) 24%,transparent);overflow:hidden}
+.wr-ins-sheet{display:flex;flex-direction:column;width:min(780px,calc(100vw - 32px));max-height:min(780px,86vh);background:var(--wr-paper);border:0;border-radius:16px;box-shadow:0 22px 54px color-mix(in srgb,var(--wr-ink) 24%,transparent);overflow:hidden}
 .wr-ins-sheet-head{display:flex;align-items:flex-start;gap:10px;padding:14px 18px 11px;border-bottom:1px solid var(--wr-line)}
 .wr-ins-sheet-head .wr-ins-icon{width:30px;height:30px;border-radius:9px}
 .wr-ins-sheet-titles{flex:1 1 auto;min-width:0}
 .wr-ins-sheet-titles h3{margin:0;font-size:15px;line-height:1.35}
 .wr-ins-sheet-sub{margin-top:2px;font-size:11.5px;line-height:1.5;color:var(--wr-ink-soft)}
-.wr-ins-x{appearance:none;flex:none;border:1px solid var(--wr-line);background:var(--wr-paper-soft);color:var(--wr-ink-soft);width:26px;height:26px;border-radius:8px;cursor:pointer;display:grid;place-items:center;padding:0}
+.wr-ins-x{appearance:none;flex:none;border:0;background:var(--wr-wash);color:var(--wr-ink-soft);width:26px;height:26px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
 .wr-ins-x:hover{background:var(--wr-wash);color:var(--wr-ink)}
 .wr-ins-x svg{width:13px;height:13px}
 .wr-ins-scope{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--wr-divider);background:var(--wr-wash)}
 .wr-ins-scope label{font-size:11.5px;color:var(--wr-ink-soft)}
-.wr-ins-scope .wr-select{height:28px;font-size:11.5px;max-width:260px;background:var(--wr-paper-soft)}
+.wr-ins-scope .wr-select{height:28px;font-size:11.5px;max-width:260px;background-color:var(--wr-paper-soft)}
 .wr-ins-scope-sp{flex:1 1 auto}
 .wr-ins-scope-count{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
 .wr-ins-picker{position:relative;display:flex;align-items:center;gap:8px;min-width:220px}
@@ -1936,6 +1940,13 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-picker-empty{color:var(--wr-ink-soft);font-size:11.5px;cursor:default}
 .wr-ins-start{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
 .wr-ins-start-hint{margin:0;font-size:12px;line-height:1.6;color:var(--wr-ink-soft)}
+.wr-ins-progress{display:flex;flex-direction:column;gap:4px}
+.wr-ins-progress-line{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--wr-ink)}
+.wr-ins-progress-line.wr-ins-progress-draft{margin:10px 0 0;font-size:11.5px;color:var(--wr-ink-soft)}
+.wr-ins-progress-sub{margin:0;font-size:11px;line-height:1.6;color:var(--wr-ink-mute)}
+.wr-ins-cache-note{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--wr-wash);border:1px solid var(--wr-card-line)}
+.wr-ins-cache-note-main{font-size:11.5px;line-height:1.6;color:var(--wr-ink)}
+.wr-ins-cache-note-sub{font-size:11px;line-height:1.6;color:var(--wr-ink-soft)}
 .wr-ins-note-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .wr-walk-detail{display:flex;flex-direction:column;gap:14px}
 .wr-walk-detail h4{margin:0 0 6px;font-size:11px;letter-spacing:.04em;color:var(--wr-ink-soft)}
@@ -1983,7 +1994,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-bar-sp{flex:1 1 auto}
 .wr-walk-stamp{font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
 .wr-walk-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.wr-walk-graph{display:flex;flex-direction:column;align-self:flex-start;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:12px 14px 8px;min-width:0}
+.wr-walk-graph{display:flex;flex-direction:column;align-self:flex-start;background:var(--wr-paper-soft);border:0;border-radius:16px;padding:12px 14px 8px;min-width:0;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
 .wr-walk-graph-body{flex:1;display:flex;align-items:center;justify-content:center;min-height:260px}
 .wr-walk-graph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 2px 8px;flex-wrap:wrap}
 .wr-walk-graph-title{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -1991,34 +2002,36 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-graph-title span{font-size:10.5px;color:var(--wr-ink-mute)}
 .wr-walk-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 10px;max-width:64%;font-size:10px;line-height:1.5;color:var(--wr-ink-mute)}
 .wr-walk-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wr-walk-legend-line{width:15px;height:0;border-top:1.5px solid color-mix(in srgb,var(--wr-sage) 88%,transparent);border-radius:2px}
-.wr-walk-legend-line[data-dash=true]{border-top-style:dashed;opacity:.8}
-.wr-walk-svg{display:block;width:100%;max-width:594px;margin:0 auto;height:auto;border-radius:12px;background:var(--wr-surface)}
+.wr-walk-legend-line{width:15px;height:0;border-top:1.6px solid color-mix(in srgb,var(--wr-moss) 58%,transparent);border-radius:2px}
+.wr-walk-legend-line[data-dash=true]{border-top-color:color-mix(in srgb,var(--wr-sage) 85%,transparent);border-top-style:dashed;opacity:.85}
+.wr-walk-svg{display:block;width:100%;max-width:594px;margin:0 auto;height:auto;border-radius:14px;background:color-mix(in srgb,var(--wr-wash) 45%,var(--wr-surface))}
 .wr-walk-graph-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
-.wr-walk-imgbtn{font-size:10.5px;line-height:1.4;padding:2px 9px}
+.wr-walk-imgbtn{font-size:10.5px;line-height:1.4;padding:0 11px;height:26px}
 /* 图谱：左侧起点、右侧一列胶囊；胶囊里是书名片段，下面常驻完整书名 */
-.wr-walk-edge{fill:none;stroke:color-mix(in srgb,var(--wr-sage) 80%,transparent);stroke-width:1.2;opacity:.9}
-.wr-walk-edge[data-dash=true]{stroke-dasharray:4 5;opacity:.72}
+.wr-walk-edge{fill:none;stroke:color-mix(in srgb,var(--wr-moss) 52%,transparent);stroke-width:1.7;stroke-linecap:round;opacity:.85}
+.wr-walk-edge[data-dash=true]{stroke:color-mix(in srgb,var(--wr-sage) 85%,transparent);stroke-dasharray:4 5;opacity:.8}
 .wr-walk-node{cursor:pointer}
-.wr-walk-node-pill{fill:var(--wr-surface);stroke:color-mix(in srgb,var(--wr-sage) 72%,transparent);stroke-width:1.2;transition:stroke .14s ease,fill .14s ease}
-.wr-walk-node:hover .wr-walk-node-pill{stroke:var(--wr-moss);fill:color-mix(in srgb,var(--wr-moss) 7%,var(--wr-surface))}
+.wr-walk-node-pill{fill:var(--wr-paper-soft);stroke:color-mix(in srgb,var(--wr-moss) 42%,transparent);stroke-width:1.3;transition:stroke .14s ease,fill .14s ease}
+.wr-walk-node:hover .wr-walk-node-pill{stroke:var(--wr-moss);fill:color-mix(in srgb,var(--wr-moss) 10%,var(--wr-paper-soft))}
 .wr-walk-node:focus{outline:none}
 .wr-walk-node:focus-visible .wr-walk-node-pill{stroke:var(--wr-moss);stroke-width:2}
-.wr-walk-node-char{font-size:12.5px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
-.wr-walk-node-char[data-len="2"]{font-size:12.5px}
-.wr-walk-node-char[data-len="5"],.wr-walk-node-char[data-len="6"]{font-size:11px}
-.wr-walk-node-char[data-lines="2"]{font-size:9.5px}
-.wr-walk-node-char2{font-size:9.5px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
+.wr-walk-node-char{font-size:13px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
+.wr-walk-node-char[data-len="5"],.wr-walk-node-char[data-len="6"],.wr-walk-node-char[data-len="7"],.wr-walk-node-char[data-len="8"]{font-size:12px}
+.wr-walk-node-char[data-lines="2"]{font-size:10.5px}
+.wr-walk-node-char2{font-size:10.5px;font-weight:600;fill:var(--wr-ink);pointer-events:none}
 .wr-walk-node-name{font-size:10.5px;fill:var(--wr-ink-soft);pointer-events:none}
+.wr-walk-hub-halo{fill:color-mix(in srgb,var(--wr-moss) 14%,transparent)}
+.wr-walk-hub-ring{fill:none;stroke:color-mix(in srgb,var(--wr-on-accent) 32%,transparent);stroke-width:1;stroke-dasharray:2 3;pointer-events:none}
+.wr-walk-hub-group .wr-walk-hub-char[data-len="1"]{font-size:18px}
 .wr-walk-hub-group .wr-walk-hub-char[data-len="2"]{font-size:15px}
-.wr-walk-hub-group .wr-walk-hub-char[data-len="4"]{font-size:11.5px}
-.wr-walk-hub-group .wr-walk-hub-char[data-len="5"],.wr-walk-hub-group .wr-walk-hub-char[data-len="6"]{font-size:10px}
+.wr-walk-hub-group .wr-walk-hub-char[data-len="3"]{font-size:13px}
+.wr-walk-hub-group .wr-walk-hub-char2{font-size:13px}
 .wr-walk-node-rel{font-size:9.5px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-mute);pointer-events:none}
 .wr-root[data-palette=night] .wr-walk-node-name,.wr-root[data-palette=night] .wr-walk-node-rel,.wr-root[data-palette=night] .wr-walk-hub-name{fill:var(--wr-ink);opacity:.95}
 .wr-root[data-palette=night] .wr-walk-legend{color:var(--wr-ink);opacity:.9;font-size:10.5px}
 .wr-walk-hub{fill:var(--wr-moss)}
-.wr-walk-hub-char{font-size:13px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
-.wr-walk-hub-name{font-size:10.5px;fill:var(--wr-ink-soft);pointer-events:none}
+.wr-walk-hub-char{font-size:14px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
+.wr-walk-hub-name{font-size:11px;font-weight:500;fill:var(--wr-ink-soft);pointer-events:none}
 .wr-walk-clues{display:flex;flex-direction:column;gap:12px;min-width:0}
 .wr-clue{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:12px 15px 13px;min-width:0}
 .wr-clue[data-seed=true]{border-color:color-mix(in srgb,var(--wr-moss) 48%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 12%,transparent)}
@@ -2056,9 +2069,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
 /* 1.3.0 quote-card: 单卡书摘图（离屏画布绘制 / 面板 / 回执） */
 /* 书摘入口与「复制」同规则：平时不占视线，hover / 聚焦 / 无悬停设备才出现 */
-.wr-quote-img{flex:0 0 auto;font:inherit;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:5px;border:1px solid var(--wr-line);background:transparent;color:var(--wr-ink-mute);cursor:pointer;opacity:0;transition:opacity .14s ease,color .14s ease,border-color .14s ease}
+.wr-quote-img{flex:0 0 auto;font:inherit;font-size:11px;font-weight:500;line-height:1;padding:5px 10px;border-radius:999px;border:0;background:var(--wr-wash);color:var(--wr-ink-soft);cursor:pointer;opacity:0;transition:opacity .14s ease,color .14s ease,background .14s ease}
 .wr-quote:hover .wr-quote-img,.wr-thought:hover .wr-quote-img,.wr-quote:focus-within .wr-quote-img,.wr-thought:focus-within .wr-quote-img,.wr-quote-img:focus{opacity:1}
-.wr-quote-img:hover{color:var(--wr-ink);border-color:var(--wr-moss)}
+.wr-quote-img:hover{color:var(--wr-ink);background:color-mix(in srgb, var(--wr-moss) 16%, var(--wr-paper-soft))}
 .wr-quote-img:focus-visible{outline:2px solid var(--wr-moss);outline-offset:1px}
 @media (hover:none){.wr-quote-img{opacity:1}}
 .wr-quote-batch{color:var(--wr-ink-mute);border-style:dashed}
@@ -2628,10 +2641,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           kpi(t('dash.days'), `${Number(stats.readDays) || 0}`),
           kpi(t('dash.avg'), fmtDuration(stats.dayAverageReadTime)),
           kpi(
-            t('dash.yearDelta'),
+            // 标签直接带上对比年份（「较 2024 年」），不再标签+提示各说一遍「较上年」。
+            delta === null ? t('dash.yearDelta') : t('dash.yearDeltaVs', { year: activeYear - 1 }),
             delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`,
-            delta === null ? '' : t('dash.yearDeltaVs', { year: activeYear - 1 }),
-            true,
           ),
           kpi(t('dash.notesCount'), `${yearCounts.notes}`),
           kpi(t('dash.thoughtsCount'), `${yearCounts.thoughts}`),
@@ -6835,13 +6847,20 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       return { records, books: books.size }
     }
 
-    /** 书名 / 作者模糊匹配：范围搜索框和门禁断言共用这一条规则。 */
+    /**
+     * 书名 / 作者 / 分类 / 简介模糊匹配：范围搜索框和门禁断言共用这一条规则。
+     * 只搜书名与作者会漏——比如「宋词」常常只出现在书的分类或简介里。
+     */
     function insightBookMatches(book, query) {
       const q = String(query || '').trim().toLowerCase()
       if (q === '') return true
-      const title = String((book && book.title) || '').toLowerCase()
-      const author = String((book && book.author) || '').toLowerCase()
-      return title.indexOf(q) >= 0 || author.indexOf(q) >= 0
+      const fields = [
+        String((book && book.title) || ''),
+        String((book && book.author) || ''),
+        String((book && book.category) || ''),
+        String((book && book.intro) || ''),
+      ]
+      return fields.some((field) => field.toLowerCase().indexOf(q) >= 0)
     }
 
     /** 宿主错误码 → 人话：面板只照这里说话，不把 i18n 键名漏给用户。 */
@@ -7044,6 +7063,30 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }
       buffer += decoder.decode()
       if (buffer.indexOf('data:') >= 0) insightTakeFrames(buffer + '\n\n', onFrame)
+    }
+
+    /** 读该模板类型上一次生成的结果；没有安静返回 null，不打扰主流程。 */
+    async function fetchLastInsight(templateId) {
+      try {
+        const response = await fetch(`${API}/insight/last?templateId=${encodeURIComponent(String(templateId || ''))}`)
+        const parsed = await response.json().catch(() => null)
+        return parsed && parsed.ok && parsed.item ? parsed.item : null
+      } catch {
+        return null
+      }
+    }
+
+    /** 写上次结果缓存：fire-and-forget，缓存落不了盘不算错误。 */
+    async function saveLastInsight(payload) {
+      try {
+        await fetch(`${API}/insight/last`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload || {}),
+        })
+      } catch {
+        /* cache write is best-effort */
+      }
     }
 
 /* -------------------------------------------------------------------------
@@ -7360,12 +7403,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [query, setQuery] = useState('')
       const [open, setOpen] = useState(false)
       const [active, setActive] = useState(0)
+      const inputRef = useRef(null)
       const scope = props.scope || { kind: 'all' }
       const scopeKey = scope.kind === 'book' ? 'book:' + String(scope.bookId || '') : String(scope.kind || 'all')
       const allBooks = Array.isArray(props.books) ? props.books : []
       const matched = allBooks.filter((book) => insightBookMatches(book, query))
+      // 只限制下拉条目数（全库 700+ 本，空关键词时渲染前 60 本）；
+      // 搜索匹配始终针对全部书籍，输入关键词后把命中项全部列出。
+      const shownBooks = query.trim() === '' ? matched.slice(0, 60) : matched.slice(0, 80)
       const options = [{ key: 'all', label: t('insight.scope.all') }, { key: 'recent', label: t('insight.scope.recent') }].concat(
-        matched.map((book) => ({
+        shownBooks.map((book) => ({
           key: 'book:' + String(book.bookId || ''),
           label: t('insight.scope.bookOption', { title: clip(String(book.title || book.bookId || ''), 16) }),
         })),
@@ -7380,7 +7427,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setOpen(false)
         setQuery('')
         setActive(0)
+        // 选中后释放焦点：再次点击同一输入框会重新触发 onFocus，列表能重新打开。
+        if (inputRef.current && typeof inputRef.current.blur === 'function') inputRef.current.blur()
       }
+      const composing = (event) =>
+        event.isComposing === true ||
+        (event.nativeEvent && event.nativeEvent.isComposing === true) ||
+        event.keyCode === 229
       const onKeyDown = (event) => {
         if (event.key === 'ArrowDown') {
           event.preventDefault()
@@ -7390,6 +7443,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           event.preventDefault()
           setActive((prev) => Math.max(prev - 1, 0))
         } else if (event.key === 'Enter') {
+          if (composing(event)) return
           if (open) {
             event.preventDefault()
             pick(options[active])
@@ -7408,6 +7462,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           { className: 'wr-ins-picker', 'data-open': open ? 'true' : 'false' },
           h('input', {
             id: 'wr-ins-scope-search',
+            ref: inputRef,
             className: 'wr-input',
             type: 'search',
             value: query,
@@ -7416,6 +7471,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             autoComplete: 'off',
             'aria-expanded': open ? 'true' : 'false',
             onFocus: () => setOpen(true),
+            onClick: () => setOpen(true),
+            onBlur: () => setOpen(false),
             onInput: (event) => {
               setQuery(String((event.target && event.target.value) || ''))
               setOpen(true)
@@ -7480,7 +7537,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const books = useMemo(() => {
         const list = Array.isArray(data.books) ? data.books.slice() : []
         list.sort((left, right) => String(left.title || '').localeCompare(String(right.title || '')))
-        return list.slice(0, 200)
+        return list
       }, [data.books])
       const [scope, setScope] = useState(
         stored && stored.scope && stored.scope.kind ? stored.scope : props.scope || { kind: 'all' },
@@ -7505,6 +7562,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [noticeKey, setNoticeKey] = useState('')
       const [noticeAction, setNoticeAction] = useState('')
       const abortRef = useRef(null)
+      // 上次结果缓存：打开面板默认召回；cacheHold 为 true 时流式 effect 按兵不动，
+      // 点「重新生成」(round++) 时才放手请求新内容。
+      const [cachedInfo, setCachedInfo] = useState(null)
+      const cacheHoldRef = useRef(false)
+      const [routeTag, setRouteTag] = useState(null)
+      const [elapsed, setElapsed] = useState(0)
       const scopeBook = scope.kind === 'book' ? books.find((book) => String(book.bookId) === String(scope.bookId)) : null
       const scopeText = insightScopeText(scope, scopeBook ? scopeBook.title : '')
       const degradedKeys = degradedReason === '' ? null : insightDegradedKeys(degradedReason)
@@ -7513,14 +7576,44 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const scopeRef = useRef(scope)
       scopeRef.current = scope
 
+      // 打开面板先召回该类型上次的结果：直接可见、可收藏、可导出；
+      // 用户想要新内容再点「重新生成」。召回本身是静默的，失败只当没有缓存。
+      useEffect(() => {
+        if (isSaved) return undefined
+        let live = true
+        fetchLastInsight(template.id).then((item) => {
+          if (!live || !item) return
+          setAnswer(item.answer)
+          if (item.citations) setCitations(item.citations)
+          setCachedInfo({ at: item.at, scopeLabel: item.scopeLabel, provider: item.provider, model: item.model })
+          setStatus('done')
+          setStarted(true)
+          cacheHoldRef.current = true
+        })
+        return () => {
+          live = false
+        }
+      }, [template.id, isSaved])
+
+      // 生成进度计时：只在流式期间走，进入 done/failed 自动停。
+      useEffect(() => {
+        if (status !== 'streaming') return undefined
+        setElapsed(0)
+        const id = setInterval(() => setElapsed((prev) => prev + 1), 1000)
+        return () => clearInterval(id)
+      }, [status])
+
       // 只有点了「生成」或「重新生成」(round++) 才发请求；改范围只更新计数，
       // 不会替用户发起网络请求。
       useEffect(() => {
-        if (isSaved || !started) return undefined
+        if (isSaved || !started || cacheHoldRef.current) return undefined
         const controller = typeof AbortController === 'function' ? new AbortController() : null
         abortRef.current = controller
         let live = true
         let acc = ''
+        let openRoute = { provider: '', model: '' }
+        const activeScope = scopeRef.current
+        const activeScopeLabel = scopeText
         setAnswer('')
         setStatus('streaming')
         setStage('open')
@@ -7532,6 +7625,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setDegradedReason('')
         setNoticeKey('')
         setNoticeAction('')
+        setRouteTag(null)
+        setCachedInfo(null)
         streamInsight(
           { category: template.category, templateId: template.id, scope: insightScopePayload(scopeRef.current) },
           (frame) => {
@@ -7539,6 +7634,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             if (frame.type === 'open') {
               if (frame.degraded && frame.degradedReason) setDegradedReason(String(frame.degradedReason))
               if (frame.scope && frame.scope.counts) setCounts(frame.scope.counts)
+              openRoute = { provider: String(frame.provider || ''), model: String(frame.model || '') }
+              setRouteTag(openRoute)
               setStage('open')
             } else if (frame.type === 'text') {
               acc += String(frame.text || '')
@@ -7558,6 +7655,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               if (frame.degraded && frame.degradedReason) setDegradedReason(String(frame.degradedReason))
               else if (frame.degraded === false) setDegradedReason('')
               if (frame.citations) setCitations(frame.citations)
+              // 成功的生成顺手记为「上次结果」，下次打开同类面板直接召回。
+              if (frame.degraded !== true && acc.trim() !== '') {
+                void saveLastInsight({
+                  templateId: template.id,
+                  scope: insightScopePayload(activeScope),
+                  scopeLabel: activeScopeLabel,
+                  answer: acc,
+                  citations: frame.citations || null,
+                  provider: openRoute.provider,
+                  model: openRoute.model,
+                })
+              }
             }
           },
           controller ? controller.signal : undefined,
@@ -7752,6 +7861,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ? t('insight.scope.count', { records: Number(counts.records) || 0, books: Number(counts.books) || 0 })
           : ''
 
+      // 空态或降级态只有「重新生成」是活的：没东西可收藏、可导出、可复制。
+      const usable = String(answer).trim() !== '' && degradedReason === ''
+
       return h(
         'div',
         {
@@ -7799,6 +7911,21 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-ins-sheet-body' },
+            cachedInfo
+              ? h(
+                  'div',
+                  { className: 'wr-ins-cache-note' },
+                  h(
+                    'span',
+                    { className: 'wr-ins-cache-note-main' },
+                    t('insight.cache.hint', {
+                      when: cachedInfo.at ? fmtDateTime(cachedInfo.at) : '-',
+                      scope: cachedInfo.scopeLabel !== '' ? cachedInfo.scopeLabel : t('insight.scope.all'),
+                    }),
+                  ),
+                  h('span', { className: 'wr-ins-cache-note-sub' }, t('insight.cache.regen')),
+                )
+              : null,
             noticeKey !== ''
               ? h(InsightNote, {
                   tone: noticeKey === 'insight.modelError' ? 'error' : 'warn',
@@ -7859,7 +7986,24 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   return h(InsightNote, { tone: 'error', titleKey: keys[0], nextText: detail, nextKey: detail === '' ? keys[1] : '', actions })
                 })()
               : null,
-            status === 'streaming' && answer === '' ? h(InsightSkeleton, { textKey: 'insight.state.generating' }) : null,
+            status === 'streaming' && answer === ''
+              ? h(
+                  'div',
+                  { className: 'wr-ins-progress' },
+                  h(InsightSkeleton, { textKey: 'insight.state.generating' }),
+                  h(
+                    'p',
+                    { className: 'wr-ins-progress-line' },
+                    routeTag && routeTag.model !== ''
+                      ? t('insight.progress.named', { model: routeTag.model, seconds: elapsed })
+                      : t('insight.progress.anon', { seconds: elapsed }),
+                  ),
+                  h('p', { className: 'wr-ins-progress-sub' }, t('insight.progress.wait')),
+                )
+              : null,
+            status === 'streaming' && answer !== ''
+              ? h('p', { className: 'wr-ins-progress-line wr-ins-progress-draft' }, t('insight.progress.draft', { seconds: elapsed }))
+              : null,
             answer !== ''
               ? h(InsightAnswer, { text: answer, index: props.index, onOpenRecord: props.onOpenRecord })
               : started && status === 'done' && degradedReason === ''
@@ -7913,7 +8057,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     disabled: busy !== '' || status === 'streaming' || modelBlocked,
                     title: modelBlocked ? t('insight.noModel') : undefined,
                     'aria-disabled': modelBlocked ? 'true' : undefined,
-                    onClick: () => setRound((prev) => prev + 1),
+                    onClick: () => {
+                      // 若正展示着上次缓存的召回结果，放手让流式 effect 真正发请求。
+                      cacheHoldRef.current = false
+                      setRound((prev) => prev + 1)
+                    },
                   },
                   h(InsightIcon, { name: 'refresh' }),
                   t('insight.panel.regenerate'),
@@ -7929,20 +8077,25 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               : started
                 ? h(
                     'button',
-                    { className: 'wr-btn wr-btn-primary', type: 'button', disabled: busy !== '' || status === 'streaming' || String(answer).trim() === '', onClick: () => void save() },
+                    {
+                      className: 'wr-btn wr-btn-ghost',
+                      type: 'button',
+                      disabled: busy !== '' || status === 'streaming' || !usable,
+                      onClick: () => void save(),
+                    },
                     h(InsightIcon, { name: 'star' }),
                     savedId !== '' ? t('insight.panel.saved') : t('insight.panel.save'),
                   )
                 : null,
             h(
               'button',
-              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: String(answer).trim() === '', onClick: exportMarkdown },
+              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: !usable, onClick: exportMarkdown },
               h(InsightIcon, { name: 'arrow' }),
               t('insight.panel.export'),
             ),
             h(
               'button',
-              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: String(answer).trim() === '', onClick: () => void copyAnswer() },
+              { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: !usable, onClick: () => void copyAnswer() },
               h(InsightIcon, { name: 'copy' }),
               t('insight.panel.copy'),
             ),
@@ -8530,6 +8683,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     /** 图谱高度随关系数伸缩：3 条 300、5 条 360、7 条封顶 460（中间线性）。 */
     function walkGraphHeight(count) {
       const total = Math.max(0, Math.min(7, Number(count) || 0))
+      if (total <= 2) return 240
       if (total <= 3) return 300
       if (total <= 5) return Math.round(300 + (total - 3) * 30)
       return Math.round(360 + (total - 5) * 50)
@@ -8555,97 +8709,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     function walkNoticeKeys(walk) {
       const reason = String((walk && (walk.degradedReason || walk.code)) || 'model-error')
       if (reason === 'no-model') return ['walk.fail.noModel', 'walk.fail.noModelNext']
-      if (reason === 'timeout') return ['walk.fail.timeout', 'walk.fail.retry']
+      if (reason === 'timeout' || reason === 'model-timeout' || reason === 'aborted') return ['walk.fail.timeout', 'walk.fail.retry']
       if (reason === 'max-tokens' || reason === 'empty-answer') return ['walk.fail.empty', 'walk.fail.retry']
       if (reason === 'network' || reason === 'http') return ['walk.fail.network', 'walk.fail.retry']
-      if (reason === 'unparsable') return ['walk.fail.unparsable', 'walk.fail.retry']
+      if (reason === 'unparsable' || reason === 'model-unparsable') return ['walk.fail.unparsable', 'walk.fail.unparsableNext']
       return ['walk.fail.generic', 'walk.fail.retry']
-    }
-
-    /** 保存整图的文件名：随机漫步-YYYY-MM-DD.png。 */
-    function walkImageName(date) {
-      const when = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date()
-      const pad = (value) => String(value).padStart(2, '0')
-      return `随机漫步-${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}.png`
-    }
-
-    /**
-     * 图谱导出：把计算后的样式逐一贴到克隆节点上（SVG 被序列化进 <img> 后拿不到
-     * 页面样式表，var(--wr-*) 也会失效），再用 canvas 画成 PNG。
-     */
-    async function walkGraphBlob(svg) {
-      if (!svg || typeof document === 'undefined') throw new Error(t('walk.image.noGraph'))
-      const raw = String((svg.getAttribute && svg.getAttribute('viewBox')) || '0 0 440 360').split(/\s+/).map(Number)
-      const width = Math.max(240, Math.round(raw[2] || 440))
-      const height = Math.max(200, Math.round(raw[3] || 360))
-      const scale = 2
-      const clone = svg.cloneNode(true)
-      const source = [svg].concat(Array.from(svg.querySelectorAll('*')))
-      const target = [clone].concat(Array.from(clone.querySelectorAll('*')))
-      const props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'opacity']
-      source.forEach((element, index) => {
-        const mirror = target[index]
-        if (!mirror || !element.getContext && !element.getAttribute) return
-        const computed = getComputedStyle(element)
-        props.forEach((prop) => {
-          const value = String(computed.getPropertyValue(prop) || '').trim()
-          if (value !== '' && value !== 'none') mirror.setAttribute(prop, value)
-        })
-      })
-      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-      clone.setAttribute('width', String(width))
-      clone.setAttribute('height', String(height))
-      const paper = String(getComputedStyle(svg).getPropertyValue('--wr-paper-soft') || '').trim()
-      if (paper !== '') {
-        const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-        background.setAttribute('x', '0')
-        background.setAttribute('y', '0')
-        background.setAttribute('width', String(width))
-        background.setAttribute('height', String(height))
-        background.setAttribute('fill', paper)
-        clone.insertBefore(background, clone.firstChild)
-      }
-      const xml = new XMLSerializer().serializeToString(clone)
-      const picture = await new Promise((resolve, reject) => {
-        const image = new Image()
-        image.onload = () => resolve(image)
-        image.onerror = () => reject(new Error(t('walk.image.noCanvas')))
-        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`
-      })
-      const canvas = document.createElement('canvas')
-      canvas.width = width * scale
-      canvas.height = height * scale
-      const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error(t('walk.image.noCanvas'))
-      if (paper !== '') {
-        ctx.fillStyle = paper
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
-      }
-      ctx.drawImage(picture, 0, 0, canvas.width, canvas.height)
-      return quoteCanvasBlob(canvas)
-    }
-
-    /**
-     * 落盘：有 showSaveFilePicker 就弹系统另存（真写所选路径）；
-     * 没有就退回下载，取消（AbortError）单独回报，不当失败。
-     */
-    async function walkSaveImage(name, blob) {
-      const picker = typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function' ? window.showSaveFilePicker.bind(window) : null
-      if (picker) {
-        let handle = null
-        try {
-          handle = await picker({ suggestedName: name, types: [{ description: 'PNG', accept: { 'image/png': ['.png'] } }] })
-          const writable = await handle.createWritable()
-          await writable.write(blob)
-          await writable.close()
-          return { mode: 'picked', name: String((handle && handle.name) || name) }
-        } catch (error) {
-          if (String((error && error.name) || '') === 'AbortError') return { mode: 'cancelled', name }
-          throw error
-        }
-      }
-      if (!saveQuoteBlob(name, blob)) throw new Error(t('walk.image.noDownload'))
-      return { mode: 'download', name }
     }
 
     function walkNodeSlots(count, height) {
@@ -8720,12 +8788,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       })
     }
 
-    /** 节点书名最多两行：首行 6 字，次行 4 字，超长才带「…」。 */
+    /** 节点书名最多两行：按 10 字均衡换行、优先完整显示，超长第二行截断加「…」。 */
     function walkNodeTitle(title) {
-      const text = String(title || '').replace(/[《》\s·]/g, '') || '·'
-      if (text.length <= 6) return [text]
-      const rest = text.slice(6)
-      return [text.slice(0, 6), rest.length > 4 ? rest.slice(0, 4) + '…' : rest]
+      const text = String(title || '').replace(/[《》]/g, '').replace(/\s+/g, ' ').trim() || '·'
+      if (text.length <= 10) return [text]
+      const rest = text.slice(10)
+      return [text.slice(0, 10), rest.length > 9 ? `${rest.slice(0, 9)}…` : rest]
     }
 
     /** 两行标题里最宽那行的显示宽度。 */
@@ -8786,9 +8854,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
     /**
      * 左栏图谱：起点在左、节点在右的一次漫步。
-     * 每个节点是一枚胶囊——里面是 2–5 字书名片段，下面常驻完整书名，不点开也知道是哪本；
-     * 同批重复出现的关系名收进图例，只有与多数不同的关系才贴到节点旁；
-     * 连线从 hub 圆缘按目标角度各取锚点，互不重叠、不穿过胶囊与文字。
+     * 每个节点是一枚胶囊——书名最多两行完整显示（只有真正超长才截断），
+     * 下方常驻「关系 · 作者」：不点开也知道这本书是谁、因何概念被关联；
+     * 连线从 hub 圆缘按目标角度各取锚点，虚实对应图例里的多数/少数关系。
      */
     function WalkGraph(props) {
       const seed = props.seed
@@ -8796,12 +8864,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const links = Array.isArray(props.links) ? props.links.slice(0, 7) : []
       const height = walkGraphHeight(links.length)
       const slots = walkNodeSlots(links.length, height)
-      const hubX = 76
+      const hubX = 86
       const hubY = Math.round(height / 2)
-      const hubR = 34
       const hubFull = String(seed.bookTitle || '')
-      const captionLines = walkCaptionLines(hubFull)
+      const hubAuthor = String(seed.author || '').replace(/^\[([^\]]+)\]\s*/, '').trim()
       const hubLabel = (hubFull.replace(/[《》\s·]/g, '') || '·').slice(0, 4)
+      const hubLines = hubLabel.length <= 2 ? [hubLabel] : [hubLabel.slice(0, 2), hubLabel.slice(2, 4)]
+      // 起点圆：书名几字决定半径 —— 1–2 字一组一行，3–4 字 2+2 两行。
+      const hubR = hubLabel.length <= 2 ? 34 : 38
       const relationCounts = new Map()
       for (const link of links) {
         const key = String(link.relation || '')
@@ -8823,59 +8893,70 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         role: 'group',
         'aria-label': t('walk.graph.title'),
       }
-      if (props.svgRef) svgProps.ref = props.svgRef
       return h(
         'svg',
         svgProps,
         links.map((link, index) => {
           const slot = slots[index]
           const angle = Math.atan2(slot.y - hubY, slot.x - hubX)
-          const startX = hubX + Math.cos(angle) * hubR
-          const startY = hubY + Math.sin(angle) * hubR
+          const edgeR = hubR + 9
+          const startX = hubX + Math.cos(angle) * edgeR
+          const startY = hubY + Math.sin(angle) * edgeR
           const dashed = String(link.relation || '') !== majorRelation
           return h('path', {
             key: `e${index}`,
             className: 'wr-walk-edge',
             'data-dash': dashed ? 'true' : 'false',
-            d: `M${startX.toFixed(1)} ${startY.toFixed(1)} C${(startX + 44).toFixed(1)} ${startY.toFixed(1)} ${(slot.x - 44).toFixed(1)} ${slot.y.toFixed(1)} ${slot.x} ${slot.y}`,
+            d: `M${startX.toFixed(1)} ${startY.toFixed(1)} C${(startX + 40).toFixed(1)} ${startY.toFixed(1)} ${(slot.x - 40).toFixed(1)} ${slot.y.toFixed(1)} ${slot.x} ${slot.y}`,
           })
         }),
         h(
           'g',
           { key: 'hub', className: 'wr-walk-hub-group' },
           h('title', null, hubFull),
+          h('circle', { className: 'wr-walk-hub-halo', cx: hubX, cy: hubY, r: hubR + 9 }),
           h('circle', { className: 'wr-walk-hub', cx: hubX, cy: hubY, r: hubR }),
+          h('circle', { className: 'wr-walk-hub-ring', cx: hubX, cy: hubY, r: hubR - 6 }),
+          hubLines.length === 2
+            ? h(
+                'text',
+                { className: 'wr-walk-hub-char', x: hubX, y: hubY - 2, 'data-len': hubLines[0].length, textAnchor: 'middle' },
+                hubLines[0],
+              )
+            : h(
+                'text',
+                { className: 'wr-walk-hub-char', x: hubX, y: hubY + 5, 'data-len': hubLines[0].length, textAnchor: 'middle' },
+                hubLines[0],
+              ),
+          hubLines.length === 2
+            ? h(
+                'text',
+                { className: 'wr-walk-hub-char wr-walk-hub-char2', x: hubX, y: hubY + 14, 'data-len': hubLines[1].length, textAnchor: 'middle' },
+                hubLines[1],
+              )
+            : null,
+          // hub 下方只放作者（书名已经在圆里，再放一次就是重复）；
+          // 没作者时显示「起点」标签保持构图平衡。
           h(
             'text',
-            { className: 'wr-walk-hub-char', x: hubX, y: hubY - 2, 'data-len': hubLabel.length, textAnchor: 'middle' },
-            hubLabel,
-          ),
-          h(
-            'g',
-            { key: 'hub-caption', className: 'wr-walk-hub-caption' },
-            captionLines.map((line, index) =>
-              h(
-                'text',
-                {
-                  key: `caption-${index}`,
-                  className: 'wr-walk-hub-name',
-                  x: hubX,
-                  y: hubY + hubR + 16 + index * 13.5,
-                  'data-line': String(index),
-                  textAnchor: 'middle',
-                },
-                line,
-              ),
-            ),
+            { className: 'wr-walk-hub-name', x: hubX, y: hubY + hubR + 24, textAnchor: 'middle' },
+            hubAuthor !== '' ? hubAuthor : t('walk.kind.start'),
           ),
         ),
         links.map((link, index) => {
           const slot = slots[index]
           const full = String(link.bookTitle || '')
           const titleLines = walkNodeTitle(full)
-          const titleFont = titleLines.length === 2 ? 9.5 : 12.5
-          const pillW = Math.round(16 + walkNodeTitleWidth(titleLines) * titleFont)
-          const pillH = 34
+          const titleFont = titleLines.length === 2 ? 10.5 : 13
+          // 椭圆胶囊：旧 stadium 是 rect + 两端半圆，文本可顶到直边；
+          // 椭圆在内接矩形才能容下同样文字，故用 rx≈文本半宽+大 padding、
+          // ry 稍厚且不随 √2 过度拉高，避免单个节点即吃掉整列高度。
+          const textW = walkNodeTitleWidth(titleLines) * titleFont
+          const textH = titleFont * 1.28 * titleLines.length
+          const rx = Math.max(Math.round(textW / 2 + 24), Math.ceil(textW / 1.4 + 16))
+          const ry = Math.round(textH / 2 + 15)
+          const pillW = rx * 2
+          const pillH = ry * 2
           const relation = String(link.relation || '')
           const relationExtra = Number(link.relationExtra || 0)
           const mergedCount = Number(link.mergedCount || 1)
@@ -8887,7 +8968,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             return base
           })()
           const cardTitle = `${full}${relationBadge ? ` · ${relationBadge}` : ''}`
-          const showRelation = relationBadge !== '' && (relation !== majorRelation || relationExtra > 0 || mergedCount > 1)
+          const authorShort = String(link.author || '').replace(/^\[([^\]]+)\]\s*/, '').trim()
+          const nodeCaption = [relationBadge, authorShort].filter(Boolean).join(' · ')
           const pick = () => {
             if (props.onPick) props.onPick(link)
           }
@@ -8908,13 +8990,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               },
             },
             h('title', null, cardTitle),
-            h('rect', { className: 'wr-walk-node-pill', x: slot.x, y: slot.y - pillH / 2, width: pillW, height: pillH, rx: 17, ry: 17 }),
+            h('ellipse', { className: 'wr-walk-node-pill', cx: slot.x + rx, cy: slot.y, rx, ry }),
             h(
               'text',
               {
                 className: 'wr-walk-node-char',
-                x: slot.x + pillW / 2,
-                y: titleLines.length === 2 ? slot.y - 1.4 : slot.y + 4,
+                x: slot.x + rx,
+                y: titleLines.length === 2 ? slot.y - 3 : slot.y + 4.5,
                 'data-len': titleLines[0].length,
                 'data-lines': String(titleLines.length),
                 textAnchor: 'middle',
@@ -8926,8 +9008,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   'text',
                   {
                     className: 'wr-walk-node-char2',
-                    x: slot.x + pillW / 2,
-                    y: slot.y + 10,
+                    x: slot.x + rx,
+                    y: slot.y + 10.5,
                     'data-line': '1',
                     'data-len': titleLines[1].length,
                     textAnchor: 'middle',
@@ -8935,9 +9017,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   titleLines[1],
                 )
               : null,
-            h('text', { className: 'wr-walk-node-name', x: slot.x, y: slot.y + 27 }, clip(full, 24)),
-            showRelation
-              ? h('text', { className: 'wr-walk-node-rel', x: slot.x + pillW + 10, y: slot.y + 4 }, relationBadge)
+            nodeCaption !== ''
+              ? h(
+                  'text',
+                  { className: 'wr-walk-node-name', x: slot.x + rx, y: slot.y + ry + 16, textAnchor: 'middle' },
+                  clip(nodeCaption, 26),
+                )
               : null,
           )
         }),
@@ -9001,21 +9086,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             h(InsightIcon, { name: 'arrow' }),
             t('walk.action.openBook'),
           ),
-          props.onSave
-            ? h(
-                'button',
-                {
-                  className: 'wr-btn wr-btn-ghost',
-                  type: 'button',
-                  disabled: props.saving === true,
-                  onClick: () => {
-                    props.onSave()
-                  },
-                },
-                h(InsightIcon, { name: 'save' }),
-                t('walk.action.save'),
-              )
-            : null,
           props.onExportCard
             ? h(
                 'button',
@@ -9054,11 +9124,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [startRef, setStartRef] = useState('')
       const [refreshing, setRefreshing] = useState(false)
       const [receipt, setReceipt] = useState('')
-      const [saving, setSaving] = useState('')
       const [booted, setBooted] = useState(false)
+      const savingRef = useRef('')
       const walkRef = useRef(null)
-      // 保存整图要序列化真 SVG，直接拿挂载后的节点，不再画一遍。
-      const graphSvgRef = useRef(null)
+      // 整图不再需要导出 SVG 引用，统一走「刷新 / 换一批」触发。
       const index = useMemo(() => insightRecordIndex(data), [data])
       const thoughts = useMemo(() => insightThoughtIndex(data), [data])
       const seed = walk && walk.seed ? walk.seed : null
@@ -9193,6 +9262,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         }
       }, [booted, round, startRef])
 
+      // 漫步每次完成（含缓存恢复、本地出图、模型刷新完成）都自动保存到「我的」。
+      const savedMarkerRef = useRef('')
+      useEffect(() => {
+        if (walkState !== 'ready' || !walk || walk.empty === true) return
+        const key = `${String((walk.seed && walk.seed.ref) || '')}|${links.length}|${Number(walk.generatedAt) || 0}`
+        if (savedMarkerRef.current === key) return
+        savedMarkerRef.current = key
+        void autoSaveWalk()
+      }, [walk, walkState])
+
       const thoughtOf = (item) => {
         if (!item || item.kind === 'thought') return ''
         const found = thoughts.get(`${String(item.bookId || '')}|${String(item.chapter || '')}`)
@@ -9210,66 +9289,24 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setRound((prev) => prev + 1)
       }
 
-      // F22：单条线索存进「我的」；整张图存进 walk.json。都不弹窗，只用页内回执。
-      const saveClue = async (item) => {
-        if (!item || saving !== '') return
-        setSaving('clue')
+      // 整场漫步完成后自动存进「我的」（walk.json 的 saved 列表）。
+      // 不再要求用户手动点保存：本地出图和模型刷新完成都触发，重复保存
+      // 同一张图的 id 相同时服务端会自动替换（upsert），不会堆出重复条目。
+      const autoSaveWalk = async () => {
+        if (savingRef.current !== '') return
+        savingRef.current = 'auto'
         try {
-          const result = await insightOpCall(
-            'save',
-            {
-              kind: 'walk',
-              link: {
-                ref: String(item.ref || ''),
-                bookId: String(item.bookId || ''),
-                recordId: String(item.recordId || ''),
-                kind: item.kind === 'thought' ? 'thought' : 'note',
-                bookTitle: String(item.bookTitle || ''),
-                author: String(item.author || ''),
-                chapter: String(item.chapter || ''),
-                text: String(item.text || ''),
-                createTime: Number(item.createTime) || 0,
-                relation: String(item.relation || ''),
-                reason: String(item.reason || ''),
-              },
-            },
-            undefined,
-          )
-          setReceipt(result.ok ? t('walk.action.saved') : String((result.body && (result.body.error || result.body.code)) || t('walk.action.saveFailed')))
-        } catch (err) {
-          setReceipt(String(err && err.message ? err.message : err))
+          const current = walkRef.current
+          if (!current || !current.seed || !Array.isArray(current.links) || current.links.length === 0) return
+          await walkSavedCall('save', {
+            seed: current.seed,
+            links: current.links,
+            generatedAt: Number(current.generatedAt) || Math.round(Date.now() / 1000),
+          }, undefined)
+        } catch {
+          // 自动保存静默失败，不打断阅读流
         }
-        setSaving('')
-      }
-
-      const saveWalk = async () => {
-        if (saving !== '' || !seed) return
-        setSaving('walk')
-        try {
-          const cached = await apiWalkCached()
-          const revision = Number(cached && cached.revision) || 0
-          const result = await walkSavedCall('save', { links, seed, generatedAt: walk && walk.generatedAt ? walk.generatedAt : undefined }, revision)
-          setReceipt(result.ok ? t('walk.action.savedWalk') : String((result.body && (result.body.error || result.body.code)) || t('walk.action.saveFailed')))
-        } catch (err) {
-          setReceipt(String(err && err.message ? err.message : err))
-        }
-        setSaving('')
-      }
-
-      const saveWalkImage = async () => {
-        if (saving !== '') return
-        setSaving('image')
-        try {
-          const name = walkImageName(new Date())
-          const blob = await walkGraphBlob(graphSvgRef.current)
-          const result = await walkSaveImage(name, blob)
-          if (result.mode === 'cancelled') setReceipt(t('walk.image.cancelled'))
-          else if (result.mode === 'picked') setReceipt(t('walk.image.saved', { name: result.name }))
-          else setReceipt(t('walk.image.downloaded', { name: result.name }))
-        } catch (error) {
-          setReceipt(t('walk.image.failed', { reason: String((error && error.message) || error) }))
-        }
-        setSaving('')
+        savingRef.current = ''
       }
 
       // 失败原因常驻在页内小条里：无模型给去设置，其余给再试一次，都不弹窗。
@@ -9337,14 +9374,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     'div',
                     { className: 'wr-walk-graph-tools' },
                     h(WalkLegend, { links: graphLinks }),
-                    h(
-                      'button',
-                      { className: 'wr-btn wr-btn-ghost wr-walk-imgbtn', type: 'button', disabled: saving !== '', onClick: () => void saveWalkImage() },
-                      t('walk.action.saveImage'),
-                    ),
                   ),
                 ),
-                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick, svgRef: graphSvgRef })),
+                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick })),
               ),
               h(
                 'div',
@@ -9355,7 +9387,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                   thought: thoughtOf(seed),
                   seed: true,
                   local: localOnly,
-                  saving: saving === 'clue',
                   onOpenBook: props.onOpenBook,
                   onExportCard: props.onExportCard,
                 }),
@@ -9365,10 +9396,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     item: link,
                     thought: thoughtOf(link),
                     local: localOnly,
-                    saving: saving === 'clue',
                     onOpenBook: props.onOpenBook,
                     onExportCard: props.onExportCard,
-                    onSave: () => void saveClue(link),
                   }),
                 ),
                 links.length === 0
@@ -9393,13 +9422,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           { className: 'wr-walk-bar' },
           h(
             'button',
-            { className: 'wr-btn wr-btn-primary', type: 'button', disabled: refreshing || saving !== '', onClick: shuffle },
+            { className: 'wr-btn wr-btn-primary', type: 'button', disabled: refreshing, onClick: shuffle },
             t(walk && walk.phase === 'cached' ? 'walk.action.refresh' : 'walk.action.shuffle'),
-          ),
-          h(
-            'button',
-            { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: refreshing || saving !== '' || !seed, onClick: () => void saveWalk() },
-            t('walk.action.saveWalk'),
           ),
           h('span', { className: 'wr-walk-bar-sp' }),
           refreshing ? h('span', { className: 'wr-walk-refining' }, t('walk.state.refining')) : null,
@@ -10426,10 +10450,10 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         mergeWalkLinks,
         walkGraphHeight,
         walkCaptionLines,
+        walkRelationText,
         walkNodeTitle,
         walkNodeTitleWidth,
         walkNoticeKeys,
-        walkImageName,
         ClueCard,
         BookCard,
         Cover,
