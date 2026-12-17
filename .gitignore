@@ -17,6 +17,11 @@ samples/
 # 导出产物
 exports/
 
+# CI 与本地联调脚本（含内部环境地址，不入库）
+.github/
+scripts/live-*.cjs
+scan-sensitive.cjs
+
 # 编辑器 / 系统
 .DS_Store
 Thumbs.db
