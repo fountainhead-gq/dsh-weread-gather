@@ -3528,7 +3528,11 @@ else {
   renderStandalone('atlas-evolution', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['evolution', 0.35, false, false])
   renderStandalone('atlas-depth', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['depth', 0.35, false, false])
   renderStandalone('atlas-personality', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['personality', 0.35, true, false])
-  renderStandalone('atlas-poster', smoke.AtlasPosterModal, { model: atlasModel, showMbti: false, onClose() {} }, [0, '2026', '年度阅读画像', false, ''])
+  renderStandalone('atlas-poster', smoke.AtlasPosterModal, { model: atlasModel, data: sampleAtlasData, concWeight: 0.35, showMbti: false, onClose() {} }, [0, 0, '私人阅读海报', false, ''])
+  const posterYearModel = smoke.buildAtlasModel(sampleAtlasData, 0.35, 2025)
+  if (!posterYearModel.isSingleYear || posterYearModel.defaultYearLabel !== '2025') v15Guards.push('buildAtlasModel 单年筛选未生效')
+  if (posterYearModel.personality.sampleNotes !== 4) v15Guards.push(`buildAtlasModel 2025 划线数应为 4（实为 ${posterYearModel.personality.sampleNotes}）`)
+  if (atlasModel.rankedCats.some((c) => c.key === '其他')) v15Guards.push('buildAtlasModel rankedCats 未排除「其他」')
   for (const [label, needle] of [
     ['atlas-evolution', 'wr-evo-svg'],
     ['atlas-depth', 'wr-depth-grid'],
@@ -3543,6 +3547,8 @@ else {
   if (posterDraw) {
     if (byClass(posterDraw, 'wr-ap-card').length !== 9) v15Guards.push('atlas-poster: 缺 9 张真实数据彩签卡')
     if (byClass(posterDraw, 'wr-ap-brow').length !== 4) v15Guards.push('atlas-poster: 缺 4 条光谱进度条')
+    if (byClass(posterDraw, 'wr-ap-foot').length !== 0) v15Guards.push('atlas-poster: 不应再出现底部多页进度条')
+    if (posterDraw.text.includes('READING ARCHIVE')) v15Guards.push('atlas-poster: 不应再使用旧标题 READING ARCHIVE')
   }
 }
 for (const item of v15Guards) guards.push(item)
