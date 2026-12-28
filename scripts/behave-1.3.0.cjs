@@ -883,13 +883,13 @@ function cssRuleOf(selector) {
 }
 
 function auditInsightWalkPolish() {
-  group('洞察/漫步收口：16 图标、引用面板、缓存先渲染、两段式、保存')
+  group('洞察/漫步收口：8 图标、引用面板、缓存先渲染、两段式、保存')
   const metaBlock = code.slice(code.indexOf('const INSIGHT_TEMPLATE_META = ['), code.indexOf('const INSIGHT_EMPTY_DATA'))
   const icons = [...metaBlock.matchAll(/icon: '([a-z-]+)'/g)].map((hit) => hit[1])
-  eq('模板图标 16 个', icons.length, 16)
-  eq('模板图标互不重复', new Set(icons).size, 16)
+  eq('模板图标 8 个', icons.length, 8)
+  eq('模板图标互不重复', new Set(icons).size, 8)
   const pathBlock = code.slice(code.indexOf('const INSIGHT_ICON_PATHS = {'), code.indexOf('\n    }', code.indexOf('const INSIGHT_ICON_PATHS = {')))
-  eq('16 个图标都有 path', icons.filter((name) => !pathBlock.includes(`      ${name}: [`)).join(','), '')
+  eq('8 个图标都有 path', icons.filter((name) => !pathBlock.includes(`      ${name}: [`)).join(','), '')
   const iconBody = code.slice(code.indexOf('function InsightIcon'), code.indexOf('function InsightNote'))
   has('图标线宽 1.5', iconBody, 'strokeWidth: 1.5')
   has('图标端点圆角', iconBody, "strokeLinecap: 'round'")

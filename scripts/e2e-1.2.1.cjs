@@ -823,13 +823,13 @@ async function main() {
   const catalog = await get('/insight/templates')
   eq('洞察模板目录 200', catalog.status, 200)
   eq('洞察一级分类 6 个', catalog.json && catalog.json.categories.length, 6)
-  eq('洞察模板 16 个', catalog.json && catalog.json.templates.length, 16)
+  eq('洞察模板 8 个', catalog.json && catalog.json.templates.length, 8)
   check(
-    '回顾/决策/觉察/灵感各 4 个模板',
+    '回顾/决策/觉察/灵感各 2 个模板',
     catalog.json &&
       ['review', 'decision', 'awareness', 'inspiration'].every((id) => {
         const category = catalog.json.categories.find((item) => item.id === id)
-        return category && category.templates.length === 4
+        return category && category.templates.length === 2
       }),
     JSON.stringify(catalog.json && catalog.json.categories.map((item) => [item.id, item.templates.length])),
   )
@@ -1162,7 +1162,7 @@ async function main() {
   eq('删除后列表归零', (await get('/insights')).json.total, 0)
   const kept = await post('/insights', {
     op: 'save',
-    payload: { insight: { templateId: 'inspiration.daily', title: '备份前的洞察', answer: '给备份留一条。[3300043210:nt_a1]' } },
+    payload: { insight: { templateId: 'inspiration.counter', title: '备份前的洞察', answer: '给备份留一条。[3300043210:nt_a1]' } },
   })
   eq('为备份再存一条 200', kept.status, 200)
   const keptId = kept.json && kept.json.insight && kept.json.insight.id
