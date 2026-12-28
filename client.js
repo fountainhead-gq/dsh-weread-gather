@@ -81,7 +81,7 @@ window.__ModuleLoader__.load({
       'atlas.poster.defaultSub': '年度阅读画像',
       'atlas.poster.mbtiOpt': '在档案袋角标附上趣味 MBTI 参考',
       'atlas.poster.tabPreview': '点左侧彩签预览对应档案卡',
-      'atlas.poster.desc': '暖灰点阵十字底、超大无衬线标题、蓝框高亮、3×3 彩签档案夹与毛玻璃口袋；点击下载将在浏览器本地生成 1080×1620 PNG，不上传任何数据。',
+      'atlas.poster.desc': '暖灰点阵十字底、蓝框高亮、3×3 真实数据彩签卡与毛玻璃口袋（含性格评语、四维光谱条与常读大类）；本地生成 1080×1920 高清 PNG，不上传任何数据。',
       'atlas.poster.download': '下载 PNG 海报',
       'atlas.poster.done': '已生成并触发下载：{file}',
       'atlas.poster.failed': '海报导出失败，请稍后重试。',
@@ -417,8 +417,6 @@ window.__ModuleLoader__.load({
       'book.searchNotes': '在这本书里搜索…',
       'note.title': '笔记流',
       'note.search': '搜索划线原文、书名、章节…',
-      'note.openWeRead': '在微信读书定位此划线',
-      'note.openWeReadShort': '微读',
       'note.colorAll': '全部颜色',
       'note.color1': '粉红标记',
       'note.color2': '紫色标记',
@@ -740,7 +738,7 @@ window.__ModuleLoader__.load({
       'atlas.poster.defaultSub': 'Annual reading atlas',
       'atlas.poster.mbtiOpt': 'Include playful MBTI reference badge',
       'atlas.poster.tabPreview': 'Click a folder tab on the left to inspect',
-      'atlas.poster.desc': 'Warm dot-crosshair paper, bold display title, blue selection highlight, 3×3 color tabs and frosted pocket. Renders a local 1080×1620 PNG with zero uploads.',
+      'atlas.poster.desc': 'Warm dot-crosshair paper, blue highlight, 3×3 real-data archive cards and frosted pocket (archetype summary, 4D spectrum bars and top categories). Renders a local 1080×1920 PNG with zero uploads.',
       'atlas.poster.download': 'Download PNG poster',
       'atlas.poster.done': 'Generated & downloading: {file}',
       'atlas.poster.failed': 'Failed to export poster. Please try again.',
@@ -1076,8 +1074,6 @@ window.__ModuleLoader__.load({
       'book.searchNotes': 'Search in this book…',
       'note.title': 'Highlights',
       'note.search': 'Search highlight text, book, chapter…',
-      'note.openWeRead': 'Locate in WeRead',
-      'note.openWeReadShort': 'App',
       'note.colorAll': 'All Colors',
       'note.color1': 'Pink',
       'note.color2': 'Purple',
@@ -2401,34 +2397,42 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-poster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--wr-line)}
 .wr-poster-head h3{margin:0;font-size:13.5px;color:var(--wr-ink)}
 .wr-poster-body{flex:1 1 auto;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start;background:var(--wr-wash)}
-.wr-archive-poster{width:100%;aspect-ratio:2/3;border-radius:10px;position:relative;overflow:hidden;background-color:#EFEFED;background-image:radial-gradient(rgba(31,41,37,.14) .7px,transparent .7px),linear-gradient(to right,rgba(31,41,37,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(31,41,37,.03) 1px,transparent 1px);background-size:22px 22px,66px 66px,66px 66px;color:#1A1C1B;box-shadow:0 20px 50px -20px rgba(0,0,0,.25);display:flex;flex-direction:column;padding:18px 16px 12px;user-select:none}
+.wr-archive-poster{width:100%;aspect-ratio:9/16;border-radius:10px;position:relative;overflow:hidden;background-color:#EFEFED;background-image:radial-gradient(rgba(31,41,37,.14) .7px,transparent .7px),linear-gradient(to right,rgba(31,41,37,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(31,41,37,.03) 1px,transparent 1px);background-size:20px 20px,60px 60px,60px 60px;color:#1A1C1B;box-shadow:0 20px 50px -20px rgba(0,0,0,.25);display:flex;flex-direction:column;padding:15px 14px 11px;user-select:none}
 .wr-ap-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
-.wr-ap-emblem{width:40px;text-align:center;font-size:7px;line-height:1.25;color:#3D413E}
-.wr-ap-emblem svg{width:30px;height:13px;display:block;margin:0 auto 2px}
-.wr-ap-title{flex:1;text-align:center;font-size:36px;font-weight:500;line-height:.94;letter-spacing:.02em;color:#191B1A}
-.wr-ap-sel-wrap{display:flex;justify-content:center;margin:12px 0 22px}
-.wr-ap-sel{position:relative;display:inline-block;padding:3px 10px 4px;background:rgba(114,161,232,.36);font-size:18px;font-weight:500;letter-spacing:.12em;color:#1D2532}
+.wr-ap-emblem{width:38px;text-align:center;font-size:6.5px;line-height:1.2;color:#3D413E}
+.wr-ap-emblem svg{width:28px;height:12px;display:block;margin:0 auto 2px}
+.wr-ap-title{flex:1;text-align:center;font-size:31px;font-weight:500;line-height:.94;letter-spacing:.02em;color:#191B1A}
+.wr-ap-sel-wrap{display:flex;justify-content:center;margin:9px 0 11px}
+.wr-ap-sel{position:relative;display:inline-block;padding:2px 9px 3px;background:rgba(114,161,232,.36);font-size:15px;font-weight:500;letter-spacing:.12em;color:#1D2532}
 .wr-ap-sel::before,.wr-ap-sel::after{content:"";position:absolute;width:2px;background:#2E64C7;top:-3px;bottom:-3px}
 .wr-ap-sel::before{left:0}
 .wr-ap-sel::after{right:0}
-.wr-ap-sel i{position:absolute;width:6px;height:6px;border-radius:50%;background:#2E64C7}
-.wr-ap-sel i[data-p=tl]{left:-2px;top:-5px}
-.wr-ap-sel i[data-p=br]{right:-2px;bottom:-5px}
-.wr-ap-stack{position:relative;margin-top:auto;padding-top:6px}
-.wr-ap-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px;padding:0 6px;position:relative;z-index:1}
-.wr-ap-tab-col{display:flex;flex-direction:column}
-.wr-ap-tab{height:21px;border-radius:6px 6px 0 0;margin-top:-5px;padding:3px 6px 0;display:flex;justify-content:space-between;align-items:flex-start;font-size:8px;font-weight:600;cursor:pointer;border:0;font-family:ui-monospace,Menlo,monospace}
-.wr-ap-tab:first-child{margin-top:0}
-.wr-ap-tab[data-active=true]{transform:translateY(-3px);outline:1.5px solid #2E64C7;z-index:3}
-.wr-ap-pocket{position:relative;z-index:2;margin-top:-2px;height:186px;border-radius:14px;border:1.5px solid rgba(255,255,255,.85);overflow:hidden;background:rgba(255,255,255,.22);backdrop-filter:blur(22px) saturate(1.3);display:flex;flex-direction:column;justify-content:space-between;padding:15px 14px 12px;color:#FFFFFF;box-shadow:0 8px 28px rgba(0,0,0,.08)}
-.wr-ap-bleed{position:absolute;inset:-16px;z-index:-1;filter:blur(24px);opacity:.92;background:radial-gradient(ellipse 60% 55% at 14% 25%,#3C6C3A 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 84% 22%,#4A82C9 0%,transparent 70%),radial-gradient(ellipse 70% 60% at 50% 42%,#C9B7E4 0%,transparent 70%),linear-gradient(180deg,rgba(220,230,240,.4) 0%,#D95734 62%,#E26745 100%)}
-.wr-ap-ptop{display:flex;justify-content:space-between;align-items:flex-start;font-size:8.5px;font-weight:600}
-.wr-ap-chip{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.38);font-size:8px;letter-spacing:.06em}
-.wr-ap-kicker{font-size:8px;letter-spacing:.14em;opacity:.92;margin-bottom:2px}
+.wr-ap-sel i{position:absolute;width:5px;height:5px;border-radius:50%;background:#2E64C7}
+.wr-ap-sel i[data-p=tl]{left:-1.5px;top:-4px}
+.wr-ap-sel i[data-p=br]{right:-1.5px;bottom:-4px}
+.wr-ap-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.wr-ap-card{appearance:none;border:0;border-radius:8px;padding:7px 7px 6px;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;min-width:0;transition:transform .14s ease}
+.wr-ap-card:hover{transform:translateY(-1px)}
+.wr-ap-card[data-active=true]{outline:2px solid #2E64C7;outline-offset:1px}
+.wr-ap-card-num{font-size:7px;font-weight:600;opacity:.78;font-family:ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-ap-card-val{font-size:12.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-ap-card-sub{font-size:6.5px;opacity:.76;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-ap-pocket{position:relative;z-index:2;flex:1 1 auto;min-height:0;border-radius:14px;border:1.5px solid rgba(255,255,255,.85);overflow:hidden;background:rgba(255,255,255,.2);backdrop-filter:blur(22px) saturate(1.3);display:flex;flex-direction:column;justify-content:space-between;padding:12px 13px 11px;color:#FFFFFF;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.wr-ap-bleed{position:absolute;inset:-16px;z-index:-1;filter:blur(24px);opacity:.94;background:radial-gradient(ellipse 60% 55% at 14% 25%,#3C6C3A 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 84% 22%,#4A82C9 0%,transparent 70%),radial-gradient(ellipse 70% 60% at 50% 42%,#C9B7E4 0%,transparent 70%),linear-gradient(180deg,rgba(200,212,226,.45) 0%,#D95734 62%,#E26745 100%)}
+.wr-ap-ptop{display:flex;justify-content:space-between;align-items:flex-start;font-size:8px;font-weight:600}
+.wr-ap-chip{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.38);font-size:7.5px;letter-spacing:.05em}
+.wr-ap-sum{font-size:8.5px;line-height:1.45;margin:5px 0 6px;color:rgba(255,255,255,.94);text-shadow:0 1px 4px rgba(0,0,0,.16)}
+.wr-ap-bars{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px}
+.wr-ap-brow{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:5px;font-size:7px;font-family:ui-monospace,Menlo,monospace}
+.wr-ap-brow>span:last-child{text-align:right}
+.wr-ap-btrack{position:relative;height:4px;border-radius:999px;background:rgba(255,255,255,.26);overflow:hidden}
+.wr-ap-bfill{position:absolute;top:0;bottom:0;border-radius:999px;background:#FFFFFF}
+.wr-ap-topcats{font-size:7.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-ap-kicker{font-size:7px;letter-spacing:.13em;opacity:.9;margin-bottom:1px}
 .wr-ap-yrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
-.wr-ap-year{font-size:50px;font-weight:700;line-height:.88;letter-spacing:-.02em}
-.wr-ap-year[data-long=true]{font-size:32px}
-.wr-ap-foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:7.5px;color:#525753;font-family:ui-monospace,Menlo,monospace}
+.wr-ap-year{font-size:38px;font-weight:700;line-height:.88;letter-spacing:-.02em}
+.wr-ap-year[data-long=true]{font-size:26px}
+.wr-ap-foot{margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:7px;color:#525753;font-family:ui-monospace,Menlo,monospace}
 .wr-ap-prog{display:flex;gap:3px;align-items:center}
 .wr-ap-prog span{width:11px;height:2.5px;border-radius:2px;background:rgba(26,28,27,.16)}
 .wr-ap-prog span[data-on=true]{background:#1A1C1B}
@@ -3695,20 +3699,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             { className: 'wr-quote-tail' },
             colorStyle > 0 ? h('span', { className: 'wr-color-dot', 'data-color': String(colorStyle), 'aria-hidden': 'true' }) : null,
             h('span', { className: 'wr-quote-date' }, fmtDate(note.createTime)),
-            deepUrl
-              ? h(
-                  'a',
-                  {
-                    className: 'wr-open-mark',
-                    href: deepUrl,
-                    title: t('note.openWeRead'),
-                    onClick: (event) => {
-                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
-                    },
-                  },
-                  t('note.openWeReadShort'),
-                )
-              : null,
             quote
               ? h(
                   'button',
@@ -3802,20 +3792,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-quote-tail' },
-            deepUrl
-              ? h(
-                  'a',
-                  {
-                    className: 'wr-open-mark',
-                    href: deepUrl,
-                    title: t('note.openWeRead'),
-                    onClick: (event) => {
-                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
-                    },
-                  },
-                  t('note.openWeReadShort'),
-                )
-              : null,
             quote
               ? h(
                   'button',
@@ -10733,7 +10709,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
     function drawArchivePosterCanvas(opts) {
       const W = 1080
-      const H = 1620
+      const H = 1920
       const canvas = document.createElement('canvas')
       canvas.width = W
       canvas.height = H
@@ -10741,6 +10717,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const yr = String(opts.yearLabel || new Date().getFullYear())
       const sub = String(opts.subtitle || '年度阅读画像').trim() || '年度阅读画像'
       const chipText = String(opts.chipText || '')
+      const summary = String(opts.summary || '')
+      const dims = Array.isArray(opts.dims) ? opts.dims : []
+      const topCats = Array.isArray(opts.topCats) ? opts.topCats : []
       const tabs = Array.isArray(opts.tabs) ? opts.tabs : []
       const activeIdx = Math.max(0, Math.min(8, Number(opts.activeIdx) || 0))
 
@@ -10763,6 +10742,38 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.quadraticCurveTo(x, y, x + rad, y)
         ctx.closePath()
       }
+      const fitText = (text, maxW) => {
+        const s = String(text || '')
+        if (ctx.measureText(s).width <= maxW) return s
+        let out = s
+        while (out.length > 1 && ctx.measureText(`${out}…`).width > maxW) out = out.slice(0, -1)
+        return `${out}…`
+      }
+      const wrapText = (text, x, y, maxW, lineH, maxLines) => {
+        let line = ''
+        let cy = y
+        let count = 0
+        for (const ch of String(text || '')) {
+          const test = line + ch
+          if (ctx.measureText(test).width > maxW && line !== '') {
+            count += 1
+            if (count >= maxLines) {
+              ctx.fillText(fitText(line, maxW), x, cy)
+              return cy + lineH
+            }
+            ctx.fillText(line, x, cy)
+            line = ch
+            cy += lineH
+          } else {
+            line = test
+          }
+        }
+        if (line !== '') {
+          ctx.fillText(line, x, cy)
+          cy += lineH
+        }
+        return cy
+      }
 
       ctx.fillStyle = '#EFEFED'
       ctx.fillRect(0, 0, W, H)
@@ -10783,65 +10794,85 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         }
       }
 
+      // Corner emblems
       ctx.fillStyle = '#1F2421'
       ctx.strokeStyle = '#1F2421'
       ctx.lineWidth = 2
-      ctx.font = '22px -apple-system, "PingFang SC", sans-serif'
+      ctx.font = '20px -apple-system, "PingFang SC", sans-serif'
       ctx.textAlign = 'center'
-      for (const [cx, cy, l1, l2] of [[96, 98, 'A Year', 'of Reading'], [W - 96, 98, 'Page', 'by Page']]) {
-        ctx.beginPath(); ctx.arc(cx, cy, 34, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke()
-        ctx.beginPath(); ctx.arc(cx, cy - 10, 4.5, 0, Math.PI * 2); ctx.fill()
-        ctx.fillText(l1, cx, cy + 40)
-        ctx.fillText(l2, cx, cy + 66)
-        ctx.beginPath(); ctx.arc(cx, cy + 126, 34, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke()
-        ctx.beginPath(); ctx.arc(cx, cy + 136, 4.5, 0, Math.PI * 2); ctx.fill()
+      for (const [cx, cy, l1, l2] of [[92, 86, 'A Year', 'of Reading'], [W - 92, 86, 'Page', 'by Page']]) {
+        ctx.beginPath(); ctx.arc(cx, cy, 32, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke()
+        ctx.beginPath(); ctx.arc(cx, cy - 9, 4, 0, Math.PI * 2); ctx.fill()
+        ctx.fillText(l1, cx, cy + 36)
+        ctx.fillText(l2, cx, cy + 60)
+        ctx.beginPath(); ctx.arc(cx, cy + 116, 32, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke()
+        ctx.beginPath(); ctx.arc(cx, cy + 125, 4, 0, Math.PI * 2); ctx.fill()
       }
 
+      // Main title
       ctx.fillStyle = '#191B1A'
-      ctx.font = '500 132px -apple-system, "Segoe UI", sans-serif'
-      ctx.fillText('READING', W / 2, 178)
-      ctx.fillText('ARCHIVE', W / 2, 312)
+      ctx.font = '500 118px -apple-system, "Segoe UI", sans-serif'
+      ctx.fillText('READING', W / 2, 160)
+      ctx.fillText('ARCHIVE', W / 2, 276)
 
-      ctx.font = '500 66px "PingFang SC", "Microsoft YaHei", sans-serif'
+      // Blue text-selection subtitle highlight
+      ctx.font = '500 58px "PingFang SC", "Microsoft YaHei", sans-serif'
       const tw = ctx.measureText(sub).width
-      const bx = W / 2 - tw / 2 - 28
-      const by = 372
-      const bw = tw + 56
-      const bh = 96
+      const bx = W / 2 - tw / 2 - 26
+      const by = 318
+      const bw = tw + 52
+      const bh = 84
       ctx.fillStyle = 'rgba(114, 161, 232, 0.36)'
       ctx.fillRect(bx, by, bw, bh)
       ctx.fillStyle = '#2E64C7'
-      ctx.fillRect(bx - 3, by - 12, 6, bh + 24)
-      ctx.fillRect(bx + bw - 3, by - 12, 6, bh + 24)
-      ctx.beginPath(); ctx.arc(bx, by - 16, 11, 0, Math.PI * 2); ctx.fill()
-      ctx.beginPath(); ctx.arc(bx + bw, by + bh + 16, 11, 0, Math.PI * 2); ctx.fill()
+      ctx.fillRect(bx - 3, by - 10, 6, bh + 20)
+      ctx.fillRect(bx + bw - 3, by - 10, 6, bh + 20)
+      ctx.beginPath(); ctx.arc(bx, by - 14, 10, 0, Math.PI * 2); ctx.fill()
+      ctx.beginPath(); ctx.arc(bx + bw, by + bh + 14, 10, 0, Math.PI * 2); ctx.fill()
       ctx.fillStyle = '#1D2532'
-      ctx.fillText(sub, W / 2, by + 72)
+      ctx.fillText(sub, W / 2, by + 62)
 
-      const tabCols = [[0, 3, 6], [1, 4, 7], [2, 5, 8]]
-      const colW = 264
-      const gap = 68
-      const startX = (W - (3 * colW + 2 * gap)) / 2
-      tabCols.forEach((col, ci) => {
-        const tx = startX + ci * (colW + gap)
-        col.forEach((ti, ri) => {
-          const item = tabs[ti]
-          if (!item) return
-          const ty = 656 + ri * 52
-          ctx.fillStyle = item.bg
-          roundRect(tx, ty, colW, 74, [18, 18, 0, 0])
-          ctx.fill()
-          ctx.fillStyle = item.fg
-          ctx.font = '600 26px ui-monospace, Menlo, monospace'
-          ctx.textAlign = 'left'; ctx.fillText('Archive', tx + 22, ty + 38)
-          ctx.textAlign = 'right'; ctx.fillText(item.num, tx + colW - 22, ty + 38)
-        })
-      })
+      // 3x3 real-data colored archive cards (all 9 stats printed directly!)
+      const gridX = 52
+      const gridY = 448
+      const cardGap = 20
+      const cardW = (W - gridX * 2 - cardGap * 2) / 3
+      const cardH = 176
+      for (let i = 0; i < 9; i += 1) {
+        const item = tabs[i]
+        if (!item) continue
+        const col = i % 3
+        const row = Math.floor(i / 3)
+        const cx = gridX + col * (cardW + cardGap)
+        const cy = gridY + row * (cardH + cardGap)
+        ctx.fillStyle = item.bg
+        roundRect(cx, cy, cardW, cardH, 22)
+        ctx.fill()
+        if (i === activeIdx) {
+          ctx.strokeStyle = '#2E64C7'
+          ctx.lineWidth = 4
+          roundRect(cx, cy, cardW, cardH, 22)
+          ctx.stroke()
+        }
+        ctx.fillStyle = item.fg
+        ctx.globalAlpha = 0.78
+        ctx.textAlign = 'left'
+        ctx.font = '600 22px ui-monospace, Menlo, monospace'
+        ctx.fillText(fitText(`${item.num} · ${item.title}`, cardW - 44), cx + 22, cy + 44)
+        ctx.globalAlpha = 1
+        ctx.font = '700 42px -apple-system, "PingFang SC", sans-serif'
+        ctx.fillText(fitText(item.val, cardW - 44), cx + 22, cy + 106)
+        ctx.globalAlpha = 0.80
+        ctx.font = '400 20px -apple-system, "PingFang SC", sans-serif'
+        ctx.fillText(fitText(item.sub, cardW - 44), cx + 22, cy + 146)
+        ctx.globalAlpha = 1
+      }
 
+      // Frosted-glass rounded pocket with full archetype summary, 4D spectrum bars & top categories
       const px = 42
-      const py = 824
+      const py = 1058
       const pw = W - 84
-      const ph = 660
+      const ph = 758
       ctx.save()
       roundRect(px, py, pw, ph, 46)
       ctx.clip()
@@ -10852,9 +10883,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       ctx.fillStyle = gBase
       ctx.fillRect(px, py, pw, ph)
       for (const [cx, cy, r, c0, c1] of [
-        [px + 200, py + 150, 360, 'rgba(62,110,60,0.92)', 'rgba(62,110,60,0)'],
-        [px + pw - 190, py + 130, 380, 'rgba(72,130,206,0.90)', 'rgba(72,130,206,0)'],
-        [W / 2, py + 240, 330, 'rgba(205,188,232,0.82)', 'rgba(205,188,232,0)'],
+        [px + 200, py + 160, 380, 'rgba(62,110,60,0.92)', 'rgba(62,110,60,0)'],
+        [px + pw - 190, py + 140, 400, 'rgba(72,130,206,0.90)', 'rgba(72,130,206,0)'],
+        [W / 2, py + 290, 360, 'rgba(205,188,232,0.82)', 'rgba(205,188,232,0)'],
       ]) {
         const rad = ctx.createRadialGradient(cx, cy, 20, cx, cy, r)
         rad.addColorStop(0, c0)
@@ -10862,7 +10893,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.fillStyle = rad
         ctx.fillRect(px, py, pw, ph)
       }
-      ctx.fillStyle = 'rgba(255,255,255,0.16)'
+      ctx.fillStyle = 'rgba(20, 26, 28, 0.16)'
       ctx.fillRect(px, py, pw, ph)
       ctx.restore()
       ctx.strokeStyle = 'rgba(255,255,255,0.88)'
@@ -10871,45 +10902,87 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       ctx.stroke()
 
       if (chipText !== '') {
-        ctx.font = '600 26px "PingFang SC", sans-serif'
-        const cw = ctx.measureText(chipText).width + 44
-        ctx.fillStyle = 'rgba(255,255,255,0.24)'
-        roundRect(px + 48, py + 54, cw, 50, 25)
+        ctx.font = '600 28px "PingFang SC", sans-serif'
+        const cw = Math.min(pw - 240, ctx.measureText(chipText).width + 48)
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'
+        roundRect(px + 48, py + 48, cw, 54, 27)
         ctx.fill()
         ctx.strokeStyle = 'rgba(255,255,255,0.45)'
         ctx.lineWidth = 1.5
         ctx.stroke()
         ctx.fillStyle = '#FFFFFF'
         ctx.textAlign = 'left'
-        ctx.fillText(chipText, px + 70, py + 88)
+        ctx.fillText(fitText(chipText, cw - 40), px + 72, py + 84)
       }
       ctx.fillStyle = '#FFFFFF'
       ctx.textAlign = 'right'
-      ctx.font = '600 28px -apple-system, sans-serif'
-      ctx.fillText('WeRead', px + pw - 52, py + 82)
-      ctx.fillText('Archive', px + pw - 52, py + 114)
+      ctx.font = '600 26px -apple-system, sans-serif'
+      ctx.fillText('WeRead', px + pw - 48, py + 72)
+      ctx.fillText('Archive', px + pw - 48, py + 102)
+
+      // Summary sentence
+      ctx.textAlign = 'left'
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'
+      ctx.font = '400 28px "PingFang SC", "Microsoft YaHei", sans-serif'
+      const afterSumY = wrapText(summary, px + 50, py + 158, pw - 100, 42, 2)
+
+      // 4D continuous reading spectrum bars
+      let barY = Math.max(py + 250, afterSumY + 28)
+      const labelW = 148
+      const trackX = px + 50 + labelW
+      const trackW = pw - 100 - labelW * 2
+      dims.forEach((d) => {
+        const pctR = Math.max(0, Math.min(100, Number(d.pctRight) || 50))
+        const pctL = 100 - pctR
+        ctx.fillStyle = '#FFFFFF'
+        ctx.font = '600 24px ui-monospace, Menlo, "PingFang SC", sans-serif'
+        ctx.textAlign = 'left'
+        ctx.fillText(`${d.left[0]} ${d.left[1]} ${pctL}%`, px + 50, barY + 10)
+        ctx.textAlign = 'right'
+        ctx.fillText(`${pctR}% ${d.right[1]} ${d.right[0]}`, px + pw - 50, barY + 10)
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'
+        roundRect(trackX, barY - 6, trackW, 14, 7)
+        ctx.fill()
+        ctx.fillStyle = '#FFFFFF'
+        if (pctR >= 50) {
+          roundRect(trackX + trackW / 2, barY - 6, ((pctR - 50) / 100) * trackW, 14, 7)
+        } else {
+          roundRect(trackX + (pctR / 100) * trackW, barY - 6, ((50 - pctR) / 100) * trackW, 14, 7)
+        }
+        ctx.fill()
+        barY += 58
+      })
+
+      if (topCats.length > 0) {
+        ctx.textAlign = 'left'
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'
+        ctx.font = '500 24px "PingFang SC", sans-serif'
+        ctx.fillText(fitText(`常读大类 · ${topCats.join(' · ')}`, pw - 100), px + 50, py + ph - 214)
+      }
 
       ctx.textAlign = 'left'
-      ctx.font = '600 26px ui-monospace, Menlo, monospace'
-      ctx.fillText('WEREAD · ANNUAL ARCHIVE', px + 54, py + ph - 210)
-      ctx.font = yr.length > 5 ? '700 132px -apple-system, sans-serif' : '700 198px -apple-system, sans-serif'
-      ctx.fillText(yr, px + 46, py + ph - 52)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.font = '600 24px ui-monospace, Menlo, monospace'
+      ctx.fillText('WEREAD · ANNUAL ARCHIVE', px + 50, py + ph - 156)
+      ctx.font = yr.length > 5 ? '700 108px -apple-system, sans-serif' : '700 156px -apple-system, sans-serif'
+      ctx.fillText(yr, px + 44, py + ph - 34)
       ctx.textAlign = 'right'
-      ctx.font = '400 76px -apple-system, sans-serif'
-      ctx.fillText('→', px + pw - 56, py + ph - 72)
+      ctx.font = '400 72px -apple-system, sans-serif'
+      ctx.fillText('→', px + pw - 50, py + ph - 50)
 
+      // Footer
       ctx.fillStyle = '#525753'
       ctx.font = '500 22px ui-monospace, Menlo, monospace'
       ctx.textAlign = 'left'
-      ctx.fillText(`READING ARCHIVE · ${yr}`, 54, H - 54)
+      ctx.fillText(`READING ARCHIVE · ${yr}`, 54, H - 52)
       for (let i = 0; i < 9; i += 1) {
         ctx.fillStyle = i <= activeIdx ? '#1A1C1B' : 'rgba(26,28,27,0.16)'
-        roundRect(600 + i * 38, H - 64, 30, 6, 3)
+        roundRect(600 + i * 38, H - 62, 30, 6, 3)
         ctx.fill()
       }
       ctx.fillStyle = '#525753'
       ctx.textAlign = 'right'
-      ctx.fillText(`${String(activeIdx + 1).padStart(2, '0')} / 09`, W - 54, H - 54)
+      ctx.fillText(`${String(activeIdx + 1).padStart(2, '0')} / 09`, W - 54, H - 52)
       return canvas
     }
 
@@ -11284,6 +11357,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [status, setStatus] = useState('')
       const curTab = tabs[activeIdx] || tabs[0] || { num: '01', title: '', val: '—', sub: '' }
       const p = model.personality
+      const topCats = (model.depthCategories || []).slice(0, 3).map((c) => `${c.key} (${c.books.length})`)
+      const summaryText = p.sufficient ? p.summary : t('atlas.pers.insufficientDesc', { books: fmtCount(p.sampleBooks), notes: fmtCount(p.sampleNotes) })
       const chipText = p.sufficient ? (withMbti ? `${p.code} · ${p.archetype} · ${p.mbtiFun}` : `${p.code} · ${p.archetype}`) : ''
 
       useEffect(() => {
@@ -11294,7 +11369,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
       const onDownload = () => {
         try {
-          const canvas = drawArchivePosterCanvas({ yearLabel, subtitle, chipText, tabs, activeIdx })
+          const canvas = drawArchivePosterCanvas({
+            yearLabel,
+            subtitle,
+            chipText,
+            summary: summaryText,
+            dims: p.dims || [],
+            topCats,
+            tabs,
+            activeIdx,
+          })
           const file = `weread-archive-${yearLabel.replace(/[^0-9A-Za-z_-]/g, '') || 'atlas'}.png`
           canvas.toBlob((blob) => {
             if (!blob) { setStatus(t('atlas.poster.failed')); return }
@@ -11310,7 +11394,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         }
       }
 
-      const tabCols = [[0, 3, 6], [1, 4, 7], [2, 5, 8]]
       return h(
         'div',
         { className: 'wr-modal-mask', onMouseDown: (event) => { if (event.target === event.currentTarget && props.onClose) props.onClose() } },
@@ -11343,54 +11426,60 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               ),
               h(
                 'div',
-                { className: 'wr-ap-stack' },
-                h(
-                  'div',
-                  { className: 'wr-ap-tabs' },
-                  tabCols.map((col, ci) =>
-                    h(
-                      'div',
-                      { key: ci, className: 'wr-ap-tab-col' },
-                      col.map((idx) => {
-                        const item = tabs[idx]
-                        if (!item) return null
-                        return h(
-                          'button',
-                          {
-                            key: item.num,
-                            type: 'button',
-                            className: 'wr-ap-tab',
-                            'data-active': activeIdx === idx ? 'true' : 'false',
-                            style: { background: item.bg, color: item.fg },
-                            onClick: () => setActiveIdx(idx),
-                          },
-                          h('span', null, 'Archive'),
-                          h('span', null, item.num),
-                        )
-                      }),
-                    ),
+                { className: 'wr-ap-cards' },
+                tabs.map((item, idx) =>
+                  h(
+                    'button',
+                    {
+                      key: item.num,
+                      type: 'button',
+                      className: 'wr-ap-card',
+                      'data-active': activeIdx === idx ? 'true' : 'false',
+                      style: { background: item.bg, color: item.fg },
+                      onClick: () => setActiveIdx(idx),
+                    },
+                    h('span', { className: 'wr-ap-card-num' }, `${item.num} · ${item.title}`),
+                    h('span', { className: 'wr-ap-card-val' }, item.val),
+                    h('span', { className: 'wr-ap-card-sub' }, item.sub),
                   ),
                 ),
+              ),
+              h(
+                'div',
+                { className: 'wr-ap-pocket' },
+                h('div', { className: 'wr-ap-bleed' }),
                 h(
                   'div',
-                  { className: 'wr-ap-pocket' },
-                  h('div', { className: 'wr-ap-bleed' }),
-                  h(
-                    'div',
-                    { className: 'wr-ap-ptop' },
-                    chipText !== '' ? h('span', { className: 'wr-ap-chip' }, chipText) : h('span'),
-                    h('span', { style: { textAlign: 'right', lineHeight: 1.2 } }, 'WeRead', h('br'), 'Archive'),
-                  ),
-                  h(
-                    'div',
-                    null,
-                    h('div', { className: 'wr-ap-kicker' }, 'WEREAD · ANNUAL ARCHIVE'),
-                    h(
+                  { className: 'wr-ap-ptop' },
+                  chipText !== '' ? h('span', { className: 'wr-ap-chip' }, chipText) : h('span'),
+                  h('span', { style: { textAlign: 'right', lineHeight: 1.2 } }, 'WeRead', h('br'), 'Archive'),
+                ),
+                h('div', { className: 'wr-ap-sum' }, summaryText),
+                h(
+                  'div',
+                  { className: 'wr-ap-bars' },
+                  (p.dims || []).map((d) => {
+                    const pctR = Math.max(0, Math.min(100, Number(d.pctRight) || 50))
+                    const fillStyle = pctR >= 50 ? { left: '50%', width: `${pctR - 50}%` } : { left: `${pctR}%`, width: `${50 - pctR}%` }
+                    return h(
                       'div',
-                      { className: 'wr-ap-yrow' },
-                      h('div', { className: 'wr-ap-year', 'data-long': yearLabel.length > 5 ? 'true' : 'false' }, yearLabel),
-                      h('div', { style: { fontSize: '22px', lineHeight: 1 } }, '→'),
-                    ),
+                      { key: d.left[0] + d.right[0], className: 'wr-ap-brow' },
+                      h('span', null, `${d.left[0]}${d.left[1]} ${100 - pctR}%`),
+                      h('div', { className: 'wr-ap-btrack' }, h('div', { className: 'wr-ap-bfill', style: fillStyle })),
+                      h('span', null, `${pctR}% ${d.right[1]}${d.right[0]}`),
+                    )
+                  }),
+                ),
+                topCats.length > 0 ? h('div', { className: 'wr-ap-topcats' }, `常读大类 · ${topCats.join(' · ')}`) : null,
+                h(
+                  'div',
+                  null,
+                  h('div', { className: 'wr-ap-kicker' }, 'WEREAD · ANNUAL ARCHIVE'),
+                  h(
+                    'div',
+                    { className: 'wr-ap-yrow' },
+                    h('div', { className: 'wr-ap-year', 'data-long': yearLabel.length > 5 ? 'true' : 'false' }, yearLabel),
+                    h('div', { style: { fontSize: '20px', lineHeight: 1 } }, '→'),
                   ),
                 ),
               ),

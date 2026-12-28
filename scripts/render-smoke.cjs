@@ -3440,7 +3440,7 @@ shelfMount('shelf-archive-filtered', ['all', '', 'recent', 'all', 'list', false,
 const archFilteredRows = rowsOf(byLabel('shelf-archive-filtered'))
 if (archFilteredRows.length !== archBooks.length) v14Guards.push(`shelf-archive-filtered: 预期 ${archBooks.length} 行，实际 ${archFilteredRows.length}`)
 
-// 2) NoteRow 划线色标与微读逐句深链
+// 2) NoteRow 划线色标（桌面 WebView 无协议处理器，已移除失效的「微读」按钮）
 const deepNoteFixture = Object.assign({}, rowNote, { colorStyle: 2, chapterUid: 107, range: '900-2004' })
 renderStandalone('note-row-deep-color', smoke.NoteRow, { note: deepNoteFixture, onQuote() {} }, [])
 const deepNoteDraw = byLabel('note-row-deep-color')
@@ -3448,9 +3448,7 @@ if (!deepNoteDraw) v14Guards.push('note-row-deep-color: 未渲染')
 else {
   if (byClass(deepNoteDraw, 'wr-color-dot').length !== 1) v14Guards.push('note-row-deep-color: 缺色标圆点')
   const markLinks = (deepNoteDraw.elements || []).filter((el) => el.tag === 'a' && String(el.props.className || '').includes('wr-open-mark'))
-  if (markLinks.length !== 1 || !String(markLinks[0].props.href || '').startsWith('weread://bestbookmark?')) {
-    v14Guards.push('note-row-deep-color: 缺 weread://bestbookmark 定位链接')
-  }
+  if (markLinks.length !== 0) v14Guards.push('note-row-deep-color: 已移除的微读定位按钮不应再出现')
 }
 
 // 3) ThoughtRow 展示原句锚点 abstract
@@ -3540,6 +3538,11 @@ else {
     const draw = byLabel0(label)
     if (!draw) v15Guards.push(`${label}: 未渲染`)
     else if (byClass(draw, needle).length !== 1) v15Guards.push(`${label}: 缺 ${needle}`)
+  }
+  const posterDraw = byLabel0('atlas-poster')
+  if (posterDraw) {
+    if (byClass(posterDraw, 'wr-ap-card').length !== 9) v15Guards.push('atlas-poster: 缺 9 张真实数据彩签卡')
+    if (byClass(posterDraw, 'wr-ap-brow').length !== 4) v15Guards.push('atlas-poster: 缺 4 条光谱进度条')
   }
 }
 for (const item of v15Guards) guards.push(item)
