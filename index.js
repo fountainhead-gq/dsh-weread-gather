@@ -5162,11 +5162,13 @@ function makeRoutes(host, ctx) {
 
   /**
    * Every route below hands out the reader's private shelf, writes files, or
-   * spends model tokens, so it asks the host `connection` service first: that
-   * applies the Host/Origin fence (no DNS rebinding, no cross-site calls) and
-   * requires the browser login cookie HTTP alone cannot forge.
+   * spends model tokens. New DSH hosts enforce `auth: 'required'` at the web
+   * server boundary and pass the admitted `Peer` as the 3rd handler argument
+   * (removing `connection.requestRejection`). Older hosts omit `peer` and
+   * expose `connection.requestRejection`, which we still enforce fail-closed.
    */
-  const rejected = (req, res) => {
+  const rejected = (req, res, peer) => {
+    if (peer !== undefined && peer !== null && typeof peer === 'object') return false
     const connection = service('connection')
     if (!connection || typeof connection.requestRejection !== 'function') {
       fail(res, 401, '未通过 DSH 认证：请在 DSH 页面内打开书房')
@@ -5183,30 +5185,31 @@ function makeRoutes(host, ctx) {
     return true
   }
 
-  async function handle(req, res) {
+  async function handle(req, res, peer) {
     const url = new URL(req.url || '/', 'http://127.0.0.1')
     if (!url.pathname.startsWith(ROUTE_PREFIX)) return false
     const route = url.pathname.slice(ROUTE_PREFIX.length) || '/'
     const method = (req.method || 'GET').toUpperCase()
 
-    // Lightweight diagnostics: which text-model routes would insight/walk
-    // try right now, with the DSH selection first. No model call is made.
-    if (route === '/model-test' && method === 'GET') {
-      try {
-        const candidates = await listChatCandidates()
-        sendJson(res, 200, {
-          ok: true,
-          candidates: candidates.map((cand) => ({ provider: cand.provider, model: cand.model, source: cand.source, label: cand.label })),
-          route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
-        })
-      } catch (error) {
-        sendJson(res, 200, { ok: false, error: error instanceof Error ? error.message : String(error), route: { ...lastModelRoute, lastCall: { ...lastModelCall } } })
-      }
-      return true
-    }
-
     try {
-      if (rejected(req, res)) return true
+      if (rejected(req, res, peer)) return true
+
+      // Lightweight diagnostics: which text-model routes would insight/walk
+      // try right now, with the DSH selection first. No model call is made.
+      if (route === '/model-test' && method === 'GET') {
+        try {
+          const candidates = await listChatCandidates()
+          sendJson(res, 200, {
+            ok: true,
+            candidates: candidates.map((cand) => ({ provider: cand.provider, model: cand.model, source: cand.source, label: cand.label })),
+            route: { ...lastModelRoute, lastCall: { ...lastModelCall } },
+          })
+        } catch (error) {
+          sendJson(res, 200, { ok: false, error: error instanceof Error ? error.message : String(error), route: { ...lastModelRoute, lastCall: { ...lastModelCall } } })
+        }
+        return true
+      }
+
       if (route === '/state' && method === 'GET') {
         const route = await modelRouteNow()
         const toolsState =
@@ -6359,7 +6362,18 @@ function makeRoutes(host, ctx) {
     }
   }
 
-  return [{ kind: 'prefix', path: ROUTE_PREFIX, handler: (req, res) => { void handle(req, res).then((handled) => { if (!handled) fail(res, 404, 'not found') }) } }]
+  return [
+    {
+      kind: 'prefix',
+      path: ROUTE_PREFIX,
+      auth: 'required',
+      handler: (req, res, peer) => {
+        void handle(req, res, peer).then((handled) => {
+          if (!handled) fail(res, 404, 'not found')
+        })
+      },
+    },
+  ]
 }
 
 // ------------------------------------------------- DSH Agent tools (v1.4.0)

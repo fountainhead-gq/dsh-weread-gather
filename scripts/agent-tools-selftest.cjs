@@ -184,7 +184,10 @@ function makeFakeCtx(opts = {}) {
   const effects = []
   const ctx = {
     get(svc) {
-      if (svc === 'connection') return { requestRejection: () => undefined }
+      if (svc === 'connection') {
+        if (Object.prototype.hasOwnProperty.call(opts, 'connection')) return opts.connection
+        return { requestRejection: () => undefined }
+      }
       if (svc === 'llm') return opts.llm || null
       if (svc === 'agentDefaultModel') return opts.agentDefaultModel || null
       if (svc === 'tools') return opts.withTools === false ? null : {
@@ -226,7 +229,7 @@ function makeFakeCtx(opts = {}) {
   return { ctx, routes, tools, sections }
 }
 
-function callRoute(routes, path) {
+function callRoute(routes, path, peer) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const route = routes[0]
@@ -235,7 +238,7 @@ function callRoute(routes, path) {
         res.end('no route')
         return
       }
-      route.handler(req, res)
+      route.handler(req, res, peer)
     })
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address()
@@ -495,6 +498,39 @@ async function main() {
     check('WalkView pins refine to local seed.ref', clientSrc.includes('const resolvedStart = localSeedRef !== \'\' ? localSeedRef : start'))
     check('WalkView uses deterministic walkSavedId for upsert', clientSrc.includes('const id = walkSavedId(next.seed && next.seed.ref)'))
     check('WalkView skips auto-save outside refine phase', clientSrc.includes("if (walk.phase !== 'refine') return"))
+
+    // 8) Route auth gate: /model-test guarded + new DSH Peer compatibility
+    const oldDeny401 = makeFakeCtx({ connection: { requestRejection: () => 401 } })
+    apply(oldDeny401.ctx)
+    eq('route declares auth=required', oldDeny401.routes[0].auth, 'required')
+    const mt401 = await callRoute(oldDeny401.routes, '/dsh-weread/api/model-test')
+    eq('old host 401 rejects /model-test', mt401.status, 401)
+    check('/model-test 401 does not leak candidates', !mt401.json.candidates)
+    oldDeny401.ctx.disposeAll()
+
+    const oldDeny403 = makeFakeCtx({ connection: { requestRejection: () => 403 } })
+    apply(oldDeny403.ctx)
+    const mt403 = await callRoute(oldDeny403.routes, '/dsh-weread/api/model-test')
+    eq('old host 403 rejects /model-test', mt403.status, 403)
+    oldDeny403.ctx.disposeAll()
+
+    const oldAllow = makeFakeCtx({ connection: { requestRejection: () => undefined } })
+    apply(oldAllow.ctx)
+    const mtOldOk = await callRoute(oldAllow.routes, '/dsh-weread/api/model-test')
+    eq('old host allow serves /model-test', mtOldOk.status, 200)
+    oldAllow.ctx.disposeAll()
+
+    const newHost = makeFakeCtx({ connection: null })
+    apply(newHost.ctx)
+    const mtNewNoPeer = await callRoute(newHost.routes, '/dsh-weread/api/model-test')
+    eq('new host without peer rejects /model-test', mtNewNoPeer.status, 401)
+    const mtNewNullPeer = await callRoute(newHost.routes, '/dsh-weread/api/model-test', null)
+    eq('new host with null peer rejects /model-test', mtNewNullPeer.status, 401)
+    const mtNewPeerOk = await callRoute(newHost.routes, '/dsh-weread/api/model-test', { id: 'peer_test' })
+    eq('new host with peer object serves /model-test', mtNewPeerOk.status, 200)
+    const stNewPeerOk = await callRoute(newHost.routes, '/dsh-weread/api/state', { id: 'peer_test' })
+    eq('new host with peer object serves /state', stNewPeerOk.status, 200)
+    newHost.ctx.disposeAll()
   } finally {
     if (prevHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = prevHome
