@@ -2167,14 +2167,15 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-clue-visited{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--wr-wash);color:var(--wr-ink-mute);white-space:nowrap}
 .wr-clue-jump{margin-left:auto;font-size:11px;font-weight:500;color:var(--wr-moss);background:transparent;border:0;padding:2px 4px;cursor:pointer;white-space:nowrap}
 .wr-clue-jump:hover{text-decoration:underline}
-.wr-walk-drawer-mask{position:fixed;inset:0;background:var(--wr-scrim);z-index:90;display:flex;justify-content:flex-end}
-.wr-walk-drawer{width:min(560px,94vw);height:100%;background:var(--wr-paper-soft);border-left:1px solid var(--wr-line);display:flex;flex-direction:column}
-.wr-walk-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--wr-line)}
+.wr-walk-drawer{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,92vw);height:min(620px,84vh);min-width:360px;min-height:280px;max-width:96vw;max-height:92vh;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:14px;box-shadow:0 30px 70px -30px color-mix(in srgb,var(--wr-ink) 60%,transparent);display:flex;flex-direction:column;overflow:hidden}
+.wr-walk-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:12px 14px 11px 18px;border-bottom:1px solid var(--wr-line);cursor:move;touch-action:none;user-select:none}
 .wr-walk-drawer-head h3{margin:0;font-size:14px;color:var(--wr-ink)}
 .wr-walk-drawer-sub{margin:3px 0 0;font-size:11px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
-.wr-walk-drawer-body{flex:1 1 auto;overflow:auto;padding:16px 18px}
+.wr-walk-drawer-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 18px}
 .wr-walk-drawer-pre{margin:0;padding:14px;border-radius:10px;background:var(--wr-wash);border:1px solid var(--wr-line);color:var(--wr-ink);font-size:11.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.wr-walk-drawer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--wr-line)}
+.wr-walk-drawer-foot{display:flex;align-items:center;gap:8px;flex:none;padding:11px 18px 12px;border-top:1px solid var(--wr-line)}
+.wr-walk-drawer-status{margin-right:auto;font-size:11.5px;color:var(--wr-moss)}
+.wr-walk-drawer-resize{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 46%,var(--wr-line) 46%,var(--wr-line) 56%,transparent 56%,transparent 70%,var(--wr-line) 70%,var(--wr-line) 80%,transparent 80%)}
 @media (max-width:860px){.wr-walk-stage{grid-template-columns:1fr;gap:14px}.wr-walk-anchor{position:static}.wr-walk-wires{display:none}}
 .wr-clue-foot .wr-btn svg{width:12px;height:12px}
 .wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
@@ -9468,6 +9469,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     function WalkTrailDrawer(props) {
       const steps = Array.isArray(props.trail) ? props.trail : []
       const [copied, setCopied] = useState('')
+      const [size, setSize] = useState(null)
+      const [pos, setPos] = useState(null)
+      const dragRef = useRef(null)
+      const resizeRef = useRef(null)
+      const cleanupRef = useRef(null)
       const markdown = useMemo(() => buildWalkTrailMarkdown(steps), [steps])
       useEffect(() => {
         const onKey = (event) => {
@@ -9476,33 +9482,118 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey)
         return () => {
           if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey)
+          if (cleanupRef.current) {
+            cleanupRef.current()
+            cleanupRef.current = null
+          }
         }
       }, [props.onClose])
+      const startDrag = (event) => {
+        if (!event || typeof window === 'undefined') return
+        if (event.target && event.target.closest && event.target.closest('button')) return
+        const panel = event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('.wr-walk-drawer') : null
+        const box = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null
+        if (!box) return
+        if (typeof event.preventDefault === 'function') event.preventDefault()
+        dragRef.current = { dx: event.clientX - box.left, dy: event.clientY - box.top, w: box.width, h: box.height }
+        setSize({ w: box.width, h: box.height })
+        setPos({ x: box.left, y: box.top })
+        const move = (moveEvent) => {
+          const start = dragRef.current
+          if (!start) return
+          const maxX = Math.max(8, (window.innerWidth || 0) - start.w - 8)
+          const maxY = Math.max(8, (window.innerHeight || 0) - 48)
+          setPos({
+            x: Math.min(Math.max(8, moveEvent.clientX - start.dx), maxX),
+            y: Math.min(Math.max(8, moveEvent.clientY - start.dy), maxY),
+          })
+        }
+        const stop = () => {
+          dragRef.current = null
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', stop)
+          if (cleanupRef.current === stop) cleanupRef.current = null
+        }
+        cleanupRef.current = stop
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+      }
+      const startResize = (event) => {
+        if (!event || typeof window === 'undefined') return
+        const panel = event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('.wr-walk-drawer') : null
+        const box = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null
+        if (!box) return
+        if (typeof event.preventDefault === 'function') event.preventDefault()
+        if (typeof event.stopPropagation === 'function') event.stopPropagation()
+        const origin = { x: event.clientX, y: event.clientY, w: box.width, h: box.height }
+        resizeRef.current = origin
+        setPos({ x: box.left, y: box.top })
+        const limitW = Math.max(360, (window.innerWidth || 0) * 0.96)
+        const limitH = Math.max(280, (window.innerHeight || 0) * 0.92)
+        const move = (moveEvent) => {
+          setSize({
+            w: Math.min(Math.max(360, origin.w + (moveEvent.clientX - origin.x)), limitW),
+            h: Math.min(Math.max(280, origin.h + (moveEvent.clientY - origin.y)), limitH),
+          })
+        }
+        const stop = () => {
+          resizeRef.current = null
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', stop)
+          if (cleanupRef.current === stop) cleanupRef.current = null
+        }
+        cleanupRef.current = stop
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+      }
       const onCopy = async () => {
         const ok = await copyText(markdown)
         setCopied(ok ? t('insight.panel.copied') : t('insight.panel.copyFailed'))
       }
+      const panelStyle = {
+        width: size ? `${Math.round(size.w)}px` : undefined,
+        height: size ? `${Math.round(size.h)}px` : undefined,
+        left: pos ? `${Math.round(pos.x)}px` : undefined,
+        top: pos ? `${Math.round(pos.y)}px` : undefined,
+        transform: pos ? 'none' : undefined,
+      }
       return h(
         'div',
         {
-          className: 'wr-walk-drawer-mask',
+          className: 'wr-modal-mask',
           onMouseDown: (event) => {
             if (event.target === event.currentTarget && props.onClose) props.onClose()
           },
         },
         h(
           'div',
-          { className: 'wr-walk-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('walk.trail.drawerTitle') },
+          {
+            className: 'wr-walk-drawer',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': t('walk.trail.drawerTitle'),
+            style: panelStyle,
+          },
           h(
             'div',
-            { className: 'wr-walk-drawer-head' },
+            { className: 'wr-walk-drawer-head', onPointerDown: startDrag },
             h(
               'div',
               null,
               h('h3', null, t('walk.trail.drawerTitle')),
               h('p', { className: 'wr-walk-drawer-sub' }, t('walk.trail.drawerSub', { count: fmtCount(steps.length) })),
             ),
-            h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: props.onClose }, t('export.close')),
+            h(
+              'button',
+              {
+                className: 'wr-quote-close',
+                type: 'button',
+                'aria-label': t('export.close'),
+                title: t('export.close'),
+                onClick: props.onClose,
+              },
+              '×',
+            ),
           ),
           h(
             'div',
@@ -9512,9 +9603,11 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-walk-drawer-foot' },
-            h('span', { className: 'wr-muted', style: { fontSize: '11.5px', color: 'var(--wr-moss)' } }, copied),
+            h('span', { className: 'wr-walk-drawer-status' }, copied),
+            h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: props.onClose }, t('export.close')),
             h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: markdown === '', onClick: () => void onCopy() }, t('walk.trail.copyMd')),
           ),
+          h('div', { className: 'wr-walk-drawer-resize', onPointerDown: startResize, 'aria-hidden': 'true' }),
         ),
       )
     }

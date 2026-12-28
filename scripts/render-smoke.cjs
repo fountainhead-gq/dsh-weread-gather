@@ -1703,7 +1703,7 @@ const tWalkTrailFixture = [
     },
   },
 ]
-renderStandalone('walk-trail-drawer', smoke.WalkTrailDrawer, { trail: tWalkTrailFixture, onClose() {} }, [''])
+renderStandalone('walk-trail-drawer', smoke.WalkTrailDrawer, { trail: tWalkTrailFixture, onClose() {} }, ['', null, null])
 
 // 第四轮 R4-b：同批书名首字撞车时，圆内短标签要能分开；每个圆都要挂完整书名 <title>。
 const t30DupLinks = [
@@ -2132,6 +2132,10 @@ else {
 const tWalkDrawer = byLabel0('walk-trail-drawer')
 if (!tWalkDrawer) t18Guards.push('walk-trail-drawer: 未渲染')
 else {
+  if (byClass(tWalkDrawer, 'wr-modal-mask').length !== 1) t18Guards.push('walk-trail-drawer: 应使用居中高 z-index 浮层 wr-modal-mask')
+  if (byClass(tWalkDrawer, 'wr-walk-drawer-resize').length !== 1) t18Guards.push('walk-trail-drawer: 缺右下角缩放手柄')
+  if (byClass(tWalkDrawer, 'wr-quote-close').length !== 1) t18Guards.push('walk-trail-drawer: 缺右上角关闭按钮')
+  if (!tWalkDrawer.text.includes('export.close')) t18Guards.push('walk-trail-drawer: 缺关闭文案 export.close')
   if (!tWalkDrawer.text.includes('walk.trail.drawerTitle')) t18Guards.push('walk-trail-drawer: 缺抽屉标题')
   const preEl = byClass(tWalkDrawer, 'wr-walk-drawer-pre')[0]
   const preText = String((preEl && preEl.props && preEl.props.children) || '')
