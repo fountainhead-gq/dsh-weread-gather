@@ -615,6 +615,7 @@ const smoke = loadedModule.__smoke || {}
 // 1.3.0：一级导航六页。AI 洞察与随机漫步是新增页，各自有空态与失败态。
 renderPanel('insights', seedBase('insights'))
 renderPanel('walk', seedBase('walk'))
+renderPanel('atlas', seedBase('atlas'))
 renderPanel('archive', seeds({ view: 'shelf', showArchive: true }))
 renderPanel('archive-failed', seeds({ view: 'shelf', showArchive: true, craftState: 'failed', craftError: '网络开小差了' }))
 renderPanel('archive-empty', seeds({ view: 'shelf', showArchive: true, craft: EMPTY_CRAFT_FIXTURE }))
@@ -632,11 +633,11 @@ craftPage('craft-empty-works', 'nav.works', smoke.WorkBoard, { craft: craftTeam,
 craftPage('craft-empty-grow', 'nav.annual', smoke.GrowAnnual, { data: Object.assign({}, payload, { notes: [], thoughts: [], books: [], counts: {} }) })
 craftPage('craft-failed', 'nav.works', smoke.CraftEmpty, { titleKey: 'craft.failed.title', nextKey: 'craft.failed.next', onAction() {}, actionKey: 'craft.retry' })
 craftPage('works-single', 'nav.works', smoke.WorkBoard, { craft: Object.assign(smokeCraft(), { works: smokeCraft().works.slice(0, 1) }), scopeBookId: '', bookIdOf: () => '' })
-// F-28 外观：没有「跟随 DSH」这一档了 —— 没设置（或写了不认识的名字）就渲染默认的 glacier。
+// 1.5.0 外观：7 套精品预设，默认松烟藏蓝 `ink`；旧版与未知配色一律回落 `ink`。
 const paletteState = (palette) => Object.assign({}, statePayload, { palette })
 renderPanel('palette-default', seeds({ view: 'overview', state: paletteState('') }))
-renderPanel('overview-mint', seeds({ view: 'overview', state: paletteState('mint') }))
-renderPanel('palette-night', seeds({ view: 'overview', state: paletteState('night') }))
+renderPanel('overview-archive', seeds({ view: 'overview', state: paletteState('archive') }))
+renderPanel('palette-obsidian', seeds({ view: 'overview', state: paletteState('obsidian') }))
 renderPanel('palette-unknown', seeds({ view: 'overview', state: paletteState('neon-bogus') }))
 
 // 导出面板只在点击之后才出现，所以直接拿模块里的组件挂载一次。
@@ -1181,7 +1182,7 @@ if (typeof smoke.SettingsModal !== 'function') {
   paletteGuards.push('client module 未暴露 SettingsModal')
 } else {
   renderStandalone('settings-palette', smoke.SettingsModal, {
-    state: Object.assign({}, statePayload, { palette: 'night' }),
+    state: Object.assign({}, statePayload, { palette: 'obsidian' }),
     onClose() {},
     onChanged() {},
     onDataChanged() {},
@@ -1191,9 +1192,9 @@ if (typeof smoke.SettingsModal !== 'function') {
   const settingsDraw = byLabel0('settings-palette')
   if (!settingsDraw) paletteGuards.push('settings-palette: 未渲染')
   else {
-    for (const needle of ['appearance.title', 'appearance.glacier', 'appearance.night'])
+    for (const needle of ['appearance.title', 'appearance.ink', 'appearance.obsidian'])
       if (!settingsDraw.text.includes(needle)) paletteGuards.push('settings-palette: 缺 ' + needle)
-    for (const gone of ['appearance.follow', 'appearance.cream'])
+    for (const gone of ['appearance.follow', 'appearance.cream', 'appearance.glacier', 'appearance.mint', 'appearance.night', 'appearance.mist', 'appearance.iris', 'appearance.ember', 'appearance.sakura'])
       if (settingsDraw.text.includes(gone)) paletteGuards.push('settings-palette: 退役选项又出现了 —— ' + gone)
     // 1.3.1 第五轮 R5-a：两句解释退场，其余说明收进页面底部统一小字块。
     for (const gone of ['appearance.hint'])
@@ -1215,10 +1216,10 @@ if (typeof smoke.SettingsModal !== 'function') {
     else {
       const options = (settingsDraw.elements || []).filter((el) => el.tag === 'option')
       const values = [...new Set(options.map((el) => el.props.value))]
-      const expected = ['glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']
+      const expected = ['ink', 'archive', 'cobalt', 'forest', 'vermilion', 'espresso', 'obsidian']
       if (values.length !== expected.length || expected.some((name) => values.indexOf(name) < 0))
-        paletteGuards.push(`settings-palette: 选项不是七套（${values.join(',')}）`)
-      if (selects[0].props.value !== 'night') paletteGuards.push('settings-palette: 选择器没跟着 state.palette 走')
+        paletteGuards.push(`settings-palette: 选项不是七套精品（${values.join(',')}）`)
+      if (selects[0].props.value !== 'obsidian') paletteGuards.push('settings-palette: 选择器没跟着 state.palette 走')
       if (typeof selects[0].props.onChange !== 'function') paletteGuards.push('settings-palette: 选择器不可选')
     }
     // 除此之外不能再有第二个主题开关（深色/字重之类）。
@@ -1229,11 +1230,12 @@ if (typeof smoke.SettingsModal !== 'function') {
 const paletteOf = smoke.paletteOf
 if (typeof paletteOf !== 'function') paletteGuards.push('client module 未暴露 paletteOf')
 else {
-  if (paletteOf('night') !== 'night') paletteGuards.push('paletteOf: 认不出 night')
-  if (paletteOf('neon-bogus') !== 'glacier') paletteGuards.push('paletteOf: 未知值没有回落 glacier')
-  if (paletteOf(undefined) !== 'glacier') paletteGuards.push('paletteOf: 缺省不是 glacier')
-  if (paletteOf('cream') !== 'glacier') paletteGuards.push('paletteOf: 退役的 cream 没有回落到 glacier')
-  if (paletteOf('follow') !== 'glacier') paletteGuards.push('paletteOf: 退役的 follow 没有回落到 glacier')
+  if (paletteOf('obsidian') !== 'obsidian') paletteGuards.push('paletteOf: 认不出 obsidian')
+  if (paletteOf('neon-bogus') !== 'ink') paletteGuards.push('paletteOf: 未知值没有回落 ink')
+  if (paletteOf(undefined) !== 'ink') paletteGuards.push('paletteOf: 缺省不是 ink')
+  for (const legacy of ['cream', 'follow', 'glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']) {
+    if (paletteOf(legacy) !== 'ink') paletteGuards.push(`paletteOf: 退役的 ${legacy} 没有回落到 ink`)
+  }
 }
 const rootOf = (label) => {
   const draw = byLabel0(label)
@@ -1242,13 +1244,13 @@ const rootOf = (label) => {
 }
 const defaultRoot = rootOf('palette-default')
 if (!defaultRoot) paletteGuards.push('palette-default: 没找到根节点')
-else if (defaultRoot.props['data-palette'] !== 'glacier') paletteGuards.push('palette-default: 没设置时根节点不是 glacier')
-const nightRoot = rootOf('palette-night')
-if (!nightRoot) paletteGuards.push('palette-night: 没找到根节点')
-else if (nightRoot.props['data-palette'] !== 'night') paletteGuards.push('palette-night: 根节点没有 data-palette=night')
+else if (defaultRoot.props['data-palette'] !== 'ink') paletteGuards.push('palette-default: 没设置时根节点不是 ink')
+const obsRoot = rootOf('palette-obsidian')
+if (!obsRoot) paletteGuards.push('palette-obsidian: 没找到根节点')
+else if (obsRoot.props['data-palette'] !== 'obsidian') paletteGuards.push('palette-obsidian: 根节点没有 data-palette=obsidian')
 const unknownRoot = rootOf('palette-unknown')
 if (!unknownRoot) paletteGuards.push('palette-unknown: 没找到根节点')
-else if (unknownRoot.props['data-palette'] !== 'glacier') paletteGuards.push('palette-unknown: 未知配色没有回落 glacier')
+else if (unknownRoot.props['data-palette'] !== 'ink') paletteGuards.push('palette-unknown: 未知配色没有回落 ink')
 // 样式表里不许再留 cream 的 token 块（整套退役），也不许再出现 follow 这个状态。
 if (code.indexOf('.wr-root[data-palette="cream"]') >= 0) paletteGuards.push('CSS: cream 的 token 块还在')
 if (code.indexOf("data-palette', name") >= 0 && code.indexOf("=== 'follow' ? {}") >= 0) paletteGuards.push('CSS: 跟随 DSH 的分支还在')
@@ -1493,7 +1495,7 @@ for (const item of paletteGuards) guards.push(item)
 // 1.3.0：组件级视图补位。四段旅程与关系卡退场后，视图数不能跟着塌下来，
 // 所以把还在用的组件逐个挂一次：导航六种状态、书架卡、记录行、只读归档的分组态。
 const navCounts = { shelf: 779, notes: 693, thoughts: 192 }
-for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']) {
   renderStandalone(`topnav-${id}`, smoke.TopNav, { view: id, counts: navCounts, onPick() {} }, [])
 }
 renderStandalone('topnav-counts', smoke.TopNav, { view: 'shelf', counts: navCounts, onPick() {} }, [])
@@ -2370,8 +2372,8 @@ if (!walkFn.includes("round === 0 && startRef === ''")) t26Guards.push('漫步�
 const versionGuards = []
 const topDraw = byLabel('overview')
 const topNav = topDraw ? (topDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-topnav-tab') : []
-if (topNav.length !== 6) versionGuards.push(`一级导航有 ${topNav.length} 项（应为 6）`)
-if (topNav.map((el) => el.props['data-view']).join(',') !== 'overview,shelf,notes,thoughts,insights,walk') versionGuards.push(`一级导航顺序不对（${topNav.map((el) => el.props['data-view']).join(',')}）`)
+if (topNav.length !== 7) versionGuards.push(`一级导航有 ${topNav.length} 项（应为 7）`)
+if (topNav.map((el) => el.props['data-view']).join(',') !== 'overview,shelf,notes,thoughts,insights,walk,atlas') versionGuards.push(`一级导航顺序不对（${topNav.map((el) => el.props['data-view']).join(',')}）`)
 if (!topNav.some((el) => el.props['data-active'] === 'true')) versionGuards.push('一级导航没有标出当前页')
 if ((topDraw && topDraw.text) && /journey\.|nav\.read|nav\.think|nav\.create|nav\.grow/.test(topDraw.text)) versionGuards.push('总览里还有四段旅程的残留')
 const insightsDraw = byLabel('insights')
@@ -2453,13 +2455,13 @@ if (!ruleText('.wr-search input:focus').includes('box-shadow:0 0 0 2px')) versio
 const dashRule = ruleText('.wr-card-dash')
 if (!dashRule.includes('border:0')) versionGuards.push('CSS: 总览卡片还带边框')
 if (dashRule.includes('border:1px solid')) versionGuards.push('CSS: 总览卡片还有 1px 边框线')
-const nightDash = ruleText('.wr-root[data-view=overview][data-palette=night] .wr-card-dash')
-if (!nightDash.includes('background:var(--wr-wash)')) versionGuards.push('CSS: night 下卡片与纸色糊成一片')
-// 1.3.1 第四轮 R4-a：年度卡里的 kpi 小格也不许带边框，night 下改成纸色内嵌。
+const darkDash = ruleText('.wr-root[data-view=overview][data-palette=espresso] .wr-card-dash,.wr-root[data-view=overview][data-palette=obsidian] .wr-card-dash')
+if (!darkDash.includes('background:var(--wr-wash)')) versionGuards.push('CSS: 暗色下卡片与纸色糊成一片')
+// 1.3.1 第四轮 R4-a：年度卡里的 kpi 小格也不许带边框，暗色下改成纸色内嵌。
 const kpiRule = ruleText('.wr-kpi')
 if (!kpiRule.includes('border:0')) versionGuards.push('CSS: kpi 小格还带边框')
 if (kpiRule.includes('border:1px solid')) versionGuards.push('CSS: kpi 小格还有 1px 边框线')
-if (!ruleText('.wr-root[data-view=overview][data-palette=night] .wr-kpi').includes('background:var(--wr-paper)')) versionGuards.push('CSS: night 下 kpi 与卡底糊成一片')
+if (!ruleText('.wr-root[data-view=overview][data-palette=espresso] .wr-kpi,.wr-root[data-view=overview][data-palette=obsidian] .wr-kpi').includes('background:var(--wr-paper)')) versionGuards.push('CSS: 暗色下 kpi 与卡底糊成一片')
 // 1.3.1 第五轮 R5-a：导航组、年份切换器、分段控件、筛选胶囊一律去框，选中态靠底色/下划线。
 const navRule = ruleText('.wr-topnav')
 if (!navRule.includes('border:0') || navRule.includes('border:1px solid')) versionGuards.push('CSS: 导航容器还带边框')
@@ -2482,7 +2484,7 @@ if (!notesRule.includes('padding:14px 16px')) versionGuards.push('CSS: 说明块
 // 1.3.1 G1d：六页共用同一个内容容器与页宽。
 const innerRule = ruleText('.wr-body-inner')
 if (!innerRule.includes('max-width:1180px') || !innerRule.includes('width:100%')) versionGuards.push('CSS: 内容区页宽不统一')
-for (const label of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+for (const label of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']) {
   const draw = byLabel(label)
   if (!draw) { versionGuards.push(`${label}: 未渲染`); continue }
   const inners = (draw.elements || []).filter((el) => String(el.props.className || '') === 'wr-body-inner')
@@ -3438,7 +3440,7 @@ shelfMount('shelf-archive-filtered', ['all', '', 'recent', 'all', 'list', false,
 const archFilteredRows = rowsOf(byLabel('shelf-archive-filtered'))
 if (archFilteredRows.length !== archBooks.length) v14Guards.push(`shelf-archive-filtered: 预期 ${archBooks.length} 行，实际 ${archFilteredRows.length}`)
 
-// 2) NoteRow 划线色标与微读逐句深链
+// 2) NoteRow 划线色标（桌面 WebView 无协议处理器，已移除失效的「微读」按钮）
 const deepNoteFixture = Object.assign({}, rowNote, { colorStyle: 2, chapterUid: 107, range: '900-2004' })
 renderStandalone('note-row-deep-color', smoke.NoteRow, { note: deepNoteFixture, onQuote() {} }, [])
 const deepNoteDraw = byLabel('note-row-deep-color')
@@ -3446,9 +3448,7 @@ if (!deepNoteDraw) v14Guards.push('note-row-deep-color: 未渲染')
 else {
   if (byClass(deepNoteDraw, 'wr-color-dot').length !== 1) v14Guards.push('note-row-deep-color: 缺色标圆点')
   const markLinks = (deepNoteDraw.elements || []).filter((el) => el.tag === 'a' && String(el.props.className || '').includes('wr-open-mark'))
-  if (markLinks.length !== 1 || !String(markLinks[0].props.href || '').startsWith('weread://bestbookmark?')) {
-    v14Guards.push('note-row-deep-color: 缺 weread://bestbookmark 定位链接')
-  }
+  if (markLinks.length !== 0) v14Guards.push('note-row-deep-color: 已移除的微读定位按钮不应再出现')
 }
 
 // 3) ThoughtRow 展示原句锚点 abstract
@@ -3489,6 +3489,69 @@ else {
 }
 
 for (const item of v14Guards) guards.push(item)
+
+// --------------------------------------------------------------- 1.5.0 阅读画像守卫
+const v15Guards = []
+if (typeof smoke.chapterConcentration !== 'function') v15Guards.push('client module 未暴露 chapterConcentration')
+else {
+  const even = smoke.chapterConcentration([5, 5, 5, 5])
+  const focused = smoke.chapterConcentration([18, 1, 1])
+  const single = smoke.chapterConcentration([10])
+  if (even !== 0) v15Guards.push(`chapterConcentration 均匀分布应为 0（实为 ${even}）`)
+  if (!(focused > 0.6 && focused < 1)) v15Guards.push(`chapterConcentration 集中分布异常（${focused}）`)
+  if (single !== 1) v15Guards.push(`chapterConcentration 单章应为 1（实为 ${single}）`)
+}
+if (typeof smoke.buildAtlasModel !== 'function') v15Guards.push('client module 未暴露 buildAtlasModel')
+else {
+  const sampleAtlasData = {
+    books: [
+      { bookId: 'a1', title: '乡土中国', author: '费孝通', group: '社科', finishReading: 1, readUpdateTime: 1735689600 },
+      { bookId: 'a2', title: '规训与惩罚', author: '福柯', group: '哲学宗教', finishReading: 1, readUpdateTime: 1738368000 },
+      { bookId: 'a3', title: '文学样书', author: '甲', group: '文学', finishReading: 0, readUpdateTime: 1740787200 },
+    ],
+    notes: [
+      { bookId: 'a1', chapter: '第一章', text: 'n1', createTime: 1735689600 },
+      { bookId: 'a1', chapter: '第一章', text: 'n2', createTime: 1735776000 },
+      { bookId: 'a1', chapter: '第二章', text: 'n3', createTime: 1735862400 },
+      { bookId: 'a2', chapter: '第一章', text: 'n4', createTime: 1738368000 },
+      { bookId: 'a1', chapter: '第一章', text: 'n5', createTime: 1767225600 },
+    ],
+    thoughts: [
+      { bookId: 'a1', chapter: '第一章', text: 't1', createTime: 1735689600 },
+    ],
+  }
+  const atlasModel = smoke.buildAtlasModel(sampleAtlasData, 0.35)
+  if (!atlasModel.years.includes(2025) || !atlasModel.years.includes(2026)) v15Guards.push('buildAtlasModel 缺跨年活跃年份')
+  if (atlasModel.revisitCounts.get('a1') !== 2) v15Guards.push('buildAtlasModel 未识别《乡土中国》跨年重读')
+  if (atlasModel.personality.sufficient !== false) v15Guards.push('buildAtlasModel 小样本不应强行定型')
+  if (atlasModel.archiveTabs.length !== 9) v15Guards.push(`buildAtlasModel archiveTabs 应为 9 张（实为 ${atlasModel.archiveTabs.length}）`)
+  renderStandalone('atlas-evolution', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['evolution', 0.35, false, false])
+  renderStandalone('atlas-depth', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['depth', 0.35, false, false])
+  renderStandalone('atlas-personality', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['personality', 0.35, true, false])
+  renderStandalone('atlas-poster', smoke.AtlasPosterModal, { model: atlasModel, data: sampleAtlasData, concWeight: 0.35, showMbti: false, onClose() {} }, [0, 0, '私人阅读海报', false, ''])
+  const posterYearModel = smoke.buildAtlasModel(sampleAtlasData, 0.35, 2025)
+  if (!posterYearModel.isSingleYear || posterYearModel.defaultYearLabel !== '2025') v15Guards.push('buildAtlasModel 单年筛选未生效')
+  if (posterYearModel.personality.sampleNotes !== 4) v15Guards.push(`buildAtlasModel 2025 划线数应为 4（实为 ${posterYearModel.personality.sampleNotes}）`)
+  if (atlasModel.rankedCats.some((c) => c.key === '其他')) v15Guards.push('buildAtlasModel rankedCats 未排除「其他」')
+  for (const [label, needle] of [
+    ['atlas-evolution', 'wr-evo-svg'],
+    ['atlas-depth', 'wr-depth-grid'],
+    ['atlas-personality', 'wr-spec-list'],
+    ['atlas-poster', 'wr-archive-poster'],
+  ]) {
+    const draw = byLabel0(label)
+    if (!draw) v15Guards.push(`${label}: 未渲染`)
+    else if (byClass(draw, needle).length !== 1) v15Guards.push(`${label}: 缺 ${needle}`)
+  }
+  const posterDraw = byLabel0('atlas-poster')
+  if (posterDraw) {
+    if (byClass(posterDraw, 'wr-ap-card').length !== 9) v15Guards.push('atlas-poster: 缺 9 张真实数据彩签卡')
+    if (byClass(posterDraw, 'wr-ap-brow').length !== 4) v15Guards.push('atlas-poster: 缺 4 条光谱进度条')
+    if (byClass(posterDraw, 'wr-ap-foot').length !== 0) v15Guards.push('atlas-poster: 不应再出现底部多页进度条')
+    if (posterDraw.text.includes('READING ARCHIVE')) v15Guards.push('atlas-poster: 不应再使用旧标题 READING ARCHIVE')
+  }
+}
+for (const item of v15Guards) guards.push(item)
 
 for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)

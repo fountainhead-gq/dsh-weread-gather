@@ -32,11 +32,11 @@ const DEFAULT_MAX_BOOKS = 60
  * The values are the ones documented in docs/backlog.md §2.5 — the client owns the colours,
  * this list only decides what is legal to persist.
  */
-const PALETTES = ['glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']
-/** Anything that is not one of the five becomes `glacier` — never a guess, never an empty state. */
+const PALETTES = ['ink', 'archive', 'cobalt', 'forest', 'vermilion', 'espresso', 'obsidian']
+/** Anything missing, invalid, or retired (including legacy 1.x palette names) becomes `ink`. */
 function normalizePalette(value) {
   const name = typeof value === 'string' ? value.trim() : ''
-  return PALETTES.indexOf(name) >= 0 ? name : 'glacier'
+  return PALETTES.indexOf(name) >= 0 ? name : 'ink'
 }
 /**
  * 1.3.0: the shelf can be browsed as cards or as a table. The choice is a display
@@ -1426,7 +1426,7 @@ function createHost(options) {
   function saveConfig(patch) {
     const next = { ...config, ...patch }
     // `palette` is always stored as one of the five real names: there is no "follow DSH" state
-    // any more, so an unknown/legacy value is written back as `glacier` rather than as junk.
+    // any more, so an unknown/legacy value is written back as `ink` rather than as junk.
     if ('palette' in patch) next.palette = normalizePalette(patch.palette)
     // Same rule for the shelf layout: only `card`/`list` are ever persisted, so the
     // file cannot accumulate typos that the client would then have to guess about.

@@ -25,8 +25,8 @@ const missingZh = [...usedKeys].filter((k) => !zhKeys.has(k) && !k.startsWith('n
 const missingEn = [...zhKeys].filter((k) => !enKeys.has(k))
 console.log('[locale] zh=%d en=%d missingZh=%s missingEn=%s', zhKeys.size, enKeys.size, missingZh.join(',') || 'none', missingEn.join(',') || 'none')
 
-// 3) nav.* 模板键是否齐全（1.3.0 起：一级导航就是这六个地方，四段旅程不再有键）
-const navKeys = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk'].map((k) => `nav.${k}`)
+// 3) nav.* 模板键是否齐全（1.5.0 起：一级导航为七个地方，含新增「画像」）
+const navKeys = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas'].map((k) => `nav.${k}`)
 const missingNav = navKeys.filter((k) => !zhKeys.has(k) || !enKeys.has(k))
 // nav.responses / nav.works 仍被只读的旧时间线组件引用来标注来源，所以留键不留入口。
 const retiredNav = ['read', 'think', 'create', 'grow', 'relate', 'timeline', 'annual']
@@ -113,13 +113,13 @@ for (const token of PALETTE_TOKENS) {
     if (!blockOf(name).includes(`${token}:`)) tokenGaps.push(`${name}:${token}`)
   }
 }
-// 退役名字回潮（`cream` 整套、`follow` 这个状态）必须在这里红，而不是等到界面里点出来。
+// 退役名字回潮（旧 7 套 + cream + follow）必须在这里红，而不是等到界面里点出来。
 const retired = []
-for (const name of ['cream', 'follow']) {
+for (const name of ['cream', 'follow', 'glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']) {
   if (clientPalettes.indexOf(name) >= 0 || hostPalettes.indexOf(name) >= 0) retired.push(`list:${name}`)
   if (client.indexOf(`data-palette="${name}"`) >= 0) retired.push(`css:${name}`)
+  if (client.indexOf(`'appearance.${name}'`) >= 0) retired.push(`locale:${name}`)
 }
-if (client.indexOf("'appearance.cream'") >= 0 || client.indexOf("'appearance.follow'") >= 0) retired.push('locale')
 const palettesAligned = clientPalettes.length > 0 && clientPalettes.join(',') === hostPalettes.join(',')
 console.log('[palette] client=%s host=%s aligned=%s tokenGaps=%s retired=%s',
   clientPalettes.join(',') || 'none', hostPalettes.join(',') || 'none', palettesAligned, tokenGaps.slice(0, 8).join(',') || 'none', retired.join(',') || 'none')
@@ -165,8 +165,8 @@ const prefixBlock = (() => {
 const sourceKinds = prefixBlock === null ? [] : [...prefixBlock.matchAll(/(\w+):\s*'[^']*'/g)].map((m) => m[1])
 dynamicDomains.push({ name: 'sourceKind', values: sourceKinds, keyOf: (v) => `src.${v}` })
 
-// 10.2 TOP_VIEWS 的 id → nav.<id>：一级导航只有这六个地方，多一个少一个都在这里红。
-const TOP_ORDER = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']
+// 10.2 TOP_VIEWS 的 id → nav.<id>：一级导航只有这七个地方，多一个少一个都在这里红。
+const TOP_ORDER = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']
 const topBlock = (() => {
   const at = client.indexOf('const TOP_VIEWS = [')
   if (at < 0) return null
