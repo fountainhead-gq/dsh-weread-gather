@@ -633,11 +633,11 @@ craftPage('craft-empty-works', 'nav.works', smoke.WorkBoard, { craft: craftTeam,
 craftPage('craft-empty-grow', 'nav.annual', smoke.GrowAnnual, { data: Object.assign({}, payload, { notes: [], thoughts: [], books: [], counts: {} }) })
 craftPage('craft-failed', 'nav.works', smoke.CraftEmpty, { titleKey: 'craft.failed.title', nextKey: 'craft.failed.next', onAction() {}, actionKey: 'craft.retry' })
 craftPage('works-single', 'nav.works', smoke.WorkBoard, { craft: Object.assign(smokeCraft(), { works: smokeCraft().works.slice(0, 1) }), scopeBookId: '', bookIdOf: () => '' })
-// F-28 外观：没有「跟随 DSH」这一档了 —— 没设置（或写了不认识的名字）就渲染默认的 glacier。
+// 1.5.0 外观：7 套精品预设，默认松烟藏蓝 `ink`；旧版与未知配色一律回落 `ink`。
 const paletteState = (palette) => Object.assign({}, statePayload, { palette })
 renderPanel('palette-default', seeds({ view: 'overview', state: paletteState('') }))
-renderPanel('overview-mint', seeds({ view: 'overview', state: paletteState('mint') }))
-renderPanel('palette-night', seeds({ view: 'overview', state: paletteState('night') }))
+renderPanel('overview-archive', seeds({ view: 'overview', state: paletteState('archive') }))
+renderPanel('palette-obsidian', seeds({ view: 'overview', state: paletteState('obsidian') }))
 renderPanel('palette-unknown', seeds({ view: 'overview', state: paletteState('neon-bogus') }))
 
 // 导出面板只在点击之后才出现，所以直接拿模块里的组件挂载一次。
@@ -1182,7 +1182,7 @@ if (typeof smoke.SettingsModal !== 'function') {
   paletteGuards.push('client module 未暴露 SettingsModal')
 } else {
   renderStandalone('settings-palette', smoke.SettingsModal, {
-    state: Object.assign({}, statePayload, { palette: 'night' }),
+    state: Object.assign({}, statePayload, { palette: 'obsidian' }),
     onClose() {},
     onChanged() {},
     onDataChanged() {},
@@ -1192,9 +1192,9 @@ if (typeof smoke.SettingsModal !== 'function') {
   const settingsDraw = byLabel0('settings-palette')
   if (!settingsDraw) paletteGuards.push('settings-palette: 未渲染')
   else {
-    for (const needle of ['appearance.title', 'appearance.glacier', 'appearance.night'])
+    for (const needle of ['appearance.title', 'appearance.ink', 'appearance.obsidian'])
       if (!settingsDraw.text.includes(needle)) paletteGuards.push('settings-palette: 缺 ' + needle)
-    for (const gone of ['appearance.follow', 'appearance.cream'])
+    for (const gone of ['appearance.follow', 'appearance.cream', 'appearance.glacier', 'appearance.mint', 'appearance.night', 'appearance.mist', 'appearance.iris', 'appearance.ember', 'appearance.sakura'])
       if (settingsDraw.text.includes(gone)) paletteGuards.push('settings-palette: 退役选项又出现了 —— ' + gone)
     // 1.3.1 第五轮 R5-a：两句解释退场，其余说明收进页面底部统一小字块。
     for (const gone of ['appearance.hint'])
@@ -1216,10 +1216,10 @@ if (typeof smoke.SettingsModal !== 'function') {
     else {
       const options = (settingsDraw.elements || []).filter((el) => el.tag === 'option')
       const values = [...new Set(options.map((el) => el.props.value))]
-      const expected = ['archive', 'cobalt', 'ink', 'forest', 'vermilion', 'espresso', 'obsidian', 'mint', 'night', 'glacier', 'mist', 'iris', 'ember', 'sakura']
+      const expected = ['ink', 'archive', 'cobalt', 'forest', 'vermilion', 'espresso', 'obsidian']
       if (values.length !== expected.length || expected.some((name) => values.indexOf(name) < 0))
-        paletteGuards.push(`settings-palette: 选项不是十四套（${values.join(',')}）`)
-      if (selects[0].props.value !== 'night') paletteGuards.push('settings-palette: 选择器没跟着 state.palette 走')
+        paletteGuards.push(`settings-palette: 选项不是七套精品（${values.join(',')}）`)
+      if (selects[0].props.value !== 'obsidian') paletteGuards.push('settings-palette: 选择器没跟着 state.palette 走')
       if (typeof selects[0].props.onChange !== 'function') paletteGuards.push('settings-palette: 选择器不可选')
     }
     // 除此之外不能再有第二个主题开关（深色/字重之类）。
@@ -1230,11 +1230,12 @@ if (typeof smoke.SettingsModal !== 'function') {
 const paletteOf = smoke.paletteOf
 if (typeof paletteOf !== 'function') paletteGuards.push('client module 未暴露 paletteOf')
 else {
-  if (paletteOf('night') !== 'night') paletteGuards.push('paletteOf: 认不出 night')
-  if (paletteOf('neon-bogus') !== 'glacier') paletteGuards.push('paletteOf: 未知值没有回落 glacier')
-  if (paletteOf(undefined) !== 'glacier') paletteGuards.push('paletteOf: 缺省不是 glacier')
-  if (paletteOf('cream') !== 'glacier') paletteGuards.push('paletteOf: 退役的 cream 没有回落到 glacier')
-  if (paletteOf('follow') !== 'glacier') paletteGuards.push('paletteOf: 退役的 follow 没有回落到 glacier')
+  if (paletteOf('obsidian') !== 'obsidian') paletteGuards.push('paletteOf: 认不出 obsidian')
+  if (paletteOf('neon-bogus') !== 'ink') paletteGuards.push('paletteOf: 未知值没有回落 ink')
+  if (paletteOf(undefined) !== 'ink') paletteGuards.push('paletteOf: 缺省不是 ink')
+  for (const legacy of ['cream', 'follow', 'glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']) {
+    if (paletteOf(legacy) !== 'ink') paletteGuards.push(`paletteOf: 退役的 ${legacy} 没有回落到 ink`)
+  }
 }
 const rootOf = (label) => {
   const draw = byLabel0(label)
@@ -1243,13 +1244,13 @@ const rootOf = (label) => {
 }
 const defaultRoot = rootOf('palette-default')
 if (!defaultRoot) paletteGuards.push('palette-default: 没找到根节点')
-else if (defaultRoot.props['data-palette'] !== 'glacier') paletteGuards.push('palette-default: 没设置时根节点不是 glacier')
-const nightRoot = rootOf('palette-night')
-if (!nightRoot) paletteGuards.push('palette-night: 没找到根节点')
-else if (nightRoot.props['data-palette'] !== 'night') paletteGuards.push('palette-night: 根节点没有 data-palette=night')
+else if (defaultRoot.props['data-palette'] !== 'ink') paletteGuards.push('palette-default: 没设置时根节点不是 ink')
+const obsRoot = rootOf('palette-obsidian')
+if (!obsRoot) paletteGuards.push('palette-obsidian: 没找到根节点')
+else if (obsRoot.props['data-palette'] !== 'obsidian') paletteGuards.push('palette-obsidian: 根节点没有 data-palette=obsidian')
 const unknownRoot = rootOf('palette-unknown')
 if (!unknownRoot) paletteGuards.push('palette-unknown: 没找到根节点')
-else if (unknownRoot.props['data-palette'] !== 'glacier') paletteGuards.push('palette-unknown: 未知配色没有回落 glacier')
+else if (unknownRoot.props['data-palette'] !== 'ink') paletteGuards.push('palette-unknown: 未知配色没有回落 ink')
 // 样式表里不许再留 cream 的 token 块（整套退役），也不许再出现 follow 这个状态。
 if (code.indexOf('.wr-root[data-palette="cream"]') >= 0) paletteGuards.push('CSS: cream 的 token 块还在')
 if (code.indexOf("data-palette', name") >= 0 && code.indexOf("=== 'follow' ? {}") >= 0) paletteGuards.push('CSS: 跟随 DSH 的分支还在')
@@ -2454,13 +2455,13 @@ if (!ruleText('.wr-search input:focus').includes('box-shadow:0 0 0 2px')) versio
 const dashRule = ruleText('.wr-card-dash')
 if (!dashRule.includes('border:0')) versionGuards.push('CSS: 总览卡片还带边框')
 if (dashRule.includes('border:1px solid')) versionGuards.push('CSS: 总览卡片还有 1px 边框线')
-const nightDash = ruleText('.wr-root[data-view=overview][data-palette=night] .wr-card-dash')
-if (!nightDash.includes('background:var(--wr-wash)')) versionGuards.push('CSS: night 下卡片与纸色糊成一片')
-// 1.3.1 第四轮 R4-a：年度卡里的 kpi 小格也不许带边框，night 下改成纸色内嵌。
+const darkDash = ruleText('.wr-root[data-view=overview][data-palette=espresso] .wr-card-dash,.wr-root[data-view=overview][data-palette=obsidian] .wr-card-dash')
+if (!darkDash.includes('background:var(--wr-wash)')) versionGuards.push('CSS: 暗色下卡片与纸色糊成一片')
+// 1.3.1 第四轮 R4-a：年度卡里的 kpi 小格也不许带边框，暗色下改成纸色内嵌。
 const kpiRule = ruleText('.wr-kpi')
 if (!kpiRule.includes('border:0')) versionGuards.push('CSS: kpi 小格还带边框')
 if (kpiRule.includes('border:1px solid')) versionGuards.push('CSS: kpi 小格还有 1px 边框线')
-if (!ruleText('.wr-root[data-view=overview][data-palette=night] .wr-kpi').includes('background:var(--wr-paper)')) versionGuards.push('CSS: night 下 kpi 与卡底糊成一片')
+if (!ruleText('.wr-root[data-view=overview][data-palette=espresso] .wr-kpi,.wr-root[data-view=overview][data-palette=obsidian] .wr-kpi').includes('background:var(--wr-paper)')) versionGuards.push('CSS: 暗色下 kpi 与卡底糊成一片')
 // 1.3.1 第五轮 R5-a：导航组、年份切换器、分段控件、筛选胶囊一律去框，选中态靠底色/下划线。
 const navRule = ruleText('.wr-topnav')
 if (!navRule.includes('border:0') || navRule.includes('border:1px solid')) versionGuards.push('CSS: 导航容器还带边框')

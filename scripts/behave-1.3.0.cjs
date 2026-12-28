@@ -287,7 +287,7 @@ const statePayload = {
   notesPerBook: 200,
   metaLimit: 400,
   dir: 'D:/tmp',
-  palette: 'glacier',
+  palette: 'ink',
   shelfView: 'card',
   sync: { running: false },
   version: '1.3.0',
@@ -978,7 +978,7 @@ function auditInsightWalkPolish() {
   has('常驻书名小字用弱化墨色', cssRuleOf('.wr-walk-node-name'), '--wr-ink-soft')
   has('起点圆内书名分两行', graph, 'const hubLines')
   has('起点书名独立小字', code, '.wr-walk-hub-name{font-size:11px')
-  has('深色下节点小字提对比', code, '[data-palette=night] .wr-walk-node-name')
+  has('深色下节点小字提对比', code, '[data-palette=espresso] .wr-walk-node-name')
   has('图例与标题同行可换行', cssRuleOf('.wr-walk-graph-head'), 'flex-wrap:wrap')
   hasNot('图谱不再画提示文字', graph, 'wr-walk-hint')
 
@@ -994,7 +994,7 @@ function auditInsightWalkPolish() {
   has('图谱卡纵向排布', cssRuleOf('.wr-walk-graph'), 'flex-direction:column')
   has('两栏等高不再左短右长', cssRuleOf('.wr-walk-layout'), 'align-items:stretch')
   has('SVG 高度随关系数自适应', cssRuleOf('.wr-walk-svg'), 'height:auto')
-  has('夜览下起点书名提对比', code, '[data-palette=night] .wr-walk-hub-name')
+  has('夜览下起点书名提对比', code, '[data-palette=espresso] .wr-walk-hub-name')
 
   // t26：去掉加载图标/骨架，洞察默认不自动生成，漫步保留不自动联网的闸门。
   eq('骨架条样式已删', (code.match(/\.wr-ins-skel/g) || []).length, 0)

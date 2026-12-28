@@ -508,20 +508,13 @@ window.__ModuleLoader__.load({
       'settings.version': '版本 {version}',
       'appearance.title': '外观',
       'appearance.sessionOnly': '已应用，但没能写入配置，下次打开会还原。',
+      'appearance.ink': '松烟藏蓝（默认）',
       'appearance.archive': '馆藏纸墨（archive）',
       'appearance.cobalt': '电光群青（cobalt）',
-      'appearance.ink': '松烟藏蓝（ink）',
       'appearance.forest': '京都深林（forest）',
       'appearance.vermilion': '工业信号橙（vermilion）',
       'appearance.espresso': '暗室松墨（espresso）',
       'appearance.obsidian': '黑曜石（obsidian）',
-      'appearance.mint': '苔纸（mint）',
-      'appearance.night': '夜读（night）',
-      'appearance.mist': '雾青（mist）',
-      'appearance.glacier': '冰川（glacier）',
-      'appearance.iris': '鸢尾（iris）',
-      'appearance.ember': '暖炉（ember）',
-      'appearance.sakura': '樱信（sakura）',
       'search.typeAll': '全部',
       'search.typeBooks': '书籍',
       'count.notes': '{count} 条',
@@ -1174,20 +1167,13 @@ window.__ModuleLoader__.load({
       'settings.version': 'Version {version}',
       'appearance.title': 'Appearance',
       'appearance.sessionOnly': 'Applied, but not saved to config — it will revert next time.',
+      'appearance.ink': 'Prussian ink (default)',
       'appearance.archive': 'Archive ink',
       'appearance.cobalt': 'Cobalt',
-      'appearance.ink': 'Prussian ink',
       'appearance.forest': 'Kyoto forest',
       'appearance.vermilion': 'Signal vermilion',
       'appearance.espresso': 'Espresso dark',
       'appearance.obsidian': 'Obsidian dark',
-      'appearance.mint': 'Mint paper',
-      'appearance.night': 'Night',
-      'appearance.mist': 'Mist',
-      'appearance.glacier': 'Glacier',
-      'appearance.iris': 'Iris',
-      'appearance.ember': 'Ember',
-      'appearance.sakura': 'Sakura',
       'search.typeAll': 'All',
       'search.typeBooks': 'Books',
       'count.notes': '{count}',
@@ -1408,33 +1394,23 @@ window.__ModuleLoader__.load({
     ]
     // ---------------------------------------------------------------- palette
     /**
-     * F-28: the five palettes the Appearance section offers. Glacier is the default, not a
-     * separate "follow the host" mode: the panel has its own paper look, and following the host
-     * only made the colours change under the reader's feet when DSH switched theme. So a config
-     * with no `palette` (or with a stale/unknown one) renders glacier, and every value still
-     * accepted here — including the retired `cream` name — lands on a real palette.
+     * Seven curated palettes; `ink` (松烟藏蓝) is the default. Any missing, unknown,
+     * or retired legacy palette name automatically falls back to `ink`.
      */
-    const PALETTES = ['archive', 'cobalt', 'ink', 'forest', 'vermilion', 'espresso', 'obsidian', 'mint', 'night', 'glacier', 'mist', 'iris', 'ember', 'sakura']
+    const PALETTES = ['ink', 'archive', 'cobalt', 'forest', 'vermilion', 'espresso', 'obsidian']
     const PALETTE_KEYS = {
+      ink: 'appearance.ink',
       archive: 'appearance.archive',
       cobalt: 'appearance.cobalt',
-      ink: 'appearance.ink',
       forest: 'appearance.forest',
       vermilion: 'appearance.vermilion',
       espresso: 'appearance.espresso',
       obsidian: 'appearance.obsidian',
-      glacier: 'appearance.glacier',
-      mint: 'appearance.mint',
-      night: 'appearance.night',
-      mist: 'appearance.mist',
-      iris: 'appearance.iris',
-      ember: 'appearance.ember',
-      sakura: 'appearance.sakura',
     }
-    /** Anything the host (or an older build) hands us that is not one of the five becomes `glacier`. */
+    /** Anything missing, unknown, or retired becomes `ink`. */
     function paletteOf(value) {
       const name = String(value == null ? '' : value).trim()
-      return Object.prototype.hasOwnProperty.call(PALETTE_KEYS, name) ? name : 'glacier'
+      return Object.prototype.hasOwnProperty.call(PALETTE_KEYS, name) ? name : 'ink'
     }
     /** The root always carries the palette it is painting in, so there is no "unstyled" state. */
     function paletteAttr(value) {
@@ -1551,27 +1527,20 @@ window.__ModuleLoader__.load({
 
     // ----------------------------------------------------------------- styles
     const CSS = `
-.wr-root{--wr-paper:#F6F8F7;--wr-paper-soft:#FFFFFF;--wr-wash:#F0F4F1;--wr-ink:#263C34;--wr-ink-soft:#6B7F74;--wr-ink-mute:#93A49B;--wr-sage:#A6CCB5;--wr-moss:#4F9274;--wr-clay:#A57F5B;--wr-progress:#73AD8A;--wr-track:#F0F4F1;--wr-line:#7C8B9E;--wr-line-2:#7C8B9E;--wr-card-line:#EDF1EE;--wr-divider:#EEF3F0;--wr-surface:#FBFCFB;--wr-heat-0:#F3F4F2;--wr-heat-1:#D5E9DD;--wr-heat-2:#A9D3BA;--wr-heat-3:#74B28E;--wr-heat-4:#438765;--wr-bg:#F6F8F7;--wr-glow:#FFFFFF;--wr-scrim:rgba(45,60,48,.34);--wr-accent:var(--wr-sage);--wr-accent-deep:var(--wr-moss);--wr-on-accent:#FFFFFF;--wr-clay-soft:#F2E7DC;--wr-info:#5B7A86;--wr-info-soft:#EDF3F6;--wr-gold:#B8955C;--wr-radius:12px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;--dsw-alias-bg-base:var(--wr-paper);--dsw-alias-bg-layer-1:var(--wr-paper-soft);--dsw-alias-bg-layer-2:var(--wr-wash);--dsw-alias-label-primary:var(--wr-ink);--dsw-alias-label-secondary:var(--wr-ink-soft);--dsw-alias-border-l1:var(--wr-line);--dsw-alias-border-l2:var(--wr-line-2);--dsw-alias-brand-primary:var(--wr-moss);--dsw-alias-state-success-primary:#4F7A5B;--dsw-alias-state-warn-primary:#B98A57;--wr-danger:#A8574C;--dsw-alias-state-error-primary:#A8574C;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;box-sizing:border-box;background:radial-gradient(900px 420px at 50% -18%,var(--wr-glow) 0%,transparent 70%),var(--wr-bg);color:var(--wr-ink);font-family:inherit}
+.wr-root{--wr-paper:#FCFDFE;--wr-paper-soft:#FCFDFE;--wr-wash:#E6ECF3;--wr-ink:#162235;--wr-ink-soft:#526278;--wr-ink-mute:#66768C;--wr-sage:#7A99BA;--wr-moss:#1E4D7B;--wr-clay:#7C6B49;--wr-progress:#1E4D7B;--wr-track:#E6ECF3;--wr-line:#7F8FA3;--wr-line-2:#7F8FA3;--wr-card-line:#DCE3EC;--wr-divider:#E3E9F0;--wr-surface:#FCFDFE;--wr-heat-0:#E7EDF4;--wr-heat-1:#BACCE0;--wr-heat-2:#81A3C6;--wr-heat-3:#4674A3;--wr-heat-4:#1E4D7B;--wr-bg:#F2F4F7;--wr-glow:#FFFFFF;--wr-scrim:rgba(22,34,53,.36);--wr-accent:#7A99BA;--wr-accent-deep:#1E4D7B;--wr-on-accent:#FFFFFF;--wr-clay-soft:#EFECE3;--wr-info:#A87D32;--wr-info-soft:#F4EFE4;--wr-gold:#A87D32;--wr-radius:8px;--wr-tone-review:#9E5E24;--wr-tone-decision:#1E4D7B;--wr-tone-awareness:#2C6B5C;--wr-tone-inspiration:#5F5485;--dsw-alias-bg-base:var(--wr-paper);--dsw-alias-bg-layer-1:var(--wr-paper-soft);--dsw-alias-bg-layer-2:var(--wr-wash);--dsw-alias-label-primary:var(--wr-ink);--dsw-alias-label-secondary:var(--wr-ink-soft);--dsw-alias-border-l1:var(--wr-line);--dsw-alias-border-l2:var(--wr-line-2);--dsw-alias-brand-primary:var(--wr-moss);--dsw-alias-state-success-primary:#2C6B5C;--dsw-alias-state-warn-primary:#A87D32;--wr-danger:#A8574C;--dsw-alias-state-error-primary:#A8574C;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;box-sizing:border-box;background:radial-gradient(900px 420px at 50% -18%,var(--wr-glow) 0%,transparent 70%),var(--wr-bg);color:var(--wr-ink);font-family:inherit}
 .wr-root[data-view=shelf]{--wr-paper:#EDF2EE;--wr-paper-soft:#FFFFFF;--wr-bg:#EDF2EE}
 .wr-root[data-view=notes],.wr-root[data-view=thoughts]{--wr-paper:#F8FAF8;--wr-paper-soft:#FFFFFF;--wr-bg:#F8FAF8}
 /* F-28: 六套显式配色。取值逐字来自 docs/backlog.md §2.5；变量名按
    文档映射表落到本仓库的 --wr-*（--green→--wr-accent、--deep→--wr-accent-deep，
    --wr-sage/--wr-moss 只作别名），不照抄原型的 --bg/--ink。显式选择优先于
    data-view 的房间底色，所以这段必须排在上面两行之后。 */
+.wr-root[data-palette="ink"]{--wr-scrim:rgba(22,34,53,.36);--wr-bg:#F2F4F7;--wr-paper:#FCFDFE;--wr-paper-soft:#FCFDFE;--wr-wash:#E6ECF3;--wr-ink:#162235;--wr-ink-soft:#526278;--wr-ink-mute:#66768C;--wr-accent:#7A99BA;--wr-accent-deep:#1E4D7B;--wr-sage:#7A99BA;--wr-moss:#1E4D7B;--wr-clay:#7C6B49;--wr-clay-soft:#EFECE3;--wr-info:#A87D32;--wr-info-soft:#F4EFE4;--wr-gold:#A87D32;--wr-progress:#1E4D7B;--wr-track:#E6ECF3;--wr-line:#7F8FA3;--wr-line-2:#7F8FA3;--wr-card-line:#DCE3EC;--wr-divider:#E3E9F0;--wr-surface:#FCFDFE;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#E7EDF4;--wr-heat-1:#BACCE0;--wr-heat-2:#81A3C6;--wr-heat-3:#4674A3;--wr-heat-4:#1E4D7B;--wr-radius:8px;--wr-tone-review:#9E5E24;--wr-tone-decision:#1E4D7B;--wr-tone-awareness:#2C6B5C;--wr-tone-inspiration:#5F5485;}
 .wr-root[data-palette="archive"]{--wr-scrim:rgba(27,29,28,.38);--wr-bg:#F2F1ED;--wr-paper:#FAF9F6;--wr-paper-soft:#FAF9F6;--wr-wash:#E7E5DE;--wr-ink:#1B1D1C;--wr-ink-soft:#5B615D;--wr-ink-mute:#6D736F;--wr-accent:#D47B64;--wr-accent-deep:#C8462B;--wr-sage:#D47B64;--wr-moss:#C8462B;--wr-clay:#8A5644;--wr-clay-soft:#EFE4DF;--wr-info:#2E64C7;--wr-info-soft:#E7EEF9;--wr-gold:#9A7638;--wr-progress:#C8462B;--wr-track:#E7E5DE;--wr-line:#8A8D88;--wr-line-2:#8A8D88;--wr-card-line:#DEDCD4;--wr-divider:#E5E3DC;--wr-surface:#FAF9F6;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#E8E5DC;--wr-heat-1:#E8C3B6;--wr-heat-2:#DF937C;--wr-heat-3:#D26649;--wr-heat-4:#B9381E;--wr-radius:8px;--wr-tone-review:#B5522A;--wr-tone-decision:#2E64C7;--wr-tone-awareness:#2E6E52;--wr-tone-inspiration:#6C5494;}
 .wr-root[data-palette="cobalt"]{--wr-scrim:rgba(17,19,24,.36);--wr-bg:#F5F6F9;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#ECEEF5;--wr-ink:#111318;--wr-ink-soft:#5B6272;--wr-ink-mute:#6F7686;--wr-accent:#7B94FF;--wr-accent-deep:#2448F0;--wr-sage:#7B94FF;--wr-moss:#2448F0;--wr-clay:#47548C;--wr-clay-soft:#ECEFFA;--wr-info:#0D9488;--wr-info-soft:#E6F6F4;--wr-gold:#947330;--wr-progress:#2448F0;--wr-track:#ECEEF5;--wr-line:#8B92A3;--wr-line-2:#8B92A3;--wr-card-line:#E2E5EE;--wr-divider:#E9ECF3;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EBEEF6;--wr-heat-1:#C3CEFB;--wr-heat-2:#8EA4F8;--wr-heat-3:#5273F4;--wr-heat-4:#2448F0;--wr-radius:10px;--wr-tone-review:#B25624;--wr-tone-decision:#2448F0;--wr-tone-awareness:#0D7E73;--wr-tone-inspiration:#6D4AE0;}
-.wr-root[data-palette="ink"]{--wr-scrim:rgba(22,34,53,.36);--wr-bg:#F2F4F7;--wr-paper:#FCFDFE;--wr-paper-soft:#FCFDFE;--wr-wash:#E6ECF3;--wr-ink:#162235;--wr-ink-soft:#526278;--wr-ink-mute:#66768C;--wr-accent:#7A99BA;--wr-accent-deep:#1E4D7B;--wr-sage:#7A99BA;--wr-moss:#1E4D7B;--wr-clay:#7C6B49;--wr-clay-soft:#EFECE3;--wr-info:#A87D32;--wr-info-soft:#F4EFE4;--wr-gold:#A87D32;--wr-progress:#1E4D7B;--wr-track:#E6ECF3;--wr-line:#7F8FA3;--wr-line-2:#7F8FA3;--wr-card-line:#DCE3EC;--wr-divider:#E3E9F0;--wr-surface:#FCFDFE;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#E7EDF4;--wr-heat-1:#BACCE0;--wr-heat-2:#81A3C6;--wr-heat-3:#4674A3;--wr-heat-4:#1E4D7B;--wr-radius:8px;--wr-tone-review:#9E5E24;--wr-tone-decision:#1E4D7B;--wr-tone-awareness:#2C6B5C;--wr-tone-inspiration:#5F5485;}
 .wr-root[data-palette="forest"]{--wr-scrim:rgba(16,32,26,.36);--wr-bg:#F5F6F2;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#E8F0EC;--wr-ink:#10201A;--wr-ink-soft:#4D6158;--wr-ink-mute:#62756C;--wr-accent:#5FA68E;--wr-accent-deep:#0E7C5B;--wr-sage:#5FA68E;--wr-moss:#0E7C5B;--wr-clay:#8A683B;--wr-clay-soft:#F2ECE1;--wr-info:#2D6E7E;--wr-info-soft:#E6F1F4;--wr-gold:#B8843F;--wr-progress:#0E7C5B;--wr-track:#E8F0EC;--wr-line:#7E9189;--wr-line-2:#7E9189;--wr-card-line:#DCE5E0;--wr-divider:#E4ECE8;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#E8F0EC;--wr-heat-1:#B6DACB;--wr-heat-2:#72BBA0;--wr-heat-3:#2E9977;--wr-heat-4:#0E7C5B;--wr-radius:10px;--wr-tone-review:#A66224;--wr-tone-decision:#2D6E7E;--wr-tone-awareness:#0E7C5B;--wr-tone-inspiration:#6C578A;}
 .wr-root[data-palette="vermilion"]{--wr-scrim:rgba(18,18,18,.38);--wr-bg:#ECECE8;--wr-paper:#F7F7F5;--wr-paper-soft:#F7F7F5;--wr-wash:#E1E1DC;--wr-ink:#121212;--wr-ink-soft:#575752;--wr-ink-mute:#6B6B66;--wr-accent:#EB8C69;--wr-accent-deep:#DF4616;--wr-sage:#EB8C69;--wr-moss:#DF4616;--wr-clay:#7F4C39;--wr-clay-soft:#EFE4DF;--wr-info:#2F6F62;--wr-info-soft:#E3ECE9;--wr-gold:#8F7030;--wr-progress:#DF4616;--wr-track:#E1E1DC;--wr-line:#84847E;--wr-line-2:#84847E;--wr-card-line:#D5D5CE;--wr-divider:#DCDBD4;--wr-surface:#F7F7F5;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#E2E2DC;--wr-heat-1:#F0C0AD;--wr-heat-2:#EC906E;--wr-heat-3:#E5663C;--wr-heat-4:#C9380D;--wr-radius:4px;--wr-tone-review:#DF4616;--wr-tone-decision:#2F5D7A;--wr-tone-awareness:#2F6F62;--wr-tone-inspiration:#6E5485;}
 .wr-root[data-palette="espresso"]{--wr-bg:#13110F;--wr-scrim:rgba(4,3,2,.70);--wr-paper:#1D1A17;--wr-paper-soft:#1D1A17;--wr-wash:#28241F;--wr-ink:#EAE4DA;--wr-ink-soft:#A99F92;--wr-ink-mute:#8D8377;--wr-accent:#8BA893;--wr-accent-deep:#D89C56;--wr-sage:#8BA893;--wr-moss:#D89C56;--wr-clay:#C79362;--wr-clay-soft:#2E261E;--wr-info:#8BA893;--wr-info-soft:#202923;--wr-gold:#D89C56;--wr-progress:#D89C56;--wr-track:#28241F;--wr-line:#5A5248;--wr-line-2:#5A5248;--wr-danger:#F2A89B;--dsw-alias-state-error-primary:#E08C7E;--wr-card-line:#342F28;--wr-divider:#2B2620;--wr-surface:#1D1A17;--wr-on-accent:#13110F;--wr-glow:#1D1A17;--wr-heat-0:#28241F;--wr-heat-1:#4E3F2C;--wr-heat-2:#7F5F37;--wr-heat-3:#B27F44;--wr-heat-4:#D89C56;--wr-radius:10px;--wr-tone-review:#E2A460;--wr-tone-decision:#9FB5C7;--wr-tone-awareness:#8BA893;--wr-tone-inspiration:#C2A0BE;}
 .wr-root[data-palette="obsidian"]{--wr-bg:#0D0E11;--wr-scrim:rgba(2,3,5,.72);--wr-paper:#16181D;--wr-paper-soft:#16181D;--wr-wash:#20232B;--wr-ink:#EDEDEF;--wr-ink-soft:#9BA0AE;--wr-ink-mute:#7E8494;--wr-accent:#636EDB;--wr-accent-deep:#8B97FF;--wr-sage:#636EDB;--wr-moss:#8B97FF;--wr-clay:#8D98B5;--wr-clay-soft:#222632;--wr-info:#56B8A8;--wr-info-soft:#1B2C2A;--wr-gold:#D2B87F;--wr-progress:#8B97FF;--wr-track:#20232B;--wr-line:#4F5566;--wr-line-2:#4F5566;--wr-danger:#F2A89B;--dsw-alias-state-error-primary:#E08C7E;--wr-card-line:#282C36;--wr-divider:#232730;--wr-surface:#16181D;--wr-on-accent:#0D0E11;--wr-glow:#16181D;--wr-heat-0:#20232B;--wr-heat-1:#2F3654;--wr-heat-2:#424D82;--wr-heat-3:#6170BA;--wr-heat-4:#8B97FF;--wr-radius:10px;--wr-tone-review:#E0A46A;--wr-tone-decision:#8B97FF;--wr-tone-awareness:#56B8A8;--wr-tone-inspiration:#BC9CE6;}
-.wr-root[data-palette="mint"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f2f1e9;--wr-paper:#fbfaf5;--wr-paper-soft:#fbfaf5;--wr-wash:#dce7d4;--wr-ink:#20251f;--wr-ink-soft:#586251;--wr-ink-mute:#586251;--wr-accent:#718469;--wr-accent-deep:#253d2c;--wr-sage:#718469;--wr-moss:#253d2c;--wr-clay:#344e35;--wr-clay-soft:#dce7d4;--wr-info:#476260;--wr-info-soft:#e0e8e1;--wr-gold:#73613a;--wr-progress:#718469;--wr-track:#dce7d4;--wr-line:#7D8A74;--wr-line-2:#7D8A74;--wr-card-line:#b6c0ad;--wr-divider:#b6c0ad;--wr-surface:#fbfaf5;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#DCE7D4;--wr-heat-1:#A5B4A2;--wr-heat-2:#778A78;--wr-heat-3:#4A5F4E;--wr-heat-4:#253D2C;--wr-radius:3px;--wr-tone-review:#9C5A28;--wr-tone-decision:#4F6B72;--wr-tone-awareness:#3F7350;--wr-tone-inspiration:#7A6490;}
-.wr-root[data-palette="night"]{--wr-bg:#0c1117;--wr-scrim:rgba(4,7,10,.66);--wr-paper:#141b24;--wr-paper-soft:#141b24;--wr-wash:#202b35;--wr-ink:#e7ebe8;--wr-ink-soft:#a6b2b6;--wr-ink-mute:#a6b2b6;--wr-accent:#6FA898;--wr-accent-deep:#8EC5B4;--wr-sage:#6FA898;--wr-moss:#8EC5B4;--wr-clay:#b7c5ab;--wr-clay-soft:#28362d;--wr-info:#9AB8C9;--wr-info-soft:#1F2B34;--wr-gold:#d4bf8c;--wr-progress:#8EC5B4;--wr-track:#202b35;--wr-line:#5C6B7C;--wr-line-2:#5C6B7C;--wr-danger:#F2A89B;--dsw-alias-state-error-primary:#E08C7E;--wr-card-line:#33404e;--wr-divider:#33404e;--wr-surface:#141b24;--wr-on-accent:#0c1117;--wr-glow:#141b24;--wr-heat-0:#202B35;--wr-heat-1:#3E5557;--wr-heat-2:#567773;--wr-heat-3:#6F9A8F;--wr-heat-4:#8EC5B4;--wr-radius:10px;--wr-tone-review:#E0A46A;--wr-tone-decision:#9AB8C9;--wr-tone-awareness:#8EC5B4;--wr-tone-inspiration:#C0A8DC;}
-.wr-root[data-palette="mist"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f6f9f8;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf3ee;--wr-ink:#22362f;--wr-ink-soft:#5e7068;--wr-ink-mute:#5e7068;--wr-accent:#75aa96;--wr-accent-deep:#287e68;--wr-sage:#75aa96;--wr-moss:#217761;--wr-clay:#477d70;--wr-clay-soft:#eaf3ee;--wr-info:#507782;--wr-info-soft:#edf3f6;--wr-gold:#8A7148;--wr-progress:#75aa96;--wr-track:#eaf3ee;--wr-line:#7E8F88;--wr-line-2:#7E8F88;--wr-card-line:#e0e9e4;--wr-divider:#e0e9e4;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF3EE;--wr-heat-1:#B0D0C6;--wr-heat-2:#7FB3A4;--wr-heat-3:#4F9583;--wr-heat-4:#287E68;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
-.wr-root[data-palette="glacier"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f5f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#eaf1f8;--wr-ink:#28364a;--wr-ink-soft:#607086;--wr-ink-mute:#607086;--wr-accent:#8ba9c5;--wr-accent-deep:#456f9e;--wr-sage:#8ba9c5;--wr-moss:#436d9c;--wr-clay:#5A7893;--wr-clay-soft:#eaf1f8;--wr-info:#53769B;--wr-info-soft:#eaf1f9;--wr-gold:#8B714E;--wr-progress:#8ba9c5;--wr-track:#eaf1f8;--wr-line:#7C8B9E;--wr-line-2:#7C8B9E;--wr-card-line:#e0e7f0;--wr-divider:#e0e7f0;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EAF1F8;--wr-heat-1:#B9CADD;--wr-heat-2:#8FAAC7;--wr-heat-3:#6689B0;--wr-heat-4:#456F9E;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#4F7391;--wr-tone-awareness:#35755A;--wr-tone-inspiration:#77608F;}
-.wr-root[data-palette="iris"]{--wr-scrim:rgba(45,60,48,.34);--wr-bg:#f8f8fc;--wr-paper:#FFFFFF;--wr-paper-soft:#FFFFFF;--wr-wash:#efedf7;--wr-ink:#353348;--wr-ink-soft:#6c6980;--wr-ink-mute:#6c6980;--wr-accent:#a69cbd;--wr-accent-deep:#7863a0;--wr-sage:#a69cbd;--wr-moss:#75609d;--wr-clay:#7E6E98;--wr-clay-soft:#efedf7;--wr-info:#746b9b;--wr-info-soft:#eeedf7;--wr-gold:#8A7148;--wr-progress:#a69cbd;--wr-track:#efedf7;--wr-line:#918AA5;--wr-line-2:#918AA5;--wr-card-line:#e5e2ef;--wr-divider:#e5e2ef;--wr-surface:#FFFFFF;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#EFEDF7;--wr-heat-1:#CBC4DD;--wr-heat-2:#AEA1C7;--wr-heat-3:#907FB1;--wr-heat-4:#7863A0;--wr-radius:10px;--wr-tone-review:#A95F26;--wr-tone-decision:#5A6F96;--wr-tone-awareness:#3C7A6A;--wr-tone-inspiration:#6F5B96;}
-.wr-root[data-palette="ember"]{--wr-scrim:rgba(66,52,36,.34);--wr-bg:#faf5ec;--wr-paper:#fffdf8;--wr-paper-soft:#fffdf8;--wr-wash:#f3eadd;--wr-ink:#4a3a2c;--wr-ink-soft:#7d6a55;--wr-ink-mute:#7d6a55;--wr-accent:#c98d4f;--wr-accent-deep:#9c5f2a;--wr-sage:#c98d4f;--wr-moss:#9c5f2a;--wr-clay:#a9703c;--wr-clay-soft:#f3eadd;--wr-info:#8a6d3f;--wr-info-soft:#f6efe2;--wr-gold:#a07c34;--wr-progress:#c98d4f;--wr-track:#f3eadd;--wr-line:#a3957e;--wr-line-2:#a3957e;--wr-card-line:#ece2d0;--wr-divider:#ece2d0;--wr-surface:#fffdf8;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#F3EADD;--wr-heat-1:#EAD3AF;--wr-heat-2:#D9B47E;--wr-heat-3:#C4904F;--wr-heat-4:#9C5F2A;--wr-radius:12px;--wr-tone-review:#B2641F;--wr-tone-decision:#7C6A3F;--wr-tone-awareness:#8A5B2C;--wr-tone-inspiration:#A35C74;}
-.wr-root[data-palette="sakura"]{--wr-scrim:rgba(76,52,60,.34);--wr-bg:#fbf5f7;--wr-paper:#fffdfd;--wr-paper-soft:#fffdfd;--wr-wash:#f7e9ee;--wr-ink:#4d3540;--wr-ink-soft:#8a6f7c;--wr-ink-mute:#8a6f7c;--wr-accent:#d18ba3;--wr-accent-deep:#a85576;--wr-sage:#d18ba3;--wr-moss:#a85576;--wr-clay:#b06a86;--wr-clay-soft:#f7e9ee;--wr-info:#8a6780;--wr-info-soft:#f6ecf2;--wr-gold:#9a7a3c;--wr-progress:#d18ba3;--wr-track:#f7e9ee;--wr-line:#ab94a1;--wr-line-2:#ab94a1;--wr-card-line:#f0dfe5;--wr-divider:#f0dfe5;--wr-surface:#fffdfd;--wr-on-accent:#FFFFFF;--wr-glow:#FFFFFF;--wr-heat-0:#F7E9EE;--wr-heat-1:#EFCBD8;--wr-heat-2:#DF9EB6;--wr-heat-3:#C0708E;--wr-heat-4:#A85576;--wr-radius:14px;--wr-tone-review:#A95F26;--wr-tone-decision:#6E6A8F;--wr-tone-awareness:#8A4F6C;--wr-tone-inspiration:#9A5578;}
 .wr-head{flex:none;display:flex;align-items:center;gap:12px;padding:12px 26px;border-bottom:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb, var(--wr-paper) 88%, transparent);backdrop-filter:blur(10px);flex-wrap:nowrap}
 .wr-brand{display:flex;flex-direction:column;gap:1px;min-width:0}
 .wr-brand-title{font-size:15.5px;font-weight:700;letter-spacing:.07em;color:var(--wr-ink)}
@@ -1619,10 +1588,10 @@ window.__ModuleLoader__.load({
 .wr-kpi-hint{font-size:10px;color:var(--dsw-alias-label-secondary);opacity:.75;margin-top:2px}
 /* 1.3.1 总览：卡片皮肤与 kpi 数字档位（与「阅读分布 / 偏好分类」同套） */
 .wr-card-dash{background:var(--wr-paper-soft);border:0;border-radius:14px;padding:18px 20px}
-/* 1.3.1 总览：全部卡片无边框，用底色/留白/圆角分层；night 下纸色与卡色同值，改用 wash 托起 */
-.wr-root[data-view=overview][data-palette=night] .wr-card-dash{background:var(--wr-wash)}
-/* 1.3.1 第四轮 R4-a：kpi 小格去边框，靠 wash 底色与留白分层；night 下卡底即 wash，改用纸色内嵌 */
-.wr-root[data-view=overview][data-palette=night] .wr-kpi{background:var(--wr-paper)}
+/* 1.3.1 总览：全部卡片无边框，用底色/留白/圆角分层；暗色下纸色与卡色同值，改用 wash 托起 */
+.wr-root[data-view=overview][data-palette=espresso] .wr-card-dash,.wr-root[data-view=overview][data-palette=obsidian] .wr-card-dash{background:var(--wr-wash)}
+/* 1.3.1 第四轮 R4-a：kpi 小格去边框，靠 wash 底色与留白分层；暗色下卡底即 wash，改用纸色内嵌 */
+.wr-root[data-view=overview][data-palette=espresso] .wr-kpi,.wr-root[data-view=overview][data-palette=obsidian] .wr-kpi{background:var(--wr-paper)}
 .wr-kpi{padding:10px 12px}
 .wr-kpi-value{font-size:17px;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.25}
 .wr-kpi-hint{margin-top:2px}
@@ -2216,8 +2185,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-walk-hub-group .wr-walk-hub-char[data-len="3"]{font-size:13px}
 .wr-walk-hub-group .wr-walk-hub-char2{font-size:13px}
 .wr-walk-node-rel{font-size:9.5px;font-weight:500;letter-spacing:.02em;fill:var(--wr-ink-mute);pointer-events:none}
-.wr-root[data-palette=night] .wr-walk-node-name,.wr-root[data-palette=night] .wr-walk-node-rel,.wr-root[data-palette=night] .wr-walk-hub-name{fill:var(--wr-ink);opacity:.95}
-.wr-root[data-palette=night] .wr-walk-legend{color:var(--wr-ink);opacity:.9;font-size:10.5px}
+.wr-root[data-palette=espresso] .wr-walk-node-name,.wr-root[data-palette=espresso] .wr-walk-node-rel,.wr-root[data-palette=espresso] .wr-walk-hub-name,.wr-root[data-palette=obsidian] .wr-walk-node-name,.wr-root[data-palette=obsidian] .wr-walk-node-rel,.wr-root[data-palette=obsidian] .wr-walk-hub-name{fill:var(--wr-ink);opacity:.95}
+.wr-root[data-palette=espresso] .wr-walk-legend,.wr-root[data-palette=obsidian] .wr-walk-legend{color:var(--wr-ink);opacity:.9;font-size:10.5px}
 .wr-walk-hub{fill:var(--wr-moss)}
 .wr-walk-hub-char{font-size:14px;font-weight:700;fill:var(--wr-on-accent);pointer-events:none}
 .wr-walk-hub-name{font-size:11px;font-weight:500;fill:var(--wr-ink-soft);pointer-events:none}

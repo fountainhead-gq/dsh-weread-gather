@@ -113,13 +113,13 @@ for (const token of PALETTE_TOKENS) {
     if (!blockOf(name).includes(`${token}:`)) tokenGaps.push(`${name}:${token}`)
   }
 }
-// 退役名字回潮（`cream` 整套、`follow` 这个状态）必须在这里红，而不是等到界面里点出来。
+// 退役名字回潮（旧 7 套 + cream + follow）必须在这里红，而不是等到界面里点出来。
 const retired = []
-for (const name of ['cream', 'follow']) {
+for (const name of ['cream', 'follow', 'glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']) {
   if (clientPalettes.indexOf(name) >= 0 || hostPalettes.indexOf(name) >= 0) retired.push(`list:${name}`)
   if (client.indexOf(`data-palette="${name}"`) >= 0) retired.push(`css:${name}`)
+  if (client.indexOf(`'appearance.${name}'`) >= 0) retired.push(`locale:${name}`)
 }
-if (client.indexOf("'appearance.cream'") >= 0 || client.indexOf("'appearance.follow'") >= 0) retired.push('locale')
 const palettesAligned = clientPalettes.length > 0 && clientPalettes.join(',') === hostPalettes.join(',')
 console.log('[palette] client=%s host=%s aligned=%s tokenGaps=%s retired=%s',
   clientPalettes.join(',') || 'none', hostPalettes.join(',') || 'none', palettesAligned, tokenGaps.slice(0, 8).join(',') || 'none', retired.join(',') || 'none')
