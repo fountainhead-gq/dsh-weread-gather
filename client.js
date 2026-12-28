@@ -42,44 +42,28 @@ window.__ModuleLoader__.load({
       'insight.cat.awareness': '觉察',
       'insight.cat.inspiration': '灵感',
       'insight.cat.mine': '我的',
-      'insight.cat.desc.featured': '每天挑几张卡片，从最近的划线与想法里长出来。',
-      'insight.cat.desc.review': '把走过的路重看一遍：轨迹、周报、旧划线与反复出现的作者。',
-      'insight.cat.desc.decision': '把正在犹豫的现实问题，放进几种思维模型里过一遍。',
-      'insight.cat.desc.awareness': '看清自己的关注与盲点。不做人格诊断，只把问题问准。',
-      'insight.cat.desc.inspiration': '从旧句子里长出新角度：跨学科、反直觉、换个位置看。',
+      'insight.cat.desc.featured': '8 个高信噪比视角，从你真实的划线与想法里长出来。',
+      'insight.cat.desc.review': '按时间重看走过的路：轨迹演变与旧划线重拾。',
+      'insight.cat.desc.decision': '对照不同作者的隐含前提，并提前排查失败路径。',
+      'insight.cat.desc.awareness': '看见反复出现的矛盾、追问与作者共振。不做人格诊断。',
+      'insight.cat.desc.inspiration': '挖出反直觉洞见，找出当前阅读的缺口与深读方向。',
       'insight.cat.desc.mine': '收藏下来的洞察，可以置顶、删除、导出。',
       'insight.t.review.track.title': '阅读轨迹',
-      'insight.t.review.track.desc': '按时间线看你近三个月的兴趣迁移和观念变化。',
-      'insight.t.review.weekly.title': '每周复盘',
-      'insight.t.review.weekly.desc': '把本周的划线、想法和高频词收成一封阅读周报。',
+      'insight.t.review.track.desc': '按时间线看你的关注焦点、转折与观念变化。',
       'insight.t.review.revisit.title': '遗忘重拾',
-      'insight.t.review.revisit.desc': '翻出很久没再打开的划线，看它今天还成不成立。',
-      'insight.t.review.authors.title': '作者共振',
-      'insight.t.review.authors.desc': '找出你反复回访的几位作者，以及他们共享的问题。',
-      'insight.t.decision.multiview.title': '多维思考',
-      'insight.t.decision.multiview.desc': '用几种思维模型交叉审视一个正在犹豫的现实议题。',
-      'insight.t.decision.first.title': '本质探寻',
-      'insight.t.decision.first.desc': '剥掉细节，找出这批记录背后最核心的矛盾。',
-      'insight.t.decision.reverse.title': '逆向思考',
+      'insight.t.review.revisit.desc': '翻出很久没再打开的旧划线，与近期阅读放在一起对照。',
+      'insight.t.decision.multiview.title': '多维假设对照',
+      'insight.t.decision.multiview.desc': '跳出单书立场，对照不同作者对同一问题的隐含前提与判断。',
+      'insight.t.decision.reverse.title': '逆向警示',
       'insight.t.decision.reverse.desc': '假设事情彻底失败，看看笔记里已经写了哪些前兆。',
-      'insight.t.decision.action.title': '行动指南',
-      'insight.t.decision.action.desc': '把洞察落成两三件能立刻做的事，并标出各自的代价。',
-      'insight.t.awareness.question.title': '灵魂拷问',
-      'insight.t.awareness.question.desc': '从记录里找出思维盲点，用尖锐的问题反问自己。',
-      'insight.t.awareness.portrait.title': '自我画像',
-      'insight.t.awareness.portrait.desc': '汇总反复划线与批注的主题，勾勒你的关注坐标。',
-      'insight.t.awareness.core.title': '心底之问',
-      'insight.t.awareness.core.desc': '找出你在不同书里反复追问自己的那个问题。',
-      'insight.t.awareness.control.title': '可控二分',
-      'insight.t.awareness.control.desc': '把记录分成能改变和不能改变的两半，看清着力点。',
-      'insight.t.inspiration.daily.title': '每日新知',
-      'insight.t.inspiration.daily.desc': '从一条旧划线出发，延展出一个跨学科的新视角。',
+      'insight.t.awareness.question.title': '矛盾与追问',
+      'insight.t.awareness.question.desc': '找出跨书反复出现的矛盾与重复追问，用克制的问题反问自己。',
+      'insight.t.review.authors.title': '作者共振',
+      'insight.t.review.authors.desc': '找出你反复回访的几位作者，以及他们共享的问题与分歧。',
       'insight.t.inspiration.counter.title': '反直觉洞见',
-      'insight.t.inspiration.counter.desc': '挖出你写过、但违背常识却自洽的那些判断。',
-      'insight.t.inspiration.godview.title': '上帝视角',
-      'insight.t.inspiration.godview.desc': '跳出单本书的立场，用观察者的位置重看这批笔记。',
-      'insight.t.inspiration.expand.title': '主题拓展',
-      'insight.t.inspiration.expand.desc': '顺着最近的阅读焦点，推演值得继续深挖的方向。',
+      'insight.t.inspiration.counter.desc': '挖出打破常识但自洽的判断，并写清成立前提与边界。',
+      'insight.t.inspiration.expand.title': '深读缺口与拓展',
+      'insight.t.inspiration.expand.desc': '顺着最近的阅读焦点，指出缺哪类材料与深读入口。',
       'insight.action.more': '更多',
       'insight.card.new': 'NEW',
       'insight.cite.invalid': '有 {count} 条引用没能对上当前记录，已按原文保留。',
@@ -227,6 +211,18 @@ window.__ModuleLoader__.load({
       'walk.fail.unparsableNext': '模型回答了但格式没有匹配上；换个批次或再点一次「刷新」通常能成功。',
       'walk.image.cancelled': '已取消，没有写文件',
       'walk.receipt.refined': '模型已重新关联 {count} 条线索',
+      'walk.trail.label': '游走轨迹',
+      'walk.trail.back': '← 回退',
+      'walk.trail.clear': '清空',
+      'walk.trail.pack': '轨迹来源包（{count} 步）',
+      'walk.trail.drawerTitle': '游走轨迹 · 写作来源包预览',
+      'walk.trail.drawerSub': '共 {count} 站 · 可直接复制给 DSH 会话或写作管线',
+      'walk.trail.copyMd': '复制 Markdown',
+      'walk.wire.on': '丝线：开',
+      'walk.wire.off': '丝线：关',
+      'walk.filter.all': '全部',
+      'walk.action.jumpFrom': '从这里出发 →',
+      'walk.clue.visited': '走过',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
@@ -337,6 +333,8 @@ window.__ModuleLoader__.load({
       'shelf.yearAll': '全部年份',
       'shelf.yearNone': '无日期',
       'shelf.yearHint': '按最后阅读年份筛选，可直接在搜索框输入年份',
+      'shelf.archiveAll': '全部书单',
+      'shelf.archiveHint': '按微信读书个人书单筛选',
       'shelf.count': '共 {count} 本',
       'shelf.view.label': '书架视图',
       'shelf.view.card': '卡片',
@@ -360,11 +358,18 @@ window.__ModuleLoader__.load({
       'book.rating': '评分',
       'book.year': '出版于',
       'book.album': '有声书',
+      'book.openWeRead': '在微读打开',
       'book.empty': '这本书还没有同步到笔记',
       'book.untitled': '无题',
       'book.searchNotes': '在这本书里搜索…',
       'note.title': '笔记流',
       'note.search': '搜索划线原文、书名、章节…',
+      'note.openWeRead': '在微信读书定位此划线',
+      'note.openWeReadShort': '微读',
+      'note.colorAll': '全部颜色',
+      'note.color1': '粉红标记',
+      'note.color2': '紫色标记',
+      'note.color3': '蓝色标记',
       'thought.title': '想法墙',
       'thought.search': '搜索想法内容、书名…',
       'thought.expand': '展开全文（还有 {count} 字）',
@@ -389,7 +394,7 @@ window.__ModuleLoader__.load({
       'settings.keyMasked': '当前 Key：{key}',
       'settings.keyNone': '当前未配置 Key',
       'settings.maxBooks': '同步书籍上限',
-      'settings.maxBooksHint': '只同步笔记最多的这些书，越大越慢。',
+      'settings.maxBooksHint': '单次同步最多抓取最近有笔记的 N 本书，未抓完的下次同步继续补齐。',
       'settings.notesPerBook': '每本书划线上限',
       'settings.notesPerBookHint': '每本书划线上限：每本书只抓取前 N 条划线，超出部分不抓取；想法不受这条限制。',
       'settings.saved': '已保存',
@@ -422,6 +427,14 @@ window.__ModuleLoader__.load({
       'export.close': '关闭',
       'export.book': '导出这本书',
       'export.emptySelection': '没有可导出的内容',
+      'export.mode.markdown': '读书归档',
+      'export.mode.sourcePack': '写作来源包',
+      'export.conflictNotice': '检测到导出目录中同名文件已被手工修改，默认另存新文件以防覆盖。',
+      'export.saveAppend': '追加新增记录',
+      'export.saveNew': '另存新文件',
+      'export.appended': '已向原文件追加 {count} 条新记录：{files}',
+      'export.noNewEntries': '原文件已包含所选记录，无需重复追加：{files}',
+      'settings.agentToolsHint': '会话工具：已向 DSH 注册 weread_search / weread_book / weread_echo，日常对话与写作可直接调取书房记录。',
       'settings.dataTitle': '数据与导出',
       'settings.exportDir': '导出目录',
       'settings.dataDirHint': '数据目录：书房数据（书架、划线、想法与设置）的存放处。',
@@ -635,44 +648,28 @@ window.__ModuleLoader__.load({
       'insight.cat.awareness': 'Notice',
       'insight.cat.inspiration': 'Spark',
       'insight.cat.mine': 'Mine',
-      'insight.cat.desc.featured': 'A few cards a day, grown from your latest highlights and thoughts.',
-      'insight.cat.desc.review': 'Look back: the path, the week, old highlights, the authors you keep returning to.',
-      'insight.cat.desc.decision': 'Run a real decision you are weighing through several thinking models.',
-      'insight.cat.desc.awareness': 'See your focus and blind spots. Sharper questions, no personality verdicts.',
-      'insight.cat.desc.inspiration': 'New angles from old lines: cross-discipline, counter-intuitive, seen from elsewhere.',
+      'insight.cat.desc.featured': 'Eight high-signal lenses grown from your highlights and thoughts.',
+      'insight.cat.desc.review': 'Look back over time: reading path and forgotten highlights.',
+      'insight.cat.desc.decision': 'Compare authors\' hidden assumptions and run a pre-mortem.',
+      'insight.cat.desc.awareness': 'Surface recurring tensions, questions and shared authors. No verdicts.',
+      'insight.cat.desc.inspiration': 'Spot counter-intuitive claims and where to read deeper next.',
       'insight.cat.desc.mine': 'Saved insights you can pin, delete or export.',
       'insight.t.review.track.title': 'Reading path',
-      'insight.t.review.track.desc': 'A timeline of how your interests and ideas moved over the last three months.',
-      'insight.t.review.weekly.title': 'Weekly review',
-      'insight.t.review.weekly.desc': 'This week\'s highlights, thoughts and recurring words in one report.',
+      'insight.t.review.track.desc': 'A timeline of how your focus, turning points and ideas shifted.',
       'insight.t.review.revisit.title': 'Forgotten, revisited',
-      'insight.t.review.revisit.desc': 'Bring back highlights you stopped opening. Do they still hold?',
-      'insight.t.review.authors.title': 'Authors in common',
-      'insight.t.review.authors.desc': 'The authors you keep returning to, and the questions they share.',
-      'insight.t.decision.multiview.title': 'Many angles',
-      'insight.t.decision.multiview.desc': 'Cross-examine a pending real decision with several mental models.',
-      'insight.t.decision.first.title': 'First principles',
-      'insight.t.decision.first.desc': 'Strip the detail and name the core tension behind these records.',
-      'insight.t.decision.reverse.title': 'Inversion',
+      'insight.t.review.revisit.desc': 'Pair older highlights you stopped opening with what you read now.',
+      'insight.t.decision.multiview.title': 'Perspectives & assumptions',
+      'insight.t.decision.multiview.desc': 'Step outside one book and compare authors\' hidden premises and claims.',
+      'insight.t.decision.reverse.title': 'Pre-mortem',
       'insight.t.decision.reverse.desc': 'Assume it fails completely: which warnings are already in your notes?',
-      'insight.t.decision.action.title': 'Next actions',
-      'insight.t.decision.action.desc': 'Turn the insight into two or three actions, with what each costs.',
-      'insight.t.awareness.question.title': 'Hard questions',
-      'insight.t.awareness.question.desc': 'Find the blind spots in these records and ask yourself harder questions.',
-      'insight.t.awareness.portrait.title': 'Attention map',
-      'insight.t.awareness.portrait.desc': 'Sketch your attention map from the themes you highlight and annotate.',
-      'insight.t.awareness.core.title': 'The core question',
-      'insight.t.awareness.core.desc': 'Name the question you keep asking yourself across different books.',
-      'insight.t.awareness.control.title': 'What you control',
-      'insight.t.awareness.control.desc': 'Split the records into what you can change and what you cannot.',
-      'insight.t.inspiration.daily.title': 'Daily spark',
-      'insight.t.inspiration.daily.desc': 'Start from one old highlight and extend it into a cross-disciplinary angle.',
+      'insight.t.awareness.question.title': 'Tensions & questions',
+      'insight.t.awareness.question.desc': 'Surface cross-book contradictions and recurring questions without verdicts.',
+      'insight.t.review.authors.title': 'Authors in common',
+      'insight.t.review.authors.desc': 'The authors you return to most, and where their questions align or clash.',
       'insight.t.inspiration.counter.title': 'Counter-intuitive',
-      'insight.t.inspiration.counter.desc': 'Surface the judgements you wrote that are counter-intuitive yet coherent.',
-      'insight.t.inspiration.godview.title': 'Wider view',
-      'insight.t.inspiration.godview.desc': 'Step outside any single book and re-read these notes as an observer.',
-      'insight.t.inspiration.expand.title': 'Next reading',
-      'insight.t.inspiration.expand.desc': 'Follow your current focus into directions worth reading next.',
+      'insight.t.inspiration.counter.desc': 'Surface coherent claims that challenge common sense, with their limits.',
+      'insight.t.inspiration.expand.title': 'Gaps & next reading',
+      'insight.t.inspiration.expand.desc': 'Follow your current focus to find missing material and next entry points.',
       'insight.action.more': 'More',
       'insight.card.new': 'NEW',
       'insight.cite.invalid': '{count} citations did not match current records and were kept as plain text.',
@@ -820,6 +817,18 @@ window.__ModuleLoader__.load({
       'walk.fail.unparsableNext': 'The response did not parse into structured links. Try a different batch or refresh once more.',
       'walk.image.cancelled': 'Cancelled; nothing was written',
       'walk.receipt.refined': 'The model re-linked {count} threads',
+      'walk.trail.label': 'Trail',
+      'walk.trail.back': '← Back',
+      'walk.trail.clear': 'Clear',
+      'walk.trail.pack': 'Trail pack ({count})',
+      'walk.trail.drawerTitle': 'Walk trail · Writing source pack',
+      'walk.trail.drawerSub': '{count} stops · Ready to paste into DSH chat or writing tools',
+      'walk.trail.copyMd': 'Copy Markdown',
+      'walk.wire.on': 'Wires: on',
+      'walk.wire.off': 'Wires: off',
+      'walk.filter.all': 'All',
+      'walk.action.jumpFrom': 'Walk from here →',
+      'walk.clue.visited': 'Visited',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
@@ -930,6 +939,8 @@ window.__ModuleLoader__.load({
       'shelf.yearAll': 'All years',
       'shelf.yearNone': 'No date',
       'shelf.yearHint': 'Filter by last-read year, or type a year in the search box',
+      'shelf.archiveAll': 'All Lists',
+      'shelf.archiveHint': 'Filter by WeRead booklists',
       'shelf.count': '{count} books',
       'shelf.view.label': 'Shelf view',
       'shelf.view.card': 'Cards',
@@ -953,11 +964,18 @@ window.__ModuleLoader__.load({
       'book.rating': 'Rating',
       'book.year': 'Published',
       'book.album': 'Audiobook',
+      'book.openWeRead': 'Open in WeRead',
       'book.empty': 'No notes synced for this book yet',
       'book.untitled': 'Untitled',
       'book.searchNotes': 'Search in this book…',
       'note.title': 'Highlights',
       'note.search': 'Search highlight text, book, chapter…',
+      'note.openWeRead': 'Locate in WeRead',
+      'note.openWeReadShort': 'App',
+      'note.colorAll': 'All Colors',
+      'note.color1': 'Pink',
+      'note.color2': 'Purple',
+      'note.color3': 'Blue',
       'thought.title': 'Thoughts',
       'thought.search': 'Search thoughts and books…',
       'thought.expand': 'Show all ({count} more characters)',
@@ -982,7 +1000,7 @@ window.__ModuleLoader__.load({
       'settings.keyMasked': 'Current key: {key}',
       'settings.keyNone': 'No key configured',
       'settings.maxBooks': 'Books per sync',
-      'settings.maxBooksHint': 'Sync only the books with the most notes; higher is slower.',
+      'settings.maxBooksHint': 'Fetch up to N books with recent notes per sync; remaining books catch up on subsequent syncs.',
       'settings.notesPerBook': 'Highlights per book',
       'settings.notesPerBookHint': 'Highlights per book: only the first N highlights of each book are fetched; the rest are skipped. Thoughts are not limited by this.',
       'settings.saved': 'Saved',
@@ -1015,6 +1033,14 @@ window.__ModuleLoader__.load({
       'export.close': 'Close',
       'export.book': 'Export this book',
       'export.emptySelection': 'Nothing to export',
+      'export.mode.markdown': 'Book Archive',
+      'export.mode.sourcePack': 'Writing Source Pack',
+      'export.conflictNotice': 'Target file in export folder has manual edits; saving as a new file by default.',
+      'export.saveAppend': 'Append New',
+      'export.saveNew': 'Save as New',
+      'export.appended': 'Appended {count} new entries to: {files}',
+      'export.noNewEntries': 'All selected entries already exist in: {files}',
+      'settings.agentToolsHint': 'Session tools: weread_search / weread_book / weread_echo are registered in DSH for direct chat and writing lookup.',
       'settings.dataTitle': 'Data & export',
       'settings.exportDir': 'Export folder',
       'settings.dataDirHint': 'Data folder: where the study data (shelf, highlights, thoughts, settings) lives.',
@@ -1348,6 +1374,22 @@ window.__ModuleLoader__.load({
       const date = new Date(seconds * 1000)
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
     }
+
+    /** Deep link to open a book inside the WeRead app (empty for albums). */
+    function bookDeepLink(bookId) {
+      const id = String(bookId || '').trim()
+      if (id === '' || id.startsWith('album:')) return ''
+      return `weread://reading?bId=${encodeURIComponent(id)}`
+    }
+
+    /** Deep link to jump straight to a highlight/thought range in WeRead. */
+    function bookmarkDeepLink(bookId, chapterUid, range) {
+      const id = String(bookId || '').trim()
+      const chapter = Number(chapterUid) || 0
+      const span = /^(\d+)-(\d+)$/.exec(String(range || '').trim())
+      if (id === '' || id.startsWith('album:') || chapter <= 0 || !span) return ''
+      return `weread://bestbookmark?bookId=${encodeURIComponent(id)}&chapterUid=${chapter}&rangeStart=${span[1]}&rangeEnd=${span[2]}`
+    }
     function fmtDuration(seconds) {
       const total = Math.max(0, Math.round(Number(seconds) || 0))
       if (total < 60) return `${total}秒`
@@ -1581,6 +1623,19 @@ window.__ModuleLoader__.load({
 /* 想法卡的阅读顺序＝DOM 顺序：书名+时间 → 正文 → 展开 → 卡底一行（同章划线 · 书摘 · 复制）→ 上下文面板。
    卡是块级元素，不靠 flex order 挪位，wall 的多列分栏也就跟着回到块级排版。 */
 .wr-thought-meta{display:flex;align-items:baseline;gap:8px;margin-bottom:7px;min-width:0}
+.wr-thought-abstract{margin:0 0 8px;padding:6px 10px;border-radius:6px;background:var(--wr-wash);border-left:2px solid var(--wr-line-2);font-size:12px;line-height:1.6;color:var(--wr-ink-soft);white-space:pre-wrap;word-break:break-word}
+.wr-color-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--wr-sage);opacity:.85}
+.wr-color-dot[data-color="1"]{background:#c97b84}
+.wr-color-dot[data-color="2"]{background:#8d7fb8}
+.wr-color-dot[data-color="3"]{background:#6b95b3}
+.wr-open-mark{flex:0 0 auto;font:inherit;font-size:11px;font-weight:500;line-height:1;padding:5px 9px;border-radius:999px;background:var(--wr-wash);color:var(--wr-ink-soft);text-decoration:none;opacity:0;transition:opacity .14s ease,color .14s ease,background .14s ease}
+.wr-quote:hover .wr-open-mark,.wr-thought:hover .wr-open-mark,.wr-quote:focus-within .wr-open-mark,.wr-thought:focus-within .wr-open-mark,.wr-open-mark:focus{opacity:1}
+.wr-open-mark:hover{color:var(--wr-ink);background:color-mix(in srgb, var(--wr-moss) 16%, var(--wr-paper-soft))}
+.wr-open-weread{text-decoration:none}
+.wr-archive-select{max-width:170px}
+.wr-export-mode{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.wr-export-conflict{margin:10px 0 0;padding:8px 11px;border-radius:8px;background:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, var(--wr-paper-soft));color:var(--wr-ink-soft);font-size:12px;line-height:1.5}
+@media (hover:none){.wr-open-mark{opacity:1}}
 .wr-thought-book{font-weight:600;font-size:12px;color:var(--wr-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-thought-time{margin-left:auto;flex:none;font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wr-thought .wr-more{padding-top:8px}
@@ -1875,7 +1930,7 @@ button.wr-src:not(:disabled):hover{border-color:var(--wr-sage);color:var(--wr-mo
 .wr-ins-tab[data-active=true]{color:var(--wr-ink);font-weight:700}
 .wr-ins-tab[data-active=true]:after{content:'';position:absolute;left:20%;right:20%;bottom:-1px;height:2px;border-radius:2px;background:var(--wr-moss)}
 .wr-ins-tab-count{margin-left:4px;font-size:10px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
-.wr-ins-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.wr-ins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 .wr-ins-card{position:relative;display:flex;flex-direction:column;gap:9px;min-width:0;appearance:none;text-align:left;font:inherit;color:var(--wr-ink);cursor:pointer;border:0;border-radius:16px;padding:15px 17px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--wr-tone) 9%,var(--wr-paper-soft)) 0%,var(--wr-paper-soft) 88%);box-shadow:0 1px 2px color-mix(in srgb,var(--wr-ink) 5%,transparent);transition:transform .15s ease,box-shadow .15s ease}
 .wr-ins-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--wr-ink) 9%,transparent)}
 .wr-ins-card:focus-visible{outline:2px solid var(--wr-moss);outline-offset:2px}
@@ -2050,6 +2105,46 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-clue-where{font-size:10.5px;line-height:1.5;color:var(--wr-ink-mute);white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .wr-clue-foot>.wr-btn:first-of-type{margin-left:auto}
 .wr-clue-foot .wr-btn{height:24px;font-size:10.5px;padding:0 9px;gap:4px}
+/* 1.4.0 HTML 漫步卡片 + 轨迹面包屑 + 悬浮高亮贝塞尔丝线 */
+.wr-walk-trail-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:7px 10px;margin:0 0 12px;border-radius:10px;background:var(--wr-paper-soft);border:1px solid var(--wr-line)}
+.wr-walk-trail-label{flex:none;font-size:11px;color:var(--wr-ink-mute);margin-right:2px}
+.wr-walk-trail{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 auto;overflow-x:auto}
+.wr-walk-crumb-sep{flex:none;font-size:11px;color:var(--wr-ink-mute);padding:0 2px;user-select:none}
+.wr-walk-crumb{flex:none;appearance:none;border:1px solid transparent;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:11.5px;line-height:1.2;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .14s ease,color .14s ease}
+.wr-walk-crumb:hover{background:var(--wr-wash);color:var(--wr-ink)}
+.wr-walk-crumb[data-current=true]{background:color-mix(in srgb,var(--wr-moss) 11%,var(--wr-paper-soft));color:var(--wr-moss);font-weight:600}
+.wr-walk-crumb-via{font-size:10.5px;opacity:.75;margin-left:3px}
+.wr-walk-trail-actions{flex:none;display:flex;align-items:center;gap:4px}
+.wr-walk-trail-btn{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:11px;padding:4px 7px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.wr-walk-trail-btn:hover:not(:disabled){background:var(--wr-wash);color:var(--wr-ink)}
+.wr-walk-trail-btn:disabled{opacity:.42;cursor:not-allowed}
+.wr-walk-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.wr-walk-stage{position:relative;display:grid;grid-template-columns:minmax(0,0.88fr) minmax(0,1.12fr);gap:18px 36px;align-items:start}
+.wr-walk-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wr-walk-wire{fill:none;stroke:var(--wr-line-2);stroke-width:1.25;transition:stroke .16s ease,stroke-width .16s ease,opacity .16s ease}
+.wr-walk-wire[data-dash=true]{stroke-dasharray:4 4}
+.wr-walk-wire[data-hot=true]{stroke:var(--wr-moss);stroke-width:2;opacity:1}
+.wr-walk-wire[data-dim=true]{opacity:.25}
+.wr-walk-anchor{position:sticky;top:14px;z-index:1;min-width:0}
+.wr-walk-cards{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wr-clue[data-interactive=true]{cursor:pointer;transition:border-color .16s ease,opacity .16s ease,background .16s ease}
+.wr-clue[data-interactive=true]:hover,.wr-clue[data-hot=true]{border-color:var(--wr-moss)}
+.wr-clue[data-dim=true]{opacity:.48}
+.wr-clue-rel[data-rel="反例对照"]{color:var(--wr-clay);background:color-mix(in srgb,var(--wr-clay) 11%,var(--wr-paper-soft));border-color:color-mix(in srgb,var(--wr-clay) 28%,transparent)}
+.wr-clue-rel[data-rel="跨界隐喻"]{color:var(--wr-info);background:color-mix(in srgb,var(--wr-info) 11%,var(--wr-paper-soft));border-color:color-mix(in srgb,var(--wr-info) 28%,transparent)}
+.wr-clue-visited{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--wr-wash);color:var(--wr-ink-mute);white-space:nowrap}
+.wr-clue-jump{margin-left:auto;font-size:11px;font-weight:500;color:var(--wr-moss);background:transparent;border:0;padding:2px 4px;cursor:pointer;white-space:nowrap}
+.wr-clue-jump:hover{text-decoration:underline}
+.wr-walk-drawer{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,92vw);height:min(620px,84vh);min-width:360px;min-height:280px;max-width:96vw;max-height:92vh;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:14px;box-shadow:0 30px 70px -30px color-mix(in srgb,var(--wr-ink) 60%,transparent);display:flex;flex-direction:column;overflow:hidden}
+.wr-walk-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:12px 14px 11px 18px;border-bottom:1px solid var(--wr-line);cursor:move;touch-action:none;user-select:none}
+.wr-walk-drawer-head h3{margin:0;font-size:14px;color:var(--wr-ink)}
+.wr-walk-drawer-sub{margin:3px 0 0;font-size:11px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-walk-drawer-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 18px}
+.wr-walk-drawer-pre{margin:0;padding:14px;border-radius:10px;background:var(--wr-wash);border:1px solid var(--wr-line);color:var(--wr-ink);font-size:11.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.wr-walk-drawer-foot{display:flex;align-items:center;gap:8px;flex:none;padding:11px 18px 12px;border-top:1px solid var(--wr-line)}
+.wr-walk-drawer-status{margin-right:auto;font-size:11.5px;color:var(--wr-moss)}
+.wr-walk-drawer-resize{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 46%,var(--wr-line) 46%,var(--wr-line) 56%,transparent 56%,transparent 70%,var(--wr-line) 70%,var(--wr-line) 80%,transparent 80%)}
+@media (max-width:860px){.wr-walk-stage{grid-template-columns:1fr;gap:14px}.wr-walk-anchor{position:static}.wr-walk-wires{display:none}}
 .wr-clue-foot .wr-btn svg{width:12px;height:12px}
 .wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
 .wr-walk-refining{font-size:10.5px;color:var(--wr-ink-soft)}
@@ -2785,6 +2880,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }, [props.shelfView])
       const [onlyNotes, setOnlyNotes] = useState(false)
       const [onlyThoughts, setOnlyThoughts] = useState(false)
+      // Keep as the 8th useState so render-smoke hookSeeds order stays intact.
+      const [archiveName, setArchiveName] = useState('all')
 
       const pickMode = (next) => {
         const name = next === 'list' ? 'list' : 'card'
@@ -2848,11 +2945,34 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return counts
       }, [yearScope])
 
-      // 卡片和列表共用这一份 filtered：筛选（分类/年份/搜索/快捷筛选）先算完，
+      const archives = useMemo(() => {
+        const list = Array.isArray(data.archives) ? data.archives : []
+        return list.filter((item) => item && item.name && Array.isArray(item.bookIds) && item.bookIds.length > 0)
+      }, [data.archives])
+      const archiveIndex = useMemo(() => {
+        const map = new Map()
+        for (const item of archives) {
+          map.set(item.name, new Set(item.bookIds.map(String)))
+        }
+        return map
+      }, [archives])
+      const archiveCounts = useMemo(() => {
+        const counts = new Map()
+        for (const item of archives) {
+          const idSet = archiveIndex.get(item.name)
+          if (!idSet) continue
+          counts.set(item.name, yearScope.filter((book) => idSet.has(String(book.bookId))).length)
+        }
+        return counts
+      }, [archives, archiveIndex, yearScope])
+
+      // 卡片和列表共用这一份 filtered：筛选（分类/年份/书单/搜索/快捷筛选）先算完，
       // 排序只改顺序、不改成员，所以两种视图看到的是同一批书。
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
+        const activeArchive = archiveName !== 'all' ? archiveIndex.get(archiveName) || null : null
         const list = yearScope.filter((book) => {
+          if (activeArchive && !activeArchive.has(String(book.bookId))) return false
           if (category !== 'all' && (book.group || '其他') !== category) return false
           if (onlyNotes && notesOf(book) === 0) return false
           if (onlyThoughts && thoughtsOf(book) === 0) return false
@@ -2866,7 +2986,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         else if (sort === 'thoughts') sorted.sort((a, b) => thoughtsOf(b) - thoughtsOf(a))
         else sorted.sort((a, b) => recentOf(b) - recentOf(a))
         return sorted
-      }, [yearScope, category, query, onlyNotes, onlyThoughts, sort])
+      }, [yearScope, archiveName, archiveIndex, category, query, onlyNotes, onlyThoughts, sort])
 
       const headCell = (key, labelKey, className) =>
         h(
@@ -2900,6 +3020,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h('option', { value: 'all' }, t('shelf.yearAll')),
           yearOptions.map((item) => h('option', { key: item.value, value: item.value }, (item.value === '0' ? t('shelf.yearNone') : item.value) + ' · ' + item.count)),
         ),
+        archives.length > 0
+          ? h(
+              'select',
+              { className: 'wr-select wr-archive-select', title: t('shelf.archiveHint'), value: archiveName, onChange: (event) => setArchiveName(event.target.value) },
+              h('option', { value: 'all' }, t('shelf.archiveAll')),
+              archives.map((item) => h('option', { key: item.name, value: item.name }, item.name + ' · ' + (archiveCounts.get(item.name) || 0))),
+            )
+          : null,
         h('div', { className: 'wr-toolbar-fill' }),
         h(
           'div',
@@ -3305,16 +3433,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
       // Batch selection owns the row while it is on: no per-card image button.
       const quote = typeof props.onQuote === 'function' ? props.onQuote : null
+      const colorStyle = Number(note.colorStyle) || 0
+      const deepUrl = bookmarkDeepLink(note.bookId, note.chapterUid, note.range)
       return h(
         'div',
-        { className: 'wr-quote', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
+        { className: 'wr-quote', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', 'data-color': colorStyle > 0 ? String(colorStyle) : undefined, title: open ? t('action.openBook') : undefined, onClick: open || undefined },
         pick,
         h(MarkedText, { className: 'wr-quote-text', text: note.text, needle: props.needle }),
         h(
           'div',
           { className: 'wr-quote-foot' },
           // Three columns on one baseline: source (shrinks with an ellipsis) /
-          // date / the two actions. Nothing wraps to a second line any more.
+          // date / the actions. Nothing wraps to a second line any more.
           h(
             'span',
             { className: 'wr-quote-src' },
@@ -3324,7 +3454,22 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-quote-tail' },
+            colorStyle > 0 ? h('span', { className: 'wr-color-dot', 'data-color': String(colorStyle), 'aria-hidden': 'true' }) : null,
             h('span', { className: 'wr-quote-date' }, fmtDate(note.createTime)),
+            deepUrl
+              ? h(
+                  'a',
+                  {
+                    className: 'wr-open-mark',
+                    href: deepUrl,
+                    title: t('note.openWeRead'),
+                    onClick: (event) => {
+                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    },
+                  },
+                  t('note.openWeReadShort'),
+                )
+              : null,
             quote
               ? h(
                   'button',
@@ -3358,6 +3503,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
       const quote = typeof props.onQuote === 'function' ? props.onQuote : null
       const content = String(thought.content || '')
+      const abstractText = String(thought.abstract || '').trim()
+      const showAbstract = abstractText !== '' && abstractText !== content.trim()
+      const deepUrl = bookmarkDeepLink(thought.bookId, thought.chapterUid, thought.range)
       const clampable = Boolean(props.wall) && content.length > THOUGHT_CLAMP_CHARS
       const [expanded, setExpanded] = useState(false)
       const [threadOpen, setThreadOpen] = useState(false)
@@ -3376,6 +3524,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h('span', { className: 'wr-thought-book', title: thought.bookTitle }, thought.bookTitle || ''),
           h('span', { className: 'wr-thought-time' }, fmtDate(thought.createTime)),
         ),
+        showAbstract ? h('div', { className: 'wr-thought-abstract' }, abstractText) : null,
         h(MarkedText, { className: showClamped ? 'wr-quote-text wr-clamp' : 'wr-quote-text', text: content, needle: props.needle }),
         clampable
           ? h(
@@ -3414,6 +3563,20 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-quote-tail' },
+            deepUrl
+              ? h(
+                  'a',
+                  {
+                    className: 'wr-open-mark',
+                    href: deepUrl,
+                    title: t('note.openWeRead'),
+                    onClick: (event) => {
+                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    },
+                  },
+                  t('note.openWeReadShort'),
+                )
+              : null,
             quote
               ? h(
                   'button',
@@ -6163,6 +6326,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [saving, setSaving] = useState(false)
       const [message, setMessage] = useState('')
       const [dir, setDir] = useState('')
+      // Keep as the 7th useState so render-smoke hookSeeds order stays intact.
+      const [format, setFormat] = useState('markdown')
       const selectorKey = JSON.stringify(selector)
 
       useEffect(() => {
@@ -6185,7 +6350,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setBusy(true)
         void (async () => {
           try {
-            const result = await apiExport(JSON.parse(selectorKey), options, 'preview')
+            const result = await apiExport(JSON.parse(selectorKey), { ...options, format }, 'preview')
             if (cancelled) return
             setPreview(result)
             setMessage('')
@@ -6198,19 +6363,28 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return () => {
           cancelled = true
         }
-      }, [selectorKey, options])
+      }, [selectorKey, options, format])
 
       const toggleOption = (key) => setOptions((prev) => ({ ...prev, [key]: !prev[key] }))
 
       const lines = preview ? String(preview.markdown || '').split('\n') : []
       const shown = lines.slice(0, 30)
+      const hasConflict = Boolean(preview && preview.existing && preview.existing.handEdited)
 
-      const onSave = async () => {
+      const onSave = async (conflictPolicy) => {
         setSaving(true)
         setMessage('')
         try {
-          const result = await apiExport(JSON.parse(selectorKey), options, 'file')
-          setMessage(t('export.saved', { files: result.path || '' }))
+          const payload = { ...options, format }
+          if (conflictPolicy) payload.conflictPolicy = conflictPolicy
+          const result = await apiExport(JSON.parse(selectorKey), payload, 'file')
+          if (result.writeAction === 'appended') {
+            setMessage(t('export.appended', { count: String(result.appendedCount || 0), files: result.path || '' }))
+          } else if (result.writeAction === 'no-new-entries') {
+            setMessage(t('export.noNewEntries', { files: result.path || '' }))
+          } else {
+            setMessage(t('export.saved', { files: result.path || '' }))
+          }
         } catch (error) {
           setMessage(t('export.failed', { error: String(error.message || error) }))
         } finally {
@@ -6244,6 +6418,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ),
           h(
             'div',
+            { className: 'wr-export-mode' },
+            h(
+              'div',
+              { className: 'wr-seg', role: 'group' },
+              h('button', { type: 'button', 'data-format': 'markdown', 'data-active': format === 'markdown', 'aria-pressed': format === 'markdown', onClick: () => setFormat('markdown') }, t('export.mode.markdown')),
+              h('button', { type: 'button', 'data-format': 'source-pack', 'data-active': format === 'source-pack', 'aria-pressed': format === 'source-pack', onClick: () => setFormat('source-pack') }, t('export.mode.sourcePack')),
+            ),
+          ),
+          h(
+            'div',
             { className: 'wr-export-opts' },
             h('span', { className: 'wr-muted' }, t('export.options')),
             EXPORT_OPTIONS.map(([key, label]) =>
@@ -6271,6 +6455,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     h('pre', { className: 'wr-export-preview' }, shown.join('\n')),
                   ),
           ),
+          hasConflict ? h('div', { className: 'wr-export-conflict', role: 'status' }, t('export.conflictNotice')) : null,
           message ? h('p', { className: 'wr-notice', style: { marginTop: '12px' } }, message) : null,
           dir ? h('p', { className: 'wr-muted', style: { marginTop: '10px', wordBreak: 'break-all' } }, t('settings.exportDir') + `：${dir}`) : null,
           h(
@@ -6283,7 +6468,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             preview && lines.length > 0
               ? h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: () => saveBlob(preview.filename || 'export.md', preview.markdown) }, t('export.download'))
               : null,
-            h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: saving || busy || !preview || lines.length === 0, onClick: () => void onSave() }, saving ? t('export.saving') : t('export.save')),
+            hasConflict
+              ? h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: saving || busy || !preview || lines.length === 0, onClick: () => void onSave('append') }, t('export.saveAppend'))
+              : null,
+            h(
+              'button',
+              { className: 'wr-btn wr-btn-primary', type: 'button', disabled: saving || busy || !preview || lines.length === 0, onClick: () => void onSave(hasConflict ? 'new-file' : undefined) },
+              saving ? t('export.saving') : hasConflict ? t('export.saveNew') : t('export.save'),
+            ),
           ),
         ),
       )
@@ -6299,6 +6491,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [page, setPage] = useState(0)
       const [selected, setSelected] = useState(new Set())
       const [exporting, setExporting] = useState(null)
+      // Keep as the 7th useState so render-smoke hookSeeds order stays intact.
+      const [colorFilter, setColorFilter] = useState('all')
       // Batch selection replaces the per-card actions: one card image at a time
       // is the whole point of the format, so the entry disappears here.
       const batch = selected.size > 0
@@ -6317,15 +6511,32 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return Array.from(seen.entries()).sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'zh-Hans-CN'))
       }, [source])
 
+      const colorOptions = useMemo(() => {
+        if (kind !== 'note') return []
+        const seen = new Set()
+        for (const item of source) {
+          const code = Number(item.colorStyle) || 0
+          if (code > 0) seen.add(code)
+        }
+        return Array.from(seen).sort((a, b) => a - b)
+      }, [source, kind])
+      const colorLabel = (code) => {
+        if (code === 1) return t('note.color1')
+        if (code === 2) return t('note.color2')
+        if (code === 3) return t('note.color3')
+        return `#${code}`
+      }
+
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
         return source.filter((item) => {
           if (bookFilter !== 'all' && item.bookId !== bookFilter) return false
+          if (kind === 'note' && colorFilter !== 'all' && String(Number(item.colorStyle) || 0) !== colorFilter) return false
           if (needle === '') return true
           if (kind === 'note') return contains(item.text, needle) || contains(item.bookTitle, needle) || contains(item.chapterTitle, needle) || contains(item.author, needle)
           return contains(item.content, needle) || contains(item.bookTitle, needle) || contains(item.chapterName, needle) || contains(item.author, needle)
         })
-      }, [source, query, bookFilter, kind])
+      }, [source, query, bookFilter, colorFilter, kind])
 
       // Thoughts carry a chapter name, highlights a chapter title, and WeRead
       // does not link them; chapter-level context is the only honest pairing.
@@ -6378,6 +6589,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             // native popup out to the width of the whole window.
             bookOptions.map(([id, title]) => h('option', { key: id, value: id, title }, clip(title, 24))),
           ),
+          kind === 'note' && colorOptions.length > 0
+            ? h(
+                'select',
+                {
+                  className: 'wr-select',
+                  style: { maxWidth: '130px' },
+                  value: colorFilter,
+                  onChange: (event) => setColorFilter(event.target.value),
+                },
+                h('option', { value: 'all' }, t('note.colorAll')),
+                colorOptions.map((code) => h('option', { key: code, value: String(code) }, colorLabel(code))),
+              )
+            : null,
           h('div', { className: 'wr-toolbar-fill' }),
           batch && typeof props.onQuote === 'function' ? h('span', { className: 'wr-chip-stat wr-quote-batch' }, t('quote.batchBlocked')) : null,
           selected.size > 0 ? h('span', { className: 'wr-chip-stat' }, t('export.selected', { count: String(selected.size) })) : null,
@@ -6567,6 +6791,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ),
           h('input', { className: 'wr-input', style: { width: '240px' }, placeholder: t('book.searchNotes'), value: query, onChange: (event) => setQuery(event.target.value) }),
           h('div', { className: 'wr-toolbar-fill' }),
+          bookDeepLink(book.bookId) !== ''
+            ? h('a', { className: 'wr-btn wr-btn-ghost wr-open-weread', href: bookDeepLink(book.bookId) }, t('book.openWeRead'))
+            : null,
           h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: notes.length + thoughts.length === 0, onClick: () => setExporting(true) }, t('export.book')),
         ),
         activeList.length === 0
@@ -6728,20 +6955,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 
     const INSIGHT_TEMPLATE_META = [
       { id: 'review.track', category: 'review', titleKey: 'insight.t.review.track.title', descKey: 'insight.t.review.track.desc', icon: 'route' },
-      { id: 'review.weekly', category: 'review', titleKey: 'insight.t.review.weekly.title', descKey: 'insight.t.review.weekly.desc', icon: 'calendar' },
       { id: 'review.revisit', category: 'review', titleKey: 'insight.t.review.revisit.title', descKey: 'insight.t.review.revisit.desc', icon: 'revisit' },
-      { id: 'review.authors', category: 'review', titleKey: 'insight.t.review.authors.title', descKey: 'insight.t.review.authors.desc', icon: 'people' },
       { id: 'decision.multiview', category: 'decision', titleKey: 'insight.t.decision.multiview.title', descKey: 'insight.t.decision.multiview.desc', icon: 'panes' },
-      { id: 'decision.first', category: 'decision', titleKey: 'insight.t.decision.first.title', descKey: 'insight.t.decision.first.desc', icon: 'target' },
       { id: 'decision.reverse', category: 'decision', titleKey: 'insight.t.decision.reverse.title', descKey: 'insight.t.decision.reverse.desc', icon: 'reverse' },
-      { id: 'decision.action', category: 'decision', titleKey: 'insight.t.decision.action.title', descKey: 'insight.t.decision.action.desc', icon: 'step' },
       { id: 'awareness.question', category: 'awareness', titleKey: 'insight.t.awareness.question.title', descKey: 'insight.t.awareness.question.desc', icon: 'question' },
-      { id: 'awareness.portrait', category: 'awareness', titleKey: 'insight.t.awareness.portrait.title', descKey: 'insight.t.awareness.portrait.desc', icon: 'portrait' },
-      { id: 'awareness.core', category: 'awareness', titleKey: 'insight.t.awareness.core.title', descKey: 'insight.t.awareness.core.desc', icon: 'compass' },
-      { id: 'awareness.control', category: 'awareness', titleKey: 'insight.t.awareness.control.title', descKey: 'insight.t.awareness.control.desc', icon: 'split' },
-      { id: 'inspiration.daily', category: 'inspiration', titleKey: 'insight.t.inspiration.daily.title', descKey: 'insight.t.inspiration.daily.desc', icon: 'spark' },
+      { id: 'review.authors', category: 'awareness', titleKey: 'insight.t.review.authors.title', descKey: 'insight.t.review.authors.desc', icon: 'people' },
       { id: 'inspiration.counter', category: 'inspiration', titleKey: 'insight.t.inspiration.counter.title', descKey: 'insight.t.inspiration.counter.desc', icon: 'bolt' },
-      { id: 'inspiration.godview', category: 'inspiration', titleKey: 'insight.t.inspiration.godview.title', descKey: 'insight.t.inspiration.godview.desc', icon: 'globe' },
       { id: 'inspiration.expand', category: 'inspiration', titleKey: 'insight.t.inspiration.expand.title', descKey: 'insight.t.inspiration.expand.desc', icon: 'expand' },
     ]
 
@@ -9036,25 +9255,63 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     function ClueCard(props) {
       const item = props.item || {}
       const text = String(item.text || '')
+      const abstractText = String(item.abstract || '').trim()
+      const showAbstract = abstractText !== '' && abstractText !== text.trim()
       const [open, setOpen] = useState(false)
       const seed = props.seed === true
+      const interactive = !seed && typeof props.onPick === 'function'
       const kindLabel = item.kind === 'thought' ? t('walk.kind.thought') : t('walk.kind.note')
       const bookLine = item.bookTitle ? `《${item.bookTitle}》` : ''
-      const whereLine = [item.chapter || '', item.createTime ? fmtDateTime(item.createTime) : ''].filter(Boolean).join(' · ')
+      const whereLine = [item.author || '', item.chapter || '', item.createTime ? fmtDateTime(item.createTime) : ''].filter(Boolean).join(' · ')
+      const relationRaw = String(item.relation || '')
+      const handlePick = () => {
+        if (interactive) props.onPick(item)
+      }
       return h(
         'div',
-        { className: 'wr-clue', 'data-seed': seed ? 'true' : 'false' },
+        {
+          id: seed ? 'wr-walk-seed' : undefined,
+          className: 'wr-clue',
+          'data-seed': seed ? 'true' : 'false',
+          'data-to': !seed ? String(item.ref || '') : undefined,
+          'data-interactive': interactive ? 'true' : 'false',
+          'data-hot': props.hot ? 'true' : 'false',
+          'data-dim': props.dim ? 'true' : 'false',
+          tabIndex: interactive ? 0 : undefined,
+          role: interactive ? 'button' : undefined,
+          'aria-label': interactive ? `${t('walk.graph.pick')}：${item.bookTitle || ''}` : undefined,
+          onClick: interactive ? handlePick : undefined,
+          onKeyDown: interactive
+            ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  handlePick()
+                }
+              }
+            : undefined,
+          onMouseEnter: props.onHover ? () => props.onHover(String(item.ref || '')) : undefined,
+          onMouseLeave: props.onHover ? () => props.onHover('') : undefined,
+        },
         h(
           'div',
           { className: 'wr-clue-head' },
-          h('span', { className: 'wr-clue-rel' }, seed ? t('walk.kind.seed') : walkRelationText(item.relation)),
+          h('span', { className: 'wr-clue-rel', 'data-rel': seed ? 'seed' : relationRaw }, seed ? t('walk.kind.seed') : walkRelationText(relationRaw)),
           h('span', { className: 'wr-clue-kind' }, seed ? t('walk.kind.start') : kindLabel),
+          !seed && props.visited ? h('span', { className: 'wr-clue-visited' }, t('walk.clue.visited')) : null,
         ),
+        showAbstract ? h('div', { className: 'wr-thought-abstract' }, abstractText) : null,
         h('p', { className: 'wr-clue-text', 'data-open': open ? 'true' : 'false' }, text),
         text.length > 140
           ? h(
               'button',
-              { className: 'wr-btn wr-btn-ghost wr-walk-more', type: 'button', onClick: () => setOpen(!open) },
+              {
+                className: 'wr-btn wr-btn-ghost wr-walk-more',
+                type: 'button',
+                onClick: (event) => {
+                  if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                  setOpen(!open)
+                },
+              },
               open ? t('walk.action.less') : t('walk.action.more'),
             )
           : null,
@@ -9067,7 +9324,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         h(
           'div',
           { className: 'wr-clue-foot' },
-          // 出处分两行：书名允许两行后再省略，章节与日期整行显示、绝不截断。
+          // 出处整块占满一行：书名两行后省略，作者·章节·日期不截断。
           h(
             'div',
             { className: 'wr-clue-meta' },
@@ -9079,7 +9336,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             {
               className: 'wr-btn wr-btn-ghost',
               type: 'button',
-              onClick: () => {
+              onClick: (event) => {
+                if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
                 if (props.onOpenBook) props.onOpenBook(String(item.bookId || ''), item.kind === 'thought' ? 'thoughts' : 'notes')
               },
             },
@@ -9092,13 +9350,224 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 {
                   className: 'wr-btn wr-btn-ghost',
                   type: 'button',
-                  onClick: () =>
-                    props.onExportCard({ kind: item.kind === 'thought' ? 'thought' : 'note', bookId: String(item.bookId || ''), recordId: String(item.recordId || ''), source: 'walk' }),
+                  onClick: (event) => {
+                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    props.onExportCard({ kind: item.kind === 'thought' ? 'thought' : 'note', bookId: String(item.bookId || ''), recordId: String(item.recordId || ''), source: 'walk' })
+                  },
                 },
                 h(InsightIcon, { name: 'image' }),
                 t('walk.action.cardImage'),
               )
             : null,
+          interactive
+            ? h(
+                'button',
+                {
+                  className: 'wr-clue-jump',
+                  type: 'button',
+                  onClick: (event) => {
+                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    handlePick()
+                  },
+                },
+                t('walk.action.jumpFrom'),
+              )
+            : null,
+        ),
+      )
+    }
+
+    /** Export the full walk trail as a writing source pack Markdown document. */
+    function buildWalkTrailMarkdown(trail) {
+      const steps = Array.isArray(trail) ? trail.filter((step) => step && step.seed) : []
+      if (steps.length === 0) return ''
+      const lines = [
+        '---',
+        'title: "数字书房 · 漫步轨迹来源包"',
+        'kind: "writing-source-pack"',
+        'source: "weread"',
+        `steps: ${steps.length}`,
+        'containsAI: false',
+        '---',
+        '',
+        '## 游走路径',
+        '',
+        steps
+          .map((step, index) => {
+            const title = step.seed.bookTitle || step.seed.bookId || '未命名'
+            return index === 0 ? `起点《${title}》` : `—(${step.via || '关联'})→《${title}》`
+          })
+          .join(' '),
+        '',
+        '## 逐站素材（原文与个人想法已物理隔离）',
+      ]
+      const verify = []
+      steps.forEach((step, index) => {
+        const rec = step.seed
+        const ref = String(rec.ref || `${rec.bookId || ''}:${rec.recordId || ''}`)
+        const title = String(rec.bookTitle || rec.bookId || '未命名')
+        const date = rec.createTime ? fmtDate(rec.createTime) : ''
+        const meta = [`《${title}》`]
+        if (rec.chapter) meta.push(String(rec.chapter))
+        if (date) meta.push(date)
+        lines.push('', `### 第 ${index + 1} 站 · [${ref}] ${meta.join(' · ')}`)
+        if (step.reason) lines.push('', `*衔接理由（${step.via || '关联'}）：${step.reason}*`)
+        if (rec.kind === 'thought') {
+          if (rec.abstract && rec.abstract !== rec.text) lines.push('', `> 原文锚点：${String(rec.abstract).split(/\r?\n/).join('\n> ')}`)
+          lines.push('', String(rec.text || ''))
+          verify.push(`- \`[${ref}]\` | 个人想法 | 《${title}》${date ? ` · ${date}` : ''}`)
+        } else {
+          const quoted = String(rec.text || '').split(/\r?\n/).map((line) => (line.trim() === '' ? '>' : `> ${line}`)).join('\n')
+          lines.push('', `${quoted}\n> — [${ref}] 《${title}》${rec.author ? ` · ${rec.author}` : ''}${date ? ` · ${date}` : ''}`)
+          verify.push(`- \`[${ref}]\` | 书中原文 | 《${title}》${date ? ` · ${date}` : ''}`)
+        }
+      })
+      lines.push('', '## 引用核验表', '', ...verify)
+      return lines.join('\n')
+    }
+
+    function WalkTrailDrawer(props) {
+      const steps = Array.isArray(props.trail) ? props.trail : []
+      const [copied, setCopied] = useState('')
+      const [size, setSize] = useState(null)
+      const [pos, setPos] = useState(null)
+      const dragRef = useRef(null)
+      const resizeRef = useRef(null)
+      const cleanupRef = useRef(null)
+      const markdown = useMemo(() => buildWalkTrailMarkdown(steps), [steps])
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'Escape' && props.onClose) props.onClose()
+        }
+        if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey)
+        return () => {
+          if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey)
+          if (cleanupRef.current) {
+            cleanupRef.current()
+            cleanupRef.current = null
+          }
+        }
+      }, [props.onClose])
+      const startDrag = (event) => {
+        if (!event || typeof window === 'undefined') return
+        if (event.target && event.target.closest && event.target.closest('button')) return
+        const panel = event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('.wr-walk-drawer') : null
+        const box = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null
+        if (!box) return
+        if (typeof event.preventDefault === 'function') event.preventDefault()
+        dragRef.current = { dx: event.clientX - box.left, dy: event.clientY - box.top, w: box.width, h: box.height }
+        setSize({ w: box.width, h: box.height })
+        setPos({ x: box.left, y: box.top })
+        const move = (moveEvent) => {
+          const start = dragRef.current
+          if (!start) return
+          const maxX = Math.max(8, (window.innerWidth || 0) - start.w - 8)
+          const maxY = Math.max(8, (window.innerHeight || 0) - 48)
+          setPos({
+            x: Math.min(Math.max(8, moveEvent.clientX - start.dx), maxX),
+            y: Math.min(Math.max(8, moveEvent.clientY - start.dy), maxY),
+          })
+        }
+        const stop = () => {
+          dragRef.current = null
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', stop)
+          if (cleanupRef.current === stop) cleanupRef.current = null
+        }
+        cleanupRef.current = stop
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+      }
+      const startResize = (event) => {
+        if (!event || typeof window === 'undefined') return
+        const panel = event.currentTarget && event.currentTarget.closest ? event.currentTarget.closest('.wr-walk-drawer') : null
+        const box = panel && typeof panel.getBoundingClientRect === 'function' ? panel.getBoundingClientRect() : null
+        if (!box) return
+        if (typeof event.preventDefault === 'function') event.preventDefault()
+        if (typeof event.stopPropagation === 'function') event.stopPropagation()
+        const origin = { x: event.clientX, y: event.clientY, w: box.width, h: box.height }
+        resizeRef.current = origin
+        setPos({ x: box.left, y: box.top })
+        const limitW = Math.max(360, (window.innerWidth || 0) * 0.96)
+        const limitH = Math.max(280, (window.innerHeight || 0) * 0.92)
+        const move = (moveEvent) => {
+          setSize({
+            w: Math.min(Math.max(360, origin.w + (moveEvent.clientX - origin.x)), limitW),
+            h: Math.min(Math.max(280, origin.h + (moveEvent.clientY - origin.y)), limitH),
+          })
+        }
+        const stop = () => {
+          resizeRef.current = null
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', stop)
+          if (cleanupRef.current === stop) cleanupRef.current = null
+        }
+        cleanupRef.current = stop
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', stop)
+      }
+      const onCopy = async () => {
+        const ok = await copyText(markdown)
+        setCopied(ok ? t('insight.panel.copied') : t('insight.panel.copyFailed'))
+      }
+      const panelStyle = {
+        width: size ? `${Math.round(size.w)}px` : undefined,
+        height: size ? `${Math.round(size.h)}px` : undefined,
+        left: pos ? `${Math.round(pos.x)}px` : undefined,
+        top: pos ? `${Math.round(pos.y)}px` : undefined,
+        transform: pos ? 'none' : undefined,
+      }
+      return h(
+        'div',
+        {
+          className: 'wr-modal-mask',
+          onMouseDown: (event) => {
+            if (event.target === event.currentTarget && props.onClose) props.onClose()
+          },
+        },
+        h(
+          'div',
+          {
+            className: 'wr-walk-drawer',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-label': t('walk.trail.drawerTitle'),
+            style: panelStyle,
+          },
+          h(
+            'div',
+            { className: 'wr-walk-drawer-head', onPointerDown: startDrag },
+            h(
+              'div',
+              null,
+              h('h3', null, t('walk.trail.drawerTitle')),
+              h('p', { className: 'wr-walk-drawer-sub' }, t('walk.trail.drawerSub', { count: fmtCount(steps.length) })),
+            ),
+            h(
+              'button',
+              {
+                className: 'wr-quote-close',
+                type: 'button',
+                'aria-label': t('export.close'),
+                title: t('export.close'),
+                onClick: props.onClose,
+              },
+              '×',
+            ),
+          ),
+          h(
+            'div',
+            { className: 'wr-walk-drawer-body' },
+            h('pre', { className: 'wr-walk-drawer-pre' }, markdown),
+          ),
+          h(
+            'div',
+            { className: 'wr-walk-drawer-foot' },
+            h('span', { className: 'wr-walk-drawer-status' }, copied),
+            h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: props.onClose }, t('export.close')),
+            h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: markdown === '', onClick: () => void onCopy() }, t('walk.trail.copyMd')),
+          ),
+          h('div', { className: 'wr-walk-drawer-resize', onPointerDown: startResize, 'aria-hidden': 'true' }),
         ),
       )
     }
@@ -9115,6 +9584,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
      * 时保留本地并把关系标签标成「本地关联，未经模型」。
      * 换一批 = 不带 startId 重抽；点节点 = 以它为起点重抽。
      */
+    /** Stable `wk_` id derived from a seed ref so repeat saves upsert instead of duplicating. */
+    function walkSavedId(seedRef) {
+      const raw = String(seedRef || '').trim()
+      if (raw === '') return ''
+      let hash = 2166136261
+      for (let i = 0; i < raw.length; i += 1) {
+        hash ^= raw.charCodeAt(i)
+        hash = Math.imul(hash, 16777619)
+      }
+      const slug = raw.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48).replace(/^_+|_+$/g, '') || 'seed'
+      return `wk_${slug}_${(hash >>> 0).toString(36)}`
+    }
+
     function WalkView(props) {
       const data = props.data || INSIGHT_EMPTY_DATA
       const [walk, setWalk] = useState(null)
@@ -9125,6 +9607,15 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [refreshing, setRefreshing] = useState(false)
       const [receipt, setReceipt] = useState('')
       const [booted, setBooted] = useState(false)
+      // 1.4.0: appended AFTER the 8 legacy useState hooks so render-smoke hookSeeds stay aligned.
+      const [trail, setTrail] = useState([])
+      const [relFilter, setRelFilter] = useState('all')
+      const [hotRef, setHotRef] = useState('')
+      const [showWires, setShowWires] = useState(true)
+      const [trailOpen, setTrailOpen] = useState(false)
+      const stageRef = useRef(null)
+      const wireSvgRef = useRef(null)
+      const pendingJumpRef = useRef(null)
       const savingRef = useRef('')
       const walkRef = useRef(null)
       // 整图不再需要导出 SVG 引用，统一走「刷新 / 换一批」触发。
@@ -9194,11 +9685,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         apiWalkLocal(start, 5)
           .then((body) => {
             if (!live) return
+            const localSeedRef = body && body.seed && body.seed.ref ? String(body.seed.ref) : ''
+            const resolvedStart = localSeedRef !== '' ? localSeedRef : start
             setWalk(body && typeof body === 'object' ? Object.assign({}, body, { phase: 'local' }) : null)
             setWalkState('ready')
             setRefreshing(false)
+            // Always pin refine to the exact seed chosen by local recall so the
+            // graph never jumps to a different random book mid-flight.
+            if (body && body.empty === true) return undefined
             return streamWalkRefine(
-              start,
+              resolvedStart,
               5,
               (frame) => {
                 if (!live || !frame || !frame.type) return
@@ -9262,14 +9758,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         }
       }, [booted, round, startRef])
 
-      // 漫步每次完成（含缓存恢复、本地出图、模型刷新完成）都自动保存到「我的」。
+      // 仅在真正完成一次新漫步的精排（phase==='refine'）时自动 upsert 到「我的」，
+      // 绝不在 cached 恢复或 local 过渡态重复写入；同一个 seed.ref 共用稳定 id。
       const savedMarkerRef = useRef('')
+      const pendingSaveRef = useRef(null)
       useEffect(() => {
         if (walkState !== 'ready' || !walk || walk.empty === true) return
-        const key = `${String((walk.seed && walk.seed.ref) || '')}|${links.length}|${Number(walk.generatedAt) || 0}`
+        if (walk.phase !== 'refine') return
+        const seedRef = String((walk.seed && walk.seed.ref) || '')
+        if (seedRef === '') return
+        const key = `${seedRef}|${links.length}|${Number(walk.generatedAt) || 0}|${walk.degraded === true ? 'd' : 'm'}`
         if (savedMarkerRef.current === key) return
         savedMarkerRef.current = key
-        void autoSaveWalk()
+        void autoSaveWalk(walk)
       }, [walk, walkState])
 
       const thoughtOf = (item) => {
@@ -9280,29 +9781,179 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }
 
       const shuffle = () => {
+        pendingJumpRef.current = { reset: true }
+        setRelFilter('all')
+        setHotRef('')
         setStartRef('')
         setRound((prev) => prev + 1)
       }
       const pick = (link) => {
         if (!link || !link.ref) return
+        pendingJumpRef.current = {
+          via: walkRelationText(link.relation),
+          reason: String(link.reason || ''),
+        }
+        setRelFilter('all')
+        setHotRef('')
         setStartRef(String(link.ref))
         setRound((prev) => prev + 1)
       }
+      const jumpToTrailStep = (index) => {
+        const list = Array.isArray(trail) ? trail : []
+        if (index < 0 || index >= list.length - 1) return
+        const target = list[index]
+        setTrail(list.slice(0, index + 1))
+        setRelFilter('all')
+        setHotRef('')
+        if (target && target.walkSnapshot) {
+          setWalk(target.walkSnapshot)
+          setWalkState('ready')
+        } else if (target && target.ref) {
+          pendingJumpRef.current = { keepTrail: true }
+          setStartRef(String(target.ref))
+          setRound((prev) => prev + 1)
+        }
+      }
+      const clearTrail = () => {
+        if (trail.length > 1) setTrail([trail[trail.length - 1]])
+      }
 
-      // 整场漫步完成后自动存进「我的」（walk.json 的 saved 列表）。
-      // 不再要求用户手动点保存：本地出图和模型刷新完成都触发，重复保存
-      // 同一张图的 id 相同时服务端会自动替换（upsert），不会堆出重复条目。
-      const autoSaveWalk = async () => {
-        if (savingRef.current !== '') return
+      // Sync breadcrumb trail whenever a walk seed becomes active.
+      useEffect(() => {
+        if (walkState !== 'ready' || !walk || walk.empty === true || !seed || !seed.ref) return
+        const ref = String(seed.ref)
+        setTrail((prev) => {
+          const jump = pendingJumpRef.current
+          if (jump && jump.keepTrail) {
+            pendingJumpRef.current = null
+            return prev.map((step, i) => (i === prev.length - 1 && step.ref === ref ? { ...step, seed, walkSnapshot: walk } : step))
+          }
+          if (jump && jump.reset) {
+            pendingJumpRef.current = null
+            return [{ ref, via: t('walk.kind.seed'), reason: '', seed, walkSnapshot: walk }]
+          }
+          if (prev.length === 0) {
+            return [{ ref, via: t('walk.kind.seed'), reason: '', seed, walkSnapshot: walk }]
+          }
+          const last = prev[prev.length - 1]
+          if (last && last.ref === ref) {
+            pendingJumpRef.current = null
+            return prev.slice(0, -1).concat([{ ...last, seed, walkSnapshot: walk }])
+          }
+          const nextStep = {
+            ref,
+            via: jump && jump.via ? jump.via : t('walk.kind.seed'),
+            reason: jump && jump.reason ? jump.reason : '',
+            seed,
+            walkSnapshot: walk,
+          }
+          pendingJumpRef.current = null
+          return prev.concat([nextStep]).slice(-12)
+        })
+      }, [walk, walkState])
+
+      // Compute effective trail for display & drawer even before effect flushes (e.g. SSR/smoke).
+      const effectiveTrail =
+        trail.length > 0
+          ? trail
+          : seed && seed.ref
+            ? [{ ref: String(seed.ref), via: t('walk.kind.seed'), reason: '', seed, walkSnapshot: walk }]
+            : []
+      const visitedRefs = useMemo(() => new Set(effectiveTrail.map((step) => String(step.ref || ''))), [effectiveTrail])
+      const relationFilters = useMemo(() => {
+        const counts = new Map()
+        for (const item of links) {
+          const key = String(item.relation || '')
+          if (key === '') continue
+          counts.set(key, (counts.get(key) || 0) + 1)
+        }
+        return Array.from(counts.entries())
+      }, [links])
+      const visibleLinks = useMemo(
+        () => (relFilter === 'all' ? links : links.filter((item) => String(item.relation || '') === relFilter)),
+        [links, relFilter],
+      )
+
+      // Hairline Bezier wires linking the left seed card to right HTML clue cards (desktop only).
+      useEffect(() => {
+        const svgEl = wireSvgRef.current
+        const stageEl = stageRef.current
+        if (!svgEl || !stageEl || typeof svgEl.setAttribute !== 'function') return undefined
+        const draw = () => {
+          if (!showWires || (typeof window !== 'undefined' && window.innerWidth < 860)) {
+            svgEl.innerHTML = ''
+            return
+          }
+          const seedEl = stageEl.querySelector ? stageEl.querySelector('#wr-walk-seed') : null
+          const cards = stageEl.querySelectorAll ? Array.from(stageEl.querySelectorAll('.wr-walk-cards .wr-clue')) : []
+          if (!seedEl || cards.length === 0) {
+            svgEl.innerHTML = ''
+            return
+          }
+          const stageRect = stageEl.getBoundingClientRect()
+          const seedRect = seedEl.getBoundingClientRect()
+          svgEl.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`)
+          const startX = seedRect.right - stageRect.left
+          const relCounts = new Map()
+          for (const item of visibleLinks) {
+            const key = String(item.relation || '')
+            relCounts.set(key, (relCounts.get(key) || 0) + 1)
+          }
+          let majorRel = ''
+          let maxCount = 0
+          for (const [key, value] of relCounts) {
+            if (value > maxCount) {
+              majorRel = key
+              maxCount = value
+            }
+          }
+          const paths = cards.map((cardEl, idx) => {
+            const rect = cardEl.getBoundingClientRect()
+            const endX = rect.left - stageRect.left
+            const endY = rect.top - stageRect.top + Math.min(44, rect.height / 2)
+            const ratio = cards.length === 1 ? 0.5 : 0.25 + (0.5 * idx) / (cards.length - 1)
+            const startY = seedRect.top - stageRect.top + seedRect.height * ratio
+            const cx = (startX + endX) / 2
+            const to = String(cardEl.getAttribute('data-to') || '')
+            const item = visibleLinks[idx]
+            const dashed = Boolean(item && String(item.relation || '') !== majorRel)
+            const hot = hotRef !== '' && hotRef === to
+            const dim = hotRef !== '' && hotRef !== to
+            return `<path class="wr-walk-wire" data-dash="${dashed}" data-hot="${hot}" data-dim="${dim}" d="M${startX.toFixed(1)},${startY.toFixed(1)} C${cx.toFixed(1)},${startY.toFixed(1)} ${cx.toFixed(1)},${endY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}" />`
+          })
+          svgEl.innerHTML = paths.join('')
+        }
+        const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : (draw(), 0)
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', draw)
+        return () => {
+          if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame)
+          if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', draw)
+        }
+      }, [showWires, visibleLinks, hotRef, walkState, seed])
+
+      // 整场漫步精排完成后按稳定 id 自动 upsert 进「我的」（walk.json 的 saved 列表）。
+      // 若上一轮保存尚未结束，先记录最新快照待其完成后补写，避免丢掉模型精排结果。
+      const autoSaveWalk = async (snapshot) => {
+        const current = snapshot || walkRef.current
+        if (!current || !current.seed || !Array.isArray(current.links) || current.links.length === 0) return
+        if (savingRef.current !== '') {
+          pendingSaveRef.current = current
+          return
+        }
         savingRef.current = 'auto'
         try {
-          const current = walkRef.current
-          if (!current || !current.seed || !Array.isArray(current.links) || current.links.length === 0) return
-          await walkSavedCall('save', {
-            seed: current.seed,
-            links: current.links,
-            generatedAt: Number(current.generatedAt) || Math.round(Date.now() / 1000),
-          }, undefined)
+          let next = current
+          while (next) {
+            pendingSaveRef.current = null
+            const id = walkSavedId(next.seed && next.seed.ref)
+            await walkSavedCall('save', {
+              ...(id ? { id } : {}),
+              seed: next.seed,
+              links: next.links,
+              generatedAt: Number(next.generatedAt) || Math.round(Date.now() / 1000),
+            }, undefined)
+            next = pendingSaveRef.current
+          }
         } catch {
           // 自动保存静默失败，不打断阅读流
         }
@@ -9357,56 +10008,116 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         walkState === 'ready' && walk && walk.empty !== true && seed
           ? h(
               'div',
-              { className: 'wr-walk-layout' },
+              null,
+              effectiveTrail.length > 0
+                ? h(
+                    'div',
+                    { className: 'wr-walk-trail-bar' },
+                    h('span', { className: 'wr-walk-trail-label' }, t('walk.trail.label')),
+                    h(
+                      'nav',
+                      { className: 'wr-walk-trail', 'aria-label': t('walk.trail.label') },
+                      effectiveTrail.map((step, idx) => {
+                        const isCurrent = idx === effectiveTrail.length - 1
+                        const title = String((step.seed && step.seed.bookTitle) || step.ref || '')
+                        return h(
+                          React.Fragment,
+                          { key: `crumb-${idx}-${step.ref}` },
+                          idx > 0 ? h('span', { className: 'wr-walk-crumb-sep' }, '→') : null,
+                          h(
+                            'button',
+                            {
+                              className: 'wr-walk-crumb',
+                              type: 'button',
+                              'data-current': isCurrent ? 'true' : 'false',
+                              onClick: () => jumpToTrailStep(idx),
+                            },
+                            title,
+                            idx > 0 && step.via ? h('span', { className: 'wr-walk-crumb-via' }, `(${step.via})`) : null,
+                          ),
+                        )
+                      }),
+                    ),
+                    h(
+                      'div',
+                      { className: 'wr-walk-trail-actions' },
+                      h(
+                        'button',
+                        {
+                          className: 'wr-walk-trail-btn',
+                          type: 'button',
+                          disabled: effectiveTrail.length <= 1,
+                          onClick: () => jumpToTrailStep(effectiveTrail.length - 2),
+                        },
+                        t('walk.trail.back'),
+                      ),
+                      effectiveTrail.length > 1
+                        ? h('button', { className: 'wr-walk-trail-btn', type: 'button', onClick: clearTrail }, t('walk.trail.clear'))
+                        : null,
+                    ),
+                  )
+                : null,
+              relationFilters.length > 1
+                ? h(
+                    'div',
+                    { className: 'wr-walk-filters' },
+                    h(
+                      'button',
+                      { className: 'wr-chip', type: 'button', 'data-active': relFilter === 'all', onClick: () => { setRelFilter('all'); setHotRef('') } },
+                      `${t('walk.filter.all')} ${fmtCount(links.length)}`,
+                    ),
+                    relationFilters.map(([rel, count]) =>
+                      h(
+                        'button',
+                        { key: rel, className: 'wr-chip', type: 'button', 'data-active': relFilter === rel, onClick: () => { setRelFilter(rel); setHotRef('') } },
+                        `${walkRelationText(rel)} ${fmtCount(count)}`,
+                      ),
+                    ),
+                  )
+                : null,
               h(
                 'div',
-                { className: 'wr-walk-graph' },
+                { className: 'wr-walk-stage', ref: stageRef },
+                h('svg', { className: 'wr-walk-wires', ref: wireSvgRef, 'aria-hidden': 'true' }),
                 h(
                   'div',
-                  { className: 'wr-walk-graph-head' },
-                  h(
-                    'div',
-                    { className: 'wr-walk-graph-title' },
-                    h('strong', null, t('walk.graph.title')),
-                    refreshing ? h('span', null, t('walk.state.refining')) : null,
-                  ),
-                  h(
-                    'div',
-                    { className: 'wr-walk-graph-tools' },
-                    h(WalkLegend, { links: graphLinks }),
-                  ),
-                ),
-                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick })),
-              ),
-              h(
-                'div',
-                { className: 'wr-walk-clues' },
-                h(ClueCard, {
-                  key: `seed-${String(seed.ref || '')}`,
-                  item: seed,
-                  thought: thoughtOf(seed),
-                  seed: true,
-                  local: localOnly,
-                  onOpenBook: props.onOpenBook,
-                  onExportCard: props.onExportCard,
-                }),
-                links.map((link, position) =>
+                  { className: 'wr-walk-anchor' },
                   h(ClueCard, {
-                    key: `${String(link.ref || position)}`,
-                    item: link,
-                    thought: thoughtOf(link),
+                    key: `seed-${String(seed.ref || '')}`,
+                    item: seed,
+                    thought: thoughtOf(seed),
+                    seed: true,
                     local: localOnly,
                     onOpenBook: props.onOpenBook,
                     onExportCard: props.onExportCard,
                   }),
                 ),
-                links.length === 0
-                  ? h(
-                      'div',
-                      { className: 'wr-ins-note' },
-                      h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))),
-                    )
-                  : null,
+                h(
+                  'div',
+                  { className: 'wr-walk-cards' },
+                  visibleLinks.map((link, position) =>
+                    h(ClueCard, {
+                      key: `${String(link.ref || position)}`,
+                      item: link,
+                      thought: thoughtOf(link),
+                      local: localOnly,
+                      visited: visitedRefs.has(String(link.ref || '')) && String(link.ref || '') !== String(seed.ref || ''),
+                      hot: hotRef !== '' && hotRef === String(link.ref || ''),
+                      dim: hotRef !== '' && hotRef !== String(link.ref || ''),
+                      onHover: setHotRef,
+                      onPick: pick,
+                      onOpenBook: props.onOpenBook,
+                      onExportCard: props.onExportCard,
+                    }),
+                  ),
+                  links.length === 0
+                    ? h(
+                        'div',
+                        { className: 'wr-ins-note' },
+                        h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))),
+                      )
+                    : null,
+                ),
               ),
             )
           : null
@@ -9425,6 +10136,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             { className: 'wr-btn wr-btn-primary', type: 'button', disabled: refreshing, onClick: shuffle },
             t(walk && walk.phase === 'cached' ? 'walk.action.refresh' : 'walk.action.shuffle'),
           ),
+          h(
+            'button',
+            { className: 'wr-btn wr-btn-ghost', type: 'button', 'aria-pressed': showWires ? 'true' : 'false', onClick: () => setShowWires(!showWires) },
+            t(showWires ? 'walk.wire.on' : 'walk.wire.off'),
+          ),
+          effectiveTrail.length > 0
+            ? h(
+                'button',
+                { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: () => setTrailOpen(true) },
+                t('walk.trail.pack', { count: fmtCount(effectiveTrail.length) }),
+              )
+            : null,
           h('span', { className: 'wr-walk-bar-sp' }),
           refreshing ? h('span', { className: 'wr-walk-refining' }, t('walk.state.refining')) : null,
           stamp !== '' ? h('span', { className: 'wr-walk-stamp' }, stamp) : null,
@@ -9437,6 +10160,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         failed,
         empty,
         ready,
+        trailOpen ? h(WalkTrailDrawer, { trail: effectiveTrail, onClose: () => setTrailOpen(false) }) : null,
       )
     }
 
@@ -9751,6 +10475,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               h('p', null, t('settings.backupHint')),
               h('p', null, t('settings.fullSyncHint')),
               h('p', null, t('craftArchive.settingsHint')),
+              h('p', null, t('settings.agentToolsHint')),
             ),
           ),
           message ? h('p', { className: 'wr-notice', style: { color: 'var(--dsw-alias-state-error-primary)' } }, message) : null,
@@ -10529,6 +11254,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         quoteTrimJoiners,
         QUOTE_JOINERS,
         quoteFileName,
+        bookDeepLink,
+        bookmarkDeepLink,
+        BookView,
+        walkSavedId,
+        buildWalkTrailMarkdown,
+        WalkTrailDrawer,
       },
     }
   },

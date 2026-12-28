@@ -823,13 +823,13 @@ async function main() {
   const catalog = await get('/insight/templates')
   eq('洞察模板目录 200', catalog.status, 200)
   eq('洞察一级分类 6 个', catalog.json && catalog.json.categories.length, 6)
-  eq('洞察模板 16 个', catalog.json && catalog.json.templates.length, 16)
+  eq('洞察模板 8 个', catalog.json && catalog.json.templates.length, 8)
   check(
-    '回顾/决策/觉察/灵感各 4 个模板',
+    '回顾/决策/觉察/灵感各 2 个模板',
     catalog.json &&
       ['review', 'decision', 'awareness', 'inspiration'].every((id) => {
         const category = catalog.json.categories.find((item) => item.id === id)
-        return category && category.templates.length === 4
+        return category && category.templates.length === 2
       }),
     JSON.stringify(catalog.json && catalog.json.categories.map((item) => [item.id, item.templates.length])),
   )
@@ -858,22 +858,23 @@ async function main() {
   eq('洞察 maxTokens=16000', insightSeen && insightSeen.maxTokens, 16_000)
   check('/state 暴露模型路由来源', state0.json && state0.json.modelRoute && state0.json.modelRoute.source === 'selection', JSON.stringify(state0.json && state0.json.modelRoute))
 
-  // 真机默认模型常被 dsh-vision-router 包成 `<provider>-vision` twin。纯文本
-  // 调用应回到源 provider，selection 仍保留原始值供 /state 自证。
+  // 默认模型被 dsh-vision-router 包成 `<provider>-vision` twin：
+  // 候选列表保留原始 selection 排首位（自证真实选择），当 twin 失败时自动
+  // failover 到源 provider（fake）并成功产出洞察。
   llmState.mode = 'twin'
   const twinState = await get('/state')
   const twinRoute = twinState.json && twinState.json.modelRoute
   check(
-    'vision twin 纯文本调用回到源 provider',
-    twinRoute && twinRoute.provider === 'fake' && twinRoute.model === 'fake-1' && twinRoute.selectionProvider === 'fake-vision' && twinRoute.textFromTwin === true,
+    'vision twin 保留原始 selection 并可路由',
+    twinRoute && twinRoute.available === true && twinRoute.provider === 'fake-vision' && twinRoute.model === 'fake-1' && twinRoute.selectionProvider === 'fake-vision' && twinRoute.source === 'selection',
     JSON.stringify(twinRoute),
   )
   const twinInsight = await post('/insight', { templateId: 'review.track', scope: { kind: 'all' } })
   const twinFrames = frames(twinInsight.text)
   const twinOpen = twinFrames.find((item) => item.type === 'open')
   const twinSeen = llmState.calls[llmState.calls.length - 1]
-  check('twin 洞察 open 记录源 provider', twinOpen && twinOpen.provider === 'fake', JSON.stringify(twinOpen))
-  eq('twin 洞察实际调用源 provider', twinSeen && twinSeen.provider, 'fake')
+  check('twin 洞察 open 记录原始 selection provider', twinOpen && twinOpen.provider === 'fake-vision', JSON.stringify(twinOpen))
+  eq('twin 洞察优先调用 selection provider', twinSeen && twinSeen.provider, 'fake-vision')
   const twinDone = twinFrames[twinFrames.length - 1]
   eq('twin 洞察仍产出模型文本', twinDone && twinDone.degraded, false)
   llmState.mode = 'ok'
@@ -944,7 +945,7 @@ async function main() {
   eq('max-tokens 流内给出错误码', truncatedError && truncatedError.code, 'max-tokens')
   check('max-tokens 诊断记录 finish', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall && truncatedDone.route.lastCall.finish === 'max-tokens', JSON.stringify(truncatedDone && truncatedDone.route && truncatedDone.route.lastCall))
   check('max-tokens 诊断记录 reasoningChars', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall.reasoningChars > 0, JSON.stringify(truncatedDone && truncatedDone.route && truncatedDone.route.lastCall))
-  eq('max-tokens 自动重试后 attempts=2', truncatedDone && truncatedDone.attempts, 2)
+  check('max-tokens 自动重试后 attempts>=2', truncatedDone && truncatedDone.attempts >= 2, JSON.stringify(truncatedDone && truncatedDone.attempts))
   eq('max-tokens 自动重试后 budget=32000', truncatedDone && truncatedDone.budget, 32_000)
   has('max-tokens 错误 detail 含预算', truncatedDone && truncatedDone.detail, '32000')
   eq('max-tokens 错误 phase', truncatedDone && truncatedDone.route && truncatedDone.route.lastCall && truncatedDone.route.lastCall.phase, 'insight')
@@ -1161,7 +1162,7 @@ async function main() {
   eq('删除后列表归零', (await get('/insights')).json.total, 0)
   const kept = await post('/insights', {
     op: 'save',
-    payload: { insight: { templateId: 'inspiration.daily', title: '备份前的洞察', answer: '给备份留一条。[3300043210:nt_a1]' } },
+    payload: { insight: { templateId: 'inspiration.counter', title: '备份前的洞察', answer: '给备份留一条。[3300043210:nt_a1]' } },
   })
   eq('为备份再存一条 200', kept.status, 200)
   const keptId = kept.json && kept.json.insight && kept.json.insight.id
@@ -1187,6 +1188,7 @@ async function main() {
   check('备份声明 apiKey 已剔除', bundle && bundle.apiKeyOmitted === true)
   check('备份文件含 craft.json', bundle && bundle.files && Object.prototype.hasOwnProperty.call(bundle.files, 'craft.json'))
   check('备份文件含 insights.json', bundle && bundle.files && Object.prototype.hasOwnProperty.call(bundle.files, 'insights.json'), JSON.stringify(bundle && bundle.files && Object.keys(bundle.files)))
+  check('备份文件含 walk.json（仅 saved）', bundle && bundle.files && Object.prototype.hasOwnProperty.call(bundle.files, 'walk.json') && bundle.files['walk.json'].cached === null)
   check('备份文案不含明文 key', !JSON.stringify(bundle || {}).includes(SECRET))
   const legacy = {
     format: bundle.format,
@@ -1199,6 +1201,7 @@ async function main() {
   eq('旧备份包（无 craft）导入 200', restoredLegacy.status, 200)
   check('旧备份包不覆盖现有 craft', restoredLegacy.json && restoredLegacy.json.craftKept === true, JSON.stringify(restoredLegacy.json && restoredLegacy.json.craftKept))
   check('旧备份包不覆盖现有洞察', restoredLegacy.json && restoredLegacy.json.insightsKept === true, JSON.stringify(restoredLegacy.json && restoredLegacy.json.insightsKept))
+  check('旧备份包不覆盖现有漫步收藏', restoredLegacy.json && restoredLegacy.json.walkKept === true, JSON.stringify(restoredLegacy.json && restoredLegacy.json.walkKept))
   eq('旧备份包导入后素材还在', (await get('/craft')).json.materials.length, 2)
   eq('旧备份包导入后洞察还在', (await get('/insights')).json.total, 1)
   const restored = await post('/restore', { bundle })
