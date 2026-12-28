@@ -9310,6 +9310,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
      * 时保留本地并把关系标签标成「本地关联，未经模型」。
      * 换一批 = 不带 startId 重抽；点节点 = 以它为起点重抽。
      */
+    /** Stable `wk_` id derived from a seed ref so repeat saves upsert instead of duplicating. */
+    function walkSavedId(seedRef) {
+      const raw = String(seedRef || '').trim()
+      if (raw === '') return ''
+      let hash = 2166136261
+      for (let i = 0; i < raw.length; i += 1) {
+        hash ^= raw.charCodeAt(i)
+        hash = Math.imul(hash, 16777619)
+      }
+      const slug = raw.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48).replace(/^_+|_+$/g, '') || 'seed'
+      return `wk_${slug}_${(hash >>> 0).toString(36)}`
+    }
+
     function WalkView(props) {
       const data = props.data || INSIGHT_EMPTY_DATA
       const [walk, setWalk] = useState(null)
@@ -9389,11 +9402,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         apiWalkLocal(start, 5)
           .then((body) => {
             if (!live) return
+            const localSeedRef = body && body.seed && body.seed.ref ? String(body.seed.ref) : ''
+            const resolvedStart = localSeedRef !== '' ? localSeedRef : start
             setWalk(body && typeof body === 'object' ? Object.assign({}, body, { phase: 'local' }) : null)
             setWalkState('ready')
             setRefreshing(false)
+            // Always pin refine to the exact seed chosen by local recall so the
+            // graph never jumps to a different random book mid-flight.
+            if (body && body.empty === true) return undefined
             return streamWalkRefine(
-              start,
+              resolvedStart,
               5,
               (frame) => {
                 if (!live || !frame || !frame.type) return
@@ -9457,14 +9475,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         }
       }, [booted, round, startRef])
 
-      // 漫步每次完成（含缓存恢复、本地出图、模型刷新完成）都自动保存到「我的」。
+      // 仅在真正完成一次新漫步的精排（phase==='refine'）时自动 upsert 到「我的」，
+      // 绝不在 cached 恢复或 local 过渡态重复写入；同一个 seed.ref 共用稳定 id。
       const savedMarkerRef = useRef('')
+      const pendingSaveRef = useRef(null)
       useEffect(() => {
         if (walkState !== 'ready' || !walk || walk.empty === true) return
-        const key = `${String((walk.seed && walk.seed.ref) || '')}|${links.length}|${Number(walk.generatedAt) || 0}`
+        if (walk.phase !== 'refine') return
+        const seedRef = String((walk.seed && walk.seed.ref) || '')
+        if (seedRef === '') return
+        const key = `${seedRef}|${links.length}|${Number(walk.generatedAt) || 0}|${walk.degraded === true ? 'd' : 'm'}`
         if (savedMarkerRef.current === key) return
         savedMarkerRef.current = key
-        void autoSaveWalk()
+        void autoSaveWalk(walk)
       }, [walk, walkState])
 
       const thoughtOf = (item) => {
@@ -9484,20 +9507,29 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setRound((prev) => prev + 1)
       }
 
-      // 整场漫步完成后自动存进「我的」（walk.json 的 saved 列表）。
-      // 不再要求用户手动点保存：本地出图和模型刷新完成都触发，重复保存
-      // 同一张图的 id 相同时服务端会自动替换（upsert），不会堆出重复条目。
-      const autoSaveWalk = async () => {
-        if (savingRef.current !== '') return
+      // 整场漫步精排完成后按稳定 id 自动 upsert 进「我的」（walk.json 的 saved 列表）。
+      // 若上一轮保存尚未结束，先记录最新快照待其完成后补写，避免丢掉模型精排结果。
+      const autoSaveWalk = async (snapshot) => {
+        const current = snapshot || walkRef.current
+        if (!current || !current.seed || !Array.isArray(current.links) || current.links.length === 0) return
+        if (savingRef.current !== '') {
+          pendingSaveRef.current = current
+          return
+        }
         savingRef.current = 'auto'
         try {
-          const current = walkRef.current
-          if (!current || !current.seed || !Array.isArray(current.links) || current.links.length === 0) return
-          await walkSavedCall('save', {
-            seed: current.seed,
-            links: current.links,
-            generatedAt: Number(current.generatedAt) || Math.round(Date.now() / 1000),
-          }, undefined)
+          let next = current
+          while (next) {
+            pendingSaveRef.current = null
+            const id = walkSavedId(next.seed && next.seed.ref)
+            await walkSavedCall('save', {
+              ...(id ? { id } : {}),
+              seed: next.seed,
+              links: next.links,
+              generatedAt: Number(next.generatedAt) || Math.round(Date.now() / 1000),
+            }, undefined)
+            next = pendingSaveRef.current
+          }
         } catch {
           // 自动保存静默失败，不打断阅读流
         }
@@ -10728,6 +10760,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         bookDeepLink,
         bookmarkDeepLink,
         BookView,
+        walkSavedId,
       },
     }
   },

@@ -3733,7 +3733,7 @@ const INSIGHT_TEMPLATES = [
     title: '遗忘重拾',
     icon: '🕯️',
     desc: '从较早的记录里挑出今天仍值得重读的部分',
-    pick: 'old',
+    pick: 'revisit',
     focus: '从较早的记录里挑三到五条今天仍值得重读的内容：先说它当时为什么可能被划下，再说它和现在的关注有什么不同，最后给一个重读理由。',
     output: ['三条被遗忘但值得重读的记录', '每条：当时的语境 / 今天重读的新意', '一个可以立刻重读的章节或主题'],
     questions: ['哪条旧划线今天读来意思变了？', '当时的你和现在的你分别在关心什么？', '有没有一条旧笔记正好回答了眼下的问题？'],
@@ -3993,20 +3993,23 @@ function collectInsightRecords(dataset) {
     const recordId = String(item.id || '')
     const body = String(kind === 'note' ? item.text : item.content || '').trim()
     if (bookId === '' || recordId === '' || body === '') return
+    const abstract = kind === 'thought' ? String(item.abstract || '').trim() : ''
     const book = books.get(bookId) || {}
+    const kwSource = abstract && abstract !== body ? `${body} ${abstract}` : body
     out.push({
       ref: `${bookId}:${recordId}`,
       bookId,
       recordId,
       kind,
       body,
+      abstract,
       bookTitle: String(item.bookTitle || book.title || ''),
       author: String(item.author || book.author || ''),
       chapter: String(kind === 'note' ? item.chapterTitle || '' : item.chapterName || ''),
       createTime: Number(item.createTime) || 0,
       category: String(book.category || ''),
       group: String(book.group || ''),
-      keywords: extractKeywords(body, 12),
+      keywords: extractKeywords(kwSource, 12),
     })
   }
   for (const note of Array.isArray(dataset && dataset.notes) ? dataset.notes : []) add(note, 'note')
@@ -4075,48 +4078,144 @@ function resolveInsightScope(input, dataset) {
   return { scope, records: picked, books }
 }
 
-/** Templates may ask for recent / old / spread; all three are deterministic. */
+/** Templates may ask for recent / old / spread / revisit; all are deterministic. */
 function orderRecordsForTemplate(records, template) {
   const pick = template && template.pick ? template.pick : 'recent'
-  if (pick === 'old') {
-    return records.slice().sort((a, b) => {
-      const left = a.createTime > 0 ? a.createTime : Number.MAX_SAFE_INTEGER
-      const right = b.createTime > 0 ? b.createTime : Number.MAX_SAFE_INTEGER
-      return left - right
-    })
-  }
+  const byOldest = records.slice().sort((a, b) => {
+    const left = a.createTime > 0 ? a.createTime : Number.MAX_SAFE_INTEGER
+    const right = b.createTime > 0 ? b.createTime : Number.MAX_SAFE_INTEGER
+    return left - right
+  })
+  if (pick === 'old') return byOldest
   const byNewest = records.slice().sort((a, b) => b.createTime - a.createTime)
-  if (pick !== 'spread' || byNewest.length <= 30) return byNewest
-  const third = Math.ceil(byNewest.length / 3)
-  const out = []
-  for (let index = 0; index < third; index += 1) {
-    for (const bucket of [0, 1, 2]) {
-      const item = byNewest[bucket * third + index]
-      if (item) out.push(item)
+  if (pick === 'revisit') {
+    // Dual time window: pair the earliest records with the newest ones so the
+    // model actually has both "then" and "now" to compare.
+    const out = []
+    const seen = new Set()
+    const push = (rec) => {
+      if (!rec || seen.has(rec.ref)) return
+      seen.add(rec.ref)
+      out.push(rec)
     }
+    const maxLoop = Math.max(byOldest.length, byNewest.length)
+    for (let i = 0; i < maxLoop; i += 1) {
+      if (byOldest[i]) push(byOldest[i])
+      if (byNewest[i]) push(byNewest[i])
+      if (out.length >= records.length) break
+    }
+    return out
+  }
+  if (pick !== 'spread' || byOldest.length <= 12) return byNewest
+  // True even time buckets from earliest to latest, round-robin sampled.
+  const bucketCount = Math.min(6, byOldest.length)
+  const buckets = Array.from({ length: bucketCount }, () => [])
+  const size = Math.ceil(byOldest.length / bucketCount)
+  for (let i = 0; i < byOldest.length; i += 1) {
+    const idx = Math.min(bucketCount - 1, Math.floor(i / size))
+    buckets[idx].push(byOldest[i])
+  }
+  const out = []
+  let round = 0
+  let added = true
+  while (added) {
+    added = false
+    for (let b = 0; b < buckets.length; b += 1) {
+      const item = buckets[b][round]
+      if (item) {
+        out.push(item)
+        added = true
+      }
+    }
+    round += 1
   }
   return out
 }
 
-function selectInsightRecords(records) {
+function selectInsightRecords(records, template) {
+  const pick = template && template.pick ? template.pick : 'recent'
   const picked = []
+  const used = new Set()
   let chars = 0
-  for (const record of records) {
-    if (picked.length >= INSIGHT_PACK_LIMIT) break
-    const cost = record.body.length + 120
-    if (chars + cost > INSIGHT_PACK_CHARS && picked.length > 0) break
+  const tryAdd = (record) => {
+    if (!record || used.has(record.ref)) return false
+    if (picked.length >= INSIGHT_PACK_LIMIT) return false
+    const anchorCost = record.abstract && record.abstract !== record.body ? record.abstract.length + 24 : 0
+    const cost = record.body.length + anchorCost + 120
+    if (chars + cost > INSIGHT_PACK_CHARS && picked.length > 0) return false
     picked.push(record)
+    used.add(record.ref)
     chars += cost
+    return true
+  }
+  if (pick === 'revisit') {
+    // Reserve slots for both old and recent ends (orderRecordsForTemplate interleaves them).
+    const recentTarget = Math.min(20, Math.floor(INSIGHT_PACK_LIMIT * 0.35))
+    const oldFirst = records.filter((r) => r.createTime > 0).sort((a, b) => a.createTime - b.createTime)
+    const newFirst = records.filter((r) => r.createTime > 0).sort((a, b) => b.createTime - a.createTime)
+    for (const r of oldFirst.slice(0, INSIGHT_PACK_LIMIT - recentTarget)) tryAdd(r)
+    for (const r of newFirst.slice(0, recentTarget)) tryAdd(r)
+    for (const r of records) {
+      if (picked.length >= INSIGHT_PACK_LIMIT) break
+      tryAdd(r)
+    }
+    return picked
+  }
+  // Give reader thoughts a floor share (up to 18 items) so long highlights
+  // never drown out the reader's own voice.
+  const thoughts = records.filter((r) => r.kind === 'thought')
+  const notes = records.filter((r) => r.kind === 'note')
+  const thoughtQuota = Math.min(thoughts.length, 18)
+  for (let i = 0; i < thoughtQuota; i += 1) tryAdd(thoughts[i])
+  for (const r of notes) {
+    if (picked.length >= INSIGHT_PACK_LIMIT) break
+    tryAdd(r)
+  }
+  for (let i = thoughtQuota; i < thoughts.length; i += 1) {
+    if (picked.length >= INSIGHT_PACK_LIMIT) break
+    tryAdd(thoughts[i])
   }
   return picked
 }
 
-function buildInsightPack({ records, scope, total }) {
+/** Deterministic full-scope digest so the model stops guessing top authors/categories from a 60-item sample. */
+function buildScopeStats(allRecords) {
+  const authorCounts = new Map()
+  const groupCounts = new Map()
+  let minTs = Infinity
+  let maxTs = 0
+  for (const rec of Array.isArray(allRecords) ? allRecords : []) {
+    const author = String(rec.author || '').trim()
+    if (author) authorCounts.set(author, (authorCounts.get(author) || 0) + 1)
+    const group = String(rec.group || '').trim()
+    if (group) groupCounts.set(group, (groupCounts.get(group) || 0) + 1)
+    const ts = Number(rec.createTime) || 0
+    if (ts > 0) {
+      if (ts < minTs) minTs = ts
+      if (ts > maxTs) maxTs = ts
+    }
+  }
+  const topList = (map, cap = 5) =>
+    Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, cap)
+      .map(([name, count]) => `${name}(${count})`)
+  return {
+    span: maxTs > 0 && Number.isFinite(minTs) ? `${formatDay(minTs)} ~ ${formatDay(maxTs)}` : '',
+    topAuthors: topList(authorCounts, 5),
+    topGroups: topList(groupCounts, 5),
+  }
+}
+
+function buildInsightPack({ records, scope, total, stats }) {
   const counts = scope && scope.counts ? scope.counts : { notes: 0, thoughts: 0, books: 0 }
   const first = records.length > 0 ? records[0].ref : 'bookId:recordId'
   const lines = []
   lines.push('【书房来源包】')
   lines.push(`范围：${scope ? scope.label : '全部记录'}；共 ${total} 条（划线 ${counts.notes} / 想法 ${counts.thoughts}），来自 ${counts.books} 本书。本次实际带入 ${records.length} 条。`)
+  if (stats && stats.span) lines.push(`时间跨度：${stats.span}`)
+  if (stats && stats.topAuthors && stats.topAuthors.length > 0) lines.push(`全范围高频作者：${stats.topAuthors.join('、')}`)
+  if (stats && stats.topGroups && stats.topGroups.length > 0) lines.push(`全范围分类分布：${stats.topGroups.join('、')}`)
   lines.push(`引用标记：每条记录开头的方括号就是引用，回答时原样复制，例如 [${first}]；只允许引用这里出现过的标记。`)
   lines.push('')
   for (const record of records) {
@@ -4126,6 +4225,9 @@ function buildInsightPack({ records, scope, total }) {
     const day = formatDay(record.createTime)
     if (day !== '') meta.push(day)
     lines.push(`[${record.ref}] ${meta.join(' · ')}`)
+    if (record.kind === 'thought' && record.abstract && record.abstract !== record.body) {
+      lines.push(`原文锚点：${record.abstract}`)
+    }
     lines.push(`${record.kind === 'note' ? '划线' : '想法'}：${record.body}`)
     lines.push('')
   }
@@ -4137,13 +4239,7 @@ function buildInsightPrompt({ template, pack }) {
   return (
     `${pack}\n\n` +
     `【本次洞察：${template.title}】\n${template.focus}\n\n` +
-    `【输出结构】\n${sections}\n\n` +
-    '【写作边界】\n' +
-    '- 只使用来源包里的记录，不补充书外知识，不虚构页码、章节或作者观点。\n' +
-    '- 每条判断后面至少跟一个引用标记；没有记录支撑的推断要标注「推测」并说明依据。\n' +
-    '- 不改写用户想法原话；需要引用时保留原样。\n' +
-    '- 不做人格诊断或心理测评，只谈阅读证据。\n' +
-    '- 如果记录不足，先说明缺什么，再给能给出的部分。'
+    `【输出结构】\n${sections}`
   )
 }
 
@@ -4180,14 +4276,16 @@ function planInsight(body, dataset) {
   const resolved = resolveInsightScope(body && body.scope, dataset)
   const template = resolveInsightTemplate(body, resolved.scope)
   const ordered = orderRecordsForTemplate(resolved.records, template)
-  const records = selectInsightRecords(ordered)
-  const pack = buildInsightPack({ records, scope: resolved.scope, total: resolved.records.length })
+  const records = selectInsightRecords(ordered, template)
+  const stats = buildScopeStats(resolved.records)
+  const pack = buildInsightPack({ records, scope: resolved.scope, total: resolved.records.length, stats })
   return {
     template,
     scope: resolved.scope,
     records,
     total: resolved.records.length,
     pack,
+    stats,
     empty: resolved.records.length === 0,
   }
 }
@@ -4439,15 +4537,10 @@ function parseWalkLinks(text, allowedRefs) {
     const bare = id.replace(/^[\[【(（]+|[\]】)）]+$/g, '').trim()
     if (allowed.has(bare)) return bare
     // Missing bookId: `recordId` alone is still unambiguous inside this batch.
+    // Do NOT guess numeric aliases ("1", "2") — mis-mapped order would attach
+    // one book's rationale to another book.
     const bySuffix = refs.filter((ref) => ref.endsWith(`:${bare}`))
     if (bySuffix.length === 1) return bySuffix[0]
-    // Numeric alias: 1-based candidate order (0-based only when no 1-based hit).
-    const numeric = bare.match(/^(?:候选|link|#|候选\s*)?\s*(\d+)$/i)
-    if (numeric) {
-      const index = Number(numeric[1])
-      if (index >= 1 && index <= refs.length) return refs[index - 1]
-      if (index >= 0 && index < refs.length) return refs[index]
-    }
     return ''
   }
   const toList = (parsed) => {
@@ -4485,20 +4578,12 @@ function parseWalkLinks(text, allowedRefs) {
   if (raw.indexOf('{') >= 0 && end > start) list = toList(tryParse(raw.slice(start, end + 1)))
   if (list.length === 0 && bracketStart >= 0 && bracketEnd > bracketStart) list = toList(tryParse(raw.slice(bracketStart, bracketEnd + 1)))
   if (list.length === 0) {
-    // Broken outer braces: salvage each flat `{...}` object on its own, then
-    // fall back to field regexes for a single entry.
+    // Broken outer braces: salvage each flat `{...}` JSON object on its own.
+    // Avoid regex field-scraping which can mix id/reason across malformed rows.
     const chunks = raw.match(/\{[^{}]*\}/g) || []
     for (const chunk of chunks) {
       const item = tryParse(chunk)
       if (item && !Array.isArray(item) && typeof item === 'object') list.push(item)
-    }
-  }
-  if (list.length === 0) {
-    const idMatch = raw.match(/["']?id["']?\s*[:：]\s*["']([^"']+)["']/i)
-    const relationMatch = raw.match(/["']?relation["']?\s*[:：]\s*["']([^"']+)["']/i)
-    const reasonMatch = raw.match(/["']?(?:reason|why|explain)["']?\s*[:：]\s*["']([^"']{4,240})["']/i)
-    if (idMatch && reasonMatch) {
-      list = [{ id: idMatch[1], relation: relationMatch ? relationMatch[1] : '', reason: reasonMatch[1] }]
     }
   }
   const out = new Map()

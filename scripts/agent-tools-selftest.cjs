@@ -452,6 +452,49 @@ async function main() {
     check('append preserves manual edits', afterAppend.includes('这是我手工修改的段落，不能被覆盖。'))
     check('append includes new highlight', afterAppend.includes('杠铃策略把极度安全与极度进取组合在一起'))
     check('append does not duplicate old highlight', afterAppend.split('冗余是应对不确定性的天然保险').length === 2)
+
+    // 6) Insight prompt pack upgrade & strict walk JSON parsing
+    const { planInsight, buildInsightPrompt, parseWalkLinks } = __internals
+    const revisitPlan = planInsight({ templateId: 'review.revisit', scope: { kind: 'all' } }, fixture)
+    check('insight pack includes time span', revisitPlan.pack.includes('时间跨度：2024-06-10 ~ 2026-09-20'), revisitPlan.pack.slice(0, 260))
+    check('insight pack includes top authors digest', revisitPlan.pack.includes('全范围高频作者：') && revisitPlan.pack.includes('纳西姆·塔勒布(3)'), revisitPlan.pack.slice(0, 320))
+    check('insight pack includes top groups digest', revisitPlan.pack.includes('全范围分类分布：'), revisitPlan.pack.slice(0, 360))
+    check('insight pack includes thought abstract anchor', revisitPlan.pack.includes('原文锚点：冗余是应对不确定性的天然保险'), revisitPlan.pack)
+    const userPrompt = buildInsightPrompt({ template: revisitPlan.template, pack: revisitPlan.pack })
+    check('insight user prompt drops duplicated boundary boilerplate', !userPrompt.includes('【写作边界】'))
+
+    // Dual-window revisit test on 80 synthetic records spanning 2021..2026
+    const manyNotes = Array.from({ length: 80 }, (_, idx) => ({
+      id: `n_${idx}`,
+      bookId: idx < 40 ? 'b_old' : 'b_new',
+      bookTitle: idx < 40 ? '旧书' : '新书',
+      author: idx < 40 ? '作者甲' : '作者乙',
+      text: `第 ${idx} 条测试划线，讨论系统边界与演化节奏。`,
+      createTime: Math.floor(new Date(2021 + Math.floor(idx / 16), idx % 12, 10).getTime() / 1000),
+      kind: 'note',
+    }))
+    const bigDataset = {
+      books: [
+        { bookId: 'b_old', title: '旧书', author: '作者甲', group: '历史' },
+        { bookId: 'b_new', title: '新书', author: '作者乙', group: '科技' },
+      ],
+      notes: manyNotes,
+      thoughts: [],
+    }
+    const bigRevisit = planInsight({ templateId: 'review.revisit', scope: { kind: 'all' } }, bigDataset)
+    check('revisit includes both oldest and newest books', bigRevisit.records.some((r) => r.bookId === 'b_old') && bigRevisit.records.some((r) => r.bookId === 'b_new'))
+
+    // Walk link parser rejects bare numeric index guessing
+    const numericParsed = parseWalkLinks(JSON.stringify({ links: [{ id: '1', relation: '概念共振', reason: '不要猜数字下标' }] }), ['b_af:n_af_1', 'b_design:n_d_1'])
+    eq('parseWalkLinks rejects numeric index alias', numericParsed.size, 0)
+    const validParsed = parseWalkLinks(JSON.stringify({ links: [{ id: 'b_af:n_af_1', relation: '反例对照', reason: '两处对冗余的代价看法相反。' }] }), ['b_af:n_af_1'])
+    eq('parseWalkLinks accepts exact ref', validParsed.size, 1)
+
+    // 7) WalkView bug-fix source guards (pinned seed & upsert only on refine)
+    const clientSrc = readFileSync(join(__dirname, '..', 'client.js'), 'utf8')
+    check('WalkView pins refine to local seed.ref', clientSrc.includes('const resolvedStart = localSeedRef !== \'\' ? localSeedRef : start'))
+    check('WalkView uses deterministic walkSavedId for upsert', clientSrc.includes('const id = walkSavedId(next.seed && next.seed.ref)'))
+    check('WalkView skips auto-save outside refine phase', clientSrc.includes("if (walk.phase !== 'refine') return"))
   } finally {
     if (prevHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = prevHome
