@@ -32,7 +32,7 @@ const DEFAULT_MAX_BOOKS = 60
  * The values are the ones documented in docs/backlog.md §2.5 — the client owns the colours,
  * this list only decides what is legal to persist.
  */
-const PALETTES = ['glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']
+const PALETTES = ['archive', 'cobalt', 'ink', 'forest', 'vermilion', 'espresso', 'obsidian', 'mint', 'night', 'glacier', 'mist', 'iris', 'ember', 'sakura']
 /** Anything that is not one of the five becomes `glacier` — never a guess, never an empty state. */
 function normalizePalette(value) {
   const name = typeof value === 'string' ? value.trim() : ''

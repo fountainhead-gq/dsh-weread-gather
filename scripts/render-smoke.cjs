@@ -1216,9 +1216,9 @@ if (typeof smoke.SettingsModal !== 'function') {
     else {
       const options = (settingsDraw.elements || []).filter((el) => el.tag === 'option')
       const values = [...new Set(options.map((el) => el.props.value))]
-      const expected = ['glacier', 'mint', 'night', 'mist', 'iris', 'ember', 'sakura']
+      const expected = ['archive', 'cobalt', 'ink', 'forest', 'vermilion', 'espresso', 'obsidian', 'mint', 'night', 'glacier', 'mist', 'iris', 'ember', 'sakura']
       if (values.length !== expected.length || expected.some((name) => values.indexOf(name) < 0))
-        paletteGuards.push(`settings-palette: 选项不是七套（${values.join(',')}）`)
+        paletteGuards.push(`settings-palette: 选项不是十四套（${values.join(',')}）`)
       if (selects[0].props.value !== 'night') paletteGuards.push('settings-palette: 选择器没跟着 state.palette 走')
       if (typeof selects[0].props.onChange !== 'function') paletteGuards.push('settings-palette: 选择器不可选')
     }
