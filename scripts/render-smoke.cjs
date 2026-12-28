@@ -1805,7 +1805,8 @@ for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5',
   }
   const hubChars = byClass(draw, 'wr-walk-hub-char')
   if (hubChars.length < 1 || hubChars.length > 2) t45Guards.push(label + ': 起点圆应有一到两行短标签')
-  if (byClass(draw, 'wr-walk-imgbtn').length !== 1) t45Guards.push(label + ': 缺保存图片按钮')
+  // commit 4517259 移除了手动保存图谱按钮（改为自动存「我的」），这里防止旧入口回潮。
+  if (byClass(draw, 'wr-walk-imgbtn').length !== 0) t45Guards.push(label + ': 不应再出现旧的手动保存图片按钮')
 }
 const t45Caption = byLabel0('walk-caption-14')
 if (!t45Caption) t45Guards.push('walk-caption-14: 未渲染')
@@ -2033,7 +2034,8 @@ else {
   if (names.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 常驻书名 ${names.length} 行（应为 ${t18WalkLinks.length}）`)
   const hubCharCount = byClass(t18WalkDraw, 'wr-walk-hub-char').length
   if (hubCharCount < 1 || hubCharCount > 2) t18Guards.push('walk-ready: 起点圆里应有一到两行短标签')
-  if (!t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 线索卡没有保存入口')
+  // commit 4517259 移除线索手动保存按钮（漫步自动入库），线索卡保留回看书/书摘入口。
+  if (t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 手动保存入口不应回潮')
   if (t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图保存入口还没删')
   if (!t18WalkDraw.text.includes('walk.fail.noModel')) t18Guards.push('walk-ready: 降级原因没按 code 说清楚')
   if (!t18WalkDraw.text.includes('walk.action.settings')) t18Guards.push('walk-ready: 无模型时没有去设置入口')
@@ -3311,6 +3313,72 @@ else {
   if (byClass(r7Saved, 'wr-walk-detail-item').length !== 2) r7Guards.push('walk-saved-detail: 线索条目数与保存的不一致')
 }
 for (const item of r7Guards) guards.push(item)
+
+// --------------------------------------------------------------- 1.4.0 新能力守卫
+const v14Guards = []
+// 1) ShelfView 支持个人书单（archives）筛选
+const archBooks = shelfBooks.slice(0, 2)
+const archPayload = Object.assign({}, payload, {
+  archives: [{ name: '年度精选', bookIds: archBooks.map((b) => b.bookId) }],
+})
+shelfMount('shelf-archive-select', ['all', '', 'recent', 'all', 'list', false, false, 'all'], { data: archPayload })
+const archSelectDraw = byLabel('shelf-archive-select')
+if (!archSelectDraw || byClass(archSelectDraw, 'wr-archive-select').length !== 1) v14Guards.push('shelf-archive-select: 有书单时未渲染书单选择器')
+shelfMount('shelf-archive-filtered', ['all', '', 'recent', 'all', 'list', false, false, '年度精选'], { data: archPayload })
+const archFilteredRows = rowsOf(byLabel('shelf-archive-filtered'))
+if (archFilteredRows.length !== archBooks.length) v14Guards.push(`shelf-archive-filtered: 预期 ${archBooks.length} 行，实际 ${archFilteredRows.length}`)
+
+// 2) NoteRow 划线色标与微读逐句深链
+const deepNoteFixture = Object.assign({}, rowNote, { colorStyle: 2, chapterUid: 107, range: '900-2004' })
+renderStandalone('note-row-deep-color', smoke.NoteRow, { note: deepNoteFixture, onQuote() {} }, [])
+const deepNoteDraw = byLabel('note-row-deep-color')
+if (!deepNoteDraw) v14Guards.push('note-row-deep-color: 未渲染')
+else {
+  if (byClass(deepNoteDraw, 'wr-color-dot').length !== 1) v14Guards.push('note-row-deep-color: 缺色标圆点')
+  const markLinks = (deepNoteDraw.elements || []).filter((el) => el.tag === 'a' && String(el.props.className || '').includes('wr-open-mark'))
+  if (markLinks.length !== 1 || !String(markLinks[0].props.href || '').startsWith('weread://bestbookmark?')) {
+    v14Guards.push('note-row-deep-color: 缺 weread://bestbookmark 定位链接')
+  }
+}
+
+// 3) ThoughtRow 展示原句锚点 abstract
+const absThought = Object.assign({}, q17Thought, { abstract: '人到了高处，话就少了。', chapterUid: 12, range: '100-140' })
+renderStandalone('thought-abstract', smoke.ThoughtRow, { thought: absThought, wall: true, onQuote() {} }, [false, false])
+const absThoughtDraw = byLabel('thought-abstract')
+if (!absThoughtDraw || byClass(absThoughtDraw, 'wr-thought-abstract').length !== 1) v14Guards.push('thought-abstract: 未渲染原句锚点')
+
+// 4) BookView 展示「在微读打开」按钮
+renderStandalone('book-view-open-weread', smoke.BookView, { book: bookOne, data: payload, onBack() {}, onQuote() {} }, ['notes', '', 0, false])
+const bookOpenDraw = byLabel('book-view-open-weread')
+if (!bookOpenDraw) v14Guards.push('book-view-open-weread: 未渲染')
+else {
+  const openLinks = (bookOpenDraw.elements || []).filter((el) => el.tag === 'a' && String(el.props.className || '').includes('wr-open-weread'))
+  if (openLinks.length !== 1 || !String(openLinks[0].props.href || '').startsWith('weread://reading?bId=')) {
+    v14Guards.push('book-view-open-weread: 缺 weread://reading 打开链接')
+  }
+}
+
+// 5) ExportPanel 含「读书归档 / 写作来源包」切换及冲突提示
+const conflictPreview = Object.assign({}, exportPreview, { existing: { exists: true, handEdited: true, unchanged: false } })
+renderStandalone('export-panel-source-pack', smoke.ExportPanel, { selector: { noteIds: [dataset.notes[0].id] }, onClose() {} }, [
+  { excerpts: true, thoughts: true, meta: true, chapter: true, star: true, sourceUrl: true },
+  conflictPreview,
+  false,
+  false,
+  '',
+  'D:/tmp/exports',
+  'source-pack',
+])
+const expSpDraw = byLabel('export-panel-source-pack')
+if (!expSpDraw) v14Guards.push('export-panel-source-pack: 未渲染')
+else {
+  if (!expSpDraw.text.includes('export.mode.markdown') || !expSpDraw.text.includes('export.mode.sourcePack')) v14Guards.push('export-panel-source-pack: 缺模式切换')
+  if (!expSpDraw.text.includes('export.conflictNotice') || !expSpDraw.text.includes('export.saveAppend') || !expSpDraw.text.includes('export.saveNew')) {
+    v14Guards.push('export-panel-source-pack: 手改冲突时缺提示或追加/另存按钮')
+  }
+}
+
+for (const item of v14Guards) guards.push(item)
 
 for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)

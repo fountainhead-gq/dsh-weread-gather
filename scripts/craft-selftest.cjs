@@ -529,7 +529,8 @@ async function main() {
   const bundle = host.pluginBackup()
   check('备份：files 含 craft.json', Object.prototype.hasOwnProperty.call(bundle.files, 'craft.json'))
   check('备份：craft.json 带素材与初稿', bundle.files['craft.json'].materials.length === 1 && bundle.files['craft.json'].works.length === 2)
-  check('备份：五件套阅读文件 + craft + insights', Object.keys(bundle.files).length === 7 && ['data.json', 'meta.json', 'heat.json', 'sync-state.json', 'config.json', 'insights.json'].every((name) => name in bundle.files))
+  check('备份：五件套阅读文件 + craft + insights + walk', Object.keys(bundle.files).length === 8 && ['data.json', 'meta.json', 'heat.json', 'sync-state.json', 'config.json', 'insights.json', 'walk.json'].every((name) => name in bundle.files))
+  check('备份：walk.json 只存 saved、不带临时 cached', bundle.files['walk.json'] && bundle.files['walk.json'].cached === null && Array.isArray(bundle.files['walk.json'].saved))
   check('备份：不含 apiKey', bundle.apiKeyOmitted === true && bundle.files['config.json'].apiKey === undefined)
   check(
     '备份：relations/threads 也进包（不丢新字段）',

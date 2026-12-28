@@ -337,6 +337,8 @@ window.__ModuleLoader__.load({
       'shelf.yearAll': '全部年份',
       'shelf.yearNone': '无日期',
       'shelf.yearHint': '按最后阅读年份筛选，可直接在搜索框输入年份',
+      'shelf.archiveAll': '全部书单',
+      'shelf.archiveHint': '按微信读书个人书单筛选',
       'shelf.count': '共 {count} 本',
       'shelf.view.label': '书架视图',
       'shelf.view.card': '卡片',
@@ -360,11 +362,18 @@ window.__ModuleLoader__.load({
       'book.rating': '评分',
       'book.year': '出版于',
       'book.album': '有声书',
+      'book.openWeRead': '在微读打开',
       'book.empty': '这本书还没有同步到笔记',
       'book.untitled': '无题',
       'book.searchNotes': '在这本书里搜索…',
       'note.title': '笔记流',
       'note.search': '搜索划线原文、书名、章节…',
+      'note.openWeRead': '在微信读书定位此划线',
+      'note.openWeReadShort': '微读',
+      'note.colorAll': '全部颜色',
+      'note.color1': '粉红标记',
+      'note.color2': '紫色标记',
+      'note.color3': '蓝色标记',
       'thought.title': '想法墙',
       'thought.search': '搜索想法内容、书名…',
       'thought.expand': '展开全文（还有 {count} 字）',
@@ -389,7 +398,7 @@ window.__ModuleLoader__.load({
       'settings.keyMasked': '当前 Key：{key}',
       'settings.keyNone': '当前未配置 Key',
       'settings.maxBooks': '同步书籍上限',
-      'settings.maxBooksHint': '只同步笔记最多的这些书，越大越慢。',
+      'settings.maxBooksHint': '单次同步最多抓取最近有笔记的 N 本书，未抓完的下次同步继续补齐。',
       'settings.notesPerBook': '每本书划线上限',
       'settings.notesPerBookHint': '每本书划线上限：每本书只抓取前 N 条划线，超出部分不抓取；想法不受这条限制。',
       'settings.saved': '已保存',
@@ -422,6 +431,14 @@ window.__ModuleLoader__.load({
       'export.close': '关闭',
       'export.book': '导出这本书',
       'export.emptySelection': '没有可导出的内容',
+      'export.mode.markdown': '读书归档',
+      'export.mode.sourcePack': '写作来源包',
+      'export.conflictNotice': '检测到导出目录中同名文件已被手工修改，默认另存新文件以防覆盖。',
+      'export.saveAppend': '追加新增记录',
+      'export.saveNew': '另存新文件',
+      'export.appended': '已向原文件追加 {count} 条新记录：{files}',
+      'export.noNewEntries': '原文件已包含所选记录，无需重复追加：{files}',
+      'settings.agentToolsHint': '会话工具：已向 DSH 注册 weread_search / weread_book / weread_echo，日常对话与写作可直接调取书房记录。',
       'settings.dataTitle': '数据与导出',
       'settings.exportDir': '导出目录',
       'settings.dataDirHint': '数据目录：书房数据（书架、划线、想法与设置）的存放处。',
@@ -930,6 +947,8 @@ window.__ModuleLoader__.load({
       'shelf.yearAll': 'All years',
       'shelf.yearNone': 'No date',
       'shelf.yearHint': 'Filter by last-read year, or type a year in the search box',
+      'shelf.archiveAll': 'All Lists',
+      'shelf.archiveHint': 'Filter by WeRead booklists',
       'shelf.count': '{count} books',
       'shelf.view.label': 'Shelf view',
       'shelf.view.card': 'Cards',
@@ -953,11 +972,18 @@ window.__ModuleLoader__.load({
       'book.rating': 'Rating',
       'book.year': 'Published',
       'book.album': 'Audiobook',
+      'book.openWeRead': 'Open in WeRead',
       'book.empty': 'No notes synced for this book yet',
       'book.untitled': 'Untitled',
       'book.searchNotes': 'Search in this book…',
       'note.title': 'Highlights',
       'note.search': 'Search highlight text, book, chapter…',
+      'note.openWeRead': 'Locate in WeRead',
+      'note.openWeReadShort': 'App',
+      'note.colorAll': 'All Colors',
+      'note.color1': 'Pink',
+      'note.color2': 'Purple',
+      'note.color3': 'Blue',
       'thought.title': 'Thoughts',
       'thought.search': 'Search thoughts and books…',
       'thought.expand': 'Show all ({count} more characters)',
@@ -982,7 +1008,7 @@ window.__ModuleLoader__.load({
       'settings.keyMasked': 'Current key: {key}',
       'settings.keyNone': 'No key configured',
       'settings.maxBooks': 'Books per sync',
-      'settings.maxBooksHint': 'Sync only the books with the most notes; higher is slower.',
+      'settings.maxBooksHint': 'Fetch up to N books with recent notes per sync; remaining books catch up on subsequent syncs.',
       'settings.notesPerBook': 'Highlights per book',
       'settings.notesPerBookHint': 'Highlights per book: only the first N highlights of each book are fetched; the rest are skipped. Thoughts are not limited by this.',
       'settings.saved': 'Saved',
@@ -1015,6 +1041,14 @@ window.__ModuleLoader__.load({
       'export.close': 'Close',
       'export.book': 'Export this book',
       'export.emptySelection': 'Nothing to export',
+      'export.mode.markdown': 'Book Archive',
+      'export.mode.sourcePack': 'Writing Source Pack',
+      'export.conflictNotice': 'Target file in export folder has manual edits; saving as a new file by default.',
+      'export.saveAppend': 'Append New',
+      'export.saveNew': 'Save as New',
+      'export.appended': 'Appended {count} new entries to: {files}',
+      'export.noNewEntries': 'All selected entries already exist in: {files}',
+      'settings.agentToolsHint': 'Session tools: weread_search / weread_book / weread_echo are registered in DSH for direct chat and writing lookup.',
       'settings.dataTitle': 'Data & export',
       'settings.exportDir': 'Export folder',
       'settings.dataDirHint': 'Data folder: where the study data (shelf, highlights, thoughts, settings) lives.',
@@ -1348,6 +1382,22 @@ window.__ModuleLoader__.load({
       const date = new Date(seconds * 1000)
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
     }
+
+    /** Deep link to open a book inside the WeRead app (empty for albums). */
+    function bookDeepLink(bookId) {
+      const id = String(bookId || '').trim()
+      if (id === '' || id.startsWith('album:')) return ''
+      return `weread://reading?bId=${encodeURIComponent(id)}`
+    }
+
+    /** Deep link to jump straight to a highlight/thought range in WeRead. */
+    function bookmarkDeepLink(bookId, chapterUid, range) {
+      const id = String(bookId || '').trim()
+      const chapter = Number(chapterUid) || 0
+      const span = /^(\d+)-(\d+)$/.exec(String(range || '').trim())
+      if (id === '' || id.startsWith('album:') || chapter <= 0 || !span) return ''
+      return `weread://bestbookmark?bookId=${encodeURIComponent(id)}&chapterUid=${chapter}&rangeStart=${span[1]}&rangeEnd=${span[2]}`
+    }
     function fmtDuration(seconds) {
       const total = Math.max(0, Math.round(Number(seconds) || 0))
       if (total < 60) return `${total}秒`
@@ -1581,6 +1631,19 @@ window.__ModuleLoader__.load({
 /* 想法卡的阅读顺序＝DOM 顺序：书名+时间 → 正文 → 展开 → 卡底一行（同章划线 · 书摘 · 复制）→ 上下文面板。
    卡是块级元素，不靠 flex order 挪位，wall 的多列分栏也就跟着回到块级排版。 */
 .wr-thought-meta{display:flex;align-items:baseline;gap:8px;margin-bottom:7px;min-width:0}
+.wr-thought-abstract{margin:0 0 8px;padding:6px 10px;border-radius:6px;background:var(--wr-wash);border-left:2px solid var(--wr-line-2);font-size:12px;line-height:1.6;color:var(--wr-ink-soft);white-space:pre-wrap;word-break:break-word}
+.wr-color-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--wr-sage);opacity:.85}
+.wr-color-dot[data-color="1"]{background:#c97b84}
+.wr-color-dot[data-color="2"]{background:#8d7fb8}
+.wr-color-dot[data-color="3"]{background:#6b95b3}
+.wr-open-mark{flex:0 0 auto;font:inherit;font-size:11px;font-weight:500;line-height:1;padding:5px 9px;border-radius:999px;background:var(--wr-wash);color:var(--wr-ink-soft);text-decoration:none;opacity:0;transition:opacity .14s ease,color .14s ease,background .14s ease}
+.wr-quote:hover .wr-open-mark,.wr-thought:hover .wr-open-mark,.wr-quote:focus-within .wr-open-mark,.wr-thought:focus-within .wr-open-mark,.wr-open-mark:focus{opacity:1}
+.wr-open-mark:hover{color:var(--wr-ink);background:color-mix(in srgb, var(--wr-moss) 16%, var(--wr-paper-soft))}
+.wr-open-weread{text-decoration:none}
+.wr-archive-select{max-width:170px}
+.wr-export-mode{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.wr-export-conflict{margin:10px 0 0;padding:8px 11px;border-radius:8px;background:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, var(--wr-paper-soft));color:var(--wr-ink-soft);font-size:12px;line-height:1.5}
+@media (hover:none){.wr-open-mark{opacity:1}}
 .wr-thought-book{font-weight:600;font-size:12px;color:var(--wr-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-thought-time{margin-left:auto;flex:none;font-size:10.5px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wr-thought .wr-more{padding-top:8px}
@@ -2785,6 +2848,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }, [props.shelfView])
       const [onlyNotes, setOnlyNotes] = useState(false)
       const [onlyThoughts, setOnlyThoughts] = useState(false)
+      // Keep as the 8th useState so render-smoke hookSeeds order stays intact.
+      const [archiveName, setArchiveName] = useState('all')
 
       const pickMode = (next) => {
         const name = next === 'list' ? 'list' : 'card'
@@ -2848,11 +2913,34 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return counts
       }, [yearScope])
 
-      // 卡片和列表共用这一份 filtered：筛选（分类/年份/搜索/快捷筛选）先算完，
+      const archives = useMemo(() => {
+        const list = Array.isArray(data.archives) ? data.archives : []
+        return list.filter((item) => item && item.name && Array.isArray(item.bookIds) && item.bookIds.length > 0)
+      }, [data.archives])
+      const archiveIndex = useMemo(() => {
+        const map = new Map()
+        for (const item of archives) {
+          map.set(item.name, new Set(item.bookIds.map(String)))
+        }
+        return map
+      }, [archives])
+      const archiveCounts = useMemo(() => {
+        const counts = new Map()
+        for (const item of archives) {
+          const idSet = archiveIndex.get(item.name)
+          if (!idSet) continue
+          counts.set(item.name, yearScope.filter((book) => idSet.has(String(book.bookId))).length)
+        }
+        return counts
+      }, [archives, archiveIndex, yearScope])
+
+      // 卡片和列表共用这一份 filtered：筛选（分类/年份/书单/搜索/快捷筛选）先算完，
       // 排序只改顺序、不改成员，所以两种视图看到的是同一批书。
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
+        const activeArchive = archiveName !== 'all' ? archiveIndex.get(archiveName) || null : null
         const list = yearScope.filter((book) => {
+          if (activeArchive && !activeArchive.has(String(book.bookId))) return false
           if (category !== 'all' && (book.group || '其他') !== category) return false
           if (onlyNotes && notesOf(book) === 0) return false
           if (onlyThoughts && thoughtsOf(book) === 0) return false
@@ -2866,7 +2954,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         else if (sort === 'thoughts') sorted.sort((a, b) => thoughtsOf(b) - thoughtsOf(a))
         else sorted.sort((a, b) => recentOf(b) - recentOf(a))
         return sorted
-      }, [yearScope, category, query, onlyNotes, onlyThoughts, sort])
+      }, [yearScope, archiveName, archiveIndex, category, query, onlyNotes, onlyThoughts, sort])
 
       const headCell = (key, labelKey, className) =>
         h(
@@ -2900,6 +2988,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h('option', { value: 'all' }, t('shelf.yearAll')),
           yearOptions.map((item) => h('option', { key: item.value, value: item.value }, (item.value === '0' ? t('shelf.yearNone') : item.value) + ' · ' + item.count)),
         ),
+        archives.length > 0
+          ? h(
+              'select',
+              { className: 'wr-select wr-archive-select', title: t('shelf.archiveHint'), value: archiveName, onChange: (event) => setArchiveName(event.target.value) },
+              h('option', { value: 'all' }, t('shelf.archiveAll')),
+              archives.map((item) => h('option', { key: item.name, value: item.name }, item.name + ' · ' + (archiveCounts.get(item.name) || 0))),
+            )
+          : null,
         h('div', { className: 'wr-toolbar-fill' }),
         h(
           'div',
@@ -3305,16 +3401,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
       // Batch selection owns the row while it is on: no per-card image button.
       const quote = typeof props.onQuote === 'function' ? props.onQuote : null
+      const colorStyle = Number(note.colorStyle) || 0
+      const deepUrl = bookmarkDeepLink(note.bookId, note.chapterUid, note.range)
       return h(
         'div',
-        { className: 'wr-quote', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', title: open ? t('action.openBook') : undefined, onClick: open || undefined },
+        { className: 'wr-quote', 'data-focus': props.focus ? 'true' : 'false', 'data-clickable': open ? 'true' : 'false', 'data-picked': props.selected ? 'true' : 'false', 'data-color': colorStyle > 0 ? String(colorStyle) : undefined, title: open ? t('action.openBook') : undefined, onClick: open || undefined },
         pick,
         h(MarkedText, { className: 'wr-quote-text', text: note.text, needle: props.needle }),
         h(
           'div',
           { className: 'wr-quote-foot' },
           // Three columns on one baseline: source (shrinks with an ellipsis) /
-          // date / the two actions. Nothing wraps to a second line any more.
+          // date / the actions. Nothing wraps to a second line any more.
           h(
             'span',
             { className: 'wr-quote-src' },
@@ -3324,7 +3422,22 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-quote-tail' },
+            colorStyle > 0 ? h('span', { className: 'wr-color-dot', 'data-color': String(colorStyle), 'aria-hidden': 'true' }) : null,
             h('span', { className: 'wr-quote-date' }, fmtDate(note.createTime)),
+            deepUrl
+              ? h(
+                  'a',
+                  {
+                    className: 'wr-open-mark',
+                    href: deepUrl,
+                    title: t('note.openWeRead'),
+                    onClick: (event) => {
+                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    },
+                  },
+                  t('note.openWeReadShort'),
+                )
+              : null,
             quote
               ? h(
                   'button',
@@ -3358,6 +3471,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const pick = typeof props.onToggle === 'function' ? h(PickButton, { on: Boolean(props.selected), onChange: props.onToggle }) : null
       const quote = typeof props.onQuote === 'function' ? props.onQuote : null
       const content = String(thought.content || '')
+      const abstractText = String(thought.abstract || '').trim()
+      const showAbstract = abstractText !== '' && abstractText !== content.trim()
+      const deepUrl = bookmarkDeepLink(thought.bookId, thought.chapterUid, thought.range)
       const clampable = Boolean(props.wall) && content.length > THOUGHT_CLAMP_CHARS
       const [expanded, setExpanded] = useState(false)
       const [threadOpen, setThreadOpen] = useState(false)
@@ -3376,6 +3492,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h('span', { className: 'wr-thought-book', title: thought.bookTitle }, thought.bookTitle || ''),
           h('span', { className: 'wr-thought-time' }, fmtDate(thought.createTime)),
         ),
+        showAbstract ? h('div', { className: 'wr-thought-abstract' }, abstractText) : null,
         h(MarkedText, { className: showClamped ? 'wr-quote-text wr-clamp' : 'wr-quote-text', text: content, needle: props.needle }),
         clampable
           ? h(
@@ -3414,6 +3531,20 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           h(
             'div',
             { className: 'wr-quote-tail' },
+            deepUrl
+              ? h(
+                  'a',
+                  {
+                    className: 'wr-open-mark',
+                    href: deepUrl,
+                    title: t('note.openWeRead'),
+                    onClick: (event) => {
+                      if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    },
+                  },
+                  t('note.openWeReadShort'),
+                )
+              : null,
             quote
               ? h(
                   'button',
@@ -6163,6 +6294,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [saving, setSaving] = useState(false)
       const [message, setMessage] = useState('')
       const [dir, setDir] = useState('')
+      // Keep as the 7th useState so render-smoke hookSeeds order stays intact.
+      const [format, setFormat] = useState('markdown')
       const selectorKey = JSON.stringify(selector)
 
       useEffect(() => {
@@ -6185,7 +6318,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         setBusy(true)
         void (async () => {
           try {
-            const result = await apiExport(JSON.parse(selectorKey), options, 'preview')
+            const result = await apiExport(JSON.parse(selectorKey), { ...options, format }, 'preview')
             if (cancelled) return
             setPreview(result)
             setMessage('')
@@ -6198,19 +6331,28 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return () => {
           cancelled = true
         }
-      }, [selectorKey, options])
+      }, [selectorKey, options, format])
 
       const toggleOption = (key) => setOptions((prev) => ({ ...prev, [key]: !prev[key] }))
 
       const lines = preview ? String(preview.markdown || '').split('\n') : []
       const shown = lines.slice(0, 30)
+      const hasConflict = Boolean(preview && preview.existing && preview.existing.handEdited)
 
-      const onSave = async () => {
+      const onSave = async (conflictPolicy) => {
         setSaving(true)
         setMessage('')
         try {
-          const result = await apiExport(JSON.parse(selectorKey), options, 'file')
-          setMessage(t('export.saved', { files: result.path || '' }))
+          const payload = { ...options, format }
+          if (conflictPolicy) payload.conflictPolicy = conflictPolicy
+          const result = await apiExport(JSON.parse(selectorKey), payload, 'file')
+          if (result.writeAction === 'appended') {
+            setMessage(t('export.appended', { count: String(result.appendedCount || 0), files: result.path || '' }))
+          } else if (result.writeAction === 'no-new-entries') {
+            setMessage(t('export.noNewEntries', { files: result.path || '' }))
+          } else {
+            setMessage(t('export.saved', { files: result.path || '' }))
+          }
         } catch (error) {
           setMessage(t('export.failed', { error: String(error.message || error) }))
         } finally {
@@ -6244,6 +6386,16 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ),
           h(
             'div',
+            { className: 'wr-export-mode' },
+            h(
+              'div',
+              { className: 'wr-seg', role: 'group' },
+              h('button', { type: 'button', 'data-format': 'markdown', 'data-active': format === 'markdown', 'aria-pressed': format === 'markdown', onClick: () => setFormat('markdown') }, t('export.mode.markdown')),
+              h('button', { type: 'button', 'data-format': 'source-pack', 'data-active': format === 'source-pack', 'aria-pressed': format === 'source-pack', onClick: () => setFormat('source-pack') }, t('export.mode.sourcePack')),
+            ),
+          ),
+          h(
+            'div',
             { className: 'wr-export-opts' },
             h('span', { className: 'wr-muted' }, t('export.options')),
             EXPORT_OPTIONS.map(([key, label]) =>
@@ -6271,6 +6423,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                     h('pre', { className: 'wr-export-preview' }, shown.join('\n')),
                   ),
           ),
+          hasConflict ? h('div', { className: 'wr-export-conflict', role: 'status' }, t('export.conflictNotice')) : null,
           message ? h('p', { className: 'wr-notice', style: { marginTop: '12px' } }, message) : null,
           dir ? h('p', { className: 'wr-muted', style: { marginTop: '10px', wordBreak: 'break-all' } }, t('settings.exportDir') + `：${dir}`) : null,
           h(
@@ -6283,7 +6436,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             preview && lines.length > 0
               ? h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: () => saveBlob(preview.filename || 'export.md', preview.markdown) }, t('export.download'))
               : null,
-            h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: saving || busy || !preview || lines.length === 0, onClick: () => void onSave() }, saving ? t('export.saving') : t('export.save')),
+            hasConflict
+              ? h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: saving || busy || !preview || lines.length === 0, onClick: () => void onSave('append') }, t('export.saveAppend'))
+              : null,
+            h(
+              'button',
+              { className: 'wr-btn wr-btn-primary', type: 'button', disabled: saving || busy || !preview || lines.length === 0, onClick: () => void onSave(hasConflict ? 'new-file' : undefined) },
+              saving ? t('export.saving') : hasConflict ? t('export.saveNew') : t('export.save'),
+            ),
           ),
         ),
       )
@@ -6299,6 +6459,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [page, setPage] = useState(0)
       const [selected, setSelected] = useState(new Set())
       const [exporting, setExporting] = useState(null)
+      // Keep as the 7th useState so render-smoke hookSeeds order stays intact.
+      const [colorFilter, setColorFilter] = useState('all')
       // Batch selection replaces the per-card actions: one card image at a time
       // is the whole point of the format, so the entry disappears here.
       const batch = selected.size > 0
@@ -6317,15 +6479,32 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return Array.from(seen.entries()).sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'zh-Hans-CN'))
       }, [source])
 
+      const colorOptions = useMemo(() => {
+        if (kind !== 'note') return []
+        const seen = new Set()
+        for (const item of source) {
+          const code = Number(item.colorStyle) || 0
+          if (code > 0) seen.add(code)
+        }
+        return Array.from(seen).sort((a, b) => a - b)
+      }, [source, kind])
+      const colorLabel = (code) => {
+        if (code === 1) return t('note.color1')
+        if (code === 2) return t('note.color2')
+        if (code === 3) return t('note.color3')
+        return `#${code}`
+      }
+
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
         return source.filter((item) => {
           if (bookFilter !== 'all' && item.bookId !== bookFilter) return false
+          if (kind === 'note' && colorFilter !== 'all' && String(Number(item.colorStyle) || 0) !== colorFilter) return false
           if (needle === '') return true
           if (kind === 'note') return contains(item.text, needle) || contains(item.bookTitle, needle) || contains(item.chapterTitle, needle) || contains(item.author, needle)
           return contains(item.content, needle) || contains(item.bookTitle, needle) || contains(item.chapterName, needle) || contains(item.author, needle)
         })
-      }, [source, query, bookFilter, kind])
+      }, [source, query, bookFilter, colorFilter, kind])
 
       // Thoughts carry a chapter name, highlights a chapter title, and WeRead
       // does not link them; chapter-level context is the only honest pairing.
@@ -6378,6 +6557,19 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             // native popup out to the width of the whole window.
             bookOptions.map(([id, title]) => h('option', { key: id, value: id, title }, clip(title, 24))),
           ),
+          kind === 'note' && colorOptions.length > 0
+            ? h(
+                'select',
+                {
+                  className: 'wr-select',
+                  style: { maxWidth: '130px' },
+                  value: colorFilter,
+                  onChange: (event) => setColorFilter(event.target.value),
+                },
+                h('option', { value: 'all' }, t('note.colorAll')),
+                colorOptions.map((code) => h('option', { key: code, value: String(code) }, colorLabel(code))),
+              )
+            : null,
           h('div', { className: 'wr-toolbar-fill' }),
           batch && typeof props.onQuote === 'function' ? h('span', { className: 'wr-chip-stat wr-quote-batch' }, t('quote.batchBlocked')) : null,
           selected.size > 0 ? h('span', { className: 'wr-chip-stat' }, t('export.selected', { count: String(selected.size) })) : null,
@@ -6567,6 +6759,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ),
           h('input', { className: 'wr-input', style: { width: '240px' }, placeholder: t('book.searchNotes'), value: query, onChange: (event) => setQuery(event.target.value) }),
           h('div', { className: 'wr-toolbar-fill' }),
+          bookDeepLink(book.bookId) !== ''
+            ? h('a', { className: 'wr-btn wr-btn-ghost wr-open-weread', href: bookDeepLink(book.bookId) }, t('book.openWeRead'))
+            : null,
           h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', disabled: notes.length + thoughts.length === 0, onClick: () => setExporting(true) }, t('export.book')),
         ),
         activeList.length === 0
@@ -9751,6 +9946,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
               h('p', null, t('settings.backupHint')),
               h('p', null, t('settings.fullSyncHint')),
               h('p', null, t('craftArchive.settingsHint')),
+              h('p', null, t('settings.agentToolsHint')),
             ),
           ),
           message ? h('p', { className: 'wr-notice', style: { color: 'var(--dsw-alias-state-error-primary)' } }, message) : null,
@@ -10529,6 +10725,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         quoteTrimJoiners,
         QUOTE_JOINERS,
         quoteFileName,
+        bookDeepLink,
+        bookmarkDeepLink,
+        BookView,
       },
     }
   },

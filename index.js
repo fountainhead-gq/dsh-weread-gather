@@ -23,7 +23,7 @@ const SKILL_VERSION = '1.0.5'
 const SCHEMA_VERSION = 1
 /** Hard ceilings so one sync can never walk a huge shelf forever. */
 const MAX_NOTEBOOK_PAGES = 30
-const MAX_SHELF_BOOKS = 400
+const MAX_SHELF_BOOKS = 2500
 const DEFAULT_MAX_BOOKS = 60
 /**
  * F-28: the five palettes the panel can paint itself in. Glacier is the default, not a separate
@@ -314,6 +314,22 @@ function normalizeBookmark(item, chapters) {
   }
 }
 
+/** Construct a WeRead deep link for opening a book (empty for albums/missing ids). */
+function bookDeepLink(bookId) {
+  const id = String(bookId || '').trim()
+  if (id === '' || id.startsWith('album:')) return ''
+  return `weread://reading?bId=${encodeURIComponent(id)}`
+}
+
+/** Construct a WeRead deep link pointing straight to a highlight/thought range. */
+function bookmarkDeepLink(bookId, chapterUid, range) {
+  const id = String(bookId || '').trim()
+  const chapter = Number(chapterUid) || 0
+  const span = /^(\d+)-(\d+)$/.exec(String(range || '').trim())
+  if (id === '' || id.startsWith('album:') || chapter <= 0 || !span) return ''
+  return `weread://bestbookmark?bookId=${encodeURIComponent(id)}&chapterUid=${chapter}&rangeStart=${span[1]}&rangeEnd=${span[2]}`
+}
+
 function normalizeThought(item, bookId) {
   const review = isObject(item.review) ? item.review : isObject(item) ? item : {}
   const content = String(review.content || '').trim()
@@ -323,6 +339,9 @@ function normalizeThought(item, bookId) {
     id,
     bookId: String(bookId),
     chapterName: review.chapterName || '',
+    chapterUid: Number(review.chapterUid) || 0,
+    range: String(review.range || '').trim(),
+    abstract: String(review.abstract || '').trim(),
     content,
     createTime: Number(review.createTime || review.createTimeMs / 1000) || 0,
     star: typeof review.star === 'number' ? review.star : -1,
@@ -624,6 +643,184 @@ function buildExportDocument(picked, optionsInput, nowIso) {
     excerpts,
     thoughts,
     books: books.length,
+  }
+}
+
+/**
+ * Inspect an existing exported Markdown file to detect manual edits via the
+ * same `contentHash` contract emitted by `buildExportDocument`.
+ */
+function inspectExportTarget(filePath) {
+  if (!filePath || !existsSync(filePath)) {
+    return { exists: false, exportId: '', storedHash: '', actualHash: '', handEdited: false, raw: '' }
+  }
+  let raw = ''
+  try {
+    raw = readFileSync(filePath, 'utf8')
+  } catch {
+    return { exists: false, exportId: '', storedHash: '', actualHash: '', handEdited: false, raw: '' }
+  }
+  const normalized = raw.replace(/\r\n/g, '\n')
+  if (!normalized.startsWith('---\n')) {
+    return { exists: true, exportId: '', storedHash: '', actualHash: '', handEdited: true, raw }
+  }
+  const end = normalized.indexOf('\n---\n', 4)
+  if (end < 0) {
+    return { exists: true, exportId: '', storedHash: '', actualHash: '', handEdited: true, raw }
+  }
+  const headerLines = normalized.slice(4, end).split('\n')
+  const body = normalized.slice(end + 5).replace(/^\n+/, '').replace(/\n+$/, '')
+  const fields = []
+  let exportId = ''
+  let storedHash = ''
+  for (const line of headerLines) {
+    const colon = line.indexOf(':')
+    if (colon <= 0) continue
+    const key = line.slice(0, colon).trim()
+    const value = line.slice(colon + 1).trim()
+    fields.push([key, value])
+    const unquote = (v) => {
+      try {
+        return v.startsWith('"') && v.endsWith('"') ? String(JSON.parse(v)) : v
+      } catch {
+        return v.replace(/^"|"$/g, '')
+      }
+    }
+    if (key === 'exportId') exportId = unquote(value)
+    if (key === 'contentHash') storedHash = unquote(value)
+  }
+  const actualHash = storedHash ? hashOf(fields, body) : ''
+  const handEdited = storedHash === '' || actualHash !== storedHash
+  return { exists: true, exportId, storedHash, actualHash, handEdited, raw }
+}
+
+/**
+ * Structured Markdown source pack for writing pipelines (EssayStudio / voiceOS
+ * / DSH chat). Reader thoughts and verbatim book excerpts are physically
+ * separated and indexed by `[bookId:recordId]`.
+ */
+function buildWritingSourcePack(picked, optionsInput, nowIso) {
+  const options = exportOptions(optionsInput)
+  const books = Array.isArray(picked.books) ? picked.books : []
+  const notes = options.excerpts && Array.isArray(picked.notes) ? picked.notes : []
+  const thoughts = options.thoughts && Array.isArray(picked.thoughts) ? picked.thoughts : []
+  if (books.length === 0 || notes.length + thoughts.length === 0) {
+    throw new Error('选中的内容里没有可导出的划线或想法')
+  }
+  const bookMap = new Map()
+  for (const book of books) {
+    const id = String(book.bookId || '')
+    if (id !== '') bookMap.set(id, book)
+  }
+  const sections = []
+  const verifyRows = []
+  const stamp = nowIso || formatNowIso()
+
+  if (thoughts.length > 0) {
+    const lines = ['## 我的原声观点（个人想法）']
+    const sorted = thoughts.slice().sort((a, b) => (Number(a.createTime) || 0) - (Number(b.createTime) || 0))
+    for (const thought of sorted) {
+      const content = String(thought.content || '').trim()
+      if (content === '') continue
+      const bookId = String(thought.bookId || '')
+      const book = bookMap.get(bookId) || {}
+      const title = String(book.title || thought.bookTitle || bookId).trim()
+      const author = String(book.author || thought.author || '').trim()
+      const chapter = chapterOf(thought)
+      const ref = `${bookId}:${thought.id || ''}`
+      const meta = [`《${title}》`]
+      if (chapter) meta.push(chapter)
+      const when = formatStamp(thought.createTime)
+      if (when) meta.push(when)
+      lines.push('', `### [${ref}] ${meta.join(' · ')}`)
+      const anchor = String(thought.abstract || '').trim()
+      if (anchor && anchor !== content) {
+        lines.push('', `> 原文锚点：${anchor.split(/\r?\n/).join('\n> ')}`)
+      }
+      lines.push('', content)
+      const deepUrl = options.sourceUrl ? bookmarkDeepLink(bookId, thought.chapterUid, thought.range) || bookDeepLink(bookId) : ''
+      if (deepUrl) lines.push('', `来源链接：${deepUrl}`)
+      verifyRows.push(`- \`[${ref}]\` | 个人想法 | 《${title}》${author ? ` · ${author}` : ''}${chapter ? ` · ${chapter}` : ''} | ${formatDay(thought.createTime) || stamp.slice(0, 10)}`)
+    }
+    if (lines.length > 1) sections.push(lines.join('\n'))
+  }
+
+  if (notes.length > 0) {
+    const lines = ['## 书中原文证据（划线摘录）']
+    const byBook = new Map()
+    for (const note of notes) {
+      const text = String(note.text || '').trim()
+      if (text === '') continue
+      const bookId = String(note.bookId || '')
+      if (!byBook.has(bookId)) byBook.set(bookId, [])
+      byBook.get(bookId).push(note)
+    }
+    for (const [bookId, list] of byBook.entries()) {
+      const book = bookMap.get(bookId) || {}
+      const title = String(book.title || list[0].bookTitle || bookId).trim()
+      const author = String(book.author || list[0].author || '').trim()
+      lines.push('', `### 《${title}》${author ? ` · ${author}` : ''}`)
+      const sorted = list.slice().sort((a, b) => (Number(a.createTime) || 0) - (Number(b.createTime) || 0))
+      for (const note of sorted) {
+        const text = String(note.text || '').trim()
+        const ref = `${bookId}:${note.id || ''}`
+        const chapter = chapterOf(note)
+        const when = formatStamp(note.createTime)
+        const deepUrl = options.sourceUrl ? bookmarkDeepLink(bookId, note.chapterUid, note.range) || bookDeepLink(bookId) : ''
+        const quoted = text
+          .split(/\r?\n/)
+          .map((line) => (line.trim() === '' ? '>' : `> ${line}`))
+          .join('\n')
+        const tail = [`[${ref}]`, `《${title}》`]
+        if (author) tail.push(author)
+        if (chapter) tail.push(chapter)
+        if (when) tail.push(when)
+        if (deepUrl) tail.push(deepUrl)
+        lines.push('', `${quoted}\n> — ${tail.join(' · ')}`)
+        verifyRows.push(`- \`[${ref}]\` | 书中原文 | 《${title}》${author ? ` · ${author}` : ''}${chapter ? ` · ${chapter}` : ''} | ${formatDay(note.createTime) || stamp.slice(0, 10)}`)
+      }
+    }
+    if (lines.length > 1) sections.push(lines.join('\n'))
+  }
+
+  if (verifyRows.length > 0) {
+    sections.push(['## 引用核验表', '', ...verifyRows].join('\n'))
+  }
+
+  const body = sections.join('\n\n---\n\n')
+  if (body.trim() === '') throw new Error('选中的内容里没有可导出的划线或想法')
+  const stats = { exportId: 'weread:source-pack/pending', contentHash: '' }
+  const fields = [
+    ['title', yamlText('数字书房 · 写作来源包')],
+    ['kind', yamlText('writing-source-pack')],
+    ['source', yamlText('weread')],
+    ['bookCount', String(books.length)],
+    ['excerptCount', String(notes.length)],
+    ['thoughtCount', String(thoughts.length)],
+    ['exportedAt', yamlText(stamp)],
+    ['containsAI', 'false'],
+    ['exportId', yamlText(stats.exportId)],
+    ['contentHash', yamlText(stats.contentHash)],
+    ['tags', yamlList(['微信读书', '写作来源包'])],
+  ]
+  const hash = hashOf(fields, body)
+  stats.contentHash = hash
+  stats.exportId = `weread:source-pack/${hash.replace('sha256:', '').slice(0, 8)}`
+  const finalFields = fields.map(([key, value]) => {
+    if (key === 'exportId') return [key, yamlText(stats.exportId)]
+    if (key === 'contentHash') return [key, yamlText(stats.contentHash)]
+    return [key, value]
+  })
+  const day = stamp.slice(0, 10)
+  return {
+    markdown: `${frontMatterLines(finalFields).join('\n')}\n\n${body}\n`,
+    filename: `数字书房-写作来源包-${day}.md`,
+    exportId: stats.exportId,
+    contentHash: stats.contentHash,
+    excerpts: notes.length,
+    thoughts: thoughts.length,
+    books: books.length,
+    format: 'source-pack',
   }
 }
 
@@ -1142,6 +1339,7 @@ function planBookRefresh(previous, notebooks, options = {}) {
     const changed =
       full ||
       before === null ||
+      before.read === false ||
       Number(notebook.lastNoteTime || 0) > Number(before.lastNoteTime || 0) ||
       Number(notebook.noteCount || 0) !== Number(before.noteCount || 0) ||
       Number(notebook.reviewCount || 0) !== Number(before.reviewCount || 0)
@@ -1349,24 +1547,114 @@ function createHost(options) {
   }
 
   function runExport(selector, options, mode) {
+    const opts = isObject(options) ? options : {}
+    const format = opts.format === 'source-pack' ? 'source-pack' : 'markdown'
+    const conflictPolicy = opts.conflictPolicy === 'append' || opts.conflictPolicy === 'overwrite' ? opts.conflictPolicy : 'new-file'
     const picked = selectEntries(isObject(selector) ? selector : {})
     if (picked.notes.length + picked.thoughts.length > EXPORT_ENTRY_LIMIT) {
       throw new Error(`一次最多导出 ${EXPORT_ENTRY_LIMIT} 条，请先缩小范围`)
     }
-    const document = buildExportDocument(picked, options, formatNowIso())
-    const base = { ...document, bytes: Buffer.byteLength(document.markdown, 'utf8'), saved: false, dir: exportDirPath() }
+    const nowIso = formatNowIso()
+    const document =
+      format === 'source-pack'
+        ? buildWritingSourcePack(picked, opts, nowIso)
+        : buildExportDocument(picked, opts, nowIso)
+    const target = exportDirPath()
+    const stem = document.filename.replace(/\.md$/i, '')
+
+    // Find an existing file belonging to the exact same exportId, or the first free slot.
+    let matchedPath = ''
+    let matchedInfo = null
+    let freePath = ''
+    for (let index = 1; index <= 999; index += 1) {
+      const candidate = join(target, index === 1 ? `${stem}.md` : `${stem}-${index}.md`)
+      if (!existsSync(candidate)) {
+        if (freePath === '') freePath = candidate
+        break
+      }
+      const info = inspectExportTarget(candidate)
+      if (info.exportId !== '' && info.exportId === document.exportId) {
+        matchedPath = candidate
+        matchedInfo = info
+        break
+      }
+    }
+
+    const existing = matchedInfo
+      ? {
+          exists: true,
+          path: matchedPath,
+          handEdited: matchedInfo.handEdited,
+          unchanged: matchedInfo.storedHash === document.contentHash,
+        }
+      : { exists: false, path: '', handEdited: false, unchanged: false }
+
+    const base = {
+      ...document,
+      format,
+      bytes: Buffer.byteLength(document.markdown, 'utf8'),
+      saved: false,
+      dir: target,
+      targetPath: matchedPath || freePath || join(target, `${stem}.md`),
+      existing,
+    }
     if (mode !== 'file') return base
 
-    const target = exportDirPath()
     mkdirSync(target, { recursive: true })
-    const stem = document.filename.replace(/\.md$/i, '')
-    let path = join(target, `${stem}.md`)
-    for (let index = 2; existsSync(path); index += 1) {
-      if (index > 999) throw new Error('导出目录里同名文件太多，请换一个目录')
-      path = join(target, `${stem}-${index}.md`)
+    if (matchedPath === '') {
+      const savePath = freePath || join(target, `${stem}.md`)
+      if (existsSync(savePath)) throw new Error('导出目录里同名文件太多，请换一个目录')
+      writeFileSync(savePath, document.markdown, 'utf8')
+      return { ...base, saved: true, path: savePath, writeAction: 'created' }
     }
-    writeFileSync(path, document.markdown, 'utf8')
-    return { ...base, saved: true, path }
+    if (!matchedInfo.handEdited) {
+      const unchanged = matchedInfo.storedHash === document.contentHash
+      if (!unchanged) writeFileSync(matchedPath, document.markdown, 'utf8')
+      return { ...base, saved: true, path: matchedPath, writeAction: unchanged ? 'unchanged' : 'updated' }
+    }
+    if (conflictPolicy === 'overwrite') {
+      writeFileSync(matchedPath, document.markdown, 'utf8')
+      return { ...base, saved: true, path: matchedPath, writeAction: 'overwritten' }
+    }
+    if (conflictPolicy === 'append') {
+      const rawExisting = matchedInfo.raw || ''
+      const renderOpts = exportOptions(opts)
+      const addedBlocks = []
+      if (renderOpts.excerpts) {
+        for (const note of picked.notes || []) {
+          const text = String(note.text || '').trim()
+          if (text === '' || rawExisting.includes(text)) continue
+          const block = renderNote(note, chapterOf(note), renderOpts, true)
+          if (block) addedBlocks.push(block)
+        }
+      }
+      if (renderOpts.thoughts) {
+        for (const thought of picked.thoughts || []) {
+          const content = String(thought.content || '').trim()
+          if (content === '' || rawExisting.includes(content)) continue
+          const block = renderThought(thought, renderOpts)
+          if (block) addedBlocks.push(block)
+        }
+      }
+      if (addedBlocks.length === 0) {
+        return { ...base, saved: true, path: matchedPath, writeAction: 'no-new-entries', appendedCount: 0 }
+      }
+      const suffix = `\n\n---\n\n## 增量同步（${nowIso.slice(0, 10)}）\n\n${addedBlocks.join('\n\n')}\n`
+      writeFileSync(matchedPath, `${rawExisting.replace(/\s+$/, '')}${suffix}`, 'utf8')
+      return { ...base, saved: true, path: matchedPath, writeAction: 'appended', appendedCount: addedBlocks.length }
+    }
+    // Safe default when manually edited: write a sibling file and keep edits intact.
+    let savePath = ''
+    for (let index = 2; index <= 999; index += 1) {
+      const candidate = join(target, `${stem}-${index}.md`)
+      if (!existsSync(candidate)) {
+        savePath = candidate
+        break
+      }
+    }
+    if (savePath === '') throw new Error('导出目录里同名文件太多，请换一个目录')
+    writeFileSync(savePath, document.markdown, 'utf8')
+    return { ...base, saved: true, path: savePath, writeAction: 'saved-new' }
   }
 
   // ----------------------------------------------------------- quote card PNG
@@ -2575,6 +2863,13 @@ function createHost(options) {
         'sync-state.json': syncState,
         'craft.json': craft,
         'insights.json': insights,
+        'walk.json': {
+          schemaVersion: WALK_SCHEMA_VERSION,
+          revision: walkState.revision,
+          updatedAt: walkState.updatedAt,
+          cached: null,
+          saved: walkState.saved,
+        },
       },
     }
   }
@@ -2602,6 +2897,7 @@ function createHost(options) {
       ['heat.json', heatPath],
       ['craft.json', craftPath],
       ['insights.json', insightsPath],
+      ['walk.json', walkPath],
     ]) {
       if (existsSync(path)) {
         copyFileSync(path, join(folder, name))
@@ -2664,7 +2960,17 @@ function createHost(options) {
     } else {
       insightsKept = true
     }
-    return { restored, keptBackup: folder, keptFiles, craftKept, insightsKept, counts: counts() }
+    // Saved walk graphs are user collections; older bundles keep local saved walks.
+    let walkKept = false
+    if (isObject(files['walk.json'])) {
+      const nextWalk = migrateWalkState(files['walk.json'])
+      walkState = { ...nextWalk, cached: nextWalk.cached || walkState.cached }
+      writeJsonFile(walkPath, walkState)
+      restored.push('walk.json')
+    } else {
+      walkKept = true
+    }
+    return { restored, keptBackup: folder, keptFiles, craftKept, insightsKept, walkKept, counts: counts() }
   }
 
   /** Years that carry reading time, newest first: `[{ year, total }]`. */
@@ -4773,9 +5079,9 @@ function makeRoutes(host, ctx) {
    * which is precisely what the old validate-then-pick-one-route logic could
    * not survive when the catalog's first model came back as HTTP 402.
    */
-  async function listChatCandidates() {
+  async function probeChatCandidates() {
     const llm = service('llm')
-    if (!llm) return []
+    if (!llm) return { candidates: [], selProvider: '', selModel: '', llmAvailable: false }
     const selector = service('agentDefaultModel')
     let selection = null
     if (selector && typeof selector.currentSelection === 'function') {
@@ -4824,24 +5130,33 @@ function makeRoutes(host, ctx) {
         push(provider.id, item.id, 'catalog')
       }
     }
-    return candidates
+    return { candidates, selProvider, selModel, llmAvailable: true }
+  }
+
+  async function listChatCandidates() {
+    return (await probeChatCandidates()).candidates
   }
 
   /** First candidate only — for display/probe surfaces and plain /chat. */
   async function chatRoute() {
-    const candidates = await listChatCandidates()
-    if (candidates.length > 0) {
-      const first = candidates[0]
+    const probed = await probeChatCandidates()
+    if (probed.candidates.length > 0) {
+      const first = probed.candidates[0]
       return setModelRoute({
         available: true,
         provider: first.provider,
         model: first.model,
         source: first.source,
-        reason: '',
+        reason: probed.selProvider === '' ? 'selection-empty' : '',
+        selectionProvider: probed.selProvider,
+        selectionModel: probed.selModel,
       })
     }
-    const llm = service('llm')
-    return setModelRoute({ reason: llm ? 'catalog-model-empty' : 'llm-service-missing' })
+    return setModelRoute({
+      reason: probed.llmAvailable ? 'catalog-model-empty' : 'llm-service-missing',
+      selectionProvider: probed.selProvider,
+      selectionModel: probed.selModel,
+    })
   }
 
   /** Diagnostic route for /state: not just a boolean, also why a route failed. */
@@ -4913,7 +5228,11 @@ function makeRoutes(host, ctx) {
       if (rejected(req, res)) return true
       if (route === '/state' && method === 'GET') {
         const route = await modelRouteNow()
-        sendJson(res, 200, host.status({ modelAvailable: route.available === true, modelRoute: route }))
+        const toolsState =
+          host && typeof host.agentToolsStatus === 'function'
+            ? host.agentToolsStatus()
+            : { registered: false, names: [...WEREAD_TOOL_NAMES], promptRegistered: false }
+        sendJson(res, 200, host.status({ modelAvailable: route.available === true, modelRoute: route, agentTools: toolsState }))
         return true
       }
 
@@ -5281,7 +5600,7 @@ function makeRoutes(host, ctx) {
               }
               break
             }
-            if (!failed && (answer.trim() !== '' || reasoning.trim() !== '')) {
+            if (!failed && (answer.trim() !== '' || (!truncated && reasoning.trim() !== ''))) {
               succeeded = true
               break
             }
@@ -5313,7 +5632,7 @@ function makeRoutes(host, ctx) {
         // that text as a visibly-labelled fallback instead of reporting an
         // empty answer: the reader gets the model's actual words, and the
         // notice says where they came from.
-        if (!failed && answer.trim() === '' && reasoning.trim() !== '') {
+        if (!failed && answer.trim() === '' && !truncated && reasoning.trim() !== '') {
           // Keep the notice in the text itself so the Client can render the
           // fallback without depending on a new locale key.
           answer = `（模型只返回了思考内容，以下为草稿）\n\n${reasoning.trim()}`
@@ -5794,7 +6113,6 @@ function makeRoutes(host, ctx) {
               lastErrorAll = lastError
               triedRoutes.push(`${cand.provider}/${cand.model}：${lastError && lastError.code ? lastError.code : 'model-error'}`)
               if (lastError && lastError.code === 'aborted') {
-                stoppedEarly = true
                 break
               }
               continue
@@ -5868,8 +6186,19 @@ function makeRoutes(host, ctx) {
               const error = lastErrorAll
               degradedReason = walkFailureReason(error)
               degradedCode = degradedReason
-              const baseDetail = error && error.detail ? error.detail : error instanceof Error ? error.message : String(error)
-              degradedDetail = triedRoutes.length > 1 ? `${baseDetail}\n已依次尝试：${triedRoutes.join('；')}。` : baseDetail
+              const baseDetail =
+                degradedReason === 'model-timeout' && !(error && error.detail)
+                  ? '模型在 60s 内没有返回，已保留本地规则关联。'
+                  : error && error.detail
+                    ? error.detail
+                    : error instanceof Error
+                      ? error.message
+                      : String(error)
+              const timeoutNote =
+                degradedReason === 'model-timeout' && !String(baseDetail).includes('60s')
+                  ? `${baseDetail}（超时阈值 60s）`
+                  : baseDetail
+              degradedDetail = triedRoutes.length > 1 ? `${timeoutNote}\n已依次尝试：${triedRoutes.join('；')}。` : timeoutNote
               setLastModelCall({
                 mode: 'walk',
                 phase: 'walk',
@@ -6052,7 +6381,958 @@ function makeRoutes(host, ctx) {
   return [{ kind: 'prefix', path: ROUTE_PREFIX, handler: (req, res) => { void handle(req, res).then((handled) => { if (!handled) fail(res, 404, 'not found') }) } }]
 }
 
-export const inject = ['webServer']
+// ------------------------------------------------- DSH Agent tools (v1.4.0)
+//
+// Turn the local study into a first-class read-only context source for every
+// DSH session (chat, decision reviews, and writing workflows). All three tools
+// stay strictly read-only, never touch WeRead, and physically separate author
+// excerpts (`voice: 'book_excerpt'`) from the reader's own thoughts
+// (`voice: 'reader_thought'`).
+
+const WEREAD_TOOL_NAMES = Object.freeze(['weread_search', 'weread_book', 'weread_echo'])
+const ECHO_STANCES = Object.freeze(['共鸣佐证', '反例张力', '跨界隐喻', '自我回声'])
+const ECHO_TENSION_MARKERS = ['但', '然而', '相反', '未必', '误区', '陷阱', '代价', '错觉', '边界', '警惕', '悖论', '其实']
+const ECHO_REFINE_TIMEOUT_MS = 12_000
+const ECHO_REFINE_MAX_TOKENS = 2_500
+
+const ECHO_SYSTEM = [
+  '你是「数字书房」的写作回声助手。你的唯一任务是在给出的候选记录里，挑选最能回应用户草稿/观点的条目，标明立场并写一句具体理由。',
+  '硬规则：',
+  '1) 只允许使用候选列表里原样出现的 id（格式 bookId:recordId），严禁编造、改写或截断 id；',
+  '2) stance 只能从 共鸣佐证 / 反例张力 / 跨界隐喻 / 自我回声 中选；',
+  '3) why 不超过 50 字，必须落到原文/想法里的具体词语或判断上；',
+  '4) 只输出 JSON：{"echoes":[{"id":"原样id","stance":"...","why":"..."}]}，不要解释，不要 markdown 代码块。',
+].join('\n')
+
+const TOOL_OK_ENVELOPE = {
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean', const: true },
+    data: { type: 'object', additionalProperties: true },
+  },
+  required: ['ok', 'data'],
+  additionalProperties: false,
+}
+
+const TOOL_ERROR_ENVELOPE = {
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean', const: false },
+    code: { type: 'string' },
+    message: { type: 'string' },
+  },
+  required: ['ok', 'code', 'message'],
+  additionalProperties: false,
+}
+
+const TOOL_OUTPUT_SCHEMA = { oneOf: [TOOL_OK_ENVELOPE, TOOL_ERROR_ENVELOPE] }
+
+function resolveCtxService(ctx, serviceName) {
+  if (!ctx || typeof ctx !== 'object') return null
+  if (typeof ctx.get === 'function') {
+    try {
+      const value = ctx.get(serviceName)
+      if (value) return value
+    } catch {
+      // Optional service not mounted.
+    }
+  }
+  try {
+    return ctx[serviceName] || null
+  } catch {
+    return null
+  }
+}
+
+function toolOk(data) {
+  return { ok: true, data }
+}
+
+function toolFail(code, message) {
+  return { ok: false, code, message }
+}
+
+function validateAllowedKeys(input, allowed, label) {
+  if (!isObject(input)) return `${label} 参数必须是对象`
+  for (const key of Object.keys(input)) {
+    if (!allowed.has(key)) return `未知参数字段 "${key}"`
+  }
+  return ''
+}
+
+function buildArchiveLookup(dataset) {
+  const archives = Array.isArray(dataset && dataset.archives) ? dataset.archives : []
+  const byBook = new Map()
+  const names = []
+  for (const archive of archives) {
+    if (!archive || !archive.name) continue
+    const name = String(archive.name).trim()
+    if (name === '') continue
+    names.push(name)
+    for (const rawId of Array.isArray(archive.bookIds) ? archive.bookIds : []) {
+      const id = String(rawId || '')
+      if (id === '') continue
+      if (!byBook.has(id)) byBook.set(id, [])
+      if (!byBook.get(id).includes(name)) byBook.get(id).push(name)
+    }
+  }
+  return { byBook, names, list: archives }
+}
+
+function toolBookRecord(book, noteCounts, thoughtCounts, archiveLookup) {
+  const id = String(book.bookId || '')
+  const lastRead = Number(book.readUpdateTime || book.lastNoteTime) || 0
+  return {
+    bookId: id,
+    title: String(book.title || '未命名'),
+    author: String(book.author || ''),
+    group: String(book.group || groupOf(book.category)),
+    category: String(book.category || ''),
+    publisher: String(book.publisher || ''),
+    publishYear: String(book.publishYear || ''),
+    rating: Number(book.rating) > 0 ? Number((Number(book.rating) / 10).toFixed(1)) : 0,
+    readingProgress: Number(book.readingProgress) || 0,
+    finished: Number(book.finishReading) === 1,
+    noteCount: noteCounts.get(id) || 0,
+    thoughtCount: thoughtCounts.get(id) || 0,
+    lastReadDate: formatDay(lastRead),
+    archives: archiveLookup.byBook.get(id) || [],
+    wereadUrl: bookDeepLink(id),
+  }
+}
+
+function toolEntryRecord(entry, kind, bookMap) {
+  const bookId = String(entry.bookId || '')
+  const book = bookMap.get(bookId) || {}
+  const recordId = String(entry.id || '')
+  const isThought = kind === 'thought'
+  const deepUrl = bookmarkDeepLink(bookId, entry.chapterUid, entry.range) || bookDeepLink(bookId)
+  const record = {
+    ref: `${bookId}:${recordId}`,
+    voice: isThought ? 'reader_thought' : 'book_excerpt',
+    kind,
+    bookId,
+    bookTitle: String(entry.bookTitle || book.title || ''),
+    author: String(entry.author || book.author || ''),
+    chapter: chapterOf(entry),
+    text: String(isThought ? entry.content || '' : entry.text || '').trim(),
+    date: formatDay(entry.createTime),
+    createTime: Number(entry.createTime) || 0,
+    wereadUrl: deepUrl,
+  }
+  if (isThought) {
+    const anchor = String(entry.abstract || '').trim()
+    if (anchor && anchor !== record.text) record.abstract = anchor
+    if (Number(entry.star) > 0) record.star = Number(entry.star)
+  } else if (Number(entry.colorStyle) > 0) {
+    record.colorStyle = Number(entry.colorStyle)
+  }
+  return record
+}
+
+function libraryMaps(dataset) {
+  const books = Array.isArray(dataset && dataset.books) ? dataset.books : []
+  const notes = Array.isArray(dataset && dataset.notes) ? dataset.notes : []
+  const thoughts = Array.isArray(dataset && dataset.thoughts) ? dataset.thoughts : []
+  const bookMap = new Map()
+  const noteCounts = new Map()
+  const thoughtCounts = new Map()
+  for (const book of books) {
+    const id = String(book && book.bookId ? book.bookId : '')
+    if (id !== '') bookMap.set(id, book)
+  }
+  for (const note of notes) {
+    const id = String(note && note.bookId ? note.bookId : '')
+    if (id !== '') noteCounts.set(id, (noteCounts.get(id) || 0) + 1)
+  }
+  for (const thought of thoughts) {
+    const id = String(thought && thought.bookId ? thought.bookId : '')
+    if (id !== '') thoughtCounts.set(id, (thoughtCounts.get(id) || 0) + 1)
+  }
+  return { books, notes, thoughts, bookMap, noteCounts, thoughtCounts, archiveLookup: buildArchiveLookup(dataset) }
+}
+
+const WEREAD_SEARCH_ALLOWED = new Set(['query', 'kind', 'bookId', 'author', 'category', 'archive', 'year', 'colorStyle', 'limit'])
+
+const WEREAD_SEARCH_PARAMETERS = {
+  type: 'object',
+  properties: {
+    query: { type: 'string', maxLength: 300, description: '关键词，留空则按时间倒序浏览筛选结果。' },
+    kind: { type: 'string', enum: ['all', 'books', 'notes', 'thoughts'], description: '检索范围，默认 all。' },
+    bookId: { type: 'string', description: '限定某本书的 bookId。' },
+    author: { type: 'string', description: '按作者名子串筛选。' },
+    category: { type: 'string', description: '按大类或原始分类子串筛选。' },
+    archive: { type: 'string', description: '按微信读书个人书单名筛选。' },
+    year: { type: 'integer', minimum: 2000, maximum: 2100, description: '按最近阅读或记录年份筛选。' },
+    colorStyle: { type: 'integer', minimum: 1, maximum: 10, description: '按划线颜色样式筛选（仅划线）。' },
+    limit: { type: 'integer', minimum: 1, maximum: 50, description: '每类最多返回条数，默认 15。' },
+  },
+  additionalProperties: false,
+}
+
+function checkWereadSearchArgs(args) {
+  const err = validateAllowedKeys(args, WEREAD_SEARCH_ALLOWED, 'weread_search')
+  if (err) return err
+  if (args.query !== undefined && (typeof args.query !== 'string' || args.query.length > 300)) return 'query 必须是 ≤300 字的字符串'
+  if (args.kind !== undefined && !['all', 'books', 'notes', 'thoughts'].includes(args.kind)) return 'kind 只能是 all|books|notes|thoughts'
+  if (args.bookId !== undefined && typeof args.bookId !== 'string') return 'bookId 必须是字符串'
+  if (args.author !== undefined && typeof args.author !== 'string') return 'author 必须是字符串'
+  if (args.category !== undefined && typeof args.category !== 'string') return 'category 必须是字符串'
+  if (args.archive !== undefined && typeof args.archive !== 'string') return 'archive 必须是字符串'
+  if (args.year !== undefined && (!Number.isInteger(args.year) || args.year < 2000 || args.year > 2100)) return 'year 必须是 2000–2100 之间的整数'
+  if (args.colorStyle !== undefined && (!Number.isInteger(args.colorStyle) || args.colorStyle < 1 || args.colorStyle > 10)) return 'colorStyle 必须是 1–10 之间的整数'
+  if (args.limit !== undefined && (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > 50)) return 'limit 必须是 1–50 之间的整数'
+  return ''
+}
+
+function executeWereadSearch(input, host) {
+  const args = input === undefined || input === null ? {} : input
+  const err = checkWereadSearchArgs(args)
+  if (err) return toolFail('E_BAD_REQUEST', err)
+  const dataset = host && host.dataset
+  if (!dataset || !Array.isArray(dataset.books)) {
+    return toolFail('E_EMPTY_LIBRARY', '数字书房还没有同步数据，请先在侧栏「数字书房」同步微信读书。')
+  }
+  const { books, notes, thoughts, bookMap, noteCounts, thoughtCounts, archiveLookup } = libraryMaps(dataset)
+  const query = String(args.query || '').trim()
+  const lowerQuery = query.toLowerCase()
+  const tokens = query === '' ? [] : lowerQuery.split(/\s+/).filter(Boolean)
+  const grams = query === '' ? [] : extractKeywords(query, 16)
+  const kind = args.kind || 'all'
+  const filterBookId = String(args.bookId || '').trim()
+  const filterAuthor = String(args.author || '').trim().toLowerCase()
+  const filterCategory = String(args.category || '').trim().toLowerCase()
+  const filterArchive = String(args.archive || '').trim().toLowerCase()
+  const filterYear = args.year || 0
+  const filterColor = args.colorStyle || 0
+  const limit = clampNumber(args.limit, 15, 1, 50)
+
+  const archiveBookIds = filterArchive === '' ? null : new Set()
+  if (archiveBookIds !== null) {
+    for (const arch of archiveLookup.list) {
+      if (String(arch.name || '').toLowerCase().includes(filterArchive)) {
+        for (const id of Array.isArray(arch.bookIds) ? arch.bookIds : []) archiveBookIds.add(String(id))
+      }
+    }
+  }
+
+  const matchesBookMeta = (book) => {
+    const id = String(book.bookId || '')
+    if (filterBookId && id !== filterBookId) return false
+    if (filterAuthor && !String(book.author || '').toLowerCase().includes(filterAuthor)) return false
+    if (filterCategory) {
+      const group = String(book.group || groupOf(book.category)).toLowerCase()
+      const cat = String(book.category || '').toLowerCase()
+      if (!group.includes(filterCategory) && !cat.includes(filterCategory)) return false
+    }
+    if (archiveBookIds !== null && !archiveBookIds.has(id)) return false
+    return true
+  }
+
+  const scoreText = (primary, metaText, isThought) => {
+    if (query === '') return isThought ? 0.5 : 0
+    const p = String(primary || '').toLowerCase()
+    const m = String(metaText || '').toLowerCase()
+    let score = 0
+    if (p.includes(lowerQuery)) score += 10
+    if (m.includes(lowerQuery)) score += 4
+    for (const token of tokens) {
+      if (p.includes(token)) score += 4
+      else if (m.includes(token)) score += 2
+    }
+    for (const gram of grams) {
+      if (p.includes(gram)) score += 1.5
+      else if (m.includes(gram)) score += 0.6
+    }
+    if (score > 0 && isThought) score += 0.5
+    return score
+  }
+
+  const summary = {
+    totalBooks: books.length,
+    totalNotes: notes.length,
+    totalThoughts: thoughts.length,
+    archives: archiveLookup.names.slice(0, 30),
+    categories: Array.isArray(dataset.categories) ? dataset.categories.slice(0, 12) : [],
+    updatedAt: formatDay(dataset.updatedAt),
+  }
+
+  const matchedBooks = []
+  if (kind === 'all' || kind === 'books') {
+    for (const book of books) {
+      if (!matchesBookMeta(book)) continue
+      if (filterYear > 0 && yearOf(book.readUpdateTime || book.lastNoteTime) !== filterYear) continue
+      const metaText = `${book.title || ''} ${book.author || ''} ${book.category || ''} ${book.group || ''} ${book.publisher || ''}`
+      const score = query === '' ? (Number(book.readUpdateTime || book.lastNoteTime) || 0) : scoreText(`${book.title || ''} ${book.author || ''}`, metaText, false)
+      if (query !== '' && score <= 0) continue
+      matchedBooks.push({ score, at: Number(book.readUpdateTime || book.lastNoteTime) || 0, book: toolBookRecord(book, noteCounts, thoughtCounts, archiveLookup) })
+    }
+    matchedBooks.sort((a, b) => b.score - a.score || b.at - a.at)
+  }
+
+  const matchedRecords = []
+  const scanEntry = (entry, entryKind) => {
+    const bookId = String(entry.bookId || '')
+    const book = bookMap.get(bookId) || { bookId, title: entry.bookTitle, author: entry.author }
+    if (!matchesBookMeta(book)) return
+    if (filterYear > 0 && yearOf(entry.createTime) !== filterYear) return
+    if (entryKind === 'note' && filterColor > 0 && Number(entry.colorStyle) !== filterColor) return
+    if (entryKind === 'thought' && filterColor > 0) return
+    const primary = entryKind === 'thought' ? `${entry.content || ''} ${entry.abstract || ''}` : entry.text || ''
+    const metaText = `${entry.bookTitle || book.title || ''} ${entry.author || book.author || ''} ${chapterOf(entry)}`
+    const score = query === '' ? 0 : scoreText(primary, metaText, entryKind === 'thought')
+    if (query !== '' && score <= 0) return
+    matchedRecords.push({
+      score,
+      at: Number(entry.createTime) || 0,
+      record: toolEntryRecord(entry, entryKind, bookMap),
+    })
+  }
+  if (kind === 'all' || kind === 'notes') for (const note of notes) scanEntry(note, 'note')
+  if (kind === 'all' || kind === 'thoughts') for (const thought of thoughts) scanEntry(thought, 'thought')
+  matchedRecords.sort((a, b) => b.score - a.score || b.at - a.at)
+
+  return toolOk({
+    query,
+    kind,
+    summary,
+    totalMatchedBooks: matchedBooks.length,
+    totalMatchedRecords: matchedRecords.length,
+    books: matchedBooks.slice(0, limit).map((item) => item.book),
+    records: matchedRecords.slice(0, limit).map((item) => item.record),
+  })
+}
+
+function renderWereadSearchResult(args, value) {
+  if (!value || value.ok !== true) {
+    return [{ type: 'text', text: `weread_search 失败（${value && value.code ? value.code : 'E_IO'}）：${value && value.message ? value.message : ''}` }]
+  }
+  const d = value.data || {}
+  const lines = [`书房检索${d.query ? `「${d.query}」` : ''}：命中书籍 ${d.totalMatchedBooks || 0} 本、记录 ${d.totalMatchedRecords || 0} 条。`]
+  for (const r of (d.records || []).slice(0, 4)) {
+    const tag = r.voice === 'reader_thought' ? '想法' : '原文'
+    lines.push(`- [${r.ref}] ${tag}《${r.bookTitle}》：${String(r.text || '').replace(/\s+/g, ' ').slice(0, 48)}`)
+  }
+  if ((d.totalMatchedRecords || 0) === 0) {
+    for (const b of (d.books || []).slice(0, 4)) {
+      lines.push(`- 《${b.title}》${b.author ? ` · ${b.author}` : ''}（划线 ${b.noteCount} / 想法 ${b.thoughtCount}）`)
+    }
+  }
+  return [{ type: 'text', text: lines.join('\n') }]
+}
+
+const WEREAD_BOOK_ALLOWED = new Set(['bookId', 'title', 'chapter', 'limit'])
+
+const WEREAD_BOOK_PARAMETERS = {
+  type: 'object',
+  properties: {
+    bookId: { type: 'string', description: '书籍 bookId（与 title 至少传一个）。' },
+    title: { type: 'string', description: '书名精确或模糊匹配（与 bookId 至少传一个）。' },
+    chapter: { type: 'string', description: '可选，只返回章节名包含该词的章节。' },
+    limit: { type: 'integer', minimum: 1, maximum: 200, description: '最多返回记录数（优先完整保留个人想法），默认 80。' },
+  },
+  additionalProperties: false,
+}
+
+function checkWereadBookArgs(args) {
+  const err = validateAllowedKeys(args, WEREAD_BOOK_ALLOWED, 'weread_book')
+  if (err) return err
+  const bookId = typeof args.bookId === 'string' ? args.bookId.trim() : ''
+  const title = typeof args.title === 'string' ? args.title.trim() : ''
+  if (bookId === '' && title === '') return 'bookId 与 title 至少提供一个'
+  if (args.chapter !== undefined && typeof args.chapter !== 'string') return 'chapter 必须是字符串'
+  if (args.limit !== undefined && (!Number.isInteger(args.limit) || args.limit < 1 || args.limit > 200)) return 'limit 必须是 1–200 之间的整数'
+  return ''
+}
+
+function executeWereadBook(input, host) {
+  const args = input === undefined || input === null ? {} : input
+  const err = checkWereadBookArgs(args)
+  if (err) return toolFail('E_BAD_REQUEST', err)
+  const dataset = host && host.dataset
+  if (!dataset || !Array.isArray(dataset.books)) {
+    return toolFail('E_EMPTY_LIBRARY', '数字书房还没有同步数据，请先在侧栏「数字书房」同步微信读书。')
+  }
+  const { books, notes, thoughts, bookMap, noteCounts, thoughtCounts, archiveLookup } = libraryMaps(dataset)
+  const bookIdArg = String(args.bookId || '').trim()
+  const titleArg = String(args.title || '').trim().toLowerCase()
+  const chapterArg = String(args.chapter || '').trim().toLowerCase()
+  const limit = clampNumber(args.limit, 80, 1, 200)
+
+  let chosen = null
+  let alternatives = []
+  if (bookIdArg !== '') {
+    chosen = bookMap.get(bookIdArg) || null
+    if (!chosen) return toolFail('E_NOT_FOUND', `书房中找不到 bookId=${bookIdArg} 的书`)
+  } else {
+    const scored = []
+    for (const book of books) {
+      const t = String(book.title || '').toLowerCase()
+      const a = String(book.author || '').toLowerCase()
+      let score = 0
+      if (t === titleArg) score = 100
+      else if (t.startsWith(titleArg)) score = 60
+      else if (t.includes(titleArg)) score = 40
+      else if (a.includes(titleArg)) score = 15
+      if (score === 0) continue
+      const weight = (noteCounts.get(book.bookId) || 0) + (thoughtCounts.get(book.bookId) || 0) * 2
+      scored.push({ score, weight, book })
+    }
+    if (scored.length === 0) return toolFail('E_NOT_FOUND', `书房中找不到书名匹配「${args.title}」的书`)
+    scored.sort((a, b) => b.score - a.score || b.weight - a.weight)
+    chosen = scored[0].book
+    alternatives = scored.slice(1, 6).map((item) => ({
+      bookId: item.book.bookId,
+      title: item.book.title || '',
+      author: item.book.author || '',
+      noteCount: noteCounts.get(item.book.bookId) || 0,
+      thoughtCount: thoughtCounts.get(item.book.bookId) || 0,
+    }))
+  }
+
+  const targetId = String(chosen.bookId)
+  const bookNotes = notes
+    .filter((note) => String(note.bookId) === targetId && (chapterArg === '' || chapterOf(note).toLowerCase().includes(chapterArg)))
+    .sort((a, b) => (Number(a.createTime) || 0) - (Number(b.createTime) || 0))
+  const bookThoughts = thoughts
+    .filter((thought) => String(thought.bookId) === targetId && (chapterArg === '' || chapterOf(thought).toLowerCase().includes(chapterArg)))
+    .sort((a, b) => (Number(a.createTime) || 0) - (Number(b.createTime) || 0))
+
+  // Prefer keeping every personal thought when truncating a very large book.
+  const keptThoughts = bookThoughts.slice(0, limit)
+  const noteBudget = Math.max(0, limit - keptThoughts.length)
+  const keptNotes = bookNotes.slice(0, noteBudget)
+  const truncated = keptThoughts.length < bookThoughts.length || keptNotes.length < bookNotes.length
+
+  const grouped = new Map()
+  const pushItem = (raw, kind) => {
+    const ch = chapterOf(raw) || '未分章节'
+    if (!grouped.has(ch)) grouped.set(ch, [])
+    grouped.get(ch).push(toolEntryRecord(raw, kind, bookMap))
+  }
+  for (const note of keptNotes) pushItem(note, 'note')
+  for (const thought of keptThoughts) pushItem(thought, 'thought')
+  const chapters = Array.from(grouped.entries()).map(([chapter, items]) => ({
+    chapter,
+    items: items.sort((a, b) => a.createTime - b.createTime),
+  }))
+
+  // Also pull saved AI insights and walk maps that reference this bookId.
+  const savedInsights = []
+  try {
+    const iv = typeof host.insightView === 'function' ? host.insightView() : null
+    for (const item of Array.isArray(iv && iv.insights) ? iv.insights : []) {
+      const cites = Array.isArray(item.citations) ? item.citations : []
+      const hitsBook = cites.some((ref) => String(ref).startsWith(`${targetId}:`)) || (item.scope && String(item.scope.bookId || '') === targetId)
+      if (!hitsBook) continue
+      savedInsights.push({
+        kind: 'insight',
+        id: item.id,
+        title: item.title || item.templateTitle || '',
+        excerpt: String(item.body || item.answer || '').slice(0, 220),
+        date: formatDay(item.createdAt || item.updatedAt),
+      })
+    }
+  } catch {
+    // Non-fatal: insight store is optional context.
+  }
+  try {
+    const wv = typeof host.walkSavedView === 'function' ? host.walkSavedView() : null
+    for (const item of Array.isArray(wv && wv.saved) ? wv.saved : []) {
+      const seedMatch = item.seed && String(item.seed.bookId || '') === targetId
+      const linkMatch = Array.isArray(item.links) && item.links.some((link) => String(link.bookId || '') === targetId)
+      if (!seedMatch && !linkMatch) continue
+      savedInsights.push({
+        kind: 'walk',
+        id: item.id,
+        title: item.title || '',
+        excerpt: (Array.isArray(item.links) ? item.links : [])
+          .slice(0, 3)
+          .map((link) => `${link.relation || '关联'}《${link.bookTitle || ''}》：${link.reason || ''}`)
+          .join('；')
+          .slice(0, 220),
+        date: formatDay(item.createdAt || item.generatedAt),
+      })
+    }
+  } catch {
+    // Non-fatal: walk store is optional context.
+  }
+
+  return toolOk({
+    book: {
+      ...toolBookRecord(chosen, noteCounts, thoughtCounts, archiveLookup),
+      intro: String(chosen.intro || ''),
+    },
+    alternatives,
+    totalNotes: bookNotes.length,
+    totalThoughts: bookThoughts.length,
+    returnedNotes: keptNotes.length,
+    returnedThoughts: keptThoughts.length,
+    truncated,
+    chapters,
+    savedInsights: savedInsights.slice(0, 10),
+  })
+}
+
+function renderWereadBookResult(args, value) {
+  if (!value || value.ok !== true) {
+    return [{ type: 'text', text: `weread_book 失败（${value && value.code ? value.code : 'E_IO'}）：${value && value.message ? value.message : ''}` }]
+  }
+  const d = value.data || {}
+  const b = d.book || {}
+  const lines = [
+    `《${b.title || ''}》${b.author ? ` · ${b.author}` : ''}${b.group ? `（${b.group}）` : ''}`,
+    `划线 ${d.returnedNotes || 0}/${d.totalNotes || 0} 条 · 想法 ${d.returnedThoughts || 0}/${d.totalThoughts || 0} 条 · ${d.chapters ? d.chapters.length : 0} 个章节`,
+  ]
+  if (d.savedInsights && d.savedInsights.length > 0) lines.push(`关联历史洞察/漫步：${d.savedInsights.length} 条`)
+  if (d.alternatives && d.alternatives.length > 0) lines.push(`其他候选：${d.alternatives.slice(0, 3).map((x) => `《${x.title}》`).join('、')}`)
+  if (d.truncated) lines.push('注：记录数已按 limit 截断，优先保留了个人想法。')
+  return [{ type: 'text', text: lines.join('\n') }]
+}
+
+const WEREAD_ECHO_ALLOWED = new Set(['text', 'lens', 'limit', 'refine'])
+
+const WEREAD_ECHO_PARAMETERS = {
+  type: 'object',
+  properties: {
+    text: { type: 'string', minLength: 2, maxLength: 6000, description: '正在写的草稿段落、论点、困惑或决策问题。' },
+    lens: { type: 'string', enum: ['all', 'resonance', 'tension', 'voice'], description: '回声视角：all 兼顾 / resonance 共鸣佐证 / tension 反例张力 / voice 个人历史原声。' },
+    limit: { type: 'integer', minimum: 3, maximum: 15, description: '最多返回回声条数，默认 8。' },
+    refine: { type: 'boolean', description: '是否尝试使用宿主当前默认模型快速精排与标注理由，默认 true。' },
+  },
+  required: ['text'],
+  additionalProperties: false,
+}
+
+function checkWereadEchoArgs(args) {
+  const err = validateAllowedKeys(args, WEREAD_ECHO_ALLOWED, 'weread_echo')
+  if (err) return err
+  if (typeof args.text !== 'string' || args.text.trim().length < 2 || args.text.length > 6000) {
+    return 'text 必须是 2–6000 字的字符串'
+  }
+  if (args.lens !== undefined && !['all', 'resonance', 'tension', 'voice'].includes(args.lens)) {
+    return 'lens 只能是 all|resonance|tension|voice'
+  }
+  if (args.limit !== undefined && (!Number.isInteger(args.limit) || args.limit < 3 || args.limit > 15)) {
+    return 'limit 必须是 3–15 之间的整数'
+  }
+  if (args.refine !== undefined && typeof args.refine !== 'boolean') {
+    return 'refine 必须是布尔值'
+  }
+  return ''
+}
+
+function recallEchoCandidates(dataset, text, lens, candidateLimit = 24) {
+  const { bookMap, notes, thoughts } = libraryMaps(dataset)
+  const rawRecords = []
+  for (const note of notes) {
+    const body = String(note.text || '').trim()
+    if (body === '') continue
+    rawRecords.push({ raw: note, kind: 'note', body, keywords: new Set(extractKeywords(body, 20)) })
+  }
+  for (const thought of thoughts) {
+    const body = String(thought.content || '').trim()
+    if (body === '') continue
+    const combined = `${body} ${String(thought.abstract || '').trim()}`
+    rawRecords.push({ raw: thought, kind: 'thought', body, keywords: new Set(extractKeywords(combined, 24)) })
+  }
+  const total = rawRecords.length
+  if (total === 0) return { total: 0, candidates: [] }
+
+  const queryGrams = extractKeywords(text, 28)
+  const lowerDraft = text.toLowerCase()
+  const df = new Map()
+  for (const rec of rawRecords) {
+    for (const gram of rec.keywords) {
+      df.set(gram, (df.get(gram) || 0) + 1)
+    }
+  }
+  const idf = (gram) => Math.log(1 + total / (1 + (df.get(gram) || 0)))
+
+  const scored = []
+  for (const rec of rawRecords) {
+    const shared = []
+    let base = 0
+    for (const gram of queryGrams) {
+      if (rec.keywords.has(gram) || rec.body.toLowerCase().includes(gram)) {
+        shared.push(gram)
+        base += idf(gram)
+      }
+    }
+    if (shared.length === 0 && lowerDraft.length >= 4 && !rec.body.toLowerCase().includes(lowerDraft.slice(0, Math.min(8, lowerDraft.length)))) {
+      continue
+    }
+    const isThought = rec.kind === 'thought'
+    const hasTension = ECHO_TENSION_MARKERS.some((marker) => rec.body.includes(marker))
+    let score = base
+    if (lens === 'voice') score *= isThought ? 1.45 : 0.85
+    else if (lens === 'all' && isThought) score *= 1.15
+    if (lens === 'tension' && hasTension) score += 2.2
+    else if (hasTension && shared.length > 0 && lens !== 'resonance') score += 0.4
+    const stance = isThought
+      ? '自我回声'
+      : lens === 'tension' || (hasTension && lens === 'all' && shared.length >= 1)
+        ? '反例张力'
+        : '共鸣佐证'
+    const why =
+      shared.length > 0
+        ? `与草稿共享关键词「${shared.slice(0, 3).join('」「')}」${stance === '反例张力' ? '，且包含转折或边界提示。' : '，可对照论证。'}`
+        : '与草稿片段字面呼应，可作直接引证或反照。'
+    const record = toolEntryRecord(rec.raw, rec.kind, bookMap)
+    scored.push({ score, shared, stance, why, record, raw: rec.raw })
+  }
+
+  scored.sort((a, b) => b.score - a.score || b.record.createTime - a.record.createTime)
+  const picked = []
+  const perBook = new Map()
+  for (const item of scored) {
+    if (picked.length >= candidateLimit) break
+    const count = perBook.get(item.record.bookId) || 0
+    if (count >= 3) continue
+    picked.push(item)
+    perBook.set(item.record.bookId, count + 1)
+  }
+  return { total, candidates: picked }
+}
+
+function parseEchoModelJson(rawText, allowedRefs) {
+  const allowed = new Set(allowedRefs)
+  const text = String(rawText || '').trim()
+  if (text === '') return []
+  const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(text)
+  const body = fence ? fence[1].trim() : text
+  const start = body.indexOf('{')
+  const end = body.lastIndexOf('}')
+  if (start < 0 || end <= start) return []
+  let parsed = null
+  try {
+    parsed = JSON.parse(body.slice(start, end + 1))
+  } catch {
+    return []
+  }
+  const rows = Array.isArray(parsed && parsed.echoes) ? parsed.echoes : []
+  const seen = new Set()
+  const out = []
+  for (const row of rows) {
+    if (!isObject(row)) continue
+    const id = String(row.id || '').trim().replace(/^\[|\]$/g, '')
+    if (!allowed.has(id) || seen.has(id)) continue
+    seen.add(id)
+    const stance = ECHO_STANCES.includes(row.stance) ? row.stance : '共鸣佐证'
+    const why = String(row.why || '').trim().slice(0, 60)
+    if (why === '') continue
+    out.push({ ref: id, stance, why })
+  }
+  return out
+}
+
+async function listToolChatCandidates(ctx) {
+  const llm = resolveCtxService(ctx, 'llm')
+  if (!llm) return { llm: null, candidates: [] }
+  const selector = resolveCtxService(ctx, 'agentDefaultModel')
+  let selection = null
+  if (selector && typeof selector.currentSelection === 'function') {
+    try {
+      selection = selector.currentSelection()
+      if (selection && typeof selection.then === 'function') selection = await selection
+    } catch {
+      selection = null
+    }
+  }
+  const seen = new Set()
+  const candidates = []
+  const push = (provider, model) => {
+    const p = String(provider || '').trim()
+    const m = String(model || '').trim()
+    if (!p || !m) return
+    const key = `${p}/${m}`
+    if (seen.has(key)) return
+    seen.add(key)
+    candidates.push({ provider: p, model: m })
+  }
+  if (selection && selection.provider && selection.model) {
+    push(selection.provider, selection.model)
+  }
+  try {
+    const providers = await llm.listProviders()
+    for (const provider of Array.isArray(providers) ? providers : []) {
+      if (candidates.length >= 3) break
+      if (!provider || typeof provider.id !== 'string' || provider.id === '') continue
+      const models = await llm.listModels(provider.id)
+      const first = Array.isArray(models) ? models.find((item) => item && typeof item.id === 'string' && item.id !== '') : null
+      if (first) push(provider.id, first.id)
+    }
+  } catch {
+    // Ignore catalog failure; fallback to local recall.
+  }
+  return { llm, candidates }
+}
+
+async function refineEchoWithModel(ctx, draftText, lens, candidateItems, limit) {
+  const { llm, candidates } = await listToolChatCandidates(ctx)
+  if (!llm || candidates.length === 0) return { ok: false, reason: 'no-model', echoes: [] }
+  const allowedRefs = candidateItems.map((item) => item.record.ref)
+  const promptLines = [
+    `【观察视角】${lens}`,
+    `【用户当前文本】\n${draftText.slice(0, 1800)}`,
+    '',
+    '【候选记录】',
+  ]
+  for (const item of candidateItems) {
+    const r = item.record
+    const tag = r.voice === 'reader_thought' ? '个人想法' : '书中原文'
+    promptLines.push(`- id: ${r.ref}`)
+    promptLines.push(`  [${tag}] 《${r.bookTitle}》${r.author ? ` · ${r.author}` : ''}${r.chapter ? ` · ${r.chapter}` : ''}`)
+    promptLines.push(`  ${r.text.slice(0, 260)}`)
+  }
+  promptLines.push('', `请从以上候选中选出最相关的最多 ${limit} 条，严格输出 JSON：{"echoes":[{"id":"原样复制id","stance":"共鸣佐证|反例张力|跨界隐喻|自我回声","why":"不超过50字的具体理由"}]}`)
+  const prompt = promptLines.join('\n')
+  let lastReason = 'model-error'
+  for (const cand of candidates.slice(0, 2)) {
+    const controller = new AbortController()
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, ECHO_REFINE_TIMEOUT_MS)
+    try {
+      let text = ''
+      let reasoning = ''
+      const stream = llm.stream({
+        provider: cand.provider,
+        model: cand.model,
+        system: ECHO_SYSTEM,
+        messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
+        maxTokens: ECHO_REFINE_MAX_TOKENS,
+        signal: controller.signal,
+      })
+      for await (const chunk of stream) {
+        if (!chunk) continue
+        if (chunk.type === 'text-delta' && chunk.text) text += chunk.text
+        else if (chunk.type === 'reasoning-delta' && chunk.text) reasoning += chunk.text
+      }
+      const parsed = parseEchoModelJson(text.trim() !== '' ? text : reasoning, allowedRefs)
+      if (parsed.length > 0) return { ok: true, reason: '', echoes: parsed }
+      lastReason = 'model-unparsable'
+    } catch (error) {
+      lastReason = timedOut || (error && error.name === 'AbortError') ? 'model-timeout' : 'model-error'
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  return { ok: false, reason: lastReason, echoes: [] }
+}
+
+async function executeWereadEcho(input, host, ctx) {
+  const args = input === undefined || input === null ? {} : input
+  const err = checkWereadEchoArgs(args)
+  if (err) return toolFail('E_BAD_REQUEST', err)
+  const dataset = host && host.dataset
+  if (!dataset || !Array.isArray(dataset.books)) {
+    return toolFail('E_EMPTY_LIBRARY', '数字书房还没有同步数据，请先在侧栏「数字书房」同步微信读书。')
+  }
+  const text = args.text.trim()
+  const lens = args.lens || 'all'
+  const limit = clampNumber(args.limit, 8, 3, 15)
+  const refine = args.refine !== false
+  const { total, candidates } = recallEchoCandidates(dataset, text, lens, 24)
+
+  if (candidates.length === 0) {
+    return toolOk({
+      lens,
+      degraded: false,
+      degradedReason: '',
+      totalLibraryRecords: total,
+      echoes: [],
+      sourcePackMarkdown: '',
+    })
+  }
+
+  // Diverse local fallback: max 2 per book unless the candidate pool is smaller.
+  const pickDiverseLocal = (pool, cap) => {
+    const out = []
+    const perBook = new Map()
+    for (const item of pool) {
+      if (out.length >= cap) break
+      const c = perBook.get(item.record.bookId) || 0
+      if (c >= 2) continue
+      out.push(item)
+      perBook.set(item.record.bookId, c + 1)
+    }
+    if (out.length < Math.min(cap, pool.length)) {
+      const used = new Set(out.map((item) => item.record.ref))
+      for (const item of pool) {
+        if (out.length >= cap) break
+        if (!used.has(item.record.ref)) out.push(item)
+      }
+    }
+    return out
+  }
+
+  const byRef = new Map(candidates.map((item) => [item.record.ref, item]))
+  let degraded = !refine
+  let degradedReason = refine ? '' : 'refine-disabled'
+  let finalEchoes = []
+
+  if (refine) {
+    const refined = await refineEchoWithModel(ctx, text, lens, candidates, limit)
+    const minKeep = Math.min(3, candidates.length)
+    if (refined.ok && refined.echoes.length >= minKeep) {
+      finalEchoes = refined.echoes.slice(0, limit).map((hit) => {
+        const base = byRef.get(hit.ref)
+        return { ...base.record, stance: hit.stance, why: hit.why, raw: base.raw }
+      })
+    } else {
+      degraded = true
+      degradedReason = refined.ok ? 'model-insufficient' : refined.reason
+    }
+  }
+  if (finalEchoes.length === 0) {
+    finalEchoes = pickDiverseLocal(candidates, limit).map((item) => ({
+      ...item.record,
+      stance: item.stance,
+      why: item.why,
+      raw: item.raw,
+    }))
+  }
+
+  // Generate a ready-to-paste writing source pack from the hit echoes.
+  let sourcePackMarkdown = ''
+  try {
+    const { bookMap } = libraryMaps(dataset)
+    const bookIds = new Set(finalEchoes.map((item) => item.bookId))
+    const pickedBooks = Array.from(bookIds).map((id) => bookMap.get(id) || { bookId: id, title: id, author: '' })
+    const pickedNotes = finalEchoes.filter((item) => item.kind === 'note').map((item) => item.raw)
+    const pickedThoughts = finalEchoes.filter((item) => item.kind === 'thought').map((item) => item.raw)
+    sourcePackMarkdown = buildWritingSourcePack({ books: pickedBooks, notes: pickedNotes, thoughts: pickedThoughts }, {}, formatNowIso()).markdown
+  } catch {
+    sourcePackMarkdown = ''
+  }
+
+  const echoes = finalEchoes.map(({ raw, ...rest }) => rest)
+  return toolOk({
+    lens,
+    degraded,
+    degradedReason,
+    totalLibraryRecords: total,
+    echoes,
+    sourcePackMarkdown,
+  })
+}
+
+function renderWereadEchoResult(args, value) {
+  if (!value || value.ok !== true) {
+    return [{ type: 'text', text: `weread_echo 失败（${value && value.code ? value.code : 'E_IO'}）：${value && value.message ? value.message : ''}` }]
+  }
+  const d = value.data || {}
+  const list = Array.isArray(d.echoes) ? d.echoes : []
+  const mode = d.degraded ? `本地召回${d.degradedReason ? `（${d.degradedReason}）` : ''}` : '模型精排'
+  const lines = [`书房回声（${d.lens || 'all'} · ${mode}）：找到 ${list.length} 条关联记录。`]
+  for (const item of list.slice(0, 4)) {
+    lines.push(`- [${item.ref}] ${item.stance}《${item.bookTitle}》：${item.why}`)
+  }
+  return [{ type: 'text', text: lines.join('\n') }]
+}
+
+function makeWereadToolDefinitions(host, ctx) {
+  return [
+    {
+      name: 'weread_search',
+      description:
+        'Search the user\'s local WeRead digital study (books, highlights, personal thoughts, categories, and personal booklists/archives). Read-only. Every record returns ref (`bookId:recordId`), voice (`book_excerpt` vs `reader_thought`), and a WeRead deep link when available.',
+      parameters: WEREAD_SEARCH_PARAMETERS,
+      output: { schema: TOOL_OUTPUT_SCHEMA, render: renderWereadSearchResult },
+      timeoutMs: 15_000,
+      isConcurrencySafe: () => true,
+      execute: async (args) => {
+        try {
+          return executeWereadSearch(args, host)
+        } catch (error) {
+          return toolFail('E_IO', error instanceof Error ? error.message : String(error))
+        }
+      },
+    },
+    {
+      name: 'weread_book',
+      description:
+        'Retrieve one book\'s metadata, chapter-ordered highlights and personal thoughts, personal booklists/archives, and saved AI insights/walk clues referencing that book. Provide either bookId or title.',
+      parameters: WEREAD_BOOK_PARAMETERS,
+      output: { schema: TOOL_OUTPUT_SCHEMA, render: renderWereadBookResult },
+      timeoutMs: 15_000,
+      isConcurrencySafe: () => true,
+      execute: async (args) => {
+        try {
+          return executeWereadBook(args, host)
+        } catch (error) {
+          return toolFail('E_IO', error instanceof Error ? error.message : String(error))
+        }
+      },
+    },
+    {
+      name: 'weread_echo',
+      description:
+        'Echo relevant highlights and personal thoughts from the user\'s local WeRead study against a draft paragraph, argument, or question. Supports lens=all|resonance|tension|voice, optional model reranking with strict ref allowlist validation, and returns a structured writing source pack Markdown.',
+      parameters: WEREAD_ECHO_PARAMETERS,
+      output: { schema: TOOL_OUTPUT_SCHEMA, render: renderWereadEchoResult },
+      timeoutMs: 30_000,
+      isConcurrencySafe: () => true,
+      execute: async (args) => {
+        try {
+          return await executeWereadEcho(args, host, ctx)
+        } catch (error) {
+          return toolFail('E_IO', error instanceof Error ? error.message : String(error))
+        }
+      },
+    },
+  ]
+}
+
+function wereadPromptSection() {
+  return {
+    name: 'weread-gather',
+    order: 910,
+    text: [
+      '用户在本机维护着「数字书房」（微信读书个人书架、书单、划线与想法库，全部只读）。',
+      '1. 当用户问「我读过什么书 / 我在某书单里有什么 / 我关于某主题划过什么 / 这本书我记了哪些笔记 / 结合我的读书笔记写文章或拍一拍我的观点」时，主动调用 `weread_search`、`weread_book`、`weread_echo`。',
+      '2. 原声与原文物理隔离铁律：`voice: "book_excerpt"` 是书中作者原文，`voice: "reader_thought"` 是用户本人的想法。引用时必须明确区分两者，不得把用户想法写成作者观点，也不得改写原话。',
+      '3. 引用必须原样保留 `[bookId:recordId]` 标记，且只能引用工具真实返回的条目；严禁编造未返回的引语、章节、页码或书目。',
+      '4. 写作场景优先调用 `weread_echo`（必要时用 `lens: "tension"` 找反例张力、`lens: "voice"` 找用户历史原声），可直接复用其返回的 `sourcePackMarkdown`。',
+    ].join('\n'),
+  }
+}
+
+function registerWereadTools(ctx, host) {
+  const tools = resolveCtxService(ctx, 'tools')
+  if (!tools || typeof tools.register !== 'function') {
+    return { registered: false, dispose: () => {} }
+  }
+  const disposers = []
+  let registeredCount = 0
+  for (const definition of makeWereadToolDefinitions(host, ctx)) {
+    try {
+      const dispose = tools.register(definition)
+      registeredCount += 1
+      if (typeof dispose === 'function') disposers.push(dispose)
+    } catch (error) {
+      console.warn('[weread-gather] tool not registered', definition.name, error instanceof Error ? error.message : error)
+    }
+  }
+  return {
+    registered: registeredCount > 0,
+    dispose: () => {
+      for (const dispose of disposers.splice(0)) {
+        try {
+          dispose()
+        } catch {
+          // Host already disposed.
+        }
+      }
+    },
+  }
+}
+
+export const name = 'dsh-weread-gather'
+export const inject = ['webServer', 'tools', 'systemPrompt']
 
 /**
  * Pure helpers exposed for `scripts/export-selftest.cjs`. Nothing here touches
@@ -6060,6 +7340,10 @@ export const inject = ['webServer']
  */
 export const __internals = {
   buildExportDocument,
+  buildWritingSourcePack,
+  inspectExportTarget,
+  bookDeepLink,
+  bookmarkDeepLink,
   exportOptions,
   chapterGroups,
   formatStamp,
@@ -6129,10 +7413,21 @@ export const __internals = {
   migrateWalkState,
   WALK_SCHEMA_VERSION,
   WALK_STORE_LIMIT,
+  WEREAD_TOOL_NAMES,
+  makeWereadToolDefinitions,
+  wereadPromptSection,
+  registerWereadTools,
+  executeWereadSearch,
+  executeWereadBook,
+  executeWereadEcho,
+  recallEchoCandidates,
+  parseEchoModelJson,
 }
 
 export function apply(ctx) {
   const host = createHost({})
+  const toolStatus = { registered: false, names: [...WEREAD_TOOL_NAMES], promptRegistered: false }
+  host.agentToolsStatus = () => ({ ...toolStatus, names: [...toolStatus.names] })
   try {
     mkdirSync(host.dir, { recursive: true })
   } catch {
@@ -6159,4 +7454,39 @@ export function apply(ctx) {
       }
     }
   }, 'weread-gather: routes')
+
+  // Read-only DSH session tools (weread_search / weread_book / weread_echo).
+  ctx.effect(() => {
+    const handle = registerWereadTools(ctx, host)
+    toolStatus.registered = handle.registered
+    return () => {
+      toolStatus.registered = false
+      handle.dispose()
+    }
+  }, 'weread-gather: tools')
+
+  // Concise citation/voice isolation rule for sessions using the study tools.
+  ctx.effect(() => {
+    const systemPrompt = resolveCtxService(ctx, 'systemPrompt')
+    if (!systemPrompt || typeof systemPrompt.section !== 'function') {
+      toolStatus.promptRegistered = false
+      return () => {}
+    }
+    try {
+      const dispose = systemPrompt.section(wereadPromptSection())
+      toolStatus.promptRegistered = true
+      return () => {
+        toolStatus.promptRegistered = false
+        try {
+          if (typeof dispose === 'function') dispose()
+        } catch {
+          // Host already disposed.
+        }
+      }
+    } catch (error) {
+      toolStatus.promptRegistered = false
+      console.warn('[weread-gather] prompt section not mounted', error instanceof Error ? error.message : error)
+      return () => {}
+    }
+  }, 'weread-gather: prompt')
 }

@@ -40,7 +40,7 @@ async function main() {
   console.log(`dataset: ${books.length} books · ${allNotes.length} highlights · ${allThoughts.length} thoughts`)
 
   const mod = await import('../index.js')
-  const { buildExportDocument } = mod.__internals
+  const { buildExportDocument, buildWritingSourcePack, inspectExportTarget } = mod.__internals
   const now = '2026-11-08T19:00:00+08:00'
 
   // ---- 1. one book that carries both kinds of entry -------------------------
@@ -140,6 +140,32 @@ async function main() {
     threw = true
   }
   check('空选择：抛出可读错误', threw)
+
+  // ---- 7. writing source pack & manual edit detection ----------------------
+  const pack = buildWritingSourcePack({ books: [book], notes: bucket.notes.slice(0, 2), thoughts: bucket.thoughts.slice(0, 2) }, {}, now)
+  const packFm = frontMatter(pack.markdown)
+  check('来源包：kind 为 writing-source-pack', fmValue(packFm, 'kind') === '"writing-source-pack"')
+  check('来源包：containsAI 为 false', fmValue(packFm, 'containsAI') === 'false')
+  check('来源包：含「我的原声观点」节', pack.markdown.includes('## 我的原声观点（个人想法）'))
+  check('来源包：含「书中原文证据」节', pack.markdown.includes('## 书中原文证据（划线摘录）'))
+  check('来源包：含「引用核验表」节', pack.markdown.includes('## 引用核验表'))
+  check('来源包：含 [bookId:recordId] 标记', pack.markdown.includes(`[${book.bookId}:${bucket.notes[0].id}]`))
+
+  const { mkdtempSync, writeFileSync, rmSync } = require('node:fs')
+  const { tmpdir } = require('node:os')
+  const tmpDir = mkdtempSync(join(tmpdir(), 'wr-export-check-'))
+  try {
+    const cleanFile = join(tmpDir, 'clean.md')
+    writeFileSync(cleanFile, single.markdown, 'utf8')
+    const cleanInfo = inspectExportTarget(cleanFile)
+    check('完整性核验：未修改文件识别为 handEdited=false', cleanInfo.exists === true && cleanInfo.handEdited === false && cleanInfo.exportId === single.exportId)
+    const editedFile = join(tmpDir, 'edited.md')
+    writeFileSync(editedFile, `${single.markdown}\n我自己补的一段笔记。\n`, 'utf8')
+    const editedInfo = inspectExportTarget(editedFile)
+    check('完整性核验：手工修改文件识别为 handEdited=true', editedInfo.exists === true && editedInfo.handEdited === true)
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true })
+  }
 
   console.log(notes.join('\n'))
   if (failures.length > 0) {

@@ -66,6 +66,27 @@ async function main() {
     assert.equal(plan.skipped.length, 0)
   })
 
+  check('read:false → 计数器未变也会自动续抓', () => {
+    const pendingLedger = {
+      ...ledger,
+      b: { ...ledger.b, read: false },
+    }
+    const plan = planBookRefresh(pendingLedger, books, { full: false })
+    assert.deepEqual(plan.refresh.map((n) => n.bookId), ['b'])
+    assert.deepEqual(plan.skipped, ['a', 'c'])
+  })
+
+  check('read:true → 计数器未变则跳过', () => {
+    const readLedger = {
+      a: { ...ledger.a, read: true },
+      b: { ...ledger.b, read: true },
+      c: { ...ledger.c, read: true },
+    }
+    const plan = planBookRefresh(readLedger, books, { full: false })
+    assert.equal(plan.refresh.length, 0)
+    assert.equal(plan.skipped.length, 3)
+  })
+
   check('旧条目搬运：未重拉且在架的书保留', () => {
     const previous = {
       notes: [
