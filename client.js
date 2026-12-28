@@ -227,6 +227,18 @@ window.__ModuleLoader__.load({
       'walk.fail.unparsableNext': '模型回答了但格式没有匹配上；换个批次或再点一次「刷新」通常能成功。',
       'walk.image.cancelled': '已取消，没有写文件',
       'walk.receipt.refined': '模型已重新关联 {count} 条线索',
+      'walk.trail.label': '游走轨迹',
+      'walk.trail.back': '← 回退',
+      'walk.trail.clear': '清空',
+      'walk.trail.pack': '轨迹来源包（{count} 步）',
+      'walk.trail.drawerTitle': '游走轨迹 · 写作来源包预览',
+      'walk.trail.drawerSub': '共 {count} 站 · 可直接复制给 DSH 会话或写作管线',
+      'walk.trail.copyMd': '复制 Markdown',
+      'walk.wire.on': '丝线：开',
+      'walk.wire.off': '丝线：关',
+      'walk.filter.all': '全部',
+      'walk.action.jumpFrom': '从这里出发 →',
+      'walk.clue.visited': '走过',
       'craftArchive.title': '历史创作数据',
       'craftArchive.hint': '1.2 及更早的 craft.json，只读保留。',
       'craftArchive.settingsEntry': '历史创作数据（只读）',
@@ -837,6 +849,18 @@ window.__ModuleLoader__.load({
       'walk.fail.unparsableNext': 'The response did not parse into structured links. Try a different batch or refresh once more.',
       'walk.image.cancelled': 'Cancelled; nothing was written',
       'walk.receipt.refined': 'The model re-linked {count} threads',
+      'walk.trail.label': 'Trail',
+      'walk.trail.back': '← Back',
+      'walk.trail.clear': 'Clear',
+      'walk.trail.pack': 'Trail pack ({count})',
+      'walk.trail.drawerTitle': 'Walk trail · Writing source pack',
+      'walk.trail.drawerSub': '{count} stops · Ready to paste into DSH chat or writing tools',
+      'walk.trail.copyMd': 'Copy Markdown',
+      'walk.wire.on': 'Wires: on',
+      'walk.wire.off': 'Wires: off',
+      'walk.filter.all': 'All',
+      'walk.action.jumpFrom': 'Walk from here →',
+      'walk.clue.visited': 'Visited',
       'craftArchive.title': 'Earlier creative work',
       'craftArchive.hint': 'craft.json from 1.2 and earlier, read-only.',
       'craftArchive.settingsEntry': 'Earlier creative work (read-only)',
@@ -2113,6 +2137,45 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-clue-where{font-size:10.5px;line-height:1.5;color:var(--wr-ink-mute);white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .wr-clue-foot>.wr-btn:first-of-type{margin-left:auto}
 .wr-clue-foot .wr-btn{height:24px;font-size:10.5px;padding:0 9px;gap:4px}
+/* 1.4.0 HTML 漫步卡片 + 轨迹面包屑 + 悬浮高亮贝塞尔丝线 */
+.wr-walk-trail-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:7px 10px;margin:0 0 12px;border-radius:10px;background:var(--wr-paper-soft);border:1px solid var(--wr-line)}
+.wr-walk-trail-label{flex:none;font-size:11px;color:var(--wr-ink-mute);margin-right:2px}
+.wr-walk-trail{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 auto;overflow-x:auto}
+.wr-walk-crumb-sep{flex:none;font-size:11px;color:var(--wr-ink-mute);padding:0 2px;user-select:none}
+.wr-walk-crumb{flex:none;appearance:none;border:1px solid transparent;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:11.5px;line-height:1.2;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background .14s ease,color .14s ease}
+.wr-walk-crumb:hover{background:var(--wr-wash);color:var(--wr-ink)}
+.wr-walk-crumb[data-current=true]{background:color-mix(in srgb,var(--wr-moss) 11%,var(--wr-paper-soft));color:var(--wr-moss);font-weight:600}
+.wr-walk-crumb-via{font-size:10.5px;opacity:.75;margin-left:3px}
+.wr-walk-trail-actions{flex:none;display:flex;align-items:center;gap:4px}
+.wr-walk-trail-btn{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:11px;padding:4px 7px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.wr-walk-trail-btn:hover:not(:disabled){background:var(--wr-wash);color:var(--wr-ink)}
+.wr-walk-trail-btn:disabled{opacity:.42;cursor:not-allowed}
+.wr-walk-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.wr-walk-stage{position:relative;display:grid;grid-template-columns:minmax(0,0.88fr) minmax(0,1.12fr);gap:18px 36px;align-items:start}
+.wr-walk-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wr-walk-wire{fill:none;stroke:var(--wr-line-2);stroke-width:1.25;transition:stroke .16s ease,stroke-width .16s ease,opacity .16s ease}
+.wr-walk-wire[data-dash=true]{stroke-dasharray:4 4}
+.wr-walk-wire[data-hot=true]{stroke:var(--wr-moss);stroke-width:2;opacity:1}
+.wr-walk-wire[data-dim=true]{opacity:.25}
+.wr-walk-anchor{position:sticky;top:14px;z-index:1;min-width:0}
+.wr-walk-cards{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wr-clue[data-interactive=true]{cursor:pointer;transition:border-color .16s ease,opacity .16s ease,background .16s ease}
+.wr-clue[data-interactive=true]:hover,.wr-clue[data-hot=true]{border-color:var(--wr-moss)}
+.wr-clue[data-dim=true]{opacity:.48}
+.wr-clue-rel[data-rel="反例对照"]{color:var(--wr-clay);background:color-mix(in srgb,var(--wr-clay) 11%,var(--wr-paper-soft));border-color:color-mix(in srgb,var(--wr-clay) 28%,transparent)}
+.wr-clue-rel[data-rel="跨界隐喻"]{color:var(--wr-info);background:color-mix(in srgb,var(--wr-info) 11%,var(--wr-paper-soft));border-color:color-mix(in srgb,var(--wr-info) 28%,transparent)}
+.wr-clue-visited{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--wr-wash);color:var(--wr-ink-mute);white-space:nowrap}
+.wr-clue-jump{margin-left:auto;font-size:11px;font-weight:500;color:var(--wr-moss);background:transparent;border:0;padding:2px 4px;cursor:pointer;white-space:nowrap}
+.wr-clue-jump:hover{text-decoration:underline}
+.wr-walk-drawer-mask{position:fixed;inset:0;background:var(--wr-scrim);z-index:90;display:flex;justify-content:flex-end}
+.wr-walk-drawer{width:min(560px,94vw);height:100%;background:var(--wr-paper-soft);border-left:1px solid var(--wr-line);display:flex;flex-direction:column}
+.wr-walk-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--wr-line)}
+.wr-walk-drawer-head h3{margin:0;font-size:14px;color:var(--wr-ink)}
+.wr-walk-drawer-sub{margin:3px 0 0;font-size:11px;color:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-walk-drawer-body{flex:1 1 auto;overflow:auto;padding:16px 18px}
+.wr-walk-drawer-pre{margin:0;padding:14px;border-radius:10px;background:var(--wr-wash);border:1px solid var(--wr-line);color:var(--wr-ink);font-size:11.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.wr-walk-drawer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--wr-line)}
+@media (max-width:860px){.wr-walk-stage{grid-template-columns:1fr;gap:14px}.wr-walk-anchor{position:static}.wr-walk-wires{display:none}}
 .wr-clue-foot .wr-btn svg{width:12px;height:12px}
 .wr-walk-more{align-self:flex-start;font-size:10.5px;padding:0 9px;height:24px;margin-top:2px}
 .wr-walk-refining{font-size:10.5px;color:var(--wr-ink-soft)}
@@ -9231,25 +9294,63 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
     function ClueCard(props) {
       const item = props.item || {}
       const text = String(item.text || '')
+      const abstractText = String(item.abstract || '').trim()
+      const showAbstract = abstractText !== '' && abstractText !== text.trim()
       const [open, setOpen] = useState(false)
       const seed = props.seed === true
+      const interactive = !seed && typeof props.onPick === 'function'
       const kindLabel = item.kind === 'thought' ? t('walk.kind.thought') : t('walk.kind.note')
       const bookLine = item.bookTitle ? `《${item.bookTitle}》` : ''
-      const whereLine = [item.chapter || '', item.createTime ? fmtDateTime(item.createTime) : ''].filter(Boolean).join(' · ')
+      const whereLine = [item.author || '', item.chapter || '', item.createTime ? fmtDateTime(item.createTime) : ''].filter(Boolean).join(' · ')
+      const relationRaw = String(item.relation || '')
+      const handlePick = () => {
+        if (interactive) props.onPick(item)
+      }
       return h(
         'div',
-        { className: 'wr-clue', 'data-seed': seed ? 'true' : 'false' },
+        {
+          id: seed ? 'wr-walk-seed' : undefined,
+          className: 'wr-clue',
+          'data-seed': seed ? 'true' : 'false',
+          'data-to': !seed ? String(item.ref || '') : undefined,
+          'data-interactive': interactive ? 'true' : 'false',
+          'data-hot': props.hot ? 'true' : 'false',
+          'data-dim': props.dim ? 'true' : 'false',
+          tabIndex: interactive ? 0 : undefined,
+          role: interactive ? 'button' : undefined,
+          'aria-label': interactive ? `${t('walk.graph.pick')}：${item.bookTitle || ''}` : undefined,
+          onClick: interactive ? handlePick : undefined,
+          onKeyDown: interactive
+            ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  handlePick()
+                }
+              }
+            : undefined,
+          onMouseEnter: props.onHover ? () => props.onHover(String(item.ref || '')) : undefined,
+          onMouseLeave: props.onHover ? () => props.onHover('') : undefined,
+        },
         h(
           'div',
           { className: 'wr-clue-head' },
-          h('span', { className: 'wr-clue-rel' }, seed ? t('walk.kind.seed') : walkRelationText(item.relation)),
+          h('span', { className: 'wr-clue-rel', 'data-rel': seed ? 'seed' : relationRaw }, seed ? t('walk.kind.seed') : walkRelationText(relationRaw)),
           h('span', { className: 'wr-clue-kind' }, seed ? t('walk.kind.start') : kindLabel),
+          !seed && props.visited ? h('span', { className: 'wr-clue-visited' }, t('walk.clue.visited')) : null,
         ),
+        showAbstract ? h('div', { className: 'wr-thought-abstract' }, abstractText) : null,
         h('p', { className: 'wr-clue-text', 'data-open': open ? 'true' : 'false' }, text),
         text.length > 140
           ? h(
               'button',
-              { className: 'wr-btn wr-btn-ghost wr-walk-more', type: 'button', onClick: () => setOpen(!open) },
+              {
+                className: 'wr-btn wr-btn-ghost wr-walk-more',
+                type: 'button',
+                onClick: (event) => {
+                  if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                  setOpen(!open)
+                },
+              },
               open ? t('walk.action.less') : t('walk.action.more'),
             )
           : null,
@@ -9262,7 +9363,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         h(
           'div',
           { className: 'wr-clue-foot' },
-          // 出处分两行：书名允许两行后再省略，章节与日期整行显示、绝不截断。
+          // 出处整块占满一行：书名两行后省略，作者·章节·日期不截断。
           h(
             'div',
             { className: 'wr-clue-meta' },
@@ -9274,7 +9375,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             {
               className: 'wr-btn wr-btn-ghost',
               type: 'button',
-              onClick: () => {
+              onClick: (event) => {
+                if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
                 if (props.onOpenBook) props.onOpenBook(String(item.bookId || ''), item.kind === 'thought' ? 'thoughts' : 'notes')
               },
             },
@@ -9287,13 +9389,132 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
                 {
                   className: 'wr-btn wr-btn-ghost',
                   type: 'button',
-                  onClick: () =>
-                    props.onExportCard({ kind: item.kind === 'thought' ? 'thought' : 'note', bookId: String(item.bookId || ''), recordId: String(item.recordId || ''), source: 'walk' }),
+                  onClick: (event) => {
+                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    props.onExportCard({ kind: item.kind === 'thought' ? 'thought' : 'note', bookId: String(item.bookId || ''), recordId: String(item.recordId || ''), source: 'walk' })
+                  },
                 },
                 h(InsightIcon, { name: 'image' }),
                 t('walk.action.cardImage'),
               )
             : null,
+          interactive
+            ? h(
+                'button',
+                {
+                  className: 'wr-clue-jump',
+                  type: 'button',
+                  onClick: (event) => {
+                    if (event && typeof event.stopPropagation === 'function') event.stopPropagation()
+                    handlePick()
+                  },
+                },
+                t('walk.action.jumpFrom'),
+              )
+            : null,
+        ),
+      )
+    }
+
+    /** Export the full walk trail as a writing source pack Markdown document. */
+    function buildWalkTrailMarkdown(trail) {
+      const steps = Array.isArray(trail) ? trail.filter((step) => step && step.seed) : []
+      if (steps.length === 0) return ''
+      const lines = [
+        '---',
+        'title: "数字书房 · 漫步轨迹来源包"',
+        'kind: "writing-source-pack"',
+        'source: "weread"',
+        `steps: ${steps.length}`,
+        'containsAI: false',
+        '---',
+        '',
+        '## 游走路径',
+        '',
+        steps
+          .map((step, index) => {
+            const title = step.seed.bookTitle || step.seed.bookId || '未命名'
+            return index === 0 ? `起点《${title}》` : `—(${step.via || '关联'})→《${title}》`
+          })
+          .join(' '),
+        '',
+        '## 逐站素材（原文与个人想法已物理隔离）',
+      ]
+      const verify = []
+      steps.forEach((step, index) => {
+        const rec = step.seed
+        const ref = String(rec.ref || `${rec.bookId || ''}:${rec.recordId || ''}`)
+        const title = String(rec.bookTitle || rec.bookId || '未命名')
+        const date = rec.createTime ? fmtDate(rec.createTime) : ''
+        const meta = [`《${title}》`]
+        if (rec.chapter) meta.push(String(rec.chapter))
+        if (date) meta.push(date)
+        lines.push('', `### 第 ${index + 1} 站 · [${ref}] ${meta.join(' · ')}`)
+        if (step.reason) lines.push('', `*衔接理由（${step.via || '关联'}）：${step.reason}*`)
+        if (rec.kind === 'thought') {
+          if (rec.abstract && rec.abstract !== rec.text) lines.push('', `> 原文锚点：${String(rec.abstract).split(/\r?\n/).join('\n> ')}`)
+          lines.push('', String(rec.text || ''))
+          verify.push(`- \`[${ref}]\` | 个人想法 | 《${title}》${date ? ` · ${date}` : ''}`)
+        } else {
+          const quoted = String(rec.text || '').split(/\r?\n/).map((line) => (line.trim() === '' ? '>' : `> ${line}`)).join('\n')
+          lines.push('', `${quoted}\n> — [${ref}] 《${title}》${rec.author ? ` · ${rec.author}` : ''}${date ? ` · ${date}` : ''}`)
+          verify.push(`- \`[${ref}]\` | 书中原文 | 《${title}》${date ? ` · ${date}` : ''}`)
+        }
+      })
+      lines.push('', '## 引用核验表', '', ...verify)
+      return lines.join('\n')
+    }
+
+    function WalkTrailDrawer(props) {
+      const steps = Array.isArray(props.trail) ? props.trail : []
+      const [copied, setCopied] = useState('')
+      const markdown = useMemo(() => buildWalkTrailMarkdown(steps), [steps])
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'Escape' && props.onClose) props.onClose()
+        }
+        if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey)
+        return () => {
+          if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey)
+        }
+      }, [props.onClose])
+      const onCopy = async () => {
+        const ok = await copyText(markdown)
+        setCopied(ok ? t('insight.panel.copied') : t('insight.panel.copyFailed'))
+      }
+      return h(
+        'div',
+        {
+          className: 'wr-walk-drawer-mask',
+          onMouseDown: (event) => {
+            if (event.target === event.currentTarget && props.onClose) props.onClose()
+          },
+        },
+        h(
+          'div',
+          { className: 'wr-walk-drawer', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('walk.trail.drawerTitle') },
+          h(
+            'div',
+            { className: 'wr-walk-drawer-head' },
+            h(
+              'div',
+              null,
+              h('h3', null, t('walk.trail.drawerTitle')),
+              h('p', { className: 'wr-walk-drawer-sub' }, t('walk.trail.drawerSub', { count: fmtCount(steps.length) })),
+            ),
+            h('button', { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: props.onClose }, t('export.close')),
+          ),
+          h(
+            'div',
+            { className: 'wr-walk-drawer-body' },
+            h('pre', { className: 'wr-walk-drawer-pre' }, markdown),
+          ),
+          h(
+            'div',
+            { className: 'wr-walk-drawer-foot' },
+            h('span', { className: 'wr-muted', style: { fontSize: '11.5px', color: 'var(--wr-moss)' } }, copied),
+            h('button', { className: 'wr-btn wr-btn-primary', type: 'button', disabled: markdown === '', onClick: () => void onCopy() }, t('walk.trail.copyMd')),
+          ),
         ),
       )
     }
@@ -9333,6 +9554,15 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [refreshing, setRefreshing] = useState(false)
       const [receipt, setReceipt] = useState('')
       const [booted, setBooted] = useState(false)
+      // 1.4.0: appended AFTER the 8 legacy useState hooks so render-smoke hookSeeds stay aligned.
+      const [trail, setTrail] = useState([])
+      const [relFilter, setRelFilter] = useState('all')
+      const [hotRef, setHotRef] = useState('')
+      const [showWires, setShowWires] = useState(true)
+      const [trailOpen, setTrailOpen] = useState(false)
+      const stageRef = useRef(null)
+      const wireSvgRef = useRef(null)
+      const pendingJumpRef = useRef(null)
       const savingRef = useRef('')
       const walkRef = useRef(null)
       // 整图不再需要导出 SVG 引用，统一走「刷新 / 换一批」触发。
@@ -9498,14 +9728,155 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }
 
       const shuffle = () => {
+        pendingJumpRef.current = { reset: true }
+        setRelFilter('all')
+        setHotRef('')
         setStartRef('')
         setRound((prev) => prev + 1)
       }
       const pick = (link) => {
         if (!link || !link.ref) return
+        pendingJumpRef.current = {
+          via: walkRelationText(link.relation),
+          reason: String(link.reason || ''),
+        }
+        setRelFilter('all')
+        setHotRef('')
         setStartRef(String(link.ref))
         setRound((prev) => prev + 1)
       }
+      const jumpToTrailStep = (index) => {
+        const list = Array.isArray(trail) ? trail : []
+        if (index < 0 || index >= list.length - 1) return
+        const target = list[index]
+        setTrail(list.slice(0, index + 1))
+        setRelFilter('all')
+        setHotRef('')
+        if (target && target.walkSnapshot) {
+          setWalk(target.walkSnapshot)
+          setWalkState('ready')
+        } else if (target && target.ref) {
+          pendingJumpRef.current = { keepTrail: true }
+          setStartRef(String(target.ref))
+          setRound((prev) => prev + 1)
+        }
+      }
+      const clearTrail = () => {
+        if (trail.length > 1) setTrail([trail[trail.length - 1]])
+      }
+
+      // Sync breadcrumb trail whenever a walk seed becomes active.
+      useEffect(() => {
+        if (walkState !== 'ready' || !walk || walk.empty === true || !seed || !seed.ref) return
+        const ref = String(seed.ref)
+        setTrail((prev) => {
+          const jump = pendingJumpRef.current
+          if (jump && jump.keepTrail) {
+            pendingJumpRef.current = null
+            return prev.map((step, i) => (i === prev.length - 1 && step.ref === ref ? { ...step, seed, walkSnapshot: walk } : step))
+          }
+          if (jump && jump.reset) {
+            pendingJumpRef.current = null
+            return [{ ref, via: t('walk.kind.seed'), reason: '', seed, walkSnapshot: walk }]
+          }
+          if (prev.length === 0) {
+            return [{ ref, via: t('walk.kind.seed'), reason: '', seed, walkSnapshot: walk }]
+          }
+          const last = prev[prev.length - 1]
+          if (last && last.ref === ref) {
+            pendingJumpRef.current = null
+            return prev.slice(0, -1).concat([{ ...last, seed, walkSnapshot: walk }])
+          }
+          const nextStep = {
+            ref,
+            via: jump && jump.via ? jump.via : t('walk.kind.seed'),
+            reason: jump && jump.reason ? jump.reason : '',
+            seed,
+            walkSnapshot: walk,
+          }
+          pendingJumpRef.current = null
+          return prev.concat([nextStep]).slice(-12)
+        })
+      }, [walk, walkState])
+
+      // Compute effective trail for display & drawer even before effect flushes (e.g. SSR/smoke).
+      const effectiveTrail =
+        trail.length > 0
+          ? trail
+          : seed && seed.ref
+            ? [{ ref: String(seed.ref), via: t('walk.kind.seed'), reason: '', seed, walkSnapshot: walk }]
+            : []
+      const visitedRefs = useMemo(() => new Set(effectiveTrail.map((step) => String(step.ref || ''))), [effectiveTrail])
+      const relationFilters = useMemo(() => {
+        const counts = new Map()
+        for (const item of links) {
+          const key = String(item.relation || '')
+          if (key === '') continue
+          counts.set(key, (counts.get(key) || 0) + 1)
+        }
+        return Array.from(counts.entries())
+      }, [links])
+      const visibleLinks = useMemo(
+        () => (relFilter === 'all' ? links : links.filter((item) => String(item.relation || '') === relFilter)),
+        [links, relFilter],
+      )
+
+      // Hairline Bezier wires linking the left seed card to right HTML clue cards (desktop only).
+      useEffect(() => {
+        const svgEl = wireSvgRef.current
+        const stageEl = stageRef.current
+        if (!svgEl || !stageEl || typeof svgEl.setAttribute !== 'function') return undefined
+        const draw = () => {
+          if (!showWires || (typeof window !== 'undefined' && window.innerWidth < 860)) {
+            svgEl.innerHTML = ''
+            return
+          }
+          const seedEl = stageEl.querySelector ? stageEl.querySelector('#wr-walk-seed') : null
+          const cards = stageEl.querySelectorAll ? Array.from(stageEl.querySelectorAll('.wr-walk-cards .wr-clue')) : []
+          if (!seedEl || cards.length === 0) {
+            svgEl.innerHTML = ''
+            return
+          }
+          const stageRect = stageEl.getBoundingClientRect()
+          const seedRect = seedEl.getBoundingClientRect()
+          svgEl.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`)
+          const startX = seedRect.right - stageRect.left
+          const relCounts = new Map()
+          for (const item of visibleLinks) {
+            const key = String(item.relation || '')
+            relCounts.set(key, (relCounts.get(key) || 0) + 1)
+          }
+          let majorRel = ''
+          let maxCount = 0
+          for (const [key, value] of relCounts) {
+            if (value > maxCount) {
+              majorRel = key
+              maxCount = value
+            }
+          }
+          const paths = cards.map((cardEl, idx) => {
+            const rect = cardEl.getBoundingClientRect()
+            const endX = rect.left - stageRect.left
+            const endY = rect.top - stageRect.top + Math.min(44, rect.height / 2)
+            const ratio = cards.length === 1 ? 0.5 : 0.25 + (0.5 * idx) / (cards.length - 1)
+            const startY = seedRect.top - stageRect.top + seedRect.height * ratio
+            const cx = (startX + endX) / 2
+            const to = String(cardEl.getAttribute('data-to') || '')
+            const item = visibleLinks[idx]
+            const dashed = Boolean(item && String(item.relation || '') !== majorRel)
+            const hot = hotRef !== '' && hotRef === to
+            const dim = hotRef !== '' && hotRef !== to
+            return `<path class="wr-walk-wire" data-dash="${dashed}" data-hot="${hot}" data-dim="${dim}" d="M${startX.toFixed(1)},${startY.toFixed(1)} C${cx.toFixed(1)},${startY.toFixed(1)} ${cx.toFixed(1)},${endY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}" />`
+          })
+          svgEl.innerHTML = paths.join('')
+        }
+        const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(draw) : (draw(), 0)
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', draw)
+        return () => {
+          if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame)
+          if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', draw)
+        }
+      }, [showWires, visibleLinks, hotRef, walkState, seed])
 
       // 整场漫步精排完成后按稳定 id 自动 upsert 进「我的」（walk.json 的 saved 列表）。
       // 若上一轮保存尚未结束，先记录最新快照待其完成后补写，避免丢掉模型精排结果。
@@ -9584,56 +9955,116 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         walkState === 'ready' && walk && walk.empty !== true && seed
           ? h(
               'div',
-              { className: 'wr-walk-layout' },
+              null,
+              effectiveTrail.length > 0
+                ? h(
+                    'div',
+                    { className: 'wr-walk-trail-bar' },
+                    h('span', { className: 'wr-walk-trail-label' }, t('walk.trail.label')),
+                    h(
+                      'nav',
+                      { className: 'wr-walk-trail', 'aria-label': t('walk.trail.label') },
+                      effectiveTrail.map((step, idx) => {
+                        const isCurrent = idx === effectiveTrail.length - 1
+                        const title = String((step.seed && step.seed.bookTitle) || step.ref || '')
+                        return h(
+                          React.Fragment,
+                          { key: `crumb-${idx}-${step.ref}` },
+                          idx > 0 ? h('span', { className: 'wr-walk-crumb-sep' }, '→') : null,
+                          h(
+                            'button',
+                            {
+                              className: 'wr-walk-crumb',
+                              type: 'button',
+                              'data-current': isCurrent ? 'true' : 'false',
+                              onClick: () => jumpToTrailStep(idx),
+                            },
+                            title,
+                            idx > 0 && step.via ? h('span', { className: 'wr-walk-crumb-via' }, `(${step.via})`) : null,
+                          ),
+                        )
+                      }),
+                    ),
+                    h(
+                      'div',
+                      { className: 'wr-walk-trail-actions' },
+                      h(
+                        'button',
+                        {
+                          className: 'wr-walk-trail-btn',
+                          type: 'button',
+                          disabled: effectiveTrail.length <= 1,
+                          onClick: () => jumpToTrailStep(effectiveTrail.length - 2),
+                        },
+                        t('walk.trail.back'),
+                      ),
+                      effectiveTrail.length > 1
+                        ? h('button', { className: 'wr-walk-trail-btn', type: 'button', onClick: clearTrail }, t('walk.trail.clear'))
+                        : null,
+                    ),
+                  )
+                : null,
+              relationFilters.length > 1
+                ? h(
+                    'div',
+                    { className: 'wr-walk-filters' },
+                    h(
+                      'button',
+                      { className: 'wr-chip', type: 'button', 'data-active': relFilter === 'all', onClick: () => { setRelFilter('all'); setHotRef('') } },
+                      `${t('walk.filter.all')} ${fmtCount(links.length)}`,
+                    ),
+                    relationFilters.map(([rel, count]) =>
+                      h(
+                        'button',
+                        { key: rel, className: 'wr-chip', type: 'button', 'data-active': relFilter === rel, onClick: () => { setRelFilter(rel); setHotRef('') } },
+                        `${walkRelationText(rel)} ${fmtCount(count)}`,
+                      ),
+                    ),
+                  )
+                : null,
               h(
                 'div',
-                { className: 'wr-walk-graph' },
+                { className: 'wr-walk-stage', ref: stageRef },
+                h('svg', { className: 'wr-walk-wires', ref: wireSvgRef, 'aria-hidden': 'true' }),
                 h(
                   'div',
-                  { className: 'wr-walk-graph-head' },
-                  h(
-                    'div',
-                    { className: 'wr-walk-graph-title' },
-                    h('strong', null, t('walk.graph.title')),
-                    refreshing ? h('span', null, t('walk.state.refining')) : null,
-                  ),
-                  h(
-                    'div',
-                    { className: 'wr-walk-graph-tools' },
-                    h(WalkLegend, { links: graphLinks }),
-                  ),
-                ),
-                h('div', { className: 'wr-walk-graph-body' }, h(WalkGraph, { seed, links: graphLinks, onPick: pick })),
-              ),
-              h(
-                'div',
-                { className: 'wr-walk-clues' },
-                h(ClueCard, {
-                  key: `seed-${String(seed.ref || '')}`,
-                  item: seed,
-                  thought: thoughtOf(seed),
-                  seed: true,
-                  local: localOnly,
-                  onOpenBook: props.onOpenBook,
-                  onExportCard: props.onExportCard,
-                }),
-                links.map((link, position) =>
+                  { className: 'wr-walk-anchor' },
                   h(ClueCard, {
-                    key: `${String(link.ref || position)}`,
-                    item: link,
-                    thought: thoughtOf(link),
+                    key: `seed-${String(seed.ref || '')}`,
+                    item: seed,
+                    thought: thoughtOf(seed),
+                    seed: true,
                     local: localOnly,
                     onOpenBook: props.onOpenBook,
                     onExportCard: props.onExportCard,
                   }),
                 ),
-                links.length === 0
-                  ? h(
-                      'div',
-                      { className: 'wr-ins-note' },
-                      h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))),
-                    )
-                  : null,
+                h(
+                  'div',
+                  { className: 'wr-walk-cards' },
+                  visibleLinks.map((link, position) =>
+                    h(ClueCard, {
+                      key: `${String(link.ref || position)}`,
+                      item: link,
+                      thought: thoughtOf(link),
+                      local: localOnly,
+                      visited: visitedRefs.has(String(link.ref || '')) && String(link.ref || '') !== String(seed.ref || ''),
+                      hot: hotRef !== '' && hotRef === String(link.ref || ''),
+                      dim: hotRef !== '' && hotRef !== String(link.ref || ''),
+                      onHover: setHotRef,
+                      onPick: pick,
+                      onOpenBook: props.onOpenBook,
+                      onExportCard: props.onExportCard,
+                    }),
+                  ),
+                  links.length === 0
+                    ? h(
+                        'div',
+                        { className: 'wr-ins-note' },
+                        h('div', { className: 'wr-ins-note-body' }, h('strong', null, t('walk.empty.link.title')), h('p', null, t('walk.empty.link.next'))),
+                      )
+                    : null,
+                ),
               ),
             )
           : null
@@ -9652,6 +10083,18 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             { className: 'wr-btn wr-btn-primary', type: 'button', disabled: refreshing, onClick: shuffle },
             t(walk && walk.phase === 'cached' ? 'walk.action.refresh' : 'walk.action.shuffle'),
           ),
+          h(
+            'button',
+            { className: 'wr-btn wr-btn-ghost', type: 'button', 'aria-pressed': showWires ? 'true' : 'false', onClick: () => setShowWires(!showWires) },
+            t(showWires ? 'walk.wire.on' : 'walk.wire.off'),
+          ),
+          effectiveTrail.length > 0
+            ? h(
+                'button',
+                { className: 'wr-btn wr-btn-ghost', type: 'button', onClick: () => setTrailOpen(true) },
+                t('walk.trail.pack', { count: fmtCount(effectiveTrail.length) }),
+              )
+            : null,
           h('span', { className: 'wr-walk-bar-sp' }),
           refreshing ? h('span', { className: 'wr-walk-refining' }, t('walk.state.refining')) : null,
           stamp !== '' ? h('span', { className: 'wr-walk-stamp' }, stamp) : null,
@@ -9664,6 +10107,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         failed,
         empty,
         ready,
+        trailOpen ? h(WalkTrailDrawer, { trail: effectiveTrail, onClose: () => setTrailOpen(false) }) : null,
       )
     }
 
@@ -10761,6 +11205,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         bookmarkDeepLink,
         BookView,
         walkSavedId,
+        buildWalkTrailMarkdown,
+        WalkTrailDrawer,
       },
     }
   },

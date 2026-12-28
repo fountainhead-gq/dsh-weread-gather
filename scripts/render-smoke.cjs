@@ -1638,6 +1638,19 @@ const t18WalkReady = {
   model: null,
   generatedAt: 1794193279,
 }
+const renderWalkGraphFixture = (label, seed, links) =>
+  renderStandalone(
+    label,
+    (p) =>
+      ReactShim.createElement(
+        'div',
+        { className: 'wr-walk-graph-body' },
+        smoke.WalkGraph({ seed: p.seed, links: p.links, onPick() {} }),
+        smoke.WalkLegend({ links: p.links }),
+      ),
+    { seed, links },
+    [],
+  )
 renderStandalone('walk-ready', smoke.WalkView, { data: payload, onOpenBook() {}, onExportCard() {} }, [
   t18WalkReady,
   'ready',
@@ -1646,9 +1659,51 @@ renderStandalone('walk-ready', smoke.WalkView, { data: payload, onOpenBook() {},
   '',
   false,
   '',
+  true,
+  [],
+  'all',
   '',
   true,
+  false,
 ])
+renderWalkGraphFixture('walk-graph-ready', t18WalkSeed, smoke.mergeWalkLinks(t18WalkLinks))
+
+// 1.4.0: Trail source-pack drawer & Markdown builder.
+const tWalkTrailFixture = [
+  {
+    ref: 't18:s1',
+    via: '起点',
+    reason: '',
+    seed: {
+      ref: 't18:s1',
+      bookId: 'b1',
+      recordId: 'n1',
+      kind: 'note',
+      bookTitle: '乡土中国',
+      author: '费孝通',
+      chapter: '差序格局',
+      text: '我们的格局不是一捆一捆扎清楚的柴。',
+      createTime: 1794000000,
+    },
+  },
+  {
+    ref: 't18:s2',
+    via: '反例对照',
+    reason: '把熟人网络和现代组织边界放在一起对照。',
+    seed: {
+      ref: 't18:s2',
+      bookId: 'b2',
+      recordId: 'r2',
+      kind: 'thought',
+      bookTitle: '规训与惩罚',
+      chapter: '全景敞视',
+      abstract: '可见性是一个陷阱。',
+      text: '同样是关系结构，一个是亲疏由近及远，一个是规则均质穿透。',
+      createTime: 1794100000,
+    },
+  },
+]
+renderStandalone('walk-trail-drawer', smoke.WalkTrailDrawer, { trail: tWalkTrailFixture, onClose() {} }, [''])
 
 // 第四轮 R4-b：同批书名首字撞车时，圆内短标签要能分开；每个圆都要挂完整书名 <title>。
 const t30DupLinks = [
@@ -1656,6 +1711,7 @@ const t30DupLinks = [
   { ref: 'dup:b', bookId: 'dup-b2', recordId: 'b', kind: 'note', bookTitle: '读毛泽东札记二集', chapter: '第二章', text: '第二本书的划线。', createTime: 1794100100, relation: '概念共振', reason: '同一批起点。', evidence: [], score: 0.66, source: 'local' },
   { ref: 'dup:c', bookId: 'dup-b3', recordId: 'c', kind: 'note', bookTitle: '三体', chapter: '第三章', text: '第三本书的划线。', createTime: 1794100200, relation: '前后呼应', reason: '同一批起点。', evidence: [], score: 0.62, source: 'local' },
 ]
+const t30DupSeed = { ref: 'dup:seed', bookId: 'dup-seed', recordId: 's', kind: 'note', bookTitle: '枪炮、病菌与钢铁', chapter: '序', text: '起点原文。', createTime: 1794000000 }
 renderStandalone(
   'walk-dupes',
   smoke.WalkView,
@@ -1667,7 +1723,7 @@ renderStandalone(
       phase: 'local',
       empty: false,
       reason: '',
-      seed: { ref: 'dup:seed', bookId: 'dup-seed', recordId: 's', kind: 'note', bookTitle: '枪炮、病菌与钢铁', chapter: '序', text: '起点原文。', createTime: 1794000000 },
+      seed: t30DupSeed,
       links: t30DupLinks,
       candidates: 9,
       degraded: true,
@@ -1682,10 +1738,15 @@ renderStandalone(
     '',
     false,
     '',
+    true,
+    [],
+    'all',
     '',
     true,
+    false,
   ],
 )
+renderWalkGraphFixture('walk-graph-dupes', t30DupSeed, t30DupLinks)
 
 
 // ---- 第七轮 R7-b：高度随关系数、书名两行、失败原因三分支 ----
@@ -1735,17 +1796,28 @@ const t45SeedOf = (seed, links, reason) => [
   '',
   false,
   '',
+  true,
+  [],
+  'all',
   '',
   true,
+  false,
 ]
 for (const count of [3, 5, 7]) {
-  renderStandalone('walk-links-' + count, smoke.WalkView, { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} }, t45SeedOf(t45Seed, Array.from({ length: count }, (_, index) => t45Link(index)), ''))
+  const sampleLinks = Array.from({ length: count }, (_, index) => t45Link(index))
+  renderStandalone('walk-links-' + count, smoke.WalkView, { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} }, t45SeedOf(t45Seed, sampleLinks, ''))
+  renderWalkGraphFixture('walk-graph-links-' + count, t45Seed, sampleLinks)
 }
 renderStandalone(
   'walk-caption-14',
   smoke.WalkView,
   { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} },
   t45SeedOf(Object.assign({}, t45Seed, { bookTitle: '资本主义与二十一世纪的世界史' }), [t45Link(0), t45Link(1), t45Link(2)], ''),
+)
+renderWalkGraphFixture(
+  'walk-graph-caption-14',
+  Object.assign({}, t45Seed, { bookTitle: '资本主义与二十一世纪的世界史' }),
+  [t45Link(0), t45Link(1), t45Link(2)],
 )
 renderStandalone(
   'walk-fail-timeout',
@@ -1762,23 +1834,21 @@ renderStandalone(
 
 // 守卫：高度档位、节点数、防裁切、书名两行、失败三分支、保存入口。
 // R7-e：13 字与 10 字书名各一条，验证两行能放下或只省略尾部。
+const t45LongLinks = [
+  Object.assign({}, t45Link(0), { bookTitle: '资本主义与二十一世纪的世界' }),
+  Object.assign({}, t45Link(1), { bookTitle: '资本主义与二十一世纪' }),
+  t45Link(2),
+]
 renderStandalone(
   'walk-long-title',
   smoke.WalkView,
   { data: payload, onOpenBook() {}, onExportCard() {}, onOpenSettings() {} },
-  t45SeedOf(
-    t45Seed,
-    [
-      Object.assign({}, t45Link(0), { bookTitle: '资本主义与二十一世纪的世界' }),
-      Object.assign({}, t45Link(1), { bookTitle: '资本主义与二十一世纪' }),
-      t45Link(2),
-    ],
-    '',
-  ),
+  t45SeedOf(t45Seed, t45LongLinks, ''),
 )
+renderWalkGraphFixture('walk-graph-long-title', t45Seed, t45LongLinks)
 
 const t45Guards = []
-for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5', 5, 360], ['walk-links-7', 7, 460]]) {
+for (const [label, count, height] of [['walk-graph-links-3', 3, 300], ['walk-graph-links-5', 5, 360], ['walk-graph-links-7', 7, 460]]) {
   const draw = byLabel0(label)
   if (!draw) {
     t45Guards.push(label + ': 未渲染')
@@ -1808,8 +1878,8 @@ for (const [label, count, height] of [['walk-links-3', 3, 300], ['walk-links-5',
   // commit 4517259 移除了手动保存图谱按钮（改为自动存「我的」），这里防止旧入口回潮。
   if (byClass(draw, 'wr-walk-imgbtn').length !== 0) t45Guards.push(label + ': 不应再出现旧的手动保存图片按钮')
 }
-const t45Caption = byLabel0('walk-caption-14')
-if (!t45Caption) t45Guards.push('walk-caption-14: 未渲染')
+const t45Caption = byLabel0('walk-graph-caption-14')
+if (!t45Caption) t45Guards.push('walk-graph-caption-14: 未渲染')
 else {
   const lines = byClass(t45Caption, 'wr-walk-hub-char').map((el) => String(el.props.children || ''))
   if (lines.length !== 2) t45Guards.push('walk-caption-14: 起点短标签两行（' + lines.length + ' 行）')
@@ -1835,8 +1905,8 @@ for (const [label, firstKey, secondKey, actions] of [
 
 // ---- 第七轮 R7-e：书名两行可辨、文本落在胶囊内、宽栏留白有口径 ----
 const t50Guards = []
-const t50TitlesOf = { 'walk-long-title': ['资本主义与二十一世纪的世界', '资本主义与二十一世纪', t45Titles[2]] }
-for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-title']) {
+const t50TitlesOf = { 'walk-graph-long-title': ['资本主义与二十一世纪的世界', '资本主义与二十一世纪', t45Titles[2]] }
+for (const label of ['walk-graph-links-3', 'walk-graph-links-5', 'walk-graph-links-7', 'walk-graph-long-title']) {
   const draw = byLabel0(label)
   if (!draw) {
     t50Guards.push(label + ': 未渲染')
@@ -1849,7 +1919,7 @@ for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-
   const chars = byClass(draw, 'wr-walk-node-char')
   const seconds = byClass(draw, 'wr-walk-node-char2')
   if (chars.length !== pills.length) t50Guards.push(label + ': 每个节点应有一行主标题（' + chars.length + '/' + pills.length + '）')
-  if (pills.length !== t50Titles.length && label === 'walk-links-7') t50Guards.push(label + ': 节点数与样本不符')
+  if (pills.length !== t50Titles.length && label === 'walk-graph-links-7') t50Guards.push(label + ': 节点数与样本不符')
   pills.forEach((pill, index) => {
     const x = Number(pill.props.cx) - Number(pill.props.rx)
     const y = Number(pill.props.cy) - Number(pill.props.ry)
@@ -1910,7 +1980,7 @@ for (const label of ['walk-links-3', 'walk-links-5', 'walk-links-7', 'walk-long-
   }
 }
 // 10 字书名一行放下；13 字书名切成 10+3。
-const t50Long = byLabel0('walk-long-title')
+const t50Long = byLabel0('walk-graph-long-title')
 if (t50Long) {
   const one = String(((byClass(t50Long, 'wr-walk-node-char')[1] || {}).props || {}).children || '')
   const two = String(((byClass(t50Long, 'wr-walk-node-char2')[1] || {}).props || {}).children || '')
@@ -2023,17 +2093,18 @@ else {
 const t18WalkDraw = byLabel0('walk-ready')
 if (!t18WalkDraw) t18Guards.push('walk-ready: 未渲染')
 else {
-  if (!t18WalkDraw.text.includes('walk.graph.title')) t18Guards.push('walk-ready: 缺图谱标题')
-  if (byClass(t18WalkDraw, 'wr-walk-svg').length !== 1) t18Guards.push('walk-ready: 没有 SVG 图谱')
-  const pills = byClass(t18WalkDraw, 'wr-walk-node-pill')
-  if (pills.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 周边节点 ${pills.length} 个（应为 ${t18WalkLinks.length}）`)
-  if (byClass(t18WalkDraw, 'wr-walk-node-icon').length !== 0) t18Guards.push('walk-ready: 节点里还画着图标')
+  // 1.4.0: WalkView renders HTML walk cards + breadcrumb trail + toggleable Bezier wires.
+  if (byClass(t18WalkDraw, 'wr-walk-stage').length !== 1) t18Guards.push('walk-ready: 缺漫步舞台 wr-walk-stage')
+  if (byClass(t18WalkDraw, 'wr-walk-trail-bar').length !== 1) t18Guards.push('walk-ready: 缺轨迹面包屑条 wr-walk-trail-bar')
+  if (byClass(t18WalkDraw, 'wr-walk-anchor').length !== 1) t18Guards.push('walk-ready: 缺起点锚定卡 wr-walk-anchor')
+  if (byClass(t18WalkDraw, 'wr-walk-cards').length !== 1) t18Guards.push('walk-ready: 缺线索卡列表 wr-walk-cards')
+  if (byClass(t18WalkDraw, 'wr-walk-wires').length !== 1) t18Guards.push('walk-ready: 缺贝塞尔连线层 wr-walk-wires')
   if (byClass(t18WalkDraw, 'wr-clue-icon').length !== 0) t18Guards.push('walk-ready: 线索卡还画着图标')
-  if (byClass(t18WalkDraw, 'wr-walk-node-char').length !== t18WalkLinks.length) t18Guards.push('walk-ready: 节点里没有书名片段')
-  const names = byClass(t18WalkDraw, 'wr-walk-node-name')
-  if (names.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 常驻书名 ${names.length} 行（应为 ${t18WalkLinks.length}）`)
-  const hubCharCount = byClass(t18WalkDraw, 'wr-walk-hub-char').length
-  if (hubCharCount < 1 || hubCharCount > 2) t18Guards.push('walk-ready: 起点圆里应有一到两行短标签')
+  if (byClass(t18WalkDraw, 'wr-walk-imgbtn').length !== 0) t18Guards.push('walk-ready: 不应再出现旧的手动保存图片按钮')
+  const interactiveClues = byClass(t18WalkDraw, 'wr-clue').filter((el) => el.props['data-interactive'] === 'true')
+  if (interactiveClues.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 可交互线索卡 ${interactiveClues.length} 张（应为 ${t18WalkLinks.length}）`)
+  if (!t18WalkDraw.text.includes('walk.wire.on')) t18Guards.push('walk-ready: 缺连线开关 walk.wire.on')
+  if (!t18WalkDraw.text.includes('walk.trail.pack')) t18Guards.push('walk-ready: 缺轨迹导出按钮 walk.trail.pack')
   // commit 4517259 移除线索手动保存按钮（漫步自动入库），线索卡保留回看书/书摘入口。
   if (t18WalkDraw.text.includes('walk.action.save')) t18Guards.push('walk-ready: 手动保存入口不应回潮')
   if (t18WalkDraw.text.includes('walk.action.saveWalk')) t18Guards.push('walk-ready: 整图保存入口还没删')
@@ -2041,17 +2112,38 @@ else {
   if (!t18WalkDraw.text.includes('walk.action.settings')) t18Guards.push('walk-ready: 无模型时没有去设置入口')
   if (!t18WalkDraw.text.includes('walk.action.retry')) t18Guards.push('walk-ready: 失败时没有再试一次')
   if (!t18WalkDraw.text.includes('walk.rel.concept')) t18Guards.push('walk-ready: 关系类型没走 locale')
-  // 点周边节点 = 换中心：必须落到 startRef（第 5 个 state）并让 round +1。
-  const walkNodes = byClass(t18WalkDraw, 'wr-walk-node')
-  if (walkNodes.length === 0) t18Guards.push('walk-ready: 节点不可点')
+  if (byClass(t18WalkDraw, 'wr-walk-filters').length !== 1) t18Guards.push('walk-ready: 多关系类型时缺筛选条 wr-walk-filters')
+  // 点「从这里出发 →」= 换中心：必须落到 startRef（第 5 个 state）并让 round +1，且阻止冒泡。
+  const jumpBtns = byClass(t18WalkDraw, 'wr-clue-jump')
+  if (jumpBtns.length !== t18WalkLinks.length) t18Guards.push(`walk-ready: 跳转按钮 ${jumpBtns.length} 个（应为 ${t18WalkLinks.length}）`)
   else {
     const target = t18WalkLinks[0]
-    walkNodes[0].props.onClick()
-    const startHit = smokeSetters.find((item) => item.at === 4)
-    const roundHit = smokeSetters.find((item) => item.at === 3)
-    if (!startHit || String(startHit.updater) !== String(target.ref)) t18Guards.push('walk-ready: 点节点没有把起点换成它')
-    if (!roundHit || (typeof roundHit.updater === 'function' ? roundHit.updater(0) : roundHit.updater) !== 1) t18Guards.push('walk-ready: 点节点没有触发重抽')
+    let stopped = false
+    const before = smokeSetters.length
+    jumpBtns[0].props.onClick({ stopPropagation() { stopped = true } })
+    const fresh = smokeSetters.slice(before)
+    const startHit = fresh.find((item) => item.at === 4)
+    const roundHit = fresh.find((item) => item.at === 3)
+    if (!stopped) t18Guards.push('walk-ready: 点跳转按钮没有阻止冒泡')
+    if (!startHit || String(startHit.updater) !== String(target.ref)) t18Guards.push('walk-ready: 点跳转按钮没有把起点换成它')
+    if (!roundHit || (typeof roundHit.updater === 'function' ? roundHit.updater(0) : roundHit.updater) !== 1) t18Guards.push('walk-ready: 点跳转按钮没有触发重抽')
   }
+}
+const tWalkDrawer = byLabel0('walk-trail-drawer')
+if (!tWalkDrawer) t18Guards.push('walk-trail-drawer: 未渲染')
+else {
+  if (!tWalkDrawer.text.includes('walk.trail.drawerTitle')) t18Guards.push('walk-trail-drawer: 缺抽屉标题')
+  const preEl = byClass(tWalkDrawer, 'wr-walk-drawer-pre')[0]
+  const preText = String((preEl && preEl.props && preEl.props.children) || '')
+  if (!preText.includes('## 游走路径')) t18Guards.push('walk-trail-drawer: 缺游走路径')
+  if (!preText.includes('## 引用核验表')) t18Guards.push('walk-trail-drawer: 缺引用核验表')
+  if (!preText.includes('containsAI: false')) t18Guards.push('walk-trail-drawer: 缺 containsAI: false')
+}
+if (typeof smoke.buildWalkTrailMarkdown !== 'function') t18Guards.push('client module 未暴露 buildWalkTrailMarkdown')
+else {
+  const md = smoke.buildWalkTrailMarkdown(tWalkTrailFixture)
+  if (!md.includes('> 原文锚点：可见性是一个陷阱。')) t18Guards.push('buildWalkTrailMarkdown: 缺想法原文锚点')
+  if (!md.includes('| 书中原文 |') || !md.includes('| 个人想法 |')) t18Guards.push('buildWalkTrailMarkdown: 未隔离书中原文与个人想法')
 }
 // ---- t26：去掉加载图标与骨架、16 图标尺寸上限、图谱新版结构、洞察不自动生成 ----
 const t26Guards = []
@@ -2080,8 +2172,8 @@ else {
 const iconSize = /\.wr-ins-icon svg\{width:(\d+)px/.exec(code)
 if (!iconSize) t26Guards.push('图标尺寸没写死在 CSS 里')
 else if (Number(iconSize[1]) > 20) t26Guards.push('卡片图标 ' + iconSize[1] + 'px，超过 20px 上限')
-// 图谱：曲线而不是直线，节点直径不超过 56（半径 23）
-const t26Graph = byLabel0('walk-ready')
+// 图谱（保留的 WalkGraph 组件单测）：曲线而不是直线，节点直径不超过 56（半径 23）
+const t26Graph = byLabel0('walk-graph-ready')
 if (t26Graph) {
   const edges = byClass(t26Graph, 'wr-walk-edge')
   if (edges.length !== t18WalkLinks.length) t26Guards.push('图谱连线 ' + edges.length + ' 条（应为 ' + t18WalkLinks.length + '）')
@@ -2093,8 +2185,8 @@ if (t26Graph) {
 
 // ---- t36 (R5-c)：书名片段可辨、连线锚点不重叠、不裁切、关系去冗余、布局平衡 ----
 const t36Guards = []
-const t36Graph = byLabel0('walk-ready')
-if (!t36Graph) t36Guards.push('walk-ready: 未渲染')
+const t36Graph = byLabel0('walk-graph-ready')
+if (!t36Graph) t36Guards.push('walk-graph-ready: 未渲染')
 else {
   const pills = byClass(t36Graph, 'wr-walk-node-pill')
   const labels = byClass(t36Graph, 'wr-walk-node-char')
@@ -3166,35 +3258,44 @@ renderStandalone(
     '',
     false,
     '',
+    true,
+    [],
+    'all',
     '',
     true,
+    false,
   ],
 )
+renderWalkGraphFixture('walk-graph-book-dedupe', t18WalkSeed, smoke.mergeWalkLinks(t39DupLinks))
 const t30Guards = []
 const t30DupDraw = byLabel0('walk-dupes')
-if (!t30DupDraw) t30Guards.push('walk-dupes: 未渲染')
+const t30DupGraph = byLabel0('walk-graph-dupes')
+if (!t30DupGraph) t30Guards.push('walk-graph-dupes: 未渲染')
 else {
-  const chars = byClass(t30DupDraw, 'wr-walk-node-char').map((el) => String(el.props.children || ''))
-  if (chars.length !== t30DupLinks.length) t30Guards.push(`walk-dupes: 节点短标签 ${chars.length} 个（应为 ${t30DupLinks.length}）`)
+  const chars = byClass(t30DupGraph, 'wr-walk-node-char').map((el) => String(el.props.children || ''))
+  if (chars.length !== t30DupLinks.length) t30Guards.push(`walk-graph-dupes: 节点短标签 ${chars.length} 个（应为 ${t30DupLinks.length}）`)
   // R7-e：节点改成两行后，撞车的两本书靠第二行（书名第 7 字起）分开，判定要看两行合起来的标签。
-  const dupLabels = byClass(t30DupDraw, 'wr-walk-node-pill').map((pill) => {
+  const dupLabels = byClass(t30DupGraph, 'wr-walk-node-pill').map((pill) => {
     const cx = Number(pill.props.cx)
     const top = Number(pill.props.cy) - Number(pill.props.ry)
     const bottom = Number(pill.props.cy) + Number(pill.props.ry)
     const pick = (name) => {
-      const hit = byClass(t30DupDraw, name).find(
+      const hit = byClass(t30DupGraph, name).find(
         (el) => Math.abs(Number(el.props.x) - cx) < 0.6 && Number(el.props.y) >= top && Number(el.props.y) <= bottom,
       )
       return hit ? String(hit.props.children || '') : ''
     }
     return (pick('wr-walk-node-char') + pick('wr-walk-node-char2')).replace('…', '')
   })
-  if (new Set(dupLabels).size !== dupLabels.length) t30Guards.push('walk-dupes: 首字撞车的节点还是同一个字 ' + dupLabels.join('/'))
-  const titles = (t30DupDraw.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
-  if (titles.length !== t30DupLinks.length + 1) t30Guards.push(`walk-dupes: 原生 <title> 只有 ${titles.length} 个（起点 + 每节点各 1）`)
+  if (new Set(dupLabels).size !== dupLabels.length) t30Guards.push('walk-graph-dupes: 首字撞车的节点还是同一个字 ' + dupLabels.join('/'))
+  const titles = (t30DupGraph.elements || []).filter((el) => el.tag === 'title').map((el) => String(el.props.children || ''))
+  if (titles.length !== t30DupLinks.length + 1) t30Guards.push(`walk-graph-dupes: 原生 <title> 只有 ${titles.length} 个（起点 + 每节点各 1）`)
   for (const link of t30DupLinks) {
-    if (!titles.some((text) => text.indexOf(link.bookTitle) >= 0)) t30Guards.push('walk-dupes: 节点缺完整书名 <title> ' + link.bookTitle)
+    if (!titles.some((text) => text.indexOf(link.bookTitle) >= 0)) t30Guards.push('walk-graph-dupes: 节点缺完整书名 <title> ' + link.bookTitle)
   }
+}
+if (!t30DupDraw) t30Guards.push('walk-dupes: 未渲染')
+else {
   const where = byClass(t30DupDraw, 'wr-clue-where').map((el) => String(el.props.children || ''))
   if (where.length !== t30DupLinks.length + 1) t30Guards.push(`walk-dupes: 出处日期行 ${where.length} 个（应为 ${t30DupLinks.length + 1}）`)
   if (where.some((text) => !/^\d{4}-\d{2}-\d{2}/.test(text.replace(/^[^0-9]*/, '')))) t30Guards.push('walk-dupes: 出处日期没有完整渲染')
@@ -3227,17 +3328,22 @@ else {
   if (String(mixed[0].relation) !== '概念共振') t39Guards.push('R6-a: 合并后没保留主要关系')
 }
 const t39DupDraw = byLabel0('walk-book-dedupe')
+const t39DupGraph = byLabel0('walk-graph-book-dedupe')
 if (!t39DupDraw) t39Guards.push('walk-book-dedupe: 未渲染')
+else if (byClass(t39DupDraw, 'wr-clue').length !== t39DupLinks.length + 1) {
+  t39Guards.push(`walk-book-dedupe: 卡片数 ${byClass(t39DupDraw, 'wr-clue').length}（应为 ${t39DupLinks.length + 1}）`)
+}
+if (!t39DupGraph) t39Guards.push('walk-graph-book-dedupe: 未渲染')
 else {
-  const pills = byClass(t39DupDraw, 'wr-walk-node-pill')
+  const pills = byClass(t39DupGraph, 'wr-walk-node-pill')
   const books = new Set(t39DupLinks.map((link) => String(link.bookId)))
-  if (pills.length !== books.size) t39Guards.push(`walk-book-dedupe: 图上 ${pills.length} 个节点（同一本书占了多个）`)
-  if (pills.length === t39DupLinks.length) t39Guards.push('walk-book-dedupe: 同书记录没有合并')
-  const rels = byClass(t39DupDraw, 'wr-walk-node-name').map((el) => String(el.props.children || ''))
-  if (!rels.some((text) => text.includes('×2') || text.includes('+1'))) t39Guards.push('walk-book-dedupe: 合并后的次数没标出来')
-  const svg = byClass(t39DupDraw, 'wr-walk-svg')[0]
+  if (pills.length !== books.size) t39Guards.push(`walk-graph-book-dedupe: 图上 ${pills.length} 个节点（同一本书占了多个）`)
+  if (pills.length === t39DupLinks.length) t39Guards.push('walk-graph-book-dedupe: 同书记录没有合并')
+  const rels = byClass(t39DupGraph, 'wr-walk-node-name').map((el) => String(el.props.children || ''))
+  if (!rels.some((text) => text.includes('×2') || text.includes('+1'))) t39Guards.push('walk-graph-book-dedupe: 合并后的次数没标出来')
+  const svg = byClass(t39DupGraph, 'wr-walk-svg')[0]
   if (!svg || String(svg.props.preserveAspectRatio || '') !== 'xMidYMid meet') t39Guards.push('R6-a: 图谱没有等比居中')
-  if (byClass(t39DupDraw, 'wr-walk-graph-body').length !== 1) t39Guards.push('R6-a: 图谱卡没有撑满容器')
+  if (byClass(t39DupGraph, 'wr-walk-graph-body').length !== 1) t39Guards.push('R6-a: 图谱卡没有撑满容器')
 }
 
 // ---------------------------------------------------------------- R7-a
