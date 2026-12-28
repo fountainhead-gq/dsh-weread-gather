@@ -615,6 +615,7 @@ const smoke = loadedModule.__smoke || {}
 // 1.3.0：一级导航六页。AI 洞察与随机漫步是新增页，各自有空态与失败态。
 renderPanel('insights', seedBase('insights'))
 renderPanel('walk', seedBase('walk'))
+renderPanel('atlas', seedBase('atlas'))
 renderPanel('archive', seeds({ view: 'shelf', showArchive: true }))
 renderPanel('archive-failed', seeds({ view: 'shelf', showArchive: true, craftState: 'failed', craftError: '网络开小差了' }))
 renderPanel('archive-empty', seeds({ view: 'shelf', showArchive: true, craft: EMPTY_CRAFT_FIXTURE }))
@@ -1493,7 +1494,7 @@ for (const item of paletteGuards) guards.push(item)
 // 1.3.0：组件级视图补位。四段旅程与关系卡退场后，视图数不能跟着塌下来，
 // 所以把还在用的组件逐个挂一次：导航六种状态、书架卡、记录行、只读归档的分组态。
 const navCounts = { shelf: 779, notes: 693, thoughts: 192 }
-for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']) {
   renderStandalone(`topnav-${id}`, smoke.TopNav, { view: id, counts: navCounts, onPick() {} }, [])
 }
 renderStandalone('topnav-counts', smoke.TopNav, { view: 'shelf', counts: navCounts, onPick() {} }, [])
@@ -2370,8 +2371,8 @@ if (!walkFn.includes("round === 0 && startRef === ''")) t26Guards.push('漫步�
 const versionGuards = []
 const topDraw = byLabel('overview')
 const topNav = topDraw ? (topDraw.elements || []).filter((el) => String(el.props.className || '') === 'wr-topnav-tab') : []
-if (topNav.length !== 6) versionGuards.push(`一级导航有 ${topNav.length} 项（应为 6）`)
-if (topNav.map((el) => el.props['data-view']).join(',') !== 'overview,shelf,notes,thoughts,insights,walk') versionGuards.push(`一级导航顺序不对（${topNav.map((el) => el.props['data-view']).join(',')}）`)
+if (topNav.length !== 7) versionGuards.push(`一级导航有 ${topNav.length} 项（应为 7）`)
+if (topNav.map((el) => el.props['data-view']).join(',') !== 'overview,shelf,notes,thoughts,insights,walk,atlas') versionGuards.push(`一级导航顺序不对（${topNav.map((el) => el.props['data-view']).join(',')}）`)
 if (!topNav.some((el) => el.props['data-active'] === 'true')) versionGuards.push('一级导航没有标出当前页')
 if ((topDraw && topDraw.text) && /journey\.|nav\.read|nav\.think|nav\.create|nav\.grow/.test(topDraw.text)) versionGuards.push('总览里还有四段旅程的残留')
 const insightsDraw = byLabel('insights')
@@ -2482,7 +2483,7 @@ if (!notesRule.includes('padding:14px 16px')) versionGuards.push('CSS: 说明块
 // 1.3.1 G1d：六页共用同一个内容容器与页宽。
 const innerRule = ruleText('.wr-body-inner')
 if (!innerRule.includes('max-width:1180px') || !innerRule.includes('width:100%')) versionGuards.push('CSS: 内容区页宽不统一')
-for (const label of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+for (const label of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']) {
   const draw = byLabel(label)
   if (!draw) { versionGuards.push(`${label}: 未渲染`); continue }
   const inners = (draw.elements || []).filter((el) => String(el.props.className || '') === 'wr-body-inner')
@@ -3489,6 +3490,58 @@ else {
 }
 
 for (const item of v14Guards) guards.push(item)
+
+// --------------------------------------------------------------- 1.5.0 阅读画像守卫
+const v15Guards = []
+if (typeof smoke.chapterConcentration !== 'function') v15Guards.push('client module 未暴露 chapterConcentration')
+else {
+  const even = smoke.chapterConcentration([5, 5, 5, 5])
+  const focused = smoke.chapterConcentration([18, 1, 1])
+  const single = smoke.chapterConcentration([10])
+  if (even !== 0) v15Guards.push(`chapterConcentration 均匀分布应为 0（实为 ${even}）`)
+  if (!(focused > 0.6 && focused < 1)) v15Guards.push(`chapterConcentration 集中分布异常（${focused}）`)
+  if (single !== 1) v15Guards.push(`chapterConcentration 单章应为 1（实为 ${single}）`)
+}
+if (typeof smoke.buildAtlasModel !== 'function') v15Guards.push('client module 未暴露 buildAtlasModel')
+else {
+  const sampleAtlasData = {
+    books: [
+      { bookId: 'a1', title: '乡土中国', author: '费孝通', group: '社科', finishReading: 1, readUpdateTime: 1735689600 },
+      { bookId: 'a2', title: '规训与惩罚', author: '福柯', group: '哲学宗教', finishReading: 1, readUpdateTime: 1738368000 },
+      { bookId: 'a3', title: '文学样书', author: '甲', group: '文学', finishReading: 0, readUpdateTime: 1740787200 },
+    ],
+    notes: [
+      { bookId: 'a1', chapter: '第一章', text: 'n1', createTime: 1735689600 },
+      { bookId: 'a1', chapter: '第一章', text: 'n2', createTime: 1735776000 },
+      { bookId: 'a1', chapter: '第二章', text: 'n3', createTime: 1735862400 },
+      { bookId: 'a2', chapter: '第一章', text: 'n4', createTime: 1738368000 },
+      { bookId: 'a1', chapter: '第一章', text: 'n5', createTime: 1767225600 },
+    ],
+    thoughts: [
+      { bookId: 'a1', chapter: '第一章', text: 't1', createTime: 1735689600 },
+    ],
+  }
+  const atlasModel = smoke.buildAtlasModel(sampleAtlasData, 0.35)
+  if (!atlasModel.years.includes(2025) || !atlasModel.years.includes(2026)) v15Guards.push('buildAtlasModel 缺跨年活跃年份')
+  if (atlasModel.revisitCounts.get('a1') !== 2) v15Guards.push('buildAtlasModel 未识别《乡土中国》跨年重读')
+  if (atlasModel.personality.sufficient !== false) v15Guards.push('buildAtlasModel 小样本不应强行定型')
+  if (atlasModel.archiveTabs.length !== 9) v15Guards.push(`buildAtlasModel archiveTabs 应为 9 张（实为 ${atlasModel.archiveTabs.length}）`)
+  renderStandalone('atlas-evolution', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['evolution', 0.35, false, false])
+  renderStandalone('atlas-depth', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['depth', 0.35, false, false])
+  renderStandalone('atlas-personality', smoke.AtlasView, { data: sampleAtlasData, onOpenBook() {} }, ['personality', 0.35, true, false])
+  renderStandalone('atlas-poster', smoke.AtlasPosterModal, { model: atlasModel, showMbti: false, onClose() {} }, [0, '2026', '年度阅读画像', false, ''])
+  for (const [label, needle] of [
+    ['atlas-evolution', 'wr-evo-svg'],
+    ['atlas-depth', 'wr-depth-grid'],
+    ['atlas-personality', 'wr-spec-list'],
+    ['atlas-poster', 'wr-archive-poster'],
+  ]) {
+    const draw = byLabel0(label)
+    if (!draw) v15Guards.push(`${label}: 未渲染`)
+    else if (byClass(draw, needle).length !== 1) v15Guards.push(`${label}: 缺 ${needle}`)
+  }
+}
+for (const item of v15Guards) guards.push(item)
 
 for (const item of t39Guards) guards.push(item)
 for (const item of t30Guards) guards.push(item)

@@ -25,8 +25,8 @@ const missingZh = [...usedKeys].filter((k) => !zhKeys.has(k) && !k.startsWith('n
 const missingEn = [...zhKeys].filter((k) => !enKeys.has(k))
 console.log('[locale] zh=%d en=%d missingZh=%s missingEn=%s', zhKeys.size, enKeys.size, missingZh.join(',') || 'none', missingEn.join(',') || 'none')
 
-// 3) nav.* 模板键是否齐全（1.3.0 起：一级导航就是这六个地方，四段旅程不再有键）
-const navKeys = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk'].map((k) => `nav.${k}`)
+// 3) nav.* 模板键是否齐全（1.5.0 起：一级导航为七个地方，含新增「画像」）
+const navKeys = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas'].map((k) => `nav.${k}`)
 const missingNav = navKeys.filter((k) => !zhKeys.has(k) || !enKeys.has(k))
 // nav.responses / nav.works 仍被只读的旧时间线组件引用来标注来源，所以留键不留入口。
 const retiredNav = ['read', 'think', 'create', 'grow', 'relate', 'timeline', 'annual']
@@ -165,8 +165,8 @@ const prefixBlock = (() => {
 const sourceKinds = prefixBlock === null ? [] : [...prefixBlock.matchAll(/(\w+):\s*'[^']*'/g)].map((m) => m[1])
 dynamicDomains.push({ name: 'sourceKind', values: sourceKinds, keyOf: (v) => `src.${v}` })
 
-// 10.2 TOP_VIEWS 的 id → nav.<id>：一级导航只有这六个地方，多一个少一个都在这里红。
-const TOP_ORDER = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']
+// 10.2 TOP_VIEWS 的 id → nav.<id>：一级导航只有这七个地方，多一个少一个都在这里红。
+const TOP_ORDER = ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']
 const topBlock = (() => {
   const at = client.indexOf('const TOP_VIEWS = [')
   if (at < 0) return null

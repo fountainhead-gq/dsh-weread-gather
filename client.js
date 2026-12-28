@@ -32,6 +32,59 @@ window.__ModuleLoader__.load({
       'nav.thoughts': '想法',
       'nav.insights': 'AI 洞察',
       'nav.walk': '随机漫步',
+      'nav.atlas': '画像',
+      'atlas.sub.evolution': '演化',
+      'atlas.sub.depth': '深度',
+      'atlas.sub.personality': '性格',
+      'atlas.title.evolution': '阅读演化',
+      'atlas.title.depth': '阅读深度',
+      'atlas.title.personality': '阅读性格',
+      'atlas.kicker': 'READING ATLAS · {books} 本 · {notes} 划线 · {thoughts} 想法',
+      'atlas.exportPoster': '导出档案海报',
+      'atlas.empty.title': '这里还没有足够的阅读画像数据',
+      'atlas.empty.next': '先同步书架与划线笔记，这里会自动生成演化轨迹、深度螺线与四维阅读光谱。',
+      'atlas.evo.hint': '纵向按年份流动，横向按大类分布；悬停年份看轨迹，悬停圆点高亮跨年重读',
+      'atlas.evo.modeActive': '按批注活跃时间（精确）',
+      'atlas.evo.modeAll': '含仅阅读记录（全量）',
+      'atlas.evo.legendSolid': '实心晕环点：有划线/想法（面积反映当年批注强度）',
+      'atlas.evo.legendHollow': '空心细环点：仅阅读记录（按最后阅读时间定位）',
+      'atlas.evo.legendCurve': '细丝曲线：同年按时间顺序连接相邻书籍',
+      'atlas.evo.prompt': '把鼠标移到任意年份或圆点上查看详细轨迹与跨年重读关系。',
+      'atlas.evo.yearSummary': '{year} 年轨迹 · 共 {books} 本书 · 跨类跳转 {jumps} 次',
+      'atlas.evo.yearTop': '年度最深：《{title}》（{notes} 划线 / {thoughts} 想法）',
+      'atlas.evo.readOnly': '仅阅读记录（无划线章节）',
+      'atlas.evo.revisit': '跨年出现 {count} 次',
+      'atlas.depth.hint': '阿基米德螺线骨架 · 节点半径由划线、想法、完读与章节集中度共同调制（点卡片看章节分布）',
+      'atlas.depth.weightLabel': '章节集中度权重',
+      'atlas.depth.focused': '集中深挖 · {pct}%',
+      'atlas.depth.spread': '通读分散 · {pct}%',
+      'atlas.depth.detailTitle': '{cat} · 最深 {count} 本与章节集中度拆解',
+      'atlas.depth.formula': '集中度口径：归一化 HHI（0%=均匀通读，100%=全集中在 1 章）',
+      'atlas.depth.noChapters': '无划线章节记录',
+      'atlas.depth.chapterCount': '{count} 个有划线章节',
+      'atlas.depth.concPct': '集中度 {pct}%',
+      'atlas.depth.bookStats': '{notes} 划线 · {thoughts} 想法 · 深度分 {score}',
+      'atlas.pers.hint': '四维连续阅读光谱 · 全部依据本地可验证数据计算，点击任一维度展开算式与依据',
+      'atlas.pers.sufficient': '样本充足',
+      'atlas.pers.insufficient': '样本偏少，暂不定型',
+      'atlas.pers.insufficientDesc': '至少需要 8 本书与 20 条划线才能生成稳定光谱；当前为 {books} 本 · {notes} 划线。',
+      'atlas.pers.mbtiToggle': '趣味 MBTI 对照（仅供参考）',
+      'atlas.pers.mbtiNote': '趣味 MBTI 对照：{mbti}（阅读行为不等同于人格测评）',
+      'atlas.pers.jumpPoster': '放进档案海报预览 →',
+      'atlas.pers.formula': '计算口径：',
+      'atlas.pers.evidence': '数据依据：',
+      'atlas.pers.expandHint': '点击展开 / 收起计算依据',
+      'atlas.pers.localOnly': '纯本地计算 · 无心理诊断',
+      'atlas.poster.title': '导出阅读档案海报（READING ARCHIVE）',
+      'atlas.poster.yearLabel': '年份标签',
+      'atlas.poster.subLabel': '蓝框高亮副标题',
+      'atlas.poster.defaultSub': '年度阅读画像',
+      'atlas.poster.mbtiOpt': '在档案袋角标附上趣味 MBTI 参考',
+      'atlas.poster.tabPreview': '点左侧彩签预览对应档案卡',
+      'atlas.poster.desc': '暖灰点阵十字底、超大无衬线标题、蓝框高亮、3×3 彩签档案夹与毛玻璃口袋；点击下载将在浏览器本地生成 1080×1620 PNG，不上传任何数据。',
+      'atlas.poster.download': '下载 PNG 海报',
+      'atlas.poster.done': '已生成并触发下载：{file}',
+      'atlas.poster.failed': '海报导出失败，请稍后重试。',
       'insights.empty.title': '这里还没有洞察',
       'insights.empty.next': '读得越多，能对照的地方越多。先去划几句、写一点想法，再回来看。',
       'walk.empty.title': '这里还没有可以漫步的路',
@@ -638,6 +691,59 @@ window.__ModuleLoader__.load({
       'nav.thoughts': 'Thoughts',
       'nav.insights': 'AI insights',
       'nav.walk': 'Random walk',
+      'nav.atlas': 'Atlas',
+      'atlas.sub.evolution': 'Evolution',
+      'atlas.sub.depth': 'Depth',
+      'atlas.sub.personality': 'Spectrum',
+      'atlas.title.evolution': 'Reading evolution',
+      'atlas.title.depth': 'Reading depth',
+      'atlas.title.personality': 'Reading spectrum',
+      'atlas.kicker': 'READING ATLAS · {books} books · {notes} highlights · {thoughts} thoughts',
+      'atlas.exportPoster': 'Export archive poster',
+      'atlas.empty.title': 'Not enough data for your atlas yet',
+      'atlas.empty.next': 'Sync your shelf and highlights first to unlock the evolution map, depth spirals and 4D reading spectrum.',
+      'atlas.evo.hint': 'Years run vertically, categories horizontally; hover a year to trace its path or a dot to highlight multi-year revisits',
+      'atlas.evo.modeActive': 'By note activity (exact)',
+      'atlas.evo.modeAll': 'Include read-only books',
+      'atlas.evo.legendSolid': 'Solid halo: books with highlights/thoughts (size reflects intensity)',
+      'atlas.evo.legendHollow': 'Hollow ring: read-only books (placed by last read time)',
+      'atlas.evo.legendCurve': 'Hairline curves connect consecutive books within each year',
+      'atlas.evo.prompt': 'Hover any year or dot to inspect its trajectory and cross-year revisits.',
+      'atlas.evo.yearSummary': '{year} trajectory · {books} books · {jumps} category jumps',
+      'atlas.evo.yearTop': 'Deepest: “{title}” ({notes} highlights / {thoughts} thoughts)',
+      'atlas.evo.readOnly': 'Read-only record (no highlight chapters)',
+      'atlas.evo.revisit': 'Appears in {count} years',
+      'atlas.depth.hint': 'Archimedes spiral modulated by highlights, thoughts, finish status and chapter concentration (click a card to inspect chapters)',
+      'atlas.depth.weightLabel': 'Concentration weight',
+      'atlas.depth.focused': 'Deeply focused · {pct}%',
+      'atlas.depth.spread': 'Evenly spread · {pct}%',
+      'atlas.depth.detailTitle': '{cat} · Top {count} books & chapter concentration',
+      'atlas.depth.formula': 'Metric: normalized HHI (0% = spread evenly, 100% = all notes in 1 chapter)',
+      'atlas.depth.noChapters': 'No highlight chapter data',
+      'atlas.depth.chapterCount': '{count} highlighted chapters',
+      'atlas.depth.concPct': 'Concentration {pct}%',
+      'atlas.depth.bookStats': '{notes} highlights · {thoughts} thoughts · Depth {score}',
+      'atlas.pers.hint': '4D continuous reading spectrum computed strictly from local data; click any axis to inspect its formula and evidence',
+      'atlas.pers.sufficient': 'Sample ready',
+      'atlas.pers.insufficient': 'Insufficient sample',
+      'atlas.pers.insufficientDesc': 'Need at least 8 books and 20 highlights for a stable profile (currently {books} books · {notes} highlights).',
+      'atlas.pers.mbtiToggle': 'Playful MBTI ref (optional)',
+      'atlas.pers.mbtiNote': 'Playful MBTI ref: {mbti} (reading habits are not a personality test)',
+      'atlas.pers.jumpPoster': 'Preview in archive poster →',
+      'atlas.pers.formula': 'Formula: ',
+      'atlas.pers.evidence': 'Evidence: ',
+      'atlas.pers.expandHint': 'Click to expand / collapse evidence',
+      'atlas.pers.localOnly': 'Local only · Not a diagnosis',
+      'atlas.poster.title': 'Export reading archive poster (READING ARCHIVE)',
+      'atlas.poster.yearLabel': 'Year label',
+      'atlas.poster.subLabel': 'Highlighted subtitle',
+      'atlas.poster.defaultSub': 'Annual reading atlas',
+      'atlas.poster.mbtiOpt': 'Include playful MBTI reference badge',
+      'atlas.poster.tabPreview': 'Click a folder tab on the left to inspect',
+      'atlas.poster.desc': 'Warm dot-crosshair paper, bold display title, blue selection highlight, 3×3 color tabs and frosted pocket. Renders a local 1080×1620 PNG with zero uploads.',
+      'atlas.poster.download': 'Download PNG poster',
+      'atlas.poster.done': 'Generated & downloading: {file}',
+      'atlas.poster.failed': 'Failed to export poster. Please try again.',
       'insights.empty.title': 'No insights yet',
       'insights.empty.next': 'The more you read, the more there is to compare. Highlight a few lines, write a thought, then come back.',
       'walk.empty.title': 'No path to walk yet',
@@ -2201,6 +2307,142 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-quote-receipt[data-tone=ok]{color:var(--wr-moss)}
 .wr-quote-receipt[data-tone=error]{color:var(--wr-danger,#b3261e)}
 .wr-quote-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* 1.5.0 阅读画像：演化轨迹 / 深度螺线 / 四维光谱 / 档案海报 */
+.wr-atlas-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.wr-atlas-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--wr-ink-mute);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.wr-atlas-title{margin:0;font-size:22px;font-weight:650;letter-spacing:.03em;line-height:1.2;color:var(--wr-ink)}
+.wr-atlas-title span{font-weight:300;font-size:12px;color:var(--wr-ink-mute);margin-left:9px;letter-spacing:.12em;text-transform:uppercase}
+.wr-atlas-subtabs{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--wr-wash);border:1px solid var(--wr-line);margin-bottom:14px}
+.wr-atlas-subtab{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:12px;padding:5px 15px;border-radius:7px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.wr-atlas-subtab[data-active=true]{background:var(--wr-paper-soft);color:var(--wr-ink);font-weight:600;box-shadow:0 1px 2px color-mix(in srgb,var(--wr-ink) 8%,transparent)}
+.wr-atlas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:11.5px;color:var(--wr-ink-soft)}
+.wr-atlas-seg{display:inline-flex;border:1px solid var(--wr-line);border-radius:8px;overflow:hidden;background:var(--wr-paper-soft)}
+.wr-atlas-seg button{appearance:none;border:0;background:transparent;color:var(--wr-ink-soft);font:inherit;font-size:11px;padding:5px 10px;cursor:pointer}
+.wr-atlas-seg button+button{border-left:1px solid var(--wr-line)}
+.wr-atlas-seg button[data-active=true]{background:color-mix(in srgb,var(--wr-moss) 12%,var(--wr-paper-soft));color:var(--wr-moss);font-weight:600}
+.wr-atlas-panel{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px color-mix(in srgb,var(--wr-ink) 5%,transparent)}
+.wr-evo-wrap{position:relative;overflow-x:auto}
+.wr-evo-svg{display:block;width:100%;min-width:740px;height:auto}
+.wr-evo-col-title{font-size:11.5px;font-weight:600;fill:var(--wr-ink);text-anchor:middle}
+.wr-evo-year-label{font-size:14px;font-weight:700;fill:var(--wr-ink);font-variant-numeric:tabular-nums;cursor:pointer}
+.wr-evo-year-sub{font-size:9.5px;fill:var(--wr-ink-mute);font-variant-numeric:tabular-nums}
+.wr-evo-grid-line{stroke:var(--wr-divider);stroke-width:1}
+.wr-evo-row-band{fill:transparent;transition:fill .16s ease;cursor:pointer}
+.wr-evo-row-band[data-hot=true]{fill:color-mix(in srgb,var(--wr-moss) 9%,transparent)}
+.wr-evo-curve{fill:none;stroke:var(--wr-ink);stroke-opacity:.18;stroke-width:1;transition:stroke-opacity .16s ease,stroke-width .16s ease,stroke .16s ease;pointer-events:none}
+.wr-evo-curve[data-hot=true]{stroke:var(--wr-moss);stroke-opacity:.9;stroke-width:1.8}
+.wr-evo-curve[data-dim=true]{stroke-opacity:.05}
+.wr-evo-node{cursor:pointer;transition:opacity .16s ease}
+.wr-evo-node[data-dim=true]{opacity:.18}
+.wr-evo-halo{fill:color-mix(in srgb,var(--wr-ink) 12%,transparent)}
+.wr-evo-node[data-hot=true] .wr-evo-halo{fill:color-mix(in srgb,var(--wr-moss) 22%,transparent)}
+.wr-evo-dot{fill:var(--wr-ink);fill-opacity:.8}
+.wr-evo-dot[data-hollow=true]{fill:var(--wr-paper-soft);stroke:var(--wr-ink);stroke-opacity:.58;stroke-width:1.3}
+.wr-evo-node[data-hot=true] .wr-evo-dot{fill:var(--wr-moss);fill-opacity:1}
+.wr-evo-node[data-hot=true] .wr-evo-dot[data-hollow=true]{fill:var(--wr-paper-soft);stroke:var(--wr-moss);stroke-width:2}
+.wr-evo-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--wr-ink-mute)}
+.wr-evo-ldot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.wr-evo-ldot[data-kind=solid]{background:var(--wr-ink);opacity:.8}
+.wr-evo-ldot[data-kind=hollow]{border:1.3px solid var(--wr-ink);opacity:.65}
+.wr-evo-inspector{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--wr-wash);border:1px solid var(--wr-divider);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--wr-ink-soft);min-height:40px}
+.wr-evo-inspector strong{color:var(--wr-ink)}
+.wr-depth-slider{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--wr-ink-soft)}
+.wr-depth-slider input[type=range]{width:120px;accent-color:var(--wr-moss);cursor:pointer}
+.wr-depth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wr-depth-card{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:14px 12px 13px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:border-color .16s ease,transform .16s ease}
+.wr-depth-card:hover{border-color:var(--wr-moss);transform:translateY(-1px)}
+.wr-depth-card[data-active=true]{border-color:var(--wr-moss);box-shadow:0 0 0 2px color-mix(in srgb,var(--wr-moss) 14%,transparent)}
+.wr-depth-card svg{width:100%;max-width:176px;aspect-ratio:1/1;overflow:visible}
+.wr-depth-ring{fill:none;stroke:var(--wr-divider);stroke-dasharray:2 4}
+.wr-depth-path{fill:none;stroke:var(--wr-ink);stroke-opacity:.52;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
+.wr-depth-dot{fill:var(--wr-ink);fill-opacity:.8}
+.wr-depth-dot[data-peak=true]{fill:var(--wr-moss);fill-opacity:1}
+.wr-depth-origin{fill:var(--wr-ink)}
+.wr-depth-cat{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--wr-ink)}
+.wr-depth-stats{margin-top:3px;font-size:10px;color:var(--wr-ink-mute);text-align:center;font-variant-numeric:tabular-nums}
+.wr-depth-badge{margin-top:6px;font-size:9.5px;padding:2px 7px;border-radius:999px;background:var(--wr-wash);color:var(--wr-ink-soft)}
+.wr-depth-badge[data-focused=true]{background:color-mix(in srgb,var(--wr-moss) 12%,var(--wr-paper-soft));color:var(--wr-moss)}
+.wr-depth-detail{margin-top:14px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:16px 18px}
+.wr-depth-detail-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.wr-depth-detail-head h3{margin:0;font-size:14px;color:var(--wr-ink)}
+.wr-depth-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wr-depth-book{background:var(--wr-wash);border:1px solid var(--wr-divider);border-radius:10px;padding:11px 12px;cursor:pointer}
+.wr-depth-book:hover{border-color:var(--wr-moss)}
+.wr-depth-book-title{font-size:12px;font-weight:600;color:var(--wr-ink);margin-bottom:3px}
+.wr-depth-book-meta{font-size:10px;color:var(--wr-ink-soft);margin-bottom:7px;font-variant-numeric:tabular-nums}
+.wr-ch-bars{display:flex;align-items:flex-end;gap:3px;height:30px;padding-top:3px}
+.wr-ch-bar{flex:1;background:color-mix(in srgb,var(--wr-ink) 28%,transparent);border-radius:2px 2px 0 0;min-height:3px}
+.wr-ch-bar[data-hot=true]{background:var(--wr-moss)}
+.wr-ch-cap{font-size:9.5px;color:var(--wr-ink-mute);margin-top:4px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.wr-pers-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;padding:20px 22px;background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:16px;margin-bottom:14px}
+.wr-pers-code-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.wr-pers-code{font-size:36px;font-weight:700;letter-spacing:.14em;line-height:1;color:var(--wr-ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wr-pers-arch{font-size:18px;font-weight:600;color:var(--wr-moss)}
+.wr-pers-summary{margin:9px 0 0;font-size:13px;line-height:1.7;color:var(--wr-ink-soft);max-width:640px}
+.wr-pers-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--wr-ink-mute)}
+.wr-pers-pill{padding:2px 8px;border-radius:999px;background:var(--wr-wash);border:1px solid var(--wr-divider);font-variant-numeric:tabular-nums}
+.wr-pers-pill[data-tone=ok]{background:color-mix(in srgb,var(--wr-moss) 12%,var(--wr-paper-soft));color:var(--wr-moss);border-color:transparent;font-weight:500}
+.wr-pers-mbti{margin-top:10px;padding:8px 12px;border-radius:9px;background:var(--wr-wash);border:1px dashed var(--wr-line);font-size:11.5px;color:var(--wr-ink-soft);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wr-pers-side{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.wr-pers-toggle{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--wr-ink-soft);cursor:pointer;white-space:nowrap}
+.wr-pers-toggle input{accent-color:var(--wr-moss)}
+.wr-spec-list{display:flex;flex-direction:column;gap:10px}
+.wr-spec-card{background:var(--wr-paper-soft);border:1px solid var(--wr-card-line);border-radius:14px;padding:14px 18px;cursor:pointer;transition:border-color .15s ease}
+.wr-spec-card:hover{border-color:var(--wr-line)}
+.wr-spec-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;font-size:12.5px}
+.wr-spec-pole{display:inline-flex;align-items:baseline;gap:6px;color:var(--wr-ink-soft);font-variant-numeric:tabular-nums}
+.wr-spec-pole[data-win=true]{color:var(--wr-ink);font-weight:600}
+.wr-spec-pole code{font-size:10.5px;padding:1px 5px;border-radius:4px;background:var(--wr-wash)}
+.wr-spec-pole[data-win=true] code{background:color-mix(in srgb,var(--wr-moss) 14%,var(--wr-paper-soft));color:var(--wr-moss)}
+.wr-spec-track{position:relative;height:7px;border-radius:999px;background:var(--wr-wash);overflow:hidden}
+.wr-spec-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--wr-line)}
+.wr-spec-fill{position:absolute;top:0;bottom:0;background:var(--wr-moss);border-radius:999px;transition:all .25s ease}
+.wr-spec-ev{margin-top:10px;padding-top:10px;border-top:1px solid var(--wr-divider);font-size:11.5px;line-height:1.65;color:var(--wr-ink-soft)}
+.wr-spec-hint{font-size:10px;color:var(--wr-ink-mute);text-align:right;margin-top:5px}
+/* READING ARCHIVE 海报浮层（预览纸面固定暖灰打印色调） */
+.wr-poster-modal{width:min(880px,96vw);max-height:92vh;background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 32px 80px -24px rgba(0,0,0,.45)}
+.wr-poster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--wr-line)}
+.wr-poster-head h3{margin:0;font-size:13.5px;color:var(--wr-ink)}
+.wr-poster-body{flex:1 1 auto;overflow:auto;padding:18px;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start;background:var(--wr-wash)}
+.wr-archive-poster{width:100%;aspect-ratio:2/3;border-radius:10px;position:relative;overflow:hidden;background-color:#EFEFED;background-image:radial-gradient(rgba(31,41,37,.14) .7px,transparent .7px),linear-gradient(to right,rgba(31,41,37,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(31,41,37,.03) 1px,transparent 1px);background-size:22px 22px,66px 66px,66px 66px;color:#1A1C1B;box-shadow:0 20px 50px -20px rgba(0,0,0,.25);display:flex;flex-direction:column;padding:18px 16px 12px;user-select:none}
+.wr-ap-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.wr-ap-emblem{width:40px;text-align:center;font-size:7px;line-height:1.25;color:#3D413E}
+.wr-ap-emblem svg{width:30px;height:13px;display:block;margin:0 auto 2px}
+.wr-ap-title{flex:1;text-align:center;font-size:36px;font-weight:500;line-height:.94;letter-spacing:.02em;color:#191B1A}
+.wr-ap-sel-wrap{display:flex;justify-content:center;margin:12px 0 22px}
+.wr-ap-sel{position:relative;display:inline-block;padding:3px 10px 4px;background:rgba(114,161,232,.36);font-size:18px;font-weight:500;letter-spacing:.12em;color:#1D2532}
+.wr-ap-sel::before,.wr-ap-sel::after{content:"";position:absolute;width:2px;background:#2E64C7;top:-3px;bottom:-3px}
+.wr-ap-sel::before{left:0}
+.wr-ap-sel::after{right:0}
+.wr-ap-sel i{position:absolute;width:6px;height:6px;border-radius:50%;background:#2E64C7}
+.wr-ap-sel i[data-p=tl]{left:-2px;top:-5px}
+.wr-ap-sel i[data-p=br]{right:-2px;bottom:-5px}
+.wr-ap-stack{position:relative;margin-top:auto;padding-top:6px}
+.wr-ap-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px;padding:0 6px;position:relative;z-index:1}
+.wr-ap-tab-col{display:flex;flex-direction:column}
+.wr-ap-tab{height:21px;border-radius:6px 6px 0 0;margin-top:-5px;padding:3px 6px 0;display:flex;justify-content:space-between;align-items:flex-start;font-size:8px;font-weight:600;cursor:pointer;border:0;font-family:ui-monospace,Menlo,monospace}
+.wr-ap-tab:first-child{margin-top:0}
+.wr-ap-tab[data-active=true]{transform:translateY(-3px);outline:1.5px solid #2E64C7;z-index:3}
+.wr-ap-pocket{position:relative;z-index:2;margin-top:-2px;height:186px;border-radius:14px;border:1.5px solid rgba(255,255,255,.85);overflow:hidden;background:rgba(255,255,255,.22);backdrop-filter:blur(22px) saturate(1.3);display:flex;flex-direction:column;justify-content:space-between;padding:15px 14px 12px;color:#FFFFFF;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.wr-ap-bleed{position:absolute;inset:-16px;z-index:-1;filter:blur(24px);opacity:.92;background:radial-gradient(ellipse 60% 55% at 14% 25%,#3C6C3A 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 84% 22%,#4A82C9 0%,transparent 70%),radial-gradient(ellipse 70% 60% at 50% 42%,#C9B7E4 0%,transparent 70%),linear-gradient(180deg,rgba(220,230,240,.4) 0%,#D95734 62%,#E26745 100%)}
+.wr-ap-ptop{display:flex;justify-content:space-between;align-items:flex-start;font-size:8.5px;font-weight:600}
+.wr-ap-chip{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.38);font-size:8px;letter-spacing:.06em}
+.wr-ap-kicker{font-size:8px;letter-spacing:.14em;opacity:.92;margin-bottom:2px}
+.wr-ap-yrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.wr-ap-year{font-size:50px;font-weight:700;line-height:.88;letter-spacing:-.02em}
+.wr-ap-year[data-long=true]{font-size:32px}
+.wr-ap-foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:7.5px;color:#525753;font-family:ui-monospace,Menlo,monospace}
+.wr-ap-prog{display:flex;gap:3px;align-items:center}
+.wr-ap-prog span{width:11px;height:2.5px;border-radius:2px;background:rgba(26,28,27,.16)}
+.wr-ap-prog span[data-on=true]{background:#1A1C1B}
+.wr-poster-side{display:flex;flex-direction:column;gap:12px}
+.wr-poster-card{background:var(--wr-paper-soft);border:1px solid var(--wr-line);border-radius:12px;padding:13px 15px}
+.wr-poster-card h4{margin:0 0 7px;font-size:12px;color:var(--wr-ink)}
+.wr-poster-card p{margin:0;font-size:11.5px;line-height:1.65;color:var(--wr-ink-soft)}
+.wr-poster-tabcard{padding:11px 13px;border-radius:9px;background:var(--wr-wash);display:flex;flex-direction:column;gap:3px}
+.wr-poster-tabcard strong{font-size:19px;color:var(--wr-ink)}
+.wr-poster-tabcard span{font-size:11px;color:var(--wr-ink-soft)}
+@media (max-width:960px){.wr-depth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wr-depth-books{grid-template-columns:1fr}.wr-poster-body{grid-template-columns:1fr}.wr-pers-hero{grid-template-columns:1fr}.wr-pers-side{align-items:flex-start}}
 `
 
     // ------------------------------------------------------------ components
@@ -4819,6 +5061,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       ['thoughts', 'nav.thoughts'],
       ['insights', 'nav.insights'],
       ['walk', 'nav.walk'],
+      ['atlas', 'nav.atlas'],
     ]
 
     function TopNav(props) {
@@ -10164,6 +10407,1098 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       )
     }
 
+    // --------------------------------------------------------- 1.5.0 Atlas
+    const ATLAS_NARRATIVE_GROUPS = new Set(['文学', '艺术', '历史', '生活'])
+    const ATLAS_ANALYTICAL_GROUPS = new Set(['哲学宗教', '社科', '经管理财', '科技'])
+    const ATLAS_ARCHETYPES = {
+      BRNT: { name: '轻舟漫游者', summary: '跨类广读、节奏轻快，擅长用故事与通识迅速拓展视野。', mbti: 'ENFP / ESFP' },
+      BRNE: { name: '长河巡游者', summary: '广泛涉猎叙事与历史，并愿意隔一段时间重新回到旧书里。', mbti: 'INFP / ISFP' },
+      BRAT: { name: '跨界侦察兵', summary: '在多个思辨领域快速切换，擅长敏锐捕捉当下的核心议题。', mbti: 'ENTP / ESTP' },
+      BRAE: { name: '思想制图师', summary: '跨学科收集框架与视角，用多年时间慢慢拼出自己的认知地图。', mbti: 'INTP / ENTP' },
+      BWNT: { name: '即兴注脚家', summary: '读得广、批注勤，常在文学与现实故事里记下当下灵光。', mbti: 'ENFP / ENFJ' },
+      BWNE: { name: '时光抄录人', summary: '横跨叙事书海却坚持留声，旧划线会随时间不断生长新意。', mbti: 'INFJ / INFP' },
+      BWAT: { name: '锐评拆解者', summary: '一边广泛摄入思辨书目，一边迅速写下自己的反问与拆解。', mbti: 'ENTP / ENTJ' },
+      BWAE: { name: '跨界织网者', summary: '既保持广度又勤于输出，习惯把多领域的线索编织成长期笔记。', mbti: 'INTJ / ENTP' },
+      DRNT: { name: '沉浸读诗人', summary: '聚焦少数叙事与文学作品，享受完整而安静的当下阅读。', mbti: 'ISFP / INFP' },
+      DRNE: { name: '故纸重读者', summary: '偏爱在熟悉的文学与历史里反复驻足，越读越深。', mbti: 'ISFJ / INFJ' },
+      DRAT: { name: '专题破壁者', summary: '阶段性锁定一两个硬核议题，集中火力完成系统输入。', mbti: 'ISTP / INTJ' },
+      DRAE: { name: '冷峻学者型', summary: '少而精地深挖思辨经典，以长周期持续吸收核心脉络。', mbti: 'INTP / ISTJ' },
+      DWNT: { name: '细读批注者', summary: '盯住少数好书逐章留痕，在叙事与情感细节里写下长思考。', mbti: 'INFP / INFJ' },
+      DWNE: { name: '守灯手记人', summary: '反复重读少数文学与历史经典，书页间满是跨年的私人对话。', mbti: 'INFJ / ISFJ' },
+      DWAT: { name: '锋利解构者', summary: '围绕当前主题死磕重点章节，用密集批注逼出底层机制。', mbti: 'ENTJ / INTJ' },
+      DWAE: { name: '批注型考据者', summary: '把少数思辨与厚重经典挖到见底，愿隔几年回头校准旧判断。', mbti: 'INTJ / INFJ' },
+    }
+
+    /** Normalized Herfindahl-Hirschman Index: 0 = evenly spread across chapters, 1 = all notes in 1 chapter. */
+    function chapterConcentration(counts) {
+      const list = Array.isArray(counts) ? counts.map((n) => Number(n) || 0).filter((n) => n > 0) : []
+      if (list.length === 0) return 0
+      if (list.length === 1) return 1
+      const total = list.reduce((sum, n) => sum + n, 0)
+      if (total <= 0) return 0
+      const hhi = list.reduce((sum, n) => sum + (n / total) ** 2, 0)
+      const minHhi = 1 / list.length
+      return Math.max(0, Math.min(1, (hhi - minHhi) / (1 - minHhi)))
+    }
+
+    function atlasSmoothPath(points) {
+      if (!Array.isArray(points) || points.length === 0) return ''
+      if (points.length === 1) return `M${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}`
+      let d = `M${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}`
+      for (let i = 0; i < points.length - 1; i += 1) {
+        const p0 = points[i - 1] || points[i]
+        const p1 = points[i]
+        const p2 = points[i + 1]
+        const p3 = points[i + 2] || p2
+        const cp1x = p1[0] + (p2[0] - p0[0]) / 6
+        const cp1y = p1[1] + (p2[1] - p0[1]) / 6
+        const cp2x = p2[0] - (p3[0] - p1[0]) / 6
+        const cp2y = p2[1] - (p3[1] - p1[1]) / 6
+        d += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
+      }
+      return d
+    }
+
+    function bookDepthScore(notesCount, thoughtsCount, finish, concentration, concWeight) {
+      const weight = Math.max(0, Math.min(0.6, Number(concWeight) || 0))
+      const raw = Math.log1p((Number(notesCount) || 0) + 2 * (Number(thoughtsCount) || 0)) / Math.log1p(65)
+      const fin = finish ? 0.12 : 0
+      const conc = Math.max(0, Math.min(1, Number(concentration) || 0))
+      return Math.min(1.25, raw * (1 - weight * 0.45) + conc * weight + fin)
+    }
+
+    function atlasGroupName(book) {
+      const g = String((book && book.group) || '').trim()
+      if (g !== '') return g
+      const cat = String((book && book.category) || '').trim()
+      if (cat === '') return '其他'
+      const dash = cat.indexOf('-')
+      return dash > 0 ? cat.slice(0, dash) : cat
+    }
+
+    function atlasYearProgress(ts) {
+      const d = new Date(Number(ts) * 1000)
+      if (!Number.isFinite(d.getTime())) return 0.5
+      const year = d.getFullYear()
+      const start = new Date(year, 0, 1).getTime()
+      const end = new Date(year + 1, 0, 1).getTime()
+      return Math.max(0.04, Math.min(0.96, (d.getTime() - start) / Math.max(1, end - start)))
+    }
+
+    function buildAtlasModel(data, concWeight) {
+      const safe = data && typeof data === 'object' ? data : {}
+      const books = Array.isArray(safe.books) ? safe.books : []
+      const notes = Array.isArray(safe.notes) ? safe.notes : []
+      const thoughts = Array.isArray(safe.thoughts) ? safe.thoughts : []
+
+      const bookById = new Map()
+      for (const b of books) {
+        if (b && b.bookId) bookById.set(String(b.bookId), b)
+      }
+
+      // Per-book chapter counts + per-book-per-year activity buckets
+      const chMap = new Map()
+      const bookAllTotals = new Map()
+      const bookYearMap = new Map()
+      const addActivity = (bookId, ts, kind, chapter) => {
+        const id = String(bookId || '')
+        if (!id) return
+        const sec = Number(ts) || 0
+        if (!bookAllTotals.has(id)) bookAllTotals.set(id, { notes: 0, thoughts: 0, minTs: sec || Infinity, maxTs: sec || 0 })
+        const tot = bookAllTotals.get(id)
+        if (kind === 'thought') tot.thoughts += 1
+        else tot.notes += 1
+        if (sec > 0) {
+          if (sec < tot.minTs) tot.minTs = sec
+          if (sec > tot.maxTs) tot.maxTs = sec
+        }
+        if (kind !== 'thought') {
+          const chKey = String(chapter || '').trim() || '未分章'
+          if (!chMap.has(id)) chMap.set(id, new Map())
+          const inner = chMap.get(id)
+          inner.set(chKey, (inner.get(chKey) || 0) + 1)
+        }
+        if (sec <= 0) return
+        const year = new Date(sec * 1000).getFullYear()
+        if (year < 2010 || year > 2100) return
+        const byKey = `${id}|${year}`
+        if (!bookYearMap.has(byKey)) bookYearMap.set(byKey, { bookId: id, year, notes: 0, thoughts: 0, tsList: [] })
+        const slot = bookYearMap.get(byKey)
+        if (kind === 'thought') slot.thoughts += 1
+        else slot.notes += 1
+        slot.tsList.push(sec)
+      }
+      for (const n of notes) if (n) addActivity(n.bookId, n.createTime, 'note', n.chapter)
+      for (const th of thoughts) if (th) addActivity(th.bookId, th.createTime, 'thought', th.chapter)
+
+      // Evolution events (exact note/thought year for active books; readUpdateTime fallback for read-only books)
+      const events = []
+      const revisitYears = new Map()
+      for (const slot of bookYearMap.values()) {
+        const b = bookById.get(slot.bookId) || { bookId: slot.bookId, title: slot.bookId, author: '', group: '其他', finishReading: 0 }
+        const sortedTs = slot.tsList.slice().sort((a, z) => a - z)
+        const midTs = sortedTs[Math.floor(sortedTs.length / 2)] || 0
+        const group = atlasGroupName(b)
+        const chCounts = chMap.has(slot.bookId) ? Array.from(chMap.get(slot.bookId).values()) : []
+        events.push({
+          bookId: slot.bookId,
+          title: String(b.title || slot.bookId),
+          author: String(b.author || ''),
+          group,
+          year: slot.year,
+          m: atlasYearProgress(midTs),
+          notes: slot.notes,
+          thoughts: slot.thoughts,
+          hasNotes: true,
+          conc: chapterConcentration(chCounts),
+        })
+        if (!revisitYears.has(slot.bookId)) revisitYears.set(slot.bookId, new Set())
+        revisitYears.get(slot.bookId).add(slot.year)
+      }
+      for (const b of books) {
+        const id = String((b && b.bookId) || '')
+        if (!id || bookAllTotals.has(id)) continue
+        const sec = Number(b.readUpdateTime || b.lastNoteTime) || 0
+        if (sec <= 0) continue
+        const year = new Date(sec * 1000).getFullYear()
+        if (year < 2010 || year > 2100) continue
+        events.push({
+          bookId: id,
+          title: String(b.title || id),
+          author: String(b.author || ''),
+          group: atlasGroupName(b),
+          year,
+          m: atlasYearProgress(sec),
+          notes: 0,
+          thoughts: 0,
+          hasNotes: false,
+          conc: 0,
+        })
+      }
+
+      const years = Array.from(new Set(events.map((e) => e.year))).sort((a, z) => a - z)
+      const catCounts = new Map()
+      for (const e of events) catCounts.set(e.group, (catCounts.get(e.group) || 0) + 1)
+      const activeCats = Array.from(catCounts.entries()).sort((a, z) => z[1] - a[1]).map(([k]) => k).slice(0, 8)
+      const revisitCounts = new Map()
+      for (const [id, set] of revisitYears.entries()) revisitCounts.set(id, set.size)
+
+      // Depth per category
+      const depthMap = new Map()
+      for (const b of books) {
+        const id = String((b && b.bookId) || '')
+        if (!id) continue
+        const g = atlasGroupName(b)
+        const tot = bookAllTotals.get(id) || { notes: Number(b.noteCount) || 0, thoughts: Number(b.reviewCount) || 0, minTs: 0, maxTs: Number(b.readUpdateTime) || 0 }
+        const chCounts = chMap.has(id) ? Array.from(chMap.get(id).values()).sort((a, z) => z - a) : []
+        const conc = chapterConcentration(chCounts)
+        const finish = Number(b.finishReading) === 1 || Number(b.markedStatus) === 1
+        const score = bookDepthScore(tot.notes, tot.thoughts, finish, conc, concWeight)
+        if (!depthMap.has(g)) depthMap.set(g, [])
+        depthMap.get(g).push({
+          bookId: id,
+          title: String(b.title || id),
+          author: String(b.author || ''),
+          notes: tot.notes,
+          thoughts: tot.thoughts,
+          finish,
+          chCounts,
+          conc,
+          score,
+          at: tot.maxTs || Number(b.readUpdateTime) || 0,
+        })
+      }
+      const depthCategories = Array.from(depthMap.entries())
+        .map(([key, list]) => {
+          const sorted = list.slice().sort((a, z) => a.at - z.at)
+          const totalNotes = sorted.reduce((s, item) => s + item.notes, 0)
+          const totalThoughts = sorted.reduce((s, item) => s + item.thoughts, 0)
+          const withCh = sorted.filter((item) => item.chCounts.length > 0)
+          const avgConc = withCh.length > 0 ? withCh.reduce((s, item) => s + item.conc, 0) / withCh.length : 0
+          const peak = sorted.reduce((best, item) => (item.score > best.score ? item : best), sorted[0])
+          return { key, books: sorted, totalNotes, totalThoughts, avgConc, peak }
+        })
+        .sort((a, z) => z.books.length - a.books.length || z.totalNotes - a.totalNotes)
+
+      // 4D continuous reading spectrum
+      const uniqueBooks = books.length
+      const totalNotes = notes.length
+      const totalThoughts = thoughts.length
+      const sufficient = uniqueBooks >= 8 && totalNotes >= 20
+      const groupDist = Array.from(catCounts.values())
+      const groupSum = groupDist.reduce((s, v) => s + v, 0) || 1
+      const entropy = groupDist.length <= 1
+        ? 0
+        : -groupDist.reduce((s, v) => { const p = v / groupSum; return s + (p > 0 ? p * Math.log(p) : 0) }, 0) / Math.log(groupDist.length)
+      const notesPerBook = uniqueBooks > 0 ? totalNotes / uniqueBooks : 0
+      const pctDepth = Math.round(Math.max(10, Math.min(92, (1 - entropy) * 45 + Math.min(1, notesPerBook / 25) * 55)))
+
+      const rwRatio = totalNotes > 0 ? totalThoughts / totalNotes : 0
+      const pctWrite = Math.round(Math.max(8, Math.min(94, 15 + Math.min(1, rwRatio / 0.35) * 75)))
+
+      let narCount = 0
+      let anaCount = 0
+      for (const b of books) {
+        const g = atlasGroupName(b)
+        const w = 1 + ((bookAllTotals.get(String(b.bookId)) || {}).notes || 0) * 0.1
+        if (ATLAS_NARRATIVE_GROUPS.has(g)) narCount += w
+        else if (ATLAS_ANALYTICAL_GROUPS.has(g)) anaCount += w
+      }
+      const pctAnalytical = narCount + anaCount > 0 ? Math.round(Math.max(8, Math.min(92, (anaCount / (narCount + anaCount)) * 100))) : 50
+
+      const multiYearBooks = Array.from(revisitYears.values()).filter((s) => s.size >= 2).length
+      const activeBookCount = Math.max(1, revisitYears.size)
+      const revisitRate = multiYearBooks / activeBookCount
+      let longSpan = 0
+      for (const tot of bookAllTotals.values()) {
+        if (tot.maxTs > tot.minTs && (tot.maxTs - tot.minTs) >= 30 * 86400) longSpan += 1
+      }
+      const longRate = longSpan / activeBookCount
+      const pctEvergreen = Math.round(Math.max(10, Math.min(92, 18 + Math.min(1, revisitRate / 0.25) * 42 + Math.min(1, longRate / 0.5) * 32)))
+
+      const code = `${pctDepth >= 50 ? 'D' : 'B'}${pctWrite >= 50 ? 'W' : 'R'}${pctAnalytical >= 50 ? 'A' : 'N'}${pctEvergreen >= 50 ? 'E' : 'T'}`
+      const archInfo = ATLAS_ARCHETYPES[code] || ATLAS_ARCHETYPES.DWAE
+      const topRevisitBook = Array.from(revisitCounts.entries())
+        .sort((a, z) => z[1] - a[1])
+        .map(([id, cnt]) => ({ title: String((bookById.get(id) || {}).title || id), cnt }))[0]
+      const deepestBook = depthCategories
+        .map((c) => c.peak)
+        .filter(Boolean)
+        .sort((a, z) => (z.notes + 2 * z.thoughts) - (a.notes + 2 * a.thoughts))[0]
+
+      const dims = [
+        {
+          left: ['B', '广度'], right: ['D', '专精'], pctRight: pctDepth,
+          formula: `类目分布熵 ${entropy.toFixed(2)}，平均每本划线 ${notesPerBook.toFixed(1)} 条`,
+          evidence: `共覆盖 ${activeCats.length} 个大类${deepestBook ? `，批注最深为《${deepestBook.title}》（${deepestBook.notes} 划线 / ${deepestBook.thoughts} 想法）` : ''}。`,
+        },
+        {
+          left: ['R', '输入'], right: ['W', '输出'], pctRight: pctWrite,
+          formula: `想法 / 划线比 = ${totalThoughts} / ${totalNotes} = ${(rwRatio * 100).toFixed(1)}%`,
+          evidence: `累计写下 ${totalThoughts} 条个人想法，与 ${totalNotes} 条划线对照。`,
+        },
+        {
+          left: ['N', '叙事'], right: ['A', '思辨'], pctRight: pctAnalytical,
+          formula: `思辨类（哲学/社科/经管/科技）权重占比 ${pctAnalytical}%`,
+          evidence: `叙事类（文学/艺术/历史/生活）占比 ${100 - pctAnalytical}%。`,
+        },
+        {
+          left: ['T', '当下'], right: ['E', '长线'], pctRight: pctEvergreen,
+          formula: `跨年回访书籍 ${multiYearBooks} 本（${(revisitRate * 100).toFixed(1)}%），跨度≥30天 ${longSpan} 本`,
+          evidence: topRevisitBook && topRevisitBook.cnt > 1 ? `跨年出现最多：《${topRevisitBook.title}》（${topRevisitBook.cnt} 个年份）。` : '目前以单年度集中阅读为主。',
+        },
+      ]
+
+      // Cross-category jumps count across all years
+      let totalJumps = 0
+      for (const yr of years) {
+        const list = events.filter((e) => e.hasNotes && e.year === yr).sort((a, z) => a.m - z.m)
+        for (let i = 1; i < list.length; i += 1) if (list[i].group !== list[i - 1].group) totalJumps += 1
+      }
+      const finishCount = books.filter((b) => Number(b.finishReading) === 1 || Number(b.markedStatus) === 1).length
+      const finishRate = uniqueBooks > 0 ? Math.round((finishCount / uniqueBooks) * 100) : 0
+      const topCat = depthCategories.slice().sort((a, z) => z.totalNotes - a.totalNotes)[0]
+      const spanLabel = years.length >= 2 ? `${years[0]}–${years[years.length - 1]}` : years.length === 1 ? String(years[0]) : String(new Date().getFullYear())
+      const archiveTabs = [
+        { num: '01', bg: '#D94D2B', fg: '#161616', title: '性格代码', val: sufficient ? code : '待定型', sub: sufficient ? `${archInfo.name} · 输出 ${pctWrite}%` : '样本不足' },
+        { num: '02', bg: '#BCAEE2', fg: '#1B1A22', title: '累计阅读', val: `${uniqueBooks} 本`, sub: `跨 ${activeCats.length} 个大类 · ${spanLabel}` },
+        { num: '03', bg: '#C6D1D6', fg: '#1A2024', title: '划线总数', val: `${totalNotes} 条`, sub: `平均每本 ${notesPerBook.toFixed(1)} 条` },
+        { num: '04', bg: '#181A19', fg: '#F4F4F1', title: '个人想法', val: `${totalThoughts} 条`, sub: `想法 / 划线 ${(rwRatio * 100).toFixed(1)}%` },
+        { num: '05', bg: '#4E7B43', fg: '#101A0D', title: '最深类目', val: topCat ? topCat.key : '—', sub: topCat ? `平均章节集中度 ${Math.round(topCat.avgConc * 100)}%` : '暂无数据' },
+        { num: '06', bg: '#111312', fg: '#F4F4F1', title: '跨类跳转', val: `${totalJumps} 次`, sub: `跨 ${years.length || 1} 个活跃年份` },
+        { num: '07', bg: '#5B92D6', fg: '#131D2B', title: '重读锚点', val: topRevisitBook && topRevisitBook.cnt > 1 ? `《${clip(topRevisitBook.title, 10)}》` : '—', sub: topRevisitBook && topRevisitBook.cnt > 1 ? `跨越 ${topRevisitBook.cnt} 个年份` : '暂无跨年重读' },
+        { num: '08', bg: '#E39045', fg: '#1C140C', title: '最深一本书', val: deepestBook ? `《${clip(deepestBook.title, 10)}》` : '—', sub: deepestBook ? `${deepestBook.notes} 划线 · ${deepestBook.thoughts} 想法` : '暂无数据' },
+        { num: '09', bg: '#F1EEE8', fg: '#1A1C1B', title: '完读率', val: `${finishRate}%`, sub: `${finishCount} / ${uniqueBooks} 本已标记读完` },
+      ]
+
+      return {
+        years,
+        activeCats,
+        events,
+        revisitCounts,
+        depthCategories,
+        personality: {
+          sufficient,
+          sampleBooks: uniqueBooks,
+          sampleNotes: totalNotes,
+          sampleThoughts: totalThoughts,
+          spanYears: years.length,
+          code,
+          archetype: archInfo.name,
+          summary: archInfo.summary,
+          mbtiFun: archInfo.mbti,
+          dims,
+        },
+        archiveTabs,
+        defaultYearLabel: spanLabel,
+      }
+    }
+
+    function drawArchivePosterCanvas(opts) {
+      const W = 1080
+      const H = 1620
+      const canvas = document.createElement('canvas')
+      canvas.width = W
+      canvas.height = H
+      const ctx = canvas.getContext('2d')
+      const yr = String(opts.yearLabel || new Date().getFullYear())
+      const sub = String(opts.subtitle || '年度阅读画像').trim() || '年度阅读画像'
+      const chipText = String(opts.chipText || '')
+      const tabs = Array.isArray(opts.tabs) ? opts.tabs : []
+      const activeIdx = Math.max(0, Math.min(8, Number(opts.activeIdx) || 0))
+
+      const roundRect = (x, y, w, h, r) => {
+        if (typeof ctx.roundRect === 'function') {
+          ctx.beginPath()
+          ctx.roundRect(x, y, w, h, r)
+          return
+        }
+        const rad = Array.isArray(r) ? r[0] : r
+        ctx.beginPath()
+        ctx.moveTo(x + rad, y)
+        ctx.lineTo(x + w - rad, y)
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad)
+        ctx.lineTo(x + w, y + h - rad)
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h)
+        ctx.lineTo(x + rad, y + h)
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad)
+        ctx.lineTo(x, y + rad)
+        ctx.quadraticCurveTo(x, y, x + rad, y)
+        ctx.closePath()
+      }
+
+      ctx.fillStyle = '#EFEFED'
+      ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = 'rgba(31,41,37,0.14)'
+      for (let y = 26; y < H; y += 44) {
+        for (let x = 26; x < W; x += 44) ctx.fillRect(x, y, 2, 2)
+      }
+      ctx.strokeStyle = 'rgba(31,41,37,0.10)'
+      ctx.lineWidth = 1.5
+      for (let y = 132; y < H; y += 176) {
+        for (let x = 132; x < W; x += 176) {
+          ctx.beginPath()
+          ctx.moveTo(x - 6, y)
+          ctx.lineTo(x + 6, y)
+          ctx.moveTo(x, y - 6)
+          ctx.lineTo(x, y + 6)
+          ctx.stroke()
+        }
+      }
+
+      ctx.fillStyle = '#1F2421'
+      ctx.strokeStyle = '#1F2421'
+      ctx.lineWidth = 2
+      ctx.font = '22px -apple-system, "PingFang SC", sans-serif'
+      ctx.textAlign = 'center'
+      for (const [cx, cy, l1, l2] of [[96, 98, 'A Year', 'of Reading'], [W - 96, 98, 'Page', 'by Page']]) {
+        ctx.beginPath(); ctx.arc(cx, cy, 34, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke()
+        ctx.beginPath(); ctx.arc(cx, cy - 10, 4.5, 0, Math.PI * 2); ctx.fill()
+        ctx.fillText(l1, cx, cy + 40)
+        ctx.fillText(l2, cx, cy + 66)
+        ctx.beginPath(); ctx.arc(cx, cy + 126, 34, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke()
+        ctx.beginPath(); ctx.arc(cx, cy + 136, 4.5, 0, Math.PI * 2); ctx.fill()
+      }
+
+      ctx.fillStyle = '#191B1A'
+      ctx.font = '500 132px -apple-system, "Segoe UI", sans-serif'
+      ctx.fillText('READING', W / 2, 178)
+      ctx.fillText('ARCHIVE', W / 2, 312)
+
+      ctx.font = '500 66px "PingFang SC", "Microsoft YaHei", sans-serif'
+      const tw = ctx.measureText(sub).width
+      const bx = W / 2 - tw / 2 - 28
+      const by = 372
+      const bw = tw + 56
+      const bh = 96
+      ctx.fillStyle = 'rgba(114, 161, 232, 0.36)'
+      ctx.fillRect(bx, by, bw, bh)
+      ctx.fillStyle = '#2E64C7'
+      ctx.fillRect(bx - 3, by - 12, 6, bh + 24)
+      ctx.fillRect(bx + bw - 3, by - 12, 6, bh + 24)
+      ctx.beginPath(); ctx.arc(bx, by - 16, 11, 0, Math.PI * 2); ctx.fill()
+      ctx.beginPath(); ctx.arc(bx + bw, by + bh + 16, 11, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#1D2532'
+      ctx.fillText(sub, W / 2, by + 72)
+
+      const tabCols = [[0, 3, 6], [1, 4, 7], [2, 5, 8]]
+      const colW = 264
+      const gap = 68
+      const startX = (W - (3 * colW + 2 * gap)) / 2
+      tabCols.forEach((col, ci) => {
+        const tx = startX + ci * (colW + gap)
+        col.forEach((ti, ri) => {
+          const item = tabs[ti]
+          if (!item) return
+          const ty = 656 + ri * 52
+          ctx.fillStyle = item.bg
+          roundRect(tx, ty, colW, 74, [18, 18, 0, 0])
+          ctx.fill()
+          ctx.fillStyle = item.fg
+          ctx.font = '600 26px ui-monospace, Menlo, monospace'
+          ctx.textAlign = 'left'; ctx.fillText('Archive', tx + 22, ty + 38)
+          ctx.textAlign = 'right'; ctx.fillText(item.num, tx + colW - 22, ty + 38)
+        })
+      })
+
+      const px = 42
+      const py = 824
+      const pw = W - 84
+      const ph = 660
+      ctx.save()
+      roundRect(px, py, pw, ph, 46)
+      ctx.clip()
+      const gBase = ctx.createLinearGradient(0, py, 0, py + ph)
+      gBase.addColorStop(0, '#D7DFEA')
+      gBase.addColorStop(0.55, '#DF9E96')
+      gBase.addColorStop(1, '#DC5B37')
+      ctx.fillStyle = gBase
+      ctx.fillRect(px, py, pw, ph)
+      for (const [cx, cy, r, c0, c1] of [
+        [px + 200, py + 150, 360, 'rgba(62,110,60,0.92)', 'rgba(62,110,60,0)'],
+        [px + pw - 190, py + 130, 380, 'rgba(72,130,206,0.90)', 'rgba(72,130,206,0)'],
+        [W / 2, py + 240, 330, 'rgba(205,188,232,0.82)', 'rgba(205,188,232,0)'],
+      ]) {
+        const rad = ctx.createRadialGradient(cx, cy, 20, cx, cy, r)
+        rad.addColorStop(0, c0)
+        rad.addColorStop(1, c1)
+        ctx.fillStyle = rad
+        ctx.fillRect(px, py, pw, ph)
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'
+      ctx.fillRect(px, py, pw, ph)
+      ctx.restore()
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)'
+      ctx.lineWidth = 4
+      roundRect(px, py, pw, ph, 46)
+      ctx.stroke()
+
+      if (chipText !== '') {
+        ctx.font = '600 26px "PingFang SC", sans-serif'
+        const cw = ctx.measureText(chipText).width + 44
+        ctx.fillStyle = 'rgba(255,255,255,0.24)'
+        roundRect(px + 48, py + 54, cw, 50, 25)
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'
+        ctx.lineWidth = 1.5
+        ctx.stroke()
+        ctx.fillStyle = '#FFFFFF'
+        ctx.textAlign = 'left'
+        ctx.fillText(chipText, px + 70, py + 88)
+      }
+      ctx.fillStyle = '#FFFFFF'
+      ctx.textAlign = 'right'
+      ctx.font = '600 28px -apple-system, sans-serif'
+      ctx.fillText('WeRead', px + pw - 52, py + 82)
+      ctx.fillText('Archive', px + pw - 52, py + 114)
+
+      ctx.textAlign = 'left'
+      ctx.font = '600 26px ui-monospace, Menlo, monospace'
+      ctx.fillText('WEREAD · ANNUAL ARCHIVE', px + 54, py + ph - 210)
+      ctx.font = yr.length > 5 ? '700 132px -apple-system, sans-serif' : '700 198px -apple-system, sans-serif'
+      ctx.fillText(yr, px + 46, py + ph - 52)
+      ctx.textAlign = 'right'
+      ctx.font = '400 76px -apple-system, sans-serif'
+      ctx.fillText('→', px + pw - 56, py + ph - 72)
+
+      ctx.fillStyle = '#525753'
+      ctx.font = '500 22px ui-monospace, Menlo, monospace'
+      ctx.textAlign = 'left'
+      ctx.fillText(`READING ARCHIVE · ${yr}`, 54, H - 54)
+      for (let i = 0; i < 9; i += 1) {
+        ctx.fillStyle = i <= activeIdx ? '#1A1C1B' : 'rgba(26,28,27,0.16)'
+        roundRect(600 + i * 38, H - 64, 30, 6, 3)
+        ctx.fill()
+      }
+      ctx.fillStyle = '#525753'
+      ctx.textAlign = 'right'
+      ctx.fillText(`${String(activeIdx + 1).padStart(2, '0')} / 09`, W - 54, H - 54)
+      return canvas
+    }
+
+    function AtlasEvolution(props) {
+      const model = props.model
+      const [mode, setMode] = useState('active')
+      const [hotYear, setHotYear] = useState(0)
+      const [hotBook, setHotBook] = useState('')
+      const years = model.years || []
+      const cats = model.activeCats || []
+      const visible = mode === 'active' ? model.events.filter((e) => e.hasNotes) : model.events
+
+      const W = 980
+      const rowH = 82
+      const top = 56
+      const bottom = 24
+      const left = 96
+      const right = 36
+      const H = Math.max(240, top + bottom + Math.max(1, years.length) * rowH)
+      const colW = (W - left - right) / Math.max(1, cats.length)
+      const colX = (group) => {
+        const idx = cats.indexOf(group)
+        return left + ((idx < 0 ? 0 : idx) + 0.5) * colW
+      }
+      const rowY = (yr, m) => top + Math.max(0, years.indexOf(yr)) * rowH + 14 + m * (rowH - 28)
+
+      const curves = []
+      for (const yr of years) {
+        const list = visible.filter((e) => e.year === yr).sort((a, z) => a.m - z.m)
+        for (let i = 1; i < list.length; i += 1) {
+          const a = list[i - 1]
+          const b = list[i]
+          const x1 = colX(a.group)
+          const y1 = rowY(yr, a.m)
+          const x2 = colX(b.group)
+          const y2 = rowY(yr, b.m)
+          const mx = (x1 + x2) / 2
+          const my = (y1 + y2) / 2 + (Math.abs(x2 - x1) < 2 ? 0 : -10)
+          curves.push({ yr, d: `M${x1.toFixed(1)},${y1.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}` })
+        }
+      }
+
+      let inspector = h('span', null, t('atlas.evo.prompt'))
+      if (hotBook !== '') {
+        const hit = visible.find((e) => e.bookId === hotBook)
+        if (hit) {
+          const rep = model.revisitCounts.get(hit.bookId) || 1
+          const detail = hit.hasNotes
+            ? `${hit.notes} / ${hit.thoughts} · ${t('atlas.depth.concPct', { pct: fmtCount(Math.round(hit.conc * 100)) })}${rep > 1 ? ` · ${t('atlas.evo.revisit', { count: fmtCount(rep) })}` : ''}`
+            : t('atlas.evo.readOnly')
+          inspector = h(
+            React.Fragment,
+            null,
+            h('div', null, h('strong', null, `《${hit.title}》`), ` ${hit.author ? `${hit.author} · ` : ''}${hit.group}`),
+            h('div', null, detail),
+          )
+        }
+      } else if (hotYear > 0) {
+        const list = visible.filter((e) => e.year === hotYear).sort((a, z) => a.m - z.m)
+        let jumps = 0
+        for (let i = 1; i < list.length; i += 1) if (list[i].group !== list[i - 1].group) jumps += 1
+        const topBook = list.slice().sort((a, z) => (z.notes + 2 * z.thoughts) - (a.notes + 2 * a.thoughts))[0]
+        inspector = h(
+          React.Fragment,
+          null,
+          h('div', null, h('strong', null, t('atlas.evo.yearSummary', { year: String(hotYear), books: fmtCount(list.length), jumps: fmtCount(jumps) }))),
+          topBook ? h('div', null, t('atlas.evo.yearTop', { title: topBook.title, notes: fmtCount(topBook.notes), thoughts: fmtCount(topBook.thoughts) })) : null,
+        )
+      }
+
+      return h(
+        'div',
+        null,
+        h(
+          'div',
+          { className: 'wr-atlas-toolbar' },
+          h('span', null, t('atlas.evo.hint')),
+          h(
+            'div',
+            { className: 'wr-atlas-seg', role: 'group' },
+            h('button', { type: 'button', 'data-active': mode === 'active' ? 'true' : 'false', onClick: () => setMode('active') }, t('atlas.evo.modeActive')),
+            h('button', { type: 'button', 'data-active': mode === 'all' ? 'true' : 'false', onClick: () => setMode('all') }, t('atlas.evo.modeAll')),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'wr-atlas-panel' },
+          h(
+            'div',
+            { className: 'wr-evo-wrap' },
+            h(
+              'svg',
+              { className: 'wr-evo-svg', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t('atlas.title.evolution') },
+              years.map((yr, yi) => {
+                const y0 = top + yi * rowH
+                const count = visible.filter((e) => e.year === yr).length
+                return h(
+                  'g',
+                  {
+                    key: `yr-${yr}`,
+                    onMouseEnter: () => { setHotBook(''); setHotYear(yr) },
+                    onMouseLeave: () => setHotYear(0),
+                  },
+                  h('rect', { className: 'wr-evo-row-band', 'data-hot': hotYear === yr ? 'true' : 'false', x: left - 8, y: y0 + 2, width: W - left - right + 16, height: rowH - 4, rx: 8 }),
+                  h('line', { className: 'wr-evo-grid-line', x1: left, y1: y0, x2: W - right, y2: y0 }),
+                  h('text', { className: 'wr-evo-year-label', x: 20, y: y0 + rowH * 0.48 }, String(yr)),
+                  h('text', { className: 'wr-evo-year-sub', x: 20, y: y0 + rowH * 0.68 }, `${count}`),
+                )
+              }),
+              h('line', { className: 'wr-evo-grid-line', x1: left, y1: H - bottom, x2: W - right, y2: H - bottom }),
+              cats.map((g, ci) => h('text', { key: `cat-${g}`, className: 'wr-evo-col-title', x: left + (ci + 0.5) * colW, y: 30 }, g)),
+              curves.map((c, idx) =>
+                h('path', {
+                  key: `cv-${c.yr}-${idx}`,
+                  className: 'wr-evo-curve',
+                  'data-hot': hotYear === c.yr ? 'true' : 'false',
+                  'data-dim': hotYear > 0 && hotYear !== c.yr ? 'true' : 'false',
+                  d: c.d,
+                }),
+              ),
+              visible.map((e, idx) => {
+                const x = colX(e.group)
+                const y = rowY(e.year, e.m)
+                const strength = e.hasNotes ? Math.min(1, Math.log1p(e.notes + 2 * e.thoughts) / Math.log1p(65)) : 0
+                const r = e.hasNotes ? 3.5 + strength * 5.2 : 3.6
+                const hr = r + (e.hasNotes ? 5 + strength * 4 : 0)
+                const hot = (hotBook !== '' && hotBook === e.bookId) || (hotBook === '' && hotYear === e.year)
+                const dim = (hotBook !== '' && hotBook !== e.bookId) || (hotBook === '' && hotYear > 0 && hotYear !== e.year)
+                return h(
+                  'g',
+                  {
+                    key: `nd-${e.bookId}-${e.year}-${idx}`,
+                    className: 'wr-evo-node',
+                    'data-hot': hot ? 'true' : 'false',
+                    'data-dim': dim ? 'true' : 'false',
+                    onMouseEnter: () => { setHotYear(e.year); setHotBook(e.bookId) },
+                    onMouseLeave: () => { setHotBook(''); setHotYear(0) },
+                    onClick: () => { if (props.onOpenBook) props.onOpenBook(e.bookId, 'notes') },
+                  },
+                  h('title', null, `《${e.title}》 · ${e.group} · ${e.year}${e.hasNotes ? ` · ${e.notes}/${e.thoughts}` : ''}`),
+                  e.hasNotes ? h('circle', { className: 'wr-evo-halo', cx: x.toFixed(1), cy: y.toFixed(1), r: hr.toFixed(1) }) : null,
+                  h('circle', { className: 'wr-evo-dot', 'data-hollow': e.hasNotes ? 'false' : 'true', cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1) }),
+                )
+              }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'wr-evo-legend' },
+            h('span', null, h('i', { className: 'wr-evo-ldot', 'data-kind': 'solid' }), t('atlas.evo.legendSolid')),
+            h('span', null, h('i', { className: 'wr-evo-ldot', 'data-kind': 'hollow' }), t('atlas.evo.legendHollow')),
+            h('span', null, t('atlas.evo.legendCurve')),
+          ),
+          h('div', { className: 'wr-evo-inspector' }, inspector),
+        ),
+      )
+    }
+
+    function AtlasDepth(props) {
+      const model = props.model
+      const cats = model.depthCategories || []
+      const [activeCat, setActiveCat] = useState(cats[0] ? cats[0].key : '')
+      const currentKey = cats.some((c) => c.key === activeCat) ? activeCat : (cats[0] ? cats[0].key : '')
+      const current = cats.find((c) => c.key === currentKey) || null
+      const top3 = current ? current.books.slice().sort((a, z) => z.score - a.score).slice(0, 3) : []
+
+      return h(
+        'div',
+        null,
+        h(
+          'div',
+          { className: 'wr-atlas-toolbar' },
+          h('span', null, t('atlas.depth.hint')),
+          h(
+            'label',
+            { className: 'wr-depth-slider' },
+            t('atlas.depth.weightLabel'),
+            h('strong', null, `${Math.round(props.concWeight * 100)}%`),
+            h('input', {
+              type: 'range',
+              min: 0,
+              max: 60,
+              step: 5,
+              value: Math.round(props.concWeight * 100),
+              onChange: (event) => props.onChangeWeight(Number(event.target.value) / 100),
+            }),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'wr-depth-grid' },
+          cats.map((c) => {
+            const n = c.books.length
+            const angleStep = n >= 8 ? 0.85 : n >= 5 ? 1.38 : 1.15
+            const pts = c.books.map((b, i) => {
+              const theta = i * angleStep - Math.PI / 2
+              const baseR = 16 + (i / Math.max(1, n)) * 56
+              const mod = (b.score - 0.52) * 34
+              const r = Math.max(12, Math.min(82, baseR + mod))
+              return [100 + Math.cos(theta) * r, 100 + Math.sin(theta) * r]
+            })
+            const focused = c.avgConc >= 0.42
+            return h(
+              'button',
+              {
+                key: c.key,
+                type: 'button',
+                className: 'wr-depth-card',
+                'data-active': currentKey === c.key ? 'true' : 'false',
+                onClick: () => setActiveCat(c.key),
+              },
+              h(
+                'svg',
+                { viewBox: '0 0 200 200', 'aria-hidden': 'true' },
+                h('circle', { className: 'wr-depth-ring', cx: 100, cy: 100, r: 82 }),
+                h('path', { className: 'wr-depth-path', d: atlasSmoothPath(pts) }),
+                h('circle', { className: 'wr-depth-origin', cx: 100, cy: 100, r: 2.2 }),
+                pts.map((p, idx) => {
+                  const b = c.books[idx]
+                  const isPeak = c.peak && b.bookId === c.peak.bookId
+                  return h('circle', {
+                    key: b.bookId,
+                    className: 'wr-depth-dot',
+                    'data-peak': isPeak ? 'true' : 'false',
+                    cx: p[0].toFixed(1),
+                    cy: p[1].toFixed(1),
+                    r: (2.4 + b.score * 3.1).toFixed(1),
+                  }, h('title', null, `《${b.title}》 · ${b.notes}/${b.thoughts} · ${Math.round(b.conc * 100)}%`))
+                }),
+              ),
+              h('div', { className: 'wr-depth-cat' }, c.key),
+              h('div', { className: 'wr-depth-stats' }, `${n} · ${c.totalNotes} / ${c.totalThoughts}`),
+              h(
+                'div',
+                { className: 'wr-depth-badge', 'data-focused': focused ? 'true' : 'false' },
+                t(focused ? 'atlas.depth.focused' : 'atlas.depth.spread', { pct: fmtCount(Math.round(c.avgConc * 100)) }),
+              ),
+            )
+          }),
+        ),
+        current
+          ? h(
+              'div',
+              { className: 'wr-depth-detail' },
+              h(
+                'div',
+                { className: 'wr-depth-detail-head' },
+                h('h3', null, t('atlas.depth.detailTitle', { cat: current.key, count: fmtCount(top3.length) })),
+                h('span', { className: 'wr-muted', style: { fontSize: '10.5px' } }, t('atlas.depth.formula')),
+              ),
+              h(
+                'div',
+                { className: 'wr-depth-books' },
+                top3.map((b) => {
+                  const maxCh = Math.max(1, ...b.chCounts)
+                  return h(
+                    'div',
+                    { key: b.bookId, className: 'wr-depth-book', onClick: () => { if (props.onOpenBook) props.onOpenBook(b.bookId, 'notes') } },
+                    h('div', { className: 'wr-depth-book-title' }, `《${b.title}》`),
+                    h('div', { className: 'wr-depth-book-meta' }, t('atlas.depth.bookStats', { notes: fmtCount(b.notes), thoughts: fmtCount(b.thoughts), score: fmtCount(Math.round(b.score * 100)) })),
+                    b.chCounts.length > 0
+                      ? h(
+                          'div',
+                          { className: 'wr-ch-bars' },
+                          b.chCounts.slice(0, 12).map((cnt, ci) =>
+                            h('div', { key: ci, className: 'wr-ch-bar', 'data-hot': cnt === maxCh ? 'true' : 'false', style: { height: `${Math.max(12, Math.round((cnt / maxCh) * 100))}%` } }),
+                          ),
+                        )
+                      : h('div', { style: { fontSize: '10.5px', color: 'var(--wr-ink-mute)', padding: '8px 0' } }, t('atlas.depth.noChapters')),
+                    h(
+                      'div',
+                      { className: 'wr-ch-cap' },
+                      h('span', null, t('atlas.depth.chapterCount', { count: fmtCount(b.chCounts.length) })),
+                      h('span', null, t('atlas.depth.concPct', { pct: fmtCount(Math.round(b.conc * 100)) })),
+                    ),
+                  )
+                }),
+              ),
+            )
+          : null,
+      )
+    }
+
+    function AtlasPersonality(props) {
+      const p = props.model.personality
+      const [openIdx, setOpenIdx] = useState(0)
+
+      return h(
+        'div',
+        null,
+        h('div', { className: 'wr-atlas-toolbar' }, h('span', null, t('atlas.pers.hint'))),
+        h(
+          'div',
+          { className: 'wr-pers-hero' },
+          h(
+            'div',
+            null,
+            h(
+              'div',
+              { className: 'wr-pers-code-row' },
+              h('div', { className: 'wr-pers-code' }, p.sufficient ? p.code : '----'),
+              h('div', { className: 'wr-pers-arch' }, p.sufficient ? p.archetype : t('atlas.pers.insufficient')),
+            ),
+            h(
+              'p',
+              { className: 'wr-pers-summary' },
+              p.sufficient ? p.summary : t('atlas.pers.insufficientDesc', { books: fmtCount(p.sampleBooks), notes: fmtCount(p.sampleNotes) }),
+            ),
+            h(
+              'div',
+              { className: 'wr-pers-meta' },
+              h('span', { className: 'wr-pers-pill', 'data-tone': p.sufficient ? 'ok' : '' }, t(p.sufficient ? 'atlas.pers.sufficient' : 'atlas.pers.insufficient')),
+              h('span', { className: 'wr-pers-pill' }, `${p.sampleBooks} · ${p.sampleNotes} / ${p.sampleThoughts}`),
+              h('span', { className: 'wr-pers-pill' }, t('atlas.pers.localOnly')),
+            ),
+            props.showMbti && p.sufficient
+              ? h('div', { className: 'wr-pers-mbti' }, t('atlas.pers.mbtiNote', { mbti: p.mbtiFun }))
+              : null,
+          ),
+          h(
+            'div',
+            { className: 'wr-pers-side' },
+            h(
+              'label',
+              { className: 'wr-pers-toggle' },
+              h('input', { type: 'checkbox', checked: Boolean(props.showMbti), onChange: (event) => props.onToggleMbti(Boolean(event.target.checked)) }),
+              t('atlas.pers.mbtiToggle'),
+            ),
+            h('button', { className: 'wr-btn', type: 'button', onClick: props.onOpenPoster }, t('atlas.pers.jumpPoster')),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'wr-spec-list' },
+          p.dims.map((d, idx) => {
+            const rightWin = d.pctRight >= 50
+            const pctL = 100 - d.pctRight
+            const fillStyle = rightWin ? { left: '50%', width: `${d.pctRight - 50}%` } : { left: `${d.pctRight}%`, width: `${50 - d.pctRight}%` }
+            const isOpen = openIdx === idx
+            return h(
+              'div',
+              { key: d.left[0] + d.right[0], className: 'wr-spec-card', onClick: () => setOpenIdx(isOpen ? -1 : idx) },
+              h(
+                'div',
+                { className: 'wr-spec-top' },
+                h('div', { className: 'wr-spec-pole', 'data-win': !rightWin ? 'true' : 'false' }, h('code', null, d.left[0]), d.left[1], ` ${pctL}%`),
+                h('div', { className: 'wr-spec-pole', 'data-win': rightWin ? 'true' : 'false' }, `${d.pctRight}% `, d.right[1], h('code', null, d.right[0])),
+              ),
+              h('div', { className: 'wr-spec-track' }, h('div', { className: 'wr-spec-mid' }), h('div', { className: 'wr-spec-fill', style: fillStyle })),
+              isOpen
+                ? h(
+                    'div',
+                    { className: 'wr-spec-ev' },
+                    h('div', null, h('strong', null, t('atlas.pers.formula')), d.formula),
+                    h('div', { style: { marginTop: '4px' } }, h('strong', null, t('atlas.pers.evidence')), d.evidence),
+                  )
+                : null,
+              h('div', { className: 'wr-spec-hint' }, t('atlas.pers.expandHint')),
+            )
+          }),
+        ),
+      )
+    }
+
+    function AtlasPosterModal(props) {
+      const model = props.model
+      const tabs = model.archiveTabs || []
+      const [activeIdx, setActiveIdx] = useState(0)
+      const [yearLabel, setYearLabel] = useState(model.defaultYearLabel || String(new Date().getFullYear()))
+      const [subtitle, setSubtitle] = useState(t('atlas.poster.defaultSub'))
+      const [withMbti, setWithMbti] = useState(Boolean(props.showMbti))
+      const [status, setStatus] = useState('')
+      const curTab = tabs[activeIdx] || tabs[0] || { num: '01', title: '', val: '—', sub: '' }
+      const p = model.personality
+      const chipText = p.sufficient ? (withMbti ? `${p.code} · ${p.archetype} · ${p.mbtiFun}` : `${p.code} · ${p.archetype}`) : ''
+
+      useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape' && props.onClose) props.onClose() }
+        if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onKey)
+        return () => { if (typeof document !== 'undefined' && document.removeEventListener) document.removeEventListener('keydown', onKey) }
+      }, [props.onClose])
+
+      const onDownload = () => {
+        try {
+          const canvas = drawArchivePosterCanvas({ yearLabel, subtitle, chipText, tabs, activeIdx })
+          const file = `weread-archive-${yearLabel.replace(/[^0-9A-Za-z_-]/g, '') || 'atlas'}.png`
+          canvas.toBlob((blob) => {
+            if (!blob) { setStatus(t('atlas.poster.failed')); return }
+            const a = document.createElement('a')
+            a.href = URL.createObjectURL(blob)
+            a.download = file
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(a.href), 1200)
+            setStatus(t('atlas.poster.done', { file }))
+          }, 'image/png')
+        } catch {
+          setStatus(t('atlas.poster.failed'))
+        }
+      }
+
+      const tabCols = [[0, 3, 6], [1, 4, 7], [2, 5, 8]]
+      return h(
+        'div',
+        { className: 'wr-modal-mask', onMouseDown: (event) => { if (event.target === event.currentTarget && props.onClose) props.onClose() } },
+        h(
+          'div',
+          { className: 'wr-poster-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('atlas.poster.title') },
+          h(
+            'div',
+            { className: 'wr-poster-head' },
+            h('h3', null, t('atlas.poster.title')),
+            h('button', { className: 'wr-quote-close', type: 'button', 'aria-label': t('export.close'), title: t('export.close'), onClick: props.onClose }, '×'),
+          ),
+          h(
+            'div',
+            { className: 'wr-poster-body' },
+            h(
+              'div',
+              { className: 'wr-archive-poster' },
+              h(
+                'div',
+                { className: 'wr-ap-top' },
+                h('div', { className: 'wr-ap-emblem' }, h('svg', { viewBox: '0 0 36 16' }, h('path', { d: 'M4,13 A14,14 0 0,1 32,13', fill: 'none', stroke: '#1F2421', strokeWidth: 1 }), h('circle', { cx: 18, cy: 10, r: 1.8, fill: '#1F2421' })), 'A Year', h('br'), 'of Reading'),
+                h('div', { className: 'wr-ap-title' }, 'READING', h('br'), 'ARCHIVE'),
+                h('div', { className: 'wr-ap-emblem' }, h('svg', { viewBox: '0 0 36 16', style: { transform: 'rotate(180deg)' } }, h('path', { d: 'M4,13 A14,14 0 0,1 32,13', fill: 'none', stroke: '#1F2421', strokeWidth: 1 }), h('circle', { cx: 18, cy: 10, r: 1.8, fill: '#1F2421' })), 'Page', h('br'), 'by Page'),
+              ),
+              h(
+                'div',
+                { className: 'wr-ap-sel-wrap' },
+                h('div', { className: 'wr-ap-sel' }, h('i', { 'data-p': 'tl' }), subtitle || t('atlas.poster.defaultSub'), h('i', { 'data-p': 'br' })),
+              ),
+              h(
+                'div',
+                { className: 'wr-ap-stack' },
+                h(
+                  'div',
+                  { className: 'wr-ap-tabs' },
+                  tabCols.map((col, ci) =>
+                    h(
+                      'div',
+                      { key: ci, className: 'wr-ap-tab-col' },
+                      col.map((idx) => {
+                        const item = tabs[idx]
+                        if (!item) return null
+                        return h(
+                          'button',
+                          {
+                            key: item.num,
+                            type: 'button',
+                            className: 'wr-ap-tab',
+                            'data-active': activeIdx === idx ? 'true' : 'false',
+                            style: { background: item.bg, color: item.fg },
+                            onClick: () => setActiveIdx(idx),
+                          },
+                          h('span', null, 'Archive'),
+                          h('span', null, item.num),
+                        )
+                      }),
+                    ),
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'wr-ap-pocket' },
+                  h('div', { className: 'wr-ap-bleed' }),
+                  h(
+                    'div',
+                    { className: 'wr-ap-ptop' },
+                    chipText !== '' ? h('span', { className: 'wr-ap-chip' }, chipText) : h('span'),
+                    h('span', { style: { textAlign: 'right', lineHeight: 1.2 } }, 'WeRead', h('br'), 'Archive'),
+                  ),
+                  h(
+                    'div',
+                    null,
+                    h('div', { className: 'wr-ap-kicker' }, 'WEREAD · ANNUAL ARCHIVE'),
+                    h(
+                      'div',
+                      { className: 'wr-ap-yrow' },
+                      h('div', { className: 'wr-ap-year', 'data-long': yearLabel.length > 5 ? 'true' : 'false' }, yearLabel),
+                      h('div', { style: { fontSize: '22px', lineHeight: 1 } }, '→'),
+                    ),
+                  ),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'wr-ap-foot' },
+                h('span', null, `READING ARCHIVE · ${yearLabel}`),
+                h('div', { className: 'wr-ap-prog' }, tabs.map((_, i) => h('span', { key: i, 'data-on': i <= activeIdx ? 'true' : 'false' }))),
+                h('span', null, `${curTab.num} / 09`),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'wr-poster-side' },
+              h(
+                'div',
+                { className: 'wr-poster-card' },
+                h('h4', null, t('atlas.poster.yearLabel')),
+                h('input', { className: 'wr-input', value: yearLabel, maxLength: 12, onChange: (event) => setYearLabel(event.target.value) }),
+                h('h4', { style: { marginTop: '10px' } }, t('atlas.poster.subLabel')),
+                h('input', { className: 'wr-input', value: subtitle, maxLength: 12, onChange: (event) => setSubtitle(event.target.value) }),
+                h(
+                  'label',
+                  { className: 'wr-pers-toggle', style: { marginTop: '10px' } },
+                  h('input', { type: 'checkbox', checked: withMbti, onChange: (event) => setWithMbti(Boolean(event.target.checked)) }),
+                  t('atlas.poster.mbtiOpt'),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'wr-poster-card' },
+                h('h4', null, t('atlas.poster.tabPreview')),
+                h(
+                  'div',
+                  { className: 'wr-poster-tabcard' },
+                  h('span', null, `Archive ${curTab.num} · ${curTab.title}`),
+                  h('strong', null, curTab.val),
+                  h('span', null, curTab.sub),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'wr-poster-card' },
+                h('p', null, t('atlas.poster.desc')),
+                h('button', { className: 'wr-btn wr-btn-primary', type: 'button', style: { width: '100%', marginTop: '12px' }, onClick: onDownload }, t('atlas.poster.download')),
+                status !== '' ? h('div', { style: { marginTop: '6px', fontSize: '11px', color: 'var(--wr-moss)' } }, status) : null,
+              ),
+            ),
+          ),
+        ),
+      )
+    }
+
+    function AtlasView(props) {
+      const data = props.data || INSIGHT_EMPTY_DATA
+      const [subTab, setSubTab] = useState('evolution')
+      const [concWeight, setConcWeight] = useState(0.35)
+      const [showMbti, setShowMbti] = useState(false)
+      const [posterOpen, setPosterOpen] = useState(false)
+      const model = useMemo(() => buildAtlasModel(data, concWeight), [data, concWeight])
+      const hasData = (Array.isArray(data.books) && data.books.length > 0) || (Array.isArray(data.notes) && data.notes.length > 0)
+      const titleKey = subTab === 'depth' ? 'atlas.title.depth' : subTab === 'personality' ? 'atlas.title.personality' : 'atlas.title.evolution'
+      const titleEn = subTab === 'depth' ? 'DEPTH' : subTab === 'personality' ? 'SPECTRUM' : 'EVOLUTION'
+
+      return h(
+        'div',
+        { className: 'wr-page', 'data-view': 'atlas' },
+        h(
+          'div',
+          { className: 'wr-atlas-head' },
+          h(
+            'div',
+            null,
+            h('div', { className: 'wr-atlas-kicker' }, t('atlas.kicker', { books: fmtCount(model.personality.sampleBooks), notes: fmtCount(model.personality.sampleNotes), thoughts: fmtCount(model.personality.sampleThoughts) })),
+            h('h1', { className: 'wr-atlas-title' }, t(titleKey), h('span', null, titleEn)),
+          ),
+          hasData
+            ? h('button', { className: 'wr-btn wr-btn-primary', type: 'button', onClick: () => setPosterOpen(true) }, t('atlas.exportPoster'))
+            : null,
+        ),
+        !hasData
+          ? h(
+              'div',
+              { className: 'wr-empty', role: 'status' },
+              h('strong', null, t('atlas.empty.title')),
+              h('p', { className: 'wr-empty-next' }, t('atlas.empty.next')),
+            )
+          : h(
+              React.Fragment,
+              null,
+              h(
+                'div',
+                { className: 'wr-atlas-subtabs', role: 'tablist' },
+                h('button', { type: 'button', className: 'wr-atlas-subtab', 'data-active': subTab === 'evolution' ? 'true' : 'false', onClick: () => setSubTab('evolution') }, t('atlas.sub.evolution')),
+                h('button', { type: 'button', className: 'wr-atlas-subtab', 'data-active': subTab === 'depth' ? 'true' : 'false', onClick: () => setSubTab('depth') }, t('atlas.sub.depth')),
+                h('button', { type: 'button', className: 'wr-atlas-subtab', 'data-active': subTab === 'personality' ? 'true' : 'false', onClick: () => setSubTab('personality') }, t('atlas.sub.personality')),
+              ),
+              subTab === 'evolution' ? h(AtlasEvolution, { model, onOpenBook: props.onOpenBook }) : null,
+              subTab === 'depth' ? h(AtlasDepth, { model, concWeight, onChangeWeight: setConcWeight, onOpenBook: props.onOpenBook }) : null,
+              subTab === 'personality' ? h(AtlasPersonality, { model, showMbti, onToggleMbti: setShowMbti, onOpenPoster: () => setPosterOpen(true) }) : null,
+            ),
+        posterOpen ? h(AtlasPosterModal, { model, showMbti, onClose: () => setPosterOpen(false) }) : null,
+      )
+    }
+
     // craft.json is not a place in the product any more: it is an archive the
     // reader may look at and take away. Nothing here writes.
     const ARCHIVE_GROUPS = [
@@ -11005,6 +12340,8 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         })
       } else if (view === 'walk') {
         body = h(WalkView, { data: data || {}, onExportCard: openQuoteCardById, onOpenBook: openBookById, onOpenSettings: () => setShowSettings(true) })
+      } else if (view === 'atlas') {
+        body = h(AtlasView, { data: data || {}, onOpenBook: openBookById })
       } else {
         body = h(Overview, {
           data: data || {},
@@ -11260,6 +12597,14 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         walkSavedId,
         buildWalkTrailMarkdown,
         WalkTrailDrawer,
+        AtlasView,
+        AtlasEvolution,
+        AtlasDepth,
+        AtlasPersonality,
+        AtlasPosterModal,
+        chapterConcentration,
+        bookDepthScore,
+        buildAtlasModel,
       },
     }
   },

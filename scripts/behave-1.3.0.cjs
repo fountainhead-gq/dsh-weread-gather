@@ -633,7 +633,7 @@ function auditSource() {
 }
 
 // --- 2. locale 成对 ----------------------------------------------------------
-const NAV_KEYS = ['nav.overview', 'nav.shelf', 'nav.notes', 'nav.thoughts', 'nav.insights', 'nav.walk']
+const NAV_KEYS = ['nav.overview', 'nav.shelf', 'nav.notes', 'nav.thoughts', 'nav.insights', 'nav.walk', 'nav.atlas']
 // 1.3.1：年度卡底部的两个出口已删，对应的两个 locale 键也一起退场。
 const OVERVIEW_GONE = ['overview.goInsights', 'overview.goWalk']
 // t26：页头不再写长说明，改用页签与图谱标题当"这一屏确实渲染了"的锚点。
@@ -708,8 +708,8 @@ async function auditNavigation() {
   group('一级导航：六项、顺序、可达、内容非空')
   await mountPanel()
   const tabs = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'])
-  eq('导航按钮数量为 6', tabs.length, 6)
-  eq('导航顺序', tabs.map((node) => node.props['data-view']).join(','), 'overview,shelf,notes,thoughts,insights,walk')
+  eq('导航按钮数量为 7', tabs.length, 7)
+  eq('导航顺序', tabs.map((node) => node.props['data-view']).join(','), 'overview,shelf,notes,thoughts,insights,walk,atlas')
   eq('默认选中总览', tabs.filter((node) => node.props['data-active'] === 'true').map((node) => node.props['data-view']).join(','), 'overview')
 
   const markers = {
@@ -719,8 +719,9 @@ async function auditNavigation() {
     thoughts: [{ attr: 'placeholder', value: 'thought.search' }],
     insights: [{ text: 'insight.cat.featured' }],
     walk: [{ text: 'walk.action.shuffle' }],
+    atlas: [{ text: 'atlas.sub.evolution' }],
   }
-  for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk']) {
+  for (const id of ['overview', 'shelf', 'notes', 'thoughts', 'insights', 'walk', 'atlas']) {
     await clickById(id)
     const tabsNow = findEls((node) => node.props && node.props.role === 'tab' && node.props['data-view'] && node.props['data-active'] === 'true')
     eq(`点 ${id} 后高亮`, tabsNow.map((node) => node.props['data-view']).join(','), id)
