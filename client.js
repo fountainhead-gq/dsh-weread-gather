@@ -1714,9 +1714,13 @@ window.__ModuleLoader__.load({
 /* 底部三段：书名·章节（可收缩省略）/ 日期 / 书摘+复制 */
 .wr-quote-src{display:flex;align-items:baseline;gap:5px;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
 .wr-quote-book{font-weight:600;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
-.wr-quote-chapter{color:var(--wr-ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.wr-quote-chapter{color:var(--wr-ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 100 auto}
 .wr-quote-tail{margin-left:auto;flex:none;display:flex;gap:8px;align-items:center}
 .wr-quote-date{color:var(--wr-ink-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr-cols .wr-quote .wr-quote-foot{flex-direction:column;align-items:stretch;gap:6px}
+.wr-cols .wr-quote .wr-quote-src{width:100%;flex:none}
+.wr-cols .wr-quote .wr-quote-tail{width:100%;margin-left:0}
+.wr-cols .wr-quote .wr-quote-date{margin-right:auto}
 /* 想法卡与笔记卡同一套皮肤：没有左竖线，靠间距和圆角区分，wall 与列表一致 */
 .wr-thought{position:relative;break-inside:avoid;margin:0 0 14px;background:var(--wr-paper-soft);border:0;border-radius:14px;padding:15px 17px;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent);transition:box-shadow .16s ease}
 .wr-cols .wr-thought{margin-bottom:20px;background:var(--wr-paper-soft);border:0;box-shadow:0 1px 2px color-mix(in srgb, var(--wr-ink) 5%, transparent)}
@@ -2285,8 +2289,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
 .wr-quote-stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:14px 16px;overflow:hidden}
 /* 竖版卡片按可用高度等比撑满：位图始终是 layout×2 或 ×3，缩小时浏览器下采样，
    所以既不糊也不变形（弹窗拉大拉小都只改 CSS 尺寸）。 */
-.wr-quote-preview{display:block;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:900/1200;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);background:var(--wr-paper)}
-.wr-quote-preview[data-style=ancient],.wr-quote-preview[data-style=ink]{box-shadow:0 6px 18px rgba(0,0,0,.26)}
+.wr-quote-preview{display:block;height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:900/1200;border-radius:6px;box-shadow:0 6px 20px rgba(15,23,42,.11),0 1px 3px rgba(15,23,42,.08);background:var(--wr-paper)}
+.wr-quote-preview[data-style=ancient],.wr-quote-preview[data-style=ink]{box-shadow:0 10px 26px rgba(0,0,0,.32)}
+.wr-quote-preview[data-style=plain]{box-shadow:0 8px 24px rgba(15,23,42,.13),0 0 0 1px rgba(15,23,42,.06)}
 .wr-quote-rail{flex:0 0 clamp(132px,18%,196px);display:flex;flex-direction:column;gap:12px;padding:14px 12px;border-left:1px solid var(--wr-divider);overflow:auto}
 .wr-quote-group{display:flex;flex-direction:column;gap:6px}
 .wr-quote-group .wr-chip{justify-content:flex-start;text-align:left}
@@ -3920,73 +3925,81 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         id: 'ancient',
         labelKey: 'quote.style.ancient',
         serif: true,
-        bg: '#0b0a08',
-        card: '#141210',
-        outer: '#4a3d29',
-        inner: '#7c6642',
-        ink: '#f0e6cf',
-        sub: '#a89a79',
-        accent: '#c2a468',
-        watermark: '#6a5b3f',
-        frame: { x: 54, y: 54, w: 792, h: 1092 },
-        pad: 70,
-        content: { x: 126, w: 648 },
+        bg: '#0e0c0a',
+        card: '#191612',
+        outer: '#6c5838',
+        inner: '#8c724a',
+        ink: '#f3e8d2',
+        sub: '#bfb093',
+        accent: '#d4b26f',
+        watermark: '#8c7c5e',
+        frame: { x: 42, y: 42, w: 816, h: 1116 },
+        pad: 62,
+        content: { x: 108, w: 684 },
         double: true,
+        corners: true,
+        texture: 'dark',
+        rules: true,
       },
       {
         id: 'ink',
         labelKey: 'quote.style.ink',
         serif: true,
-        bg: '#0f100f',
-        card: '#161917',
-        outer: '#2c312d',
-        inner: '#3a4039',
-        ink: '#eae6da',
-        sub: '#98a08f',
-        accent: '#8fa184',
-        watermark: '#7c8679',
+        bg: '#131716',
+        card: '#1d2321',
+        outer: '#586660',
+        inner: '#6e7f77',
+        ink: '#f1efe7',
+        sub: '#b6bfb2',
+        accent: '#a9c39f',
+        seal: '#b85647',
+        watermark: '#8c9888',
         frame: { x: 44, y: 44, w: 812, h: 1112 },
         pad: 62,
         content: { x: 284, w: 528 },
         double: false,
+        texture: 'dark',
         vertical: true,
         rail: 214,
-        railFill: 'rgba(255,255,255,0.022)',
+        railFill: 'rgba(218,224,212,0.055)',
       },
       {
         id: 'moss',
         labelKey: 'quote.style.moss',
         serif: true,
-        bg: '#e9e7dc',
-        card: '#f7f5ec',
-        outer: '#c3c9b1',
-        inner: '#d6dabf',
-        ink: '#2c3630',
-        sub: '#6d7a63',
-        accent: '#5c7a52',
-        watermark: '#9aa58c',
-        frame: { x: 52, y: 52, w: 796, h: 1096 },
-        pad: 66,
-        content: { x: 120, w: 660 },
+        bg: '#dfe1d6',
+        card: '#f6f4ea',
+        outer: '#9ca88f',
+        inner: '#b4bfa6',
+        ink: '#212b24',
+        sub: '#4d5c48',
+        accent: '#3e6340',
+        watermark: '#6b7964',
+        frame: { x: 42, y: 42, w: 816, h: 1116 },
+        pad: 62,
+        content: { x: 108, w: 684 },
         double: false,
-        texture: true,
+        texture: 'light',
+        rules: true,
       },
       {
         id: 'plain',
         labelKey: 'quote.style.plain',
         serif: false,
-        bg: '#ffffff',
+        bg: '#f0f0ec',
         card: '#ffffff',
-        outer: '',
-        inner: '',
-        ink: '#1d1d1f',
-        sub: '#8a8a8e',
-        accent: '#1d1d1f',
-        watermark: '#c4c4c6',
-        frame: null,
-        pad: 96,
-        content: { x: 96, w: 708 },
+        outer: '#c2c2ba',
+        inner: '#b4b4aa',
+        ink: '#141417',
+        sub: '#484850',
+        accent: '#1d2430',
+        watermark: '#5c5c66',
+        frame: { x: 26, y: 26, w: 848, h: 1148 },
+        thinFrame: true,
+        pad: 68,
+        content: { x: 94, w: 712 },
         double: false,
+        rules: true,
       },
     ]
 
@@ -4092,11 +4105,47 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       return Array.from(stripped).length >= 2 ? stripped : raw
     }
 
-    /** 收尾安全：剥掉结尾的连接符、空白和孤立标点。 */
+    /** 收尾安全：剥掉结尾的连接符、空白和孤立标点（保留成对闭合的括号/书名号）。 */
     function quoteTrimJoiners(chars) {
       const out = Array.from(chars || [])
       while (out.length > 0 && QUOTE_JOINERS.has(out[out.length - 1])) out.pop()
-      let text = out.join('').replace(QUOTE_TAIL_STOP, '').replace(/[\s　]+$/, '')
+      let text = out.join('').replace(/[\s　]+$/, '')
+      const pairs = [
+        ['（', '）'],
+        ['(', ')'],
+        ['［', '］'],
+        ['[', ']'],
+        ['【', '】'],
+        ['〔', '〕'],
+        ['《', '》'],
+        ['〈', '〉'],
+        ['「', '」'],
+        ['『', '』'],
+      ]
+      let changed = true
+      while (changed && text.length > 0) {
+        changed = false
+        if (/[”’!！?？。．.]$/.test(text)) {
+          text = text.slice(0, -1).replace(/[\s　]+$/, '')
+          changed = true
+          continue
+        }
+        const last = text[text.length - 1]
+        const pair = pairs.find((item) => item[1] === last)
+        if (pair) {
+          let open = 0
+          let close = 0
+          for (const ch of text) {
+            if (ch === pair[0]) open += 1
+            else if (ch === pair[1]) close += 1
+          }
+          // 只有右括号多于左括号（截断或孤立尾符）时才剥掉；成对书名保留完整。
+          if (close > open) {
+            text = text.slice(0, -1).replace(/[\s　]+$/, '')
+            changed = true
+          }
+        }
+      }
       return Array.from(text)
     }
 
@@ -4248,31 +4297,88 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const bottom = frame === null ? QUOTE_H - 92 : frame.y + frame.h - style.pad
       const font = quoteFont(opts.font)
       const serif = font.family
-      const bodySize = 34
-      const bodyFont = `${bodySize}px ${serif}`
-      const bodyLeading = Math.round(bodySize * (font.serif ? 1.92 : 1.76))
       const thoughtSize = 24
       const thoughtFont = `${thoughtSize}px ${QUOTE_SANS}`
       const thoughtLeading = 40
-      const headerH = showIdentity ? 78 : 0
       const vertical = Boolean(style.vertical)
+      const headerH = showIdentity ? (vertical ? 78 : 84) : 0
       // 竖版是「信息区 / 正文区 / 署名区」三段式：正文区上沿压在 header 细线下方，
       // 下沿停在页脚细线上；正文从这片区域的 22% 处起排，行数变化只向下延伸，
       // 短诗不会整块漂到卡片正中，长文也不会压到署名区。
-      const footerH = vertical ? 96 : 154
-      const bodyTop = top + headerH + (vertical ? 20 : 10)
-      const bodyBottom = vertical ? bottom - 100 : bottom - footerH
+      const footerH = vertical ? 96 : 162
+      const bodyTop = top + headerH + (vertical ? 20 : 20)
+      const bodyBottom = vertical ? bottom - 100 : bottom - footerH - 18
       // 竖版把签名区留出来：章节名挂在正文下方，正文最多排到「页脚细线 - 64」。
       const chapterReserve = vertical ? 64 : 0
       const thoughtReserve = withThought ? thoughtLeading * 4 + 48 : 0
-      const available = Math.max(bodyLeading * 3, bodyBottom - bodyTop - thoughtReserve - chapterReserve)
-      const maxLines = Math.max(3, Math.min(QUOTE_MAX_LINES, Math.floor(available / bodyLeading)))
-      const wrapped = wrapQuoteText(model ? model.text : '', (text) => measure(text, bodyFont), style.content.w, maxLines)
+      const rawBodyText = String((model && model.text) || '').trim()
+      const rawBodyLen = Array.from(rawBodyText).length
+      // 短句适度放大字号并收紧行距，避免大片空白中单行正文显得单薄；长文回到 34px。
+      const candidates = withThought
+        ? [34]
+        : vertical
+          ? rawBodyLen <= 22
+            ? [42, 38, 34]
+            : rawBodyLen <= 52
+              ? [38, 35, 34]
+              : [34]
+          : rawBodyLen <= 28
+            ? [48, 42, 38, 34]
+            : rawBodyLen <= 62
+              ? [42, 38, 34]
+              : rawBodyLen <= 112
+                ? [38, 34]
+                : [34]
+      const maxLineBySize = { 48: 2, 42: 3, 38: 4, 35: 6, 34: QUOTE_MAX_LINES }
+      let bodySize = 34
+      let bodyFont = `${bodySize}px ${serif}`
+      let bodyLeading = Math.round(bodySize * (font.serif ? 1.92 : 1.76))
+      let available = Math.max(bodyLeading * 3, bodyBottom - bodyTop - thoughtReserve - chapterReserve)
+      let maxLines = Math.max(3, Math.min(QUOTE_MAX_LINES, Math.floor(available / bodyLeading)))
+      let wrapped = { lines: [], truncated: false, dropped: 0 }
+      for (let i = 0; i < candidates.length; i += 1) {
+        const size = candidates[i]
+        const nextFont = `${size}px ${serif}`
+        const nextLeading = Math.round(size * (font.serif ? (size >= 42 ? 1.76 : 1.92) : size >= 42 ? 1.64 : 1.76))
+        const nextAvailable = Math.max(nextLeading * (size > 34 ? 2 : 3), bodyBottom - bodyTop - thoughtReserve - chapterReserve)
+        const nextMaxLines = Math.max(size > 34 ? 2 : 3, Math.min(QUOTE_MAX_LINES, Math.floor(nextAvailable / nextLeading)))
+        const nextWrapped = wrapQuoteText(rawBodyText, (text) => measure(text, nextFont), style.content.w, nextMaxLines)
+        // 两行短句若包含中文停顿（分号/句号/逗号等），优先在接近中点的停顿处换行，避免拆开词组。
+        if (!nextWrapped.truncated && nextWrapped.lines.length === 2) {
+          const chars = Array.from(rawBodyText)
+          const mid = chars.length / 2
+          let bestBreak = -1
+          let bestDist = Infinity
+          const stops = '；。！？，、'
+          for (let ci = 2; ci < chars.length - 2; ci += 1) {
+            if (!stops.includes(chars[ci])) continue
+            const dist = Math.abs(ci + 1 - mid)
+            if (dist >= bestDist) continue
+            const left = chars.slice(0, ci + 1).join('').trim()
+            const right = chars.slice(ci + 1).join('').trim()
+            if (left !== '' && right !== '' && measure(left, nextFont) <= style.content.w && measure(right, nextFont) <= style.content.w) {
+              bestDist = dist
+              bestBreak = ci + 1
+            }
+          }
+          if (bestBreak > 0) {
+            nextWrapped.lines = [chars.slice(0, bestBreak).join('').trim(), chars.slice(bestBreak).join('').trim()]
+          }
+        }
+        const fitsComfortably = size === 34 || (!nextWrapped.truncated && nextWrapped.lines.length <= (maxLineBySize[size] || 4))
+        bodySize = size
+        bodyFont = nextFont
+        bodyLeading = nextLeading
+        available = nextAvailable
+        maxLines = nextMaxLines
+        wrapped = nextWrapped
+        if (fitsComfortably) break
+      }
       const bodyHeight = wrapped.lines.length * bodyLeading
       const bodyLimit = bodyBottom - bodyHeight - chapterReserve
       const bodyY = vertical
         ? Math.min(
-          Math.max(bodyTop, Math.round(bodyTop + (bodyBottom - bodyTop) * 0.22)),
+          Math.max(bodyTop, Math.round(bodyTop + (bodyBottom - bodyTop) * 0.36)),
           Math.max(bodyTop, bodyLimit),
         )
         : bodyTop + Math.max(0, Math.round((available - bodyHeight) / 2))
@@ -4332,7 +4438,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       }
 
       const footerTop = bottom - footerH
-      const chapterFont = `21px ${QUOTE_SANS}`
+      const chapterFont = `20px ${QUOTE_SANS}`
       const chapterText =
         showChapter && model && model.chapter
           ? quoteFitLine(model.chapter, (text) => widthAt(text, chapterFont), style.content.w)
@@ -4343,7 +4449,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
           ? null
           : vertical
             ? { text: chapterText, x: style.content.x, y: bodyY + bodyHeight + 34, font: `18px ${QUOTE_SANS}`, color: style.sub, attached: true }
-            : { text: chapterText, x: style.content.x, y: footerTop + 22, font: chapterFont, color: style.sub, attached: false }
+            : { text: chapterText, x: style.content.x, y: footerTop + 26, font: chapterFont, color: style.sub, attached: false }
 
       const bookTitle = String((model && model.bookTitle) || '')
       const authorRaw = String((model && model.author) || '')
@@ -4400,12 +4506,12 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         : {
             vertical: false,
             x: style.content.x,
-            y: footerTop + 68,
-            size: 30,
-            font: `30px ${serif}`,
+            y: footerTop + 72,
+            size: 31,
+            font: `31px ${serif}`,
             color: style.ink,
             chars: [],
-            text: quoteFitLine(bookTitle, (text) => widthAt(text, `30px ${serif}`), style.content.w - 6),
+            text: quoteFitLine(bookTitle, (text) => widthAt(text, `31px ${serif}`), style.content.w - 6),
             truncated: false,
             author:
               authorRaw === ''
@@ -4414,11 +4520,34 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             authorChars: [],
             authorFont: `21px ${QUOTE_SANS}`,
             authorStep: 0,
-            authorY: footerTop + 108,
+            authorY: footerTop + 112,
             authorSize: 21,
             authorTruncated: false,
             tick: null,
           }
+
+      const headerRule = vertical
+        ? { x: style.content.x, x2: bodyRight, y: top + headerH - 14 }
+        : style.rules && showIdentity
+          ? { x: style.content.x, x2: bodyRight, y: top + headerH - 16 }
+          : null
+      const footerRule = vertical
+        ? { x: style.content.x, x2: bodyRight, y: bottom - 40 }
+        : style.rules
+          ? { x: style.content.x, x2: bodyRight, y: footerTop - 10 }
+          : null
+      const markClear = headerRule ? bodyY - headerRule.y >= 54 : bodyY - top >= 50
+      const quoteMark =
+        rawBodyText !== '' && markClear && !wrapped.truncated
+          ? {
+              text: '“',
+              x: style.content.x - 4,
+              y: bodyY - (vertical ? 14 : 18),
+              font: `${vertical ? 58 : 74}px ${QUOTE_SERIF}`,
+              color: style.accent,
+              alpha: style.id === 'plain' ? 0.36 : style.id === 'ancient' ? 0.34 : 0.28,
+            }
+          : null
 
       return {
         width: QUOTE_W,
@@ -4426,23 +4555,28 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         style: style.id,
         styleName: QUOTE_STYLE_NAMES[style.id],
         serif: style.serif,
-        colors: { bg: style.bg, card: style.card, outer: style.outer, inner: style.inner, ink: style.ink, sub: style.sub, accent: style.accent, watermark: style.watermark },
+        colors: { bg: style.bg, card: style.card, outer: style.outer, inner: style.inner, ink: style.ink, sub: style.sub, accent: style.accent, seal: style.seal || '', watermark: style.watermark },
         frame,
+        thinFrame: Boolean(style.thinFrame),
         double: Boolean(style.double),
-        texture: Boolean(style.texture),
+        corners: Boolean(style.corners),
+        texture: style.texture || false,
         // 题签条：竖版左侧一条比卡面略亮的窄带，让「书名/作者」这一列有实体感，
         // 不再是一条贴着边缘的细缝。
         rail: vertical
           ? { x: frame ? frame.x + 1 : 0, y: frame ? frame.y + 1 : 0, w: style.rail - 2, h: frame ? frame.h - 2 : QUOTE_H, fill: style.railFill || '' }
           : null,
         divider: vertical ? { x: railX, y: top + 6, y2: bottom - 2 } : null,
-        headerRule: vertical ? { x: style.content.x, x2: bodyRight, y: top + headerH - 14 } : null,
-        footerRule: vertical ? { x: style.content.x, x2: bodyRight, y: bottom - 40 } : null,
+        headerRule,
+        footerRule,
+        ruleAlpha: vertical ? 0.9 : style.id === 'ancient' ? 0.55 : style.id === 'moss' ? 0.72 : 0.92,
+        quoteMark,
         identity,
         body: {
           x: style.content.x,
           y: bodyY,
           width: style.content.w,
+          size: bodySize,
           font: bodyFont,
           leading: bodyLeading,
           lines: wrapped.lines,
@@ -4456,7 +4590,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         title,
         watermark: vertical
           ? { text: QUOTE_WATERMARK, x: (frame ? frame.x + frame.w : QUOTE_W) - 48, y: (frame ? frame.y + frame.h : QUOTE_H) - 30, font: `15px ${QUOTE_SANS}`, color: style.watermark, align: 'right' }
-          : { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom - 2, font: `16px ${QUOTE_SANS}`, color: style.watermark, align: 'center' },
+          : { text: QUOTE_WATERMARK, x: QUOTE_W / 2, y: bottom + 4, font: `16px ${QUOTE_SANS}`, color: style.watermark, align: 'center' },
       }
     }
 
@@ -4486,12 +4620,33 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.fillStyle = colors.card
         ctx.fillRect(frame.x, frame.y, frame.w, frame.h)
         ctx.strokeStyle = colors.outer
-        ctx.lineWidth = layout.double ? 3 : 2
-        ctx.strokeRect(frame.x + 1.5, frame.y + 1.5, frame.w - 3, frame.h - 3)
+        ctx.lineWidth = layout.double ? 2.5 : layout.thinFrame ? 1.5 : 2
+        const strokeOff = ctx.lineWidth / 2
+        ctx.strokeRect(frame.x + strokeOff, frame.y + strokeOff, frame.w - ctx.lineWidth, frame.h - ctx.lineWidth)
         if (layout.double) {
+          const inset = 14
           ctx.strokeStyle = colors.inner
           ctx.lineWidth = 1
-          ctx.strokeRect(frame.x + 18, frame.y + 18, frame.w - 36, frame.h - 36)
+          ctx.strokeRect(frame.x + inset, frame.y + inset, frame.w - inset * 2, frame.h - inset * 2)
+          if (layout.corners) {
+            // 四角细折角：让古籍双线框有装帧感而不喧宾夺主。
+            const arm = 16
+            const lx = frame.x + inset + 6
+            const rx = frame.x + frame.w - inset - 6
+            const ty = frame.y + inset + 6
+            const by = frame.y + frame.h - inset - 6
+            ctx.save()
+            ctx.globalAlpha = 0.65
+            ctx.strokeStyle = colors.accent
+            ctx.lineWidth = 1.5
+            ctx.beginPath()
+            ctx.moveTo(lx, ty + arm); ctx.lineTo(lx, ty); ctx.lineTo(lx + arm, ty)
+            ctx.moveTo(rx - arm, ty); ctx.lineTo(rx, ty); ctx.lineTo(rx, ty + arm)
+            ctx.moveTo(lx, by - arm); ctx.lineTo(lx, by); ctx.lineTo(lx + arm, by)
+            ctx.moveTo(rx - arm, by); ctx.lineTo(rx, by); ctx.lineTo(rx, by - arm)
+            ctx.stroke()
+            ctx.restore()
+          }
         }
       }
       if (layout.rail && layout.rail.fill) {
@@ -4499,8 +4654,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.fillRect(layout.rail.x, layout.rail.y, layout.rail.w, layout.rail.h)
       }
       if (layout.texture) {
-        for (let index = 0; index < 260; index += 1) {
-          ctx.fillStyle = index % 3 === 0 ? 'rgba(92,122,82,0.06)' : 'rgba(120,110,80,0.05)'
+        const isDark = layout.texture === 'dark'
+        for (let index = 0; index < 320; index += 1) {
+          if (isDark) {
+            ctx.fillStyle = index % 3 === 0 ? 'rgba(243,232,210,0.032)' : 'rgba(0,0,0,0.12)'
+          } else {
+            ctx.fillStyle = index % 3 === 0 ? 'rgba(78,96,70,0.055)' : 'rgba(130,115,85,0.045)'
+          }
           ctx.fillRect((index * 79) % layout.width, (index * 149) % layout.height, 2, 2)
         }
       }
@@ -4512,8 +4672,9 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.lineTo(layout.divider.x + 0.5, layout.divider.y2)
         ctx.stroke()
       }
-      // 竖版的两条细分隔线：一条压住信息区，一条托住底部署名区，卡面因此有
-      // 明确的上中下三段，而不是让正文浮在中间。
+      // 三段式细分隔线：顶部压住信息区，底部托住出处区，让短句不再孤零零浮在中间。
+      ctx.save()
+      ctx.globalAlpha = typeof layout.ruleAlpha === 'number' ? layout.ruleAlpha : 1
       ;[layout.headerRule, layout.footerRule].forEach((rule) => {
         if (!rule) return
         ctx.strokeStyle = colors.inner || colors.outer
@@ -4523,6 +4684,7 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         ctx.lineTo(rule.x2, rule.y + 0.5)
         ctx.stroke()
       })
+      ctx.restore()
 
       if (layout.identity) {
         const identity = layout.identity
@@ -4561,6 +4723,13 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         if (identity.date !== '') put(identity.date, identity.right, nameY, identity.dateFont || `17px ${QUOTE_SANS}`, colors.sub, 'right', 'middle')
       }
 
+      if (layout.quoteMark) {
+        ctx.save()
+        ctx.globalAlpha = typeof layout.quoteMark.alpha === 'number' ? layout.quoteMark.alpha : 0.25
+        put(layout.quoteMark.text, layout.quoteMark.x, layout.quoteMark.y, layout.quoteMark.font, layout.quoteMark.color, 'left', 'alphabetic')
+        ctx.restore()
+      }
+
       layout.body.lines.forEach((line, index) => {
         put(line, layout.body.x, layout.body.y + index * layout.body.leading + Math.round(layout.body.leading * 0.72), layout.body.font, layout.body.color)
       })
@@ -4581,21 +4750,71 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       if (layout.chapter) put(layout.chapter.text, layout.chapter.x, layout.chapter.y, layout.chapter.font, layout.chapter.color)
 
       if (layout.title.vertical) {
+        // 竖排标点转为直排字形，避免（）、《》等横排符号在题签列里侧躺。
+        const vMap = {
+          '（': '︵', '）': '︶', '(': '︵', ')': '︶',
+          '[': '﹇', ']': '﹈', '［': '﹇', '］': '﹈',
+          '【': '︻', '】': '︼', '《': '︽', '》': '︾',
+          '〈': '︿', '〉': '﹀', '「': '﹁', '」': '﹂',
+          '『': '﹃', '』': '﹄', '—': '｜', '–': '｜',
+          '-': '｜', '～': '〜', '~': '〜', '：': '︰', '·': '・',
+        }
+        const vChar = (ch) => vMap[ch] || ch
         layout.title.chars.forEach((char, index) => {
-          put(char, layout.title.x, layout.title.y + index * layout.title.step, layout.title.font, layout.title.color, 'center')
+          put(vChar(char), layout.title.x, layout.title.y + index * layout.title.step, layout.title.font, layout.title.color, 'center')
         })
-        // 书名与署名之间的一小横：两段信息同列但不再连成一句。
+        // 书名与署名之间的小菱点短线：两段信息同列但有书脊呼吸感。
         if (layout.title.tick) {
+          const tx = layout.title.tick.x
+          const ty = layout.title.tick.y
+          ctx.save()
           ctx.strokeStyle = colors.accent
+          ctx.fillStyle = colors.accent
+          ctx.globalAlpha = 0.72
           ctx.lineWidth = 1
           ctx.beginPath()
-          ctx.moveTo(layout.title.tick.x - layout.title.tick.w / 2, layout.title.tick.y + 0.5)
-          ctx.lineTo(layout.title.tick.x + layout.title.tick.w / 2, layout.title.tick.y + 0.5)
+          ctx.moveTo(tx - 14, ty + 0.5)
+          ctx.lineTo(tx - 5, ty + 0.5)
+          ctx.moveTo(tx + 5, ty + 0.5)
+          ctx.lineTo(tx + 14, ty + 0.5)
           ctx.stroke()
+          ctx.beginPath()
+          ctx.moveTo(tx, ty - 2.5)
+          ctx.lineTo(tx + 3, ty + 0.5)
+          ctx.lineTo(tx, ty + 3.5)
+          ctx.lineTo(tx - 3, ty + 0.5)
+          ctx.closePath()
+          ctx.fill()
+          ctx.restore()
         }
-        layout.title.authorChars.forEach((char, index) => {
-          put(char, layout.title.x, layout.title.authorY + index * layout.title.authorStep, layout.title.authorFont, colors.sub, 'center')
+        // 署名列合并连续空白并用窄步距，避免「著」「审校」前后被拉出大空隙。
+        let ay = layout.title.authorY
+        let prevSpace = false
+        layout.title.authorChars.forEach((char) => {
+          const isSpace = /\s|　/.test(char)
+          if (isSpace) {
+            if (!prevSpace) ay += Math.round(layout.title.authorStep * 0.42)
+            prevSpace = true
+            return
+          }
+          prevSpace = false
+          put(vChar(char), layout.title.x, ay, layout.title.authorFont, colors.sub, 'center')
+          ay += layout.title.authorStep
         })
+        // 题签底部朱砂小印：空间充裕时落一枚克制的「摘」字方章。
+        if (colors.seal && layout.frame) {
+          const sealSize = 26
+          const sealCenterY = layout.frame.y + layout.frame.h - 48
+          if (sealCenterY - sealSize / 2 > ay + 16) {
+            ctx.save()
+            ctx.globalAlpha = 0.88
+            ctx.strokeStyle = colors.seal
+            ctx.lineWidth = 1.6
+            ctx.strokeRect(layout.title.x - sealSize / 2, sealCenterY - sealSize / 2, sealSize, sealSize)
+            put('摘', layout.title.x, sealCenterY + 1, `14px ${QUOTE_SERIF}`, colors.seal, 'center', 'middle')
+            ctx.restore()
+          }
+        }
       } else {
         if (layout.title.text !== '') put(layout.title.text, layout.title.x, layout.title.y, layout.title.font, layout.title.color)
         if (layout.title.author !== '') put(layout.title.author, layout.title.x, layout.title.authorY, layout.title.authorFont, colors.sub)
@@ -6709,8 +6928,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
       const [page, setPage] = useState(0)
       const [selected, setSelected] = useState(new Set())
       const [exporting, setExporting] = useState(null)
-      // Keep as the 7th useState so render-smoke hookSeeds order stays intact.
-      const [colorFilter, setColorFilter] = useState('all')
       // Batch selection replaces the per-card actions: one card image at a time
       // is the whole point of the format, so the entry disappears here.
       const batch = selected.size > 0
@@ -6729,32 +6946,15 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
         return Array.from(seen.entries()).sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'zh-Hans-CN'))
       }, [source])
 
-      const colorOptions = useMemo(() => {
-        if (kind !== 'note') return []
-        const seen = new Set()
-        for (const item of source) {
-          const code = Number(item.colorStyle) || 0
-          if (code > 0) seen.add(code)
-        }
-        return Array.from(seen).sort((a, b) => a - b)
-      }, [source, kind])
-      const colorLabel = (code) => {
-        if (code === 1) return t('note.color1')
-        if (code === 2) return t('note.color2')
-        if (code === 3) return t('note.color3')
-        return `#${code}`
-      }
-
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
         return source.filter((item) => {
           if (bookFilter !== 'all' && item.bookId !== bookFilter) return false
-          if (kind === 'note' && colorFilter !== 'all' && String(Number(item.colorStyle) || 0) !== colorFilter) return false
           if (needle === '') return true
           if (kind === 'note') return contains(item.text, needle) || contains(item.bookTitle, needle) || contains(item.chapterTitle, needle) || contains(item.author, needle)
           return contains(item.content, needle) || contains(item.bookTitle, needle) || contains(item.chapterName, needle) || contains(item.author, needle)
         })
-      }, [source, query, bookFilter, colorFilter, kind])
+      }, [source, query, bookFilter, kind])
 
       // Thoughts carry a chapter name, highlights a chapter title, and WeRead
       // does not link them; chapter-level context is the only honest pairing.
@@ -6807,19 +7007,6 @@ button.wr-ins-cite:focus-visible{outline:2px solid var(--wr-moss);outline-offset
             // native popup out to the width of the whole window.
             bookOptions.map(([id, title]) => h('option', { key: id, value: id, title }, clip(title, 24))),
           ),
-          kind === 'note' && colorOptions.length > 0
-            ? h(
-                'select',
-                {
-                  className: 'wr-select',
-                  style: { maxWidth: '130px' },
-                  value: colorFilter,
-                  onChange: (event) => setColorFilter(event.target.value),
-                },
-                h('option', { value: 'all' }, t('note.colorAll')),
-                colorOptions.map((code) => h('option', { key: code, value: String(code) }, colorLabel(code))),
-              )
-            : null,
           h('div', { className: 'wr-toolbar-fill' }),
           batch && typeof props.onQuote === 'function' ? h('span', { className: 'wr-chip-stat wr-quote-batch' }, t('quote.batchBlocked')) : null,
           selected.size > 0 ? h('span', { className: 'wr-chip-stat' }, t('export.selected', { count: String(selected.size) })) : null,
