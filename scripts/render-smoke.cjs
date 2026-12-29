@@ -2863,7 +2863,7 @@ if (typeof smoke.quoteColumnPlan !== 'function' || !smoke.QUOTE_JOINERS || typeo
         if (!title.vertical && layout.identity.avatar && layout.identity.centerY !== layout.identity.avatar.cy)
           quoteGuards.push(`${tag}: 姓名没和头像对齐中线`)
       }
-      if (style.id === 'ink' && layout.colors.watermark !== '#7c8679')
+      if (style.id === 'ink' && layout.colors.watermark !== '#8c9888')
         quoteGuards.push(`${tag}: 墨底水印颜色回退了（${layout.colors.watermark}）`)
     }
   }

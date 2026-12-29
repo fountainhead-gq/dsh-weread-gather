@@ -1089,7 +1089,7 @@ async function auditQuoteInk() {
     neruda.chapter.y > neruda.body.y + neruda.body.lines.length * neruda.body.leading + 20 && neruda.chapter.y < neruda.footerRule.y - 10,
   )
   eq('水印靠右下', neruda.watermark.align, 'right')
-  eq('水印颜色提亮', neruda.watermark.color, '#7c8679')
+  eq('水印颜色提亮', neruda.watermark.color, '#8c9888')
   check('竖版不画头像', neruda.identity.avatar === null)
   check('署名与正文右沿对齐', neruda.identity.right === neruda.body.x + neruda.body.width)
   const longAuthor = smoke.quoteCardLayout(makeModel('[美]菲利普•津巴多   [美]罗伯特•约翰逊    [美]薇薇安•麦卡恩　著', '津巴多普通心理学（第8版）'), 'ink', {})
